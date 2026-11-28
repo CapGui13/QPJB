@@ -1385,48 +1385,6 @@ return Object.freeze({schema,mode:'T',choose});
         if(selected.length<limit)choose(pool.filter(q=>core.has(mOf(q).concept)&&e.seen.has(mOf(q).concept)&&oldConcept(q)>=8&&!concepts[mOf(q).concept]),'maintenance',null,true);
         if(selected.length<limit)choose(pool.filter(q=>!e.seen.has(mOf(q).concept)&&!concepts[mOf(q).concept]),'discovery',null,true);
       }
-      // #604 experimental only. One ordinary slot at most, after explicit error
-      // recall and before the generic theme/fill selection. No eligibility,
-      // difficulty, family, pass, prerequisite or repeat-budget override.
-      if(s>=65&&limit===10&&selected.length<limit-1&&
-         ['core','core-transfer'].includes(options.adaptive604)){
-        const core=new Set(['ouv.passe','ouv.mineure','ouv.majeure','ouv.sa1','mineur.base','majeur.base','majeur.soutien','sa1.seuil','red.base']);
-        const byId=new Map(exercises.map(q=>[q.id,q])),lastAnswered=new Map();
-        for(const ev of state.journal||[]){
-          if(ev.mode!=='parcours'||!Number.isInteger(ev.session)||ev.session<1||ev.session>s)continue;
-          for(const a of ev.answers||[]){
-            if(!['correct','wrong'].includes(a.result))continue;
-            const q=byId.get(a.id),c=q&&mOf(q)?.concept;
-            if(core.has(c))lastAnswered.set(c,Math.max(lastAnswered.get(c)||0,ev.session));
-          }
-        }
-        const overdue=[...core].filter(c=>e.seen.has(c)&&lastAnswered.has(c)&&s-lastAnswered.get(c)>=8&&!concepts[c])
-          .sort((a,b)=>lastAnswered.get(a)-lastAnswered.get(b)||a.localeCompare(b));
-        let intervention=false;
-        for(const c of overdue){
-          const eligible=pool.filter(q=>mOf(q).concept===c&&mOf(q).stage<=1&&q.difficulty<=3&&
-            (novelFamily(q)||oldFamily(q)>=8)&&!(due(q)&&bad(q)));
-          if(choose(eligible,'maintenance')){
-            intervention=true;reportDecision({session:s+1,adaptive604:'core',concept:c,actualId:selected.at(-1).exercise.id});break;
-          }
-        }
-        // Transfer: require a prior autonomous proof on a different family,
-        // favour a concept with no cross-session/family proof yet. The attempt
-        // is not a proof until the pupil actually succeeds without assistance.
-        if(!intervention&&options.adaptive604==='core-transfer'){
-          const targets=[...e.proofs.entries()].filter(([c,rows])=>rows.length&&!concepts[c]&&
-            !rows.some(p=>rows.some(q=>q.family!==p.family&&q.session!==p.session))&&
-            s-(e.lastConcept[c]??s)>=3).sort((a,b)=>(e.lastConcept[a[0]]??s)-(e.lastConcept[b[0]]??s)||a[0].localeCompare(b[0]));
-          for(const [c,proof] of targets){
-            const known=new Set(proof.map(p=>p.family));
-            const eligible=pool.filter(q=>mOf(q).concept===c&&novelFamily(q)&&!known.has(family(q))&&
-              q.difficulty<=(e.localTargets.get(c)||targetByTheme[q.theme]||1)&&!(due(q)&&bad(q)));
-            if(choose(eligible,'transfer')){
-              reportDecision({session:s+1,adaptive604:'transfer',concept:c,actualId:selected.at(-1).exercise.id});break;
-            }
-          }
-        }
-      }
       const priorities=sessionPlan.priorityThemes({roadmap:ROADMAP,completed:s,lastTheme:e.lastTheme,eligibleThemes:pool.map(q=>q.theme)});
       for(const [t] of priorities){
         if(selected.length>=limit||themes[t])continue;
@@ -1440,6 +1398,7 @@ return Object.freeze({schema,mode:'T',choose});
       }
 
     }
+    const adaptive604FillStart=selected.length;
     const order=['discovery','maintenance','weakness','transfer'];
     while(selected.length<limit){
       const cats=order.slice().sort((a,b)=>(quotas[order.indexOf(b)]-buckets[b])-(quotas[order.indexOf(a)]-buckets[a]));
@@ -1465,6 +1424,66 @@ return Object.freeze({schema,mode:'T',choose});
             final=trial;reportDecision({session:s+1,actualId:row.q.id,atomicChoice:proposed});
           }
         }
+      }
+    }
+    // #604 v2: build the native deck FIRST. Never compete with a protected
+    // priority, explicit error, discovery or transfer opportunity. Replace at
+    // most one already-proven, repeated family from the ordinary fill phase
+    // with an eligible NEW family on a known concept. Fail closed if no safe swap.
+    if(s>=65&&limit===10&&final.length===limit&&
+       ['core','core-transfer'].includes(options.adaptive604)){
+      const core=new Set(['ouv.passe','ouv.mineure','ouv.majeure','ouv.sa1','mineur.base','majeur.base','majeur.soutien','sa1.seuil','red.base']);
+      const byId=new Map(exercises.map(q=>[q.id,q])),lastAnswered=new Map();
+      for(const ev of state.journal||[]){
+        if(ev.mode!=='parcours'||!Number.isInteger(ev.session)||ev.session<1||ev.session>s)continue;
+        for(const a of ev.answers||[]){
+          if(!['correct','wrong'].includes(a.result))continue;
+          const q=byId.get(a.id),c=q&&mOf(q)?.concept;
+          if(c)lastAnswered.set(c,Math.max(lastAnswered.get(c)||0,ev.session));
+        }
+      }
+      const proven=(c,f)=> (e.proofs.get(c)||[]).some(p=>p.family===f);
+      const transferable=c=> (e.proofs.get(c)||[]).length>0;
+      const robust=c=>{
+        const p=e.proofs.get(c)||[];
+        return new Set(p.map(x=>x.family)).size>=2&&new Set(p.map(x=>x.session)).size>=2;
+      };
+      const countConcept=c=>final.filter(v=>mOf(v.exercise).concept===c).length;
+      const oldEnough=c=>lastAnswered.has(c)&&s-lastAnswered.get(c)>=12;
+      const noCrossProof=c=>{const p=e.proofs.get(c)||[];return !p.some(a=>p.some(b=>a.family!==b.family&&a.session!==b.session));};
+      const targets=[...e.seen.keys()].filter(c=>!countConcept(c)&&transferable(c)&&
+        (core.has(c)&&oldEnough(c)||options.adaptive604==='core-transfer'&&!core.has(c)&&
+          noCrossProof(c)&&lastAnswered.has(c)&&s-lastAnswered.get(c)>=12))
+        .sort((a,b)=>Number(core.has(b))-Number(core.has(a))||lastAnswered.get(a)-lastAnswered.get(b)||a.localeCompare(b));
+      const donors=final.map((v,i)=>({v,i})).filter(({v,i})=>{
+        const q=v.exercise,c=mOf(q).concept;
+        return i>=adaptive604FillStart&&['rappel_question','rappel_nouvelle_situation','complement_catalogue'].includes(v.reason)&&
+          !novelFamily(q)&&proven(c,family(q))&&robust(c)&&!weak(q)&&!e.localFragility.has(c)&&
+          !due(q)&&lastAnswered.has(c)&&s-lastAnswered.get(c)<=4;
+      }).sort((a,b)=>lastAnswered.get(mOf(a.v.exercise).concept)-lastAnswered.get(mOf(b.v.exercise).concept)||b.i-a.i);
+      let swap=null;
+      for(const c of targets){
+        const eligible=pool.filter(q=>mOf(q).concept===c&&e.seen.has(c)&&novelFamily(q)&&fresh(q)&&
+          !ids.has(q.id)&&!families.has(family(q))&&mOf(q).stage<=1&&q.difficulty<=3&&
+          q.difficulty<=(e.localTargets.get(c)||targetByTheme[q.theme]||1));
+        for(const {v,i} of donors){
+          const old=v.exercise;
+          const choices=eligible.filter(q=>q.difficulty<=old.difficulty&&openingPass(q)===openingPass(old)&&
+            (q.theme===old.theme||(themes[q.theme]||0)<4));
+          choices.sort((a,b)=>score(b,'maintenance')-score(a,'maintenance')||a.id.localeCompare(b.id));
+          for(const q of choices){
+            const trial=final.map((v,j)=>j===i?{exercise:q,kind:'revision',reason:core.has(c)?'rappel_nouvelle_situation':'transfert_contexte'}:v);
+            if(new Set(trial.map(v=>v.exercise.id)).size!==10||new Set(trial.map(v=>family(v.exercise))).size!==10||
+               !passOrderOK(logicalOrder(trial,state).map(v=>v.exercise),s))continue;
+            swap={trial,old,q,c};break;
+          }
+          if(swap)break;
+        }
+        if(swap)break;
+      }
+      if(swap){
+        final=swap.trial;reportDecision({session:s+1,adaptive604:core.has(swap.c)?'core':'transfer',
+          concept:swap.c,actualId:swap.q.id,oldId:swap.old.id});
       }
     }
     return logicalOrder(final,state).map(v=>({id:v.exercise.id,kind:v.kind,reason:v.reason}));
