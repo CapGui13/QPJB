@@ -22,7 +22,7 @@ new Function('module','require','sameExport',labSource.replace(exportAnchor,'!sa
 const LAB=labModule.exports;
 const root=path.resolve(__dirname,'..'),prior='e04d3de8a0bda2981dd47fcfb589029427db1baa';
 const name=process.argv[2]||'intermediaire',seed=Number(process.argv[3]||47),horizon=Number(process.argv[4]||180);
-const variant=process.argv[5]||'core-transfer';assert(['core','core-transfer'].includes(variant));
+const variant='supplemental';
 const read=(p,ref)=>ref?cp.execFileSync('git',['show',ref+':'+p],{cwd:root,encoding:'utf8',maxBuffer:24*1024*1024}):fs.readFileSync(path.join(root,p),'utf8');
 const parse=h=>JSON.parse(h.match(/<script id="training-data" type="application\/json">([\s\S]*?)<\/script>/)[1]).exercises;
 const serial=x=>JSON.parse(JSON.stringify(x));
@@ -48,7 +48,7 @@ function evaluate(ref){
  vm.runInContext(fn[0],scope);
  const native=scope.QPJBParcours,ed=scope.QPJBEditorialS1,meta=scope.QPJBPrerequis,options=scope.coherenceOptions(),exercises=ed.prepare(parse(html),meta);
  assert.equal(exercises.length,3003);assert.equal(Object.keys(meta.byId).length,3003);
- const byId=new Map(exercises.map(q=>[q.id,q])),goals=[],first={},known=new Set(),decisions=[],opportunities=[];
+ const byId=new Map(exercises.map(q=>[q.id,q])),goals=[],first={},known=new Set(),supplements=[],learning={},profile=LAB.profile(name);
  const api={...native,start(state,qs){
   const fresh=!state.active,s=state.completed+1;
   let candidates=[],eligible=[];
@@ -57,7 +57,7 @@ function evaluate(ref){
    const checks=native.eligibilityBatch(candidates,state,qs);
    eligible=candidates.filter((q,i)=>checks[i].eligible);
   }
-  const deck=native.start(state,qs,ref?options:{...options,adaptive604:variant,observe:d=>{if(d.adaptive604)decisions.push(serial(d));if(d.adaptive604Opportunity)opportunities.push(serial(d));}});
+  const deck=native.start(state,qs,options);
   if(fresh){
    if(s===1)assert.deepEqual(serial(deck.map(q=>q.id)),serial(ed.ids),'Actual public S1 V5');
    for(const q of deck){const c=meta.byId[q.id].concept;if(!known.has(c)){known.add(c);first[c]=s;}}
@@ -66,12 +66,56 @@ function evaluate(ref){
    }
   }
   return deck;
+ },finish(state,qs){
+  const done=native.finish(state,qs);if(!done)return false;
+  const session=state.completed,day=(now-Date.UTC(2026,0,1))/LAB.DAY;
+  // Separate synthetic practice model. Main LAB responses remain paired and
+  // are not changed by extra learning: no claim of causal human retention.
+  for(const a of state.journal.at(-1).answers){
+   const q=byId.get(a.id),c=meta.byId[a.id].concept;
+   const next=LAB.update(profile,c,seed,learning[c],q,a,day);if(next)learning[c]=next;
+  }
+  if(ref||session<65||session>=horizon)return true;
+  const strip=x=>{const y=serial(x);delete y.foundationRecalls;return y;};
+  const before=strip(state),logBefore=serial(state.foundationRecalls||[]);
+  const deck=native.startSupplemental604(state,qs);
+  if(!deck.length){assert.deepEqual(strip(state),before);return true;}
+  assert(deck.length>=4&&deck.length<=6);
+  assert.equal(new Set(deck.map(q=>q.id)).size,deck.length);
+  assert.equal(new Set(deck.map(q=>q.caseFamily||q.id)).size,deck.length);
+  assert.equal(new Set(deck.map(q=>meta.byId[q.id].concept)).size,deck.length);
+  assert(native.eligibilityBatch(deck,state,qs).every(x=>x.eligible),'Supplement eligibility');
+  const recorded=[];
+  for(let i=0;i<deck.length;i++){
+   const q=deck[i],c=meta.byId[q.id].concept;
+   const a=LAB.answer(profile,c,seed,learning[c],q,10000+session,day);
+   assert(native.record(state,q,a.result,i,a.choice,a.assisted,a.hadFreeError),'Supplement record');
+   recorded.push([q.id,a.result,a.assisted,a.hadFreeError]);
+   const next=LAB.update(profile,c,seed,learning[c],q,a,day);if(next)learning[c]=next;
+   if(i===1){
+    const restored=native.load(JSON.stringify(state));
+    assert.deepEqual(serial(restored.active),serial(state.active),'Resume supplementary active data');
+    assert.deepEqual(serial(native.start(restored,qs).map(x=>x.id)),serial(deck.map(x=>x.id)),'Resume supplemental IDs');
+   }
+  }
+  assert(native.finish(state,qs),'Supplement finish');
+  assert.deepEqual(strip(state),before,'Supplement changed main state or proof');
+  const log=serial(state.foundationRecalls);
+  assert.equal(log.length,logBefore.length+1);
+  assert.deepEqual(log.slice(0,-1),logBefore);
+  assert.equal(log.at(-1).session,session+1);
+  assert.deepEqual(log.at(-1).answers.map(a=>[a.id,a.result,a.assisted,a.hadFreeError]),recorded);
+  assert.deepEqual(serial(native.startSupplemental604(state,qs)),[],'Duplicate supplemental event');
+  const restored=native.importProgress(JSON.stringify(native.exportProgress(state,qs,{})));
+  assert.deepEqual(serial(restored),serial(state),'Supplement export roundtrip');
+  supplements.push({afterSession:session,answers:recorded});
+  return true;
  }};
  const result=LAB.run({api,exercises,meta,name,seed,horizon,clock:ms=>{now=Date.UTC(2026,0,1)+ms;}});
- const summary=result.checkpoints.map(c=>({...c,selectionP50:undefined,selectionP95:undefined}));
+ const summary=result.checkpoints.map(c=>({...c,selectionP50:undefined,selectionP95:undefined,stateChars:undefined,exportChars:undefined}));
  const core=['ouv.passe','ouv.mineure','ouv.majeure','ouv.sa1','mineur.base','majeur.base','majeur.soutien','sa1.seuil','red.base'];
  const last=new Map(),proof=new Map(),seenFamilies=new Map(),recall=Object.fromEntries(core.map(c=>[c,{overdue:0,neverAnswered:0,answered:0,autonomous:0,maxGap:0}]));
- let crossSessionNewProof=0,novelTransferOpportunities=0,novelTransferSuccesses=0;
+ let crossSessionNewProof=0,novelTransferOpportunities=0,novelTransferSuccesses=0,extraAttempts=0,extraAutonomous=0,extraTransfer=0;
  const actual=[];
  for(const ev of result.events){
   if(ev.s>=66)for(const c of core){
@@ -80,11 +124,13 @@ function evaluate(ref){
    if(gap>8)recall[c].overdue++;
    recall[c].maxGap=Math.max(recall[c].maxGap,gap);
   }
-  for(const [id,res,assisted,hadFreeError] of ev.answers){
+  const extra=supplements.find(x=>x.afterSession===ev.s)?.answers||[];
+  for(const [id,res,assisted,hadFreeError,isExtra] of [...ev.answers.map(a=>[...a,false]),...extra.map(a=>[...a,true])]){
    const q=byId.get(id),c=meta.byId[id].concept,f=String(q.caseFamily||q.id),rows=proof.get(c)||new Map();
    const clean=LAB.independent({result:res,assisted,hadFreeError}),answered=res==='correct'||res==='wrong';
    const previousOther=[...rows].some(([fam,session])=>fam!==f&&session<ev.s);
    const novel=!(seenFamilies.get(c)||new Set()).has(f);
+   if(isExtra){extraAttempts+=+answered;extraAutonomous+=+clean;extraTransfer+=+(clean&&novel&&previousOther);}
    if(ev.s>=66&&novel&&previousOther){novelTransferOpportunities++;if(clean)novelTransferSuccesses++;}
    if(clean&&!rows.has(f)&&previousOther&&ev.s>=66)crossSessionNewProof++;
    if(clean&&!rows.has(f))rows.set(f,ev.s);
@@ -95,14 +141,14 @@ function evaluate(ref){
    if(!seenFamilies.has(c))seenFamilies.set(c,new Set());
    seenFamilies.get(c).add(f);
   }
-  if([65,153,180].includes(ev.s)||ev.s===horizon)actual.push({session:ev.s,recall:serial(recall),overdue:Object.values(recall).reduce((n,c)=>n+c.overdue,0),neverAnswered:Object.values(recall).reduce((n,c)=>n+c.neverAnswered,0),crossSessionNewProof,novelTransferOpportunities,novelTransferSuccesses});
+  if([65,153,180].includes(ev.s)||ev.s===horizon)actual.push({session:ev.s,recall:serial(recall),overdue:Object.values(recall).reduce((n,c)=>n+c.overdue,0),neverAnswered:Object.values(recall).reduce((n,c)=>n+c.neverAnswered,0),crossSessionNewProof,novelTransferOpportunities,novelTransferSuccesses,extraAttempts,extraAutonomous,extraTransfer});
  }
  const missingGoals=goals.filter(g=>!g.hit.length),unscheduled=[];
  for(const [concept,s] of Object.entries(first)){
   const planned=plan.findIndex(p=>p.groups.some(g=>roles.has(g.role)&&!/^report_S/.test(g.phase||'')&&g.ids.some(id=>meta.byId[id]?.concept===concept)))+1;
   if(planned&&s<planned)unscheduled.push({concept,first:s,planned});
  }
- return {summary,events:serial(result.events),violations:serial(result.violations),goals:serial(goals),first,missingGoals,unscheduled,roundtrips:serial(roundtripChecks),actual,decisions,opportunities,lab:{profile:result.profile,seed:result.seed,model:result.model,parameters:result.parameters,horizon:result.horizon,checkpoints:summary}};
+ return {summary,events:serial(result.events),violations:serial(result.violations),goals:serial(goals),first,missingGoals,unscheduled,roundtrips:serial(roundtripChecks),actual,supplements,lab:{profile:result.profile,seed:result.seed,model:result.model,parameters:result.parameters,horizon:result.horizon,checkpoints:summary}};
 }
 const runs={};
 for(const [key,ref] of [['before',prior],['after',undefined]]){try{runs[key]=evaluate(ref)}catch(e){runs[key]={error:e.stack||String(e),roundtrips:roundtripChecks};}}
@@ -112,37 +158,19 @@ if(runs.before.error||runs.after.error){
  console.error(JSON.stringify(errors,null,2));throw Error('Public trajectory failed (see both revisions above)');
 }
 const {before,after}=runs;
-const sameUntil65=JSON.stringify(before.events.filter(x=>x.s<=65))===JSON.stringify(after.events.filter(x=>x.s<=65))&&JSON.stringify(before.goals)===JSON.stringify(after.goals);
-const compare=LAB.compare(before.lab,after.lab);
+const sameMain=JSON.stringify(before.events)===JSON.stringify(after.events)&&JSON.stringify(before.goals)===JSON.stringify(after.goals)&&JSON.stringify(before.summary)===JSON.stringify(after.summary);
 const pairedActual=before.actual.map((a,i)=>{const b=after.actual[i];assert.equal(a.session,b.session);return {session:a.session,before:a,after:b,delta:{overdue:b.overdue-a.overdue,neverAnswered:b.neverAnswered-a.neverAnswered,crossSessionNewProof:b.crossSessionNewProof-a.crossSessionNewProof,novelTransferOpportunities:b.novelTransferOpportunities-a.novelTransferOpportunities,novelTransferSuccesses:b.novelTransferSuccesses-a.novelTransferSuccesses}};});
-const opportunityTotals=after.opportunities.reduce((acc,d)=>{for(const [k,v] of Object.entries(d.adaptive604Opportunity))acc[k]=(acc[k]||0)+Number(v);return acc;},{});
-const report={schema:'QPJB_ADAPTIVE_604_V3',variant,profile:name,seed,horizon,prior,sameUntil65,compare,pairedActual,decisions:after.decisions,opportunities:after.opportunities,opportunityTotals,before:before.summary,after:after.summary,violations:after.violations,missingGoals:after.missingGoals,earlyConcepts:after.unscheduled,roundtrips:after.roundtrips,limits:'Synthetic answers, not measured learning; historical comparison remains independent and unchanged.'};
+const report={schema:'QPJB_ADAPTIVE_604_SUPPLEMENT_V4',variant,profile:name,seed,horizon,prior,sameMain,pairedActual,supplements:after.supplements,violations:after.violations,missingGoals:after.missingGoals,earlyConcepts:after.unscheduled,roundtrips:after.roundtrips,limits:'Assumes optional exercises accepted; synthetic extra answers; main learning model deliberately unaffected; no causal human-learning claim.'};
 fs.mkdirSync(path.join(root,'m7-public-output'),{recursive:true});fs.writeFileSync(path.join(root,'m7-public-output/report.json'),JSON.stringify(report,null,2));
-console.log(JSON.stringify({variant,profile:name,seed,sameUntil65,compare,actual:pairedActual.map(x=>({session:x.session,delta:x.delta})),decisions:after.decisions.length,opportunityTotals,violations:after.violations},null,2));
-assert(sameUntil65,'S1–65 changed');
-assert.equal(before.violations.length,0,'Baseline structural violation');
-assert.equal(after.violations.length,0,'Candidate structural violation');
-assert.equal(after.missingGoals.filter(g=>g.eligible>0).length,0,'Eligible planned objective omitted');
-assert.equal(after.unscheduled.length,0,'Premature introduction');
-// V2 deliberately abstains where the native deck has no safe donor. An
-// unchanged trajectory is acceptable per profile, but not a global benefit.
-if(!after.decisions.length)assert.deepEqual(after.events,before.events,'No reported intervention but trajectory changed');
-for(const d of after.decisions){
- const deck=after.events.find(ev=>ev.s===d.session);
- assert(deck&&deck.ids.includes(d.actualId)&&!deck.ids.includes(d.oldId),'Reported replacement not in actual native deck');
- assert(d.oldId&&d.actualId!==d.oldId,'Invalid replacement');
- assert.equal(d.nativeIds.length,10,'Native deck length');
- assert.equal(new Set(d.nativeIds).size,10,'Native deck IDs');
- assert(d.donorIndex>=d.fillStart&&d.nativeIds[d.donorIndex]===d.oldId,'Protected slot replaced');
- assert.deepEqual(deck.ids.filter(id=>!d.nativeIds.includes(id)),[d.actualId],'More than one actual insertion');
- assert.deepEqual(d.nativeIds.filter(id=>!deck.ids.includes(id)),[d.oldId],'More than one actual removal');
-}
-assert(after.decisions.every(d=>d.session>=66),'Early experiment decision');
-assert.equal(opportunityTotals.swapped||0,after.decisions.length,'Opportunity telemetry and actual swaps disagree');
-assert.equal(new Set(after.decisions.map(d=>d.session)).size,after.decisions.length,'More than one intervention per session');
-const final=pairedActual.at(-1),last=compare.at(-1);
-assert(final.delta.overdue<=0,'Answered-core debt worsened');
-assert(final.delta.neverAnswered<=0,'Never-answered core debt worsened');
-assert(final.delta.crossSessionNewProof>=0,'Autonomous cross-session new-family proofs worsened');
-assert.equal(last.review.length,0,'Existing comparative thresholds flagged candidate: '+last.review.join(', '));
-console.log('PASS candidate structural and individual non-regression gates; aggregate improvement must still be verified');
+console.log(JSON.stringify({profile:name,seed,sameMain,extraSessions:after.supplements.length,actual:pairedActual.map(x=>({session:x.session,delta:x.delta,attempts:x.after.extraAttempts,autonomous:x.after.extraAutonomous,transfer:x.after.extraTransfer})),violations:after.violations},null,2));
+assert(sameMain,'Main journey changed (IDs, answers, metrics or goals)');
+assert.equal(before.violations.length,0);
+assert.equal(after.violations.length,0);
+assert.equal(after.missingGoals.filter(g=>g.eligible>0).length,0);
+assert.equal(after.unscheduled.length,0);
+assert(after.supplements.every((e,i,a)=>e.afterSession>=65&&(!i||e.afterSession-a[i-1].afterSession>=5)),'Supplement cadence');
+const final=pairedActual.at(-1);
+assert(final.delta.overdue<=0,'Recall debt worsened');
+assert(final.delta.neverAnswered<=0,'Never-answered debt worsened');
+assert(final.delta.crossSessionNewProof>=0,'Combined cross-session proofs worsened');
+console.log('PASS isolated supplemental exercise, main exact invariance, and non-regression');
