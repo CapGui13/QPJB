@@ -18,6 +18,18 @@ jobs:
       - run: node --check quizz-editorial-s1.js
       - run: node --check quizz-parcours.js
       - run: node tests/editorial-s1-contexts.cjs
+  diagnostic-base:
+    if: github.head_ref == 'editorial/20261128-s1-contextes'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tests/editorial-m1-historical-baseline.cjs
   navigateur:
     if: github.head_ref == 'editorial/20261128-s1-contextes'
     runs-on: ubuntu-latest
