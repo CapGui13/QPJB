@@ -37,7 +37,7 @@ function prepare(exercises,prerequis){
  const m=prerequis.byId['SEF-043-1'];
  if(!m||m.concept!=='red.bicolore')throw Error('Redemande S5 incompatible');
  prerequis.byId['SEF-043-1']={...m,minSession:Math.min(m.minSession,4)};
- return [...exercises,...extra,...additional].map(q=>{const i=ids.indexOf(q.id);return i>=0?{...q,explain:explanations[i]}:Object.hasOwn(earlyExplanations,q.id)?{...q,explain:earlyExplanations[q.id]}:q;});
+ return [...exercises,...extra,...additional].map(q=>{if(['SEF-L25-001','SEF-L25-003'].includes(q.id))return {...q,difficulty:3,difficultyReason:'Stayman contré QPJB : choix élémentaire selon la tenue Trèfle.'};const i=ids.indexOf(q.id);return i>=0?{...q,explain:explanations[i]}:Object.hasOwn(earlyExplanations,q.id)?{...q,explain:earlyExplanations[q.id]}:q;});
 }
 const norm=s=>String(s??'').normalize('NFC').replace(/[’‘]/g,"'").replace(/\s+/g,' ').trim().toLowerCase();
 const generic=/^quelle (?:est (?:votre|ton) (?:enchère|décision|réponse|ouverture|redemande|prochaine enchère)|enchère (?:choisissez-vous|convient le mieux)|ouverture choisissez-vous)(?: selon le sef(?: 2024| du catalogue)?)?\s*\?$/;

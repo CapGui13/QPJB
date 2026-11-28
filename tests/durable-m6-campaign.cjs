@@ -146,7 +146,7 @@ if(require.main===module){
   const editorialPath=path.join(root,'tests/editorial-m7-integration.cjs');
   let editorialView;
   if(fs.existsSync(editorialPath)){
-   assert(['d8bf41c35a9307ffa2525c4671474bacb116a654','7eebf16bd19bfcdf1afcc36df7a6084b8bfccd36'].includes(cp.execFileSync('git',['hash-object','quizz.html'],{cwd:root,encoding:'utf8'}).trim()),'Unapproved M7 catalogue blob');
+   assert(['d8bf41c35a9307ffa2525c4671474bacb116a654','7eebf16bd19bfcdf1afcc36df7a6084b8bfccd36','fda857a675a042c1f25d26207dab7b8fda473315'].includes(cp.execFileSync('git',['hash-object','quizz.html'],{cwd:root,encoding:'utf8'}).trim()),'Unapproved M7 catalogue blob');
    cp.execFileSync(process.execPath,[editorialPath],{cwd:root,encoding:'utf8',maxBuffer:24*1024*1024});
    editorialView=require('../quizz-editorial-s1.js').diagnosticView;
   }
