@@ -39,7 +39,7 @@ const server=http.createServer((req,res)=>{
   assert.deepEqual(warm,{type:'QPJB_OFFLINE_READY',ok:true});
   const cached=await page.evaluate(async()=>{
    const keys=(await Promise.all((await caches.keys()).map(async k=>(await (await caches.open(k)).keys()).map(r=>r.url)))).flat();
-   return ['/QPJB/quizz-prerequis.js?v=5','/QPJB/quizz-pedagogie-initiation.js?v=1','/QPJB/quizz-pedagogie-intermediaire.js?v=1','/QPJB/quizz-pedagogie-avancee.js?v=1','/QPJB/quizz-session-plan.js?v=2','/QPJB/quizz-parcours.js?v=27','/QPJB/quizz-editorial-s1.js?v=1','/QPJB/quizz-coherence-m3-prerequis.js?v=1','/QPJB/quizz-coherence-m2-ordre.js?v=2','/QPJB/quizz-coherence-m5-study.js?v=1','/QPJB/quizz-coherence-study-ui.js?v=1','/QPJB/quizz-apprentissage-concepts.js?v=1','/QPJB/quizz-diagnostic-erreurs.js?v=1','/QPJB/quizz-remediation.js?v=1','/QPJB/quizz-professeur.js?v=1','/QPJB/qpjb-bridge-ui.css?v=20261113e',...["quizz-durable-m1-adaptation.js","quizz-durable-m1-guard.js","quizz-durable-m2-data.js","quizz-durable-m2-remediation.js","quizz-durable-m3-maitrise.js","quizz-durable-m4-transfert.js","quizz-durable-m5-lecons.js","quizz-durable-integration.js"].map(n=>'/QPJB/'+n+'?v=2')]
+   return ['/QPJB/quizz-prerequis.js?v=5','/QPJB/quizz-pedagogie-initiation.js?v=1','/QPJB/quizz-pedagogie-intermediaire.js?v=1','/QPJB/quizz-pedagogie-avancee.js?v=1','/QPJB/quizz-session-plan.js?v=2','/QPJB/quizz-parcours.js?v=28','/QPJB/quizz-editorial-s1.js?v=2','/QPJB/quizz-coherence-m3-prerequis.js?v=1','/QPJB/quizz-coherence-m2-ordre.js?v=2','/QPJB/quizz-coherence-m5-study.js?v=1','/QPJB/quizz-coherence-study-ui.js?v=1','/QPJB/quizz-apprentissage-concepts.js?v=1','/QPJB/quizz-diagnostic-erreurs.js?v=1','/QPJB/quizz-remediation.js?v=1','/QPJB/quizz-professeur.js?v=1','/QPJB/qpjb-bridge-ui.css?v=20261113e',...["quizz-durable-m1-adaptation.js","quizz-durable-m1-guard.js","quizz-durable-m2-data.js","quizz-durable-m2-remediation.js","quizz-durable-m3-maitrise.js","quizz-durable-m4-transfert.js","quizz-durable-m5-lecons.js","quizz-durable-integration.js"].map(n=>'/QPJB/'+n+'?v=2')]
     .every(required=>keys.some(x=>new URL(x).pathname+new URL(x).search===required));
   });
   assert(cached,'Prerequisite module or Quiz CSS was not warmed by the service worker');
@@ -67,5 +67,33 @@ const server=http.createServer((req,res)=>{
   assert.deepEqual(after.active,before.active);assert.deepEqual(errors,[]);
   console.log('PASS M3 offline '+engine+': public builder, first-ever offline Quiz, prerequisite module cached, exact resume; refused network='+networkRequests);
   await context.close();
+  // Fresh desktop browser: exact public UI path; no preseeded progress.
+  offline=false;
+  const clean=await browser.newContext({serviceWorkers:'allow',reducedMotion:'reduce'});
+  const live=await clean.newPage(),liveErrors=[];
+  live.on('pageerror',e=>liveErrors.push(e.message));
+  await live.goto(url+'quizz.html',{waitUntil:'domcontentloaded'});
+  await live.locator('#parcours-start').click();
+  async function answerCurrent(){
+   const correct=await live.evaluate(()=>deck[position].answer);
+   await live.locator('#free-answer').fill(correct);
+   await live.locator('#free-form').evaluate(form=>form.requestSubmit());
+   await live.locator('#answer-verdict').waitFor({state:'visible'});
+   assert.match(await live.locator('#answer-verdict').textContent(),/Bonne réponse sans aide/);
+   await live.locator('#next').click();
+  }
+  for(let i=0;i<10;i++)await answerCurrent();
+  await live.locator('[data-difficulty-feedback="same"]').click();
+  await live.locator('#free-answer').waitFor({state:'visible'});
+  const s2=await live.evaluate(()=>JSON.parse(localStorage.getItem('qpjb-sef-parcours-01')));
+  assert.equal(s2.completed,1);assert.equal(s2.difficultyFeedback.at(-1).choice,'same');
+  assert.deepEqual(s2.active.ids,['SEF-PN26-M1-002','SEF-PN26-M1-004','SEF-Q400-A-026','SEF-EDITORIAL-S2-V2-04','SEF-022-1','SEF-028-1','SEF-016-1','SEF-EDITORIAL-S2-V2-08','SEF-V410-022','SEF-PN26-M1-005']);
+  for(let i=0;i<3;i++)await answerCurrent();
+  assert.match(await live.locator('#body .meta').textContent(),/4 points H/);
+  const card=await live.evaluate(()=>({id:deck[position].id,hand:deck[position].hand,auction:deck[position].auction,answer:deck[position].answer}));
+  assert.deepEqual(card,{id:'SEF-EDITORIAL-S2-V2-04',hand:[['8','7','2'],['10','8','5'],['A','9','7','4'],['10','8','5']],auction:['Partenaire : 1♦','Adversaire : Passe'],answer:'Passe'});
+  assert.deepEqual(liveErrors,[]);
+  console.log('PASS '+engine+': actual free-entry UI, neutral feedback, exact approved S2 Q4.');
+  await clean.close();
  }finally{await browser.close()}
 })().catch(e=>{console.error(e.stack||e);process.exitCode=1}).finally(()=>server.close());
