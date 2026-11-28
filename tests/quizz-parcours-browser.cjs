@@ -53,28 +53,30 @@ const server=http.createServer((req,res)=>{
    let state=await page.evaluate(()=>JSON.parse(localStorage.getItem('qpjb-sef-parcours-01')));
    assert.equal(state.active.ids.length,10);
    const themeMap=await page.evaluate(()=>{
-     const all=JSON.parse(document.querySelector('#training-data').textContent).exercises;
+     const raw=JSON.parse(document.querySelector('#training-data').textContent).exercises;
+     const all=window.QPJBEditorialS1?window.QPJBEditorialS1.prepare(raw,{byId:{...window.QPJBPrerequis.byId}}):raw;
      return Object.fromEntries(all.map(x=>[x.id,x.theme]));
    });
    assert.ok(state.active.ids.every(id=>themeMap[id]==='ouv'),'First session opens only');
    const openingBids=await page.evaluate(ids=>{
-     const all=JSON.parse(document.querySelector('#training-data').textContent).exercises;
+     const raw=JSON.parse(document.querySelector('#training-data').textContent).exercises;
+     const all=window.QPJBEditorialS1?window.QPJBEditorialS1.prepare(raw,{byId:{...window.QPJBPrerequis.byId}}):raw;
      const byId=new Map(all.map(x=>[x.id,x.answer]));
      return ids.map(id=>byId.get(id));
    },state.active.ids);
    const bidCount=openingBids.reduce((acc,bid)=>(acc[bid]=(acc[bid]||0)+1,acc),{});
-   assert.ok((bidCount['1♣']||0)>=2&&(bidCount['1♦']||0)>=2,
-     'Minor openings expected in first session: '+JSON.stringify(bidCount));
-   assert.ok(Object.entries(bidCount).every(([bid,n])=>n<=(bid==='Passe'&&!useHistorical?3:2)),
-     'No excessive repeated openings: '+JSON.stringify(bidCount));
-   if(!useHistorical){
-     assert.equal(bidCount.Passe,3);
-     const passIndices=openingBids.flatMap((b,i)=>b==='Passe'?[i]:[]);
-     assert.ok(passIndices[0]<=1&&passIndices[1]<=4&&passIndices[2]<=6&&passIndices.every((i,j)=>j===0||i-passIndices[j-1]>1),'Early separated Passes by questions 2/5/7: '+passIndices.map(i=>i+1));
-     assert.ok(await page.evaluate(()=>window.QPJBPrerequis?.schema==='QPJB_PREREQUIS_V1'),'Prerequisite script loaded');
+   if(useHistorical){
+     assert.ok((bidCount['1♣']||0)>=2&&(bidCount['1♦']||0)>=2,'Historical minor balance');
+     assert.ok(Object.entries(bidCount).every(([bid,n])=>n<=2),'Historical repeated openings');
+   }else{
+     assert.deepEqual(openingBids,['Passe','1SA','1♣','1SA','1♣','1♥','Passe','1♦','1♣','1♠']);
+     assert.deepEqual(state.active.ids,["SEF-N023-1","SEF-Q685-B-004","SEF-N012-1","SEF-EDITORIAL-S1-V5-04","SEF-PN26-M1-001","SEF-Q400-A-018","SEF-EDITORIAL-S1-V5-07","SEF-Q400-A-010","SEF-EDITORIAL-S1-V5-09","SEF-006-1"]);
+     assert.ok(await page.evaluate(()=>window.QPJBPrerequis?.schema==='QPJB_PREREQUIS_V1'));
+     assert.equal(await page.locator('#body .context-note').count(),0,'S1 V5: no redundant context');
    }
    assert.ok(await page.locator('#restart-session').isHidden(),'Classic restart must not reset a guided deck');
    for(let i=0;i<10;i++){
+     if(!useHistorical)assert.equal(await page.locator('#body .context-note').count(),0,'S1 V5 context '+(i+1));
      await page.locator('#pass').click();
      if(i<9)await page.waitForFunction(index=>document.querySelector('#step')?.textContent.includes((index+2)+' / 10'),i);
      else await page.locator('[data-difficulty-feedback="same"]').waitFor({state:'visible'});
@@ -93,7 +95,8 @@ const server=http.createServer((req,res)=>{
    state=await page.evaluate(()=>JSON.parse(localStorage.getItem('qpjb-sef-parcours-01')));
    if(!useHistorical){
      const passes=await page.evaluate(ids=>{
-       const all=JSON.parse(document.querySelector('#training-data').textContent).exercises;
+       const raw=JSON.parse(document.querySelector('#training-data').textContent).exercises;
+     const all=window.QPJBEditorialS1?window.QPJBEditorialS1.prepare(raw,{byId:{...window.QPJBPrerequis.byId}}):raw;
        const byId=new Map(all.map(x=>[x.id,x]));
        return ids.flatMap((id,i)=>byId.get(id).theme==='ouv'&&byId.get(id).answer==='Passe'?[i+1]:[]);
      },state.active.ids);
@@ -103,7 +106,8 @@ const server=http.createServer((req,res)=>{
    assert.ok(secondTopics.includes('majeur')&&secondTopics.includes('mineur'),
      'Second session mixes opening responses: '+secondTopics.join(','));
    const responseOpeners=await page.evaluate(ids=>{
-     const all=JSON.parse(document.querySelector('#training-data').textContent).exercises;
+     const raw=JSON.parse(document.querySelector('#training-data').textContent).exercises;
+     const all=window.QPJBEditorialS1?window.QPJBEditorialS1.prepare(raw,{byId:{...window.QPJBPrerequis.byId}}):raw;
      const byId=new Map(all.map(x=>[x.id,x]));
      return ids.map(id=>byId.get(id))
        .filter(x=>x.theme==='mineur'||x.theme==='majeur')
@@ -186,7 +190,8 @@ const server=http.createServer((req,res)=>{
    await page.waitForFunction(()=>document.body.classList.contains('parcours-session'));
    const targeted=await page.evaluate(()=>{
      const state=JSON.parse(localStorage.getItem('qpjb-sef-parcours-01'));
-     const all=JSON.parse(document.querySelector('#training-data').textContent).exercises;
+     const raw=JSON.parse(document.querySelector('#training-data').textContent).exercises;
+     const all=window.QPJBEditorialS1?window.QPJBEditorialS1.prepare(raw,{byId:{...window.QPJBPrerequis.byId}}):raw;
      const byId=new Map(all.map(x=>[x.id,x]));
      return {state,keys:state.active.ids.map(id=>window.QPJBParcours.microKey(byId.get(id)))};
    });

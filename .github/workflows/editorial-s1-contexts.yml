@@ -1,0 +1,86 @@
+name: Editorial S1 V5 et contextes
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  recette:
+    if: (github.head_ref == 'editorial/20261128-s1-contextes' || github.head_ref == 'editorial/20261128-integration')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check quizz-editorial-s1.js
+      - run: node --check quizz-parcours.js
+      - run: node tests/editorial-s1-contexts.cjs
+      - if: github.head_ref == 'editorial/20261128-integration'
+        run: node tests/editorial-m7-integration.cjs
+      - if: github.head_ref == 'editorial/20261128-integration'
+        run: node tests/editorial-m7-diagnostics.cjs
+      - if: github.head_ref == 'editorial/20261128-integration'
+        run: node tests/editorial-m7-f-coverage.cjs
+      - if: github.head_ref == 'editorial/20261128-integration'
+        run: node tests/editorial-m7-independent-rules.cjs
+  diagnostic-base:
+    if: (github.head_ref == 'editorial/20261128-s1-contextes' || github.head_ref == 'editorial/20261128-integration')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tests/editorial-m1-historical-baseline.cjs
+      - if: github.head_ref == 'editorial/20261128-integration'
+        run: node tests/editorial-m7-f-s20.cjs
+  navigateur:
+    if: (github.head_ref == 'editorial/20261128-s1-contextes' || github.head_ref == 'editorial/20261128-integration')
+    runs-on: ubuntu-latest
+    container: mcr.microsoft.com/playwright:v1.64.1-noble
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: npm install --no-save playwright@1.64.1
+      - run: PW_BROWSER=${{ matrix.browser }} node tests/quizz-parcours-browser.cjs
+      - run: PW_BROWSER=${{ matrix.browser }} node tests/quizz-browser.cjs
+      - run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      - run: python3 scripts/build_catalogue.py && python3 scripts/build_public_site.py --output _public_site
+      - run: PW_BROWSER=${{ matrix.browser }} node tests/durable-integration-browser.cjs _public_site
+      - run: PW_BROWSER=${{ matrix.browser }} node tests/progression-guidee-offline.cjs _public_site
+
+  public-longitudinal:
+    if: github.head_ref == 'editorial/20261128-integration'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [autonome, intermediaire, faible, cible, aide, passe]
+        seed: [11, 47, 103]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tests/editorial-m7-public-longitudinal.cjs ${{ matrix.profile }} ${{ matrix.seed }} 180
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: m7-public-${{ matrix.profile }}-${{ matrix.seed }}
+          path: m7-public-output/report.json

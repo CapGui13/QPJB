@@ -928,7 +928,10 @@ return Object.freeze({schema,mode:'T',choose});
   function eligiblePool(exercises,state,e=evidence(state,exercises)){
     // Une erreur d'intégration ne doit jamais devenir un accès par défaut.
     if(exercises.some(q=>!metadata(q)))throw Error('QPJB: prérequis manquants ou invalides (catalogue incomplet)');
-    return exercises.filter(q=>evaluate(q,state,e).eligible);
+    // S1 V5 variants are introduced only by the explicit initial deck.
+    // Once attempted they participate in ordinary spaced revision; they do not
+    // expand the discovery pool for pre-V5 profiles or create extra lessons.
+    return exercises.filter(q=>(!/^SEF-EDITORIAL-S1-V5-(?:04|07|09)$/.test(q.id)||Object.hasOwn(state.entries||{},q.id))&&evaluate(q,state,e).eligible);
   }
   function passWeakness(state,e){
     if((state.micros?.['ouv:passe']?.score||0)<0)return true;
@@ -1475,6 +1478,55 @@ return Object.freeze({schema,mode:'T',choose});
     if(items.length<4)return null;
     return {available:true,reason:'foundation-recall',focus:[{kind:'foundation',key:'recall',label:'Rappel des fondamentaux',score:0}],items:logicalOrder(items,state,x=>byId.get(x.id))};
   }
+  // #604 final experiment: separate voluntary practice, never changes the
+  // ordinary selector or native assessment. The existing foundation log and
+  // active/record/finish/export paths are reused without new proof semantics.
+  function supplemental604Plan(state,exercises){
+    const s=state.completed,events=state.foundationRecalls||[];
+    if(state.active||s<65||events.some(ev=>s+1-ev.session<5))return [];
+    const e=evidence(state,exercises),pool=eligiblePool(exercises,state,e),
+      byId=new Map(exercises.map(q=>[q.id,q])),last=new Map(),used=new Set();
+    function observe(ev,at){
+      if(at<1||at>s)return;
+      for(const a of ev.answers||[]){
+        if(!['correct','wrong'].includes(a.result))continue;
+        const q=byId.get(a.id),c=q&&metadata(q)?.concept;
+        if(RECALL_CORE.includes(c))last.set(c,Math.max(last.get(c)||0,at));
+      }
+    }
+    for(const ev of state.journal||[])if(['parcours','consolidation'].includes(ev.mode))
+      observe(ev,ev.mode==='consolidation'?ev.session-1:ev.session);
+    for(const ev of events)observe(ev,ev.session-1);
+    const targets=RECALL_CORE.filter(c=>last.has(c)&&s-last.get(c)>=8&&e.seen.has(c))
+      .sort((a,b)=>last.get(a)-last.get(b)||a.localeCompare(b));
+    const items=[];
+    for(const c of targets){
+      if(items.length>=6)break;
+      const proofs=e.proofs.get(c)||[],known=new Set(proofs.map(p=>p.family));
+      const eligible=pool.filter(q=>{
+        const m=metadata(q);
+        return m.concept===c&&m.stage<=1&&q.difficulty<=3&&
+          q.difficulty<=(e.localTargets.get(c)||1)&&!used.has(family(q));
+      });
+      // New family where feasible; else a spaced known family. No synthetic
+      // proof or advancement even when answered correctly.
+      eligible.sort((a,b)=>Number(known.has(family(a)))-Number(known.has(family(b)))||
+        (e.lastFamily[family(a)]??-999)-(e.lastFamily[family(b)]??-999)||
+        a.difficulty-b.difficulty||a.id.localeCompare(b.id));
+      const q=eligible[0];if(!q)continue;
+      used.add(family(q));items.push({id:q.id,target:'foundation:recall'});
+    }
+    return items.length>=4?logicalOrder(items,state,x=>byId.get(x.id)):[];
+  }
+  function startSupplemental604(state,exercises){
+    if(state.active)return [];
+    const items=supplemental604Plan(state,exercises);
+    if(!items.length)return [];
+    const byId=new Map(exercises.map(q=>[q.id,q]));
+    state.active={ids:items.map(x=>x.id),index:0,answers:{},createdAt:state.completed,
+      mode:'consolidation',targets:items.map(x=>x.target)};
+    return items.map(x=>byId.get(x.id));
+  }
   function consolidationPlan(state,exercises,n=10,options={}){
     if(state.active)return {available:false,reason:'session-active',focus:[],items:[]};
     if(state.lastConsolidatedAt===state.completed)return {available:false,reason:'already-consolidated',focus:[],items:[]};
@@ -1598,8 +1650,15 @@ return Object.freeze({schema,mode:'T',choose});
       targets:plan.items.map(x=>x.target)};
     return state.active.ids.map(id=>byId.get(id));
   }
+  // #578 — explicit S1 V5 only for a pristine profile with the dedicated variants.
+  // Never rewrite a begun/legacy session or change later adaptive selection.
+  const editorialS1Ids=Object.freeze(["SEF-N023-1","SEF-Q685-B-004","SEF-N012-1","SEF-EDITORIAL-S1-V5-04","SEF-PN26-M1-001","SEF-Q400-A-018","SEF-EDITORIAL-S1-V5-07","SEF-Q400-A-010","SEF-EDITORIAL-S1-V5-09","SEF-006-1"]);
+  const editorialS1Ready=(state,byId,options)=>state.completed===0&&
+    Array.isArray(options.editorialS1V5)&&options.editorialS1V5.join('|')===editorialS1Ids.join('|')&&
+    editorialS1Ids.every(id=>byId.has(id));
   function start(state,exercises,options={}){
     const byId=new Map(exercises.map(x=>[x.id,x]));
+    const editorialReady=editorialS1Ready(state,byId,options);
     if(state.active){
       if(state.active.ids.every(id=>byId.has(id))){
         const deck=state.active.ids.map(id=>byId.get(id));
@@ -1607,9 +1666,14 @@ return Object.freeze({schema,mode:'T',choose});
         // Une séance commencée conserve exactement ses réponses et son ordre.
         const untouched=state.active.mode!=='consolidation'&&state.active.index===0&&
           Object.keys(state.active.answers||{}).length===0;
-        if(!untouched||passOrderOK(deck,state.completed))return deck;
+        if(!untouched||passOrderOK(deck,state.completed)||(state.completed===0&&state.active.ids.join('|')===editorialS1Ids.join('|')))return deck;
       }
       state.active=null;
+    }
+    if(editorialReady&&!Object.keys(state.entries||{}).length&&!(state.journal||[]).length){
+      state.active={ids:editorialS1Ids.slice(),index:0,answers:{},createdAt:0,
+        selection:editorialS1Ids.map(id=>({id,kind:'nouveau',reason:'equilibre_ouvertures'}))};
+      return state.active.ids.map(id=>byId.get(id));
     }
     let chosen=select(exercises,state,10,options);
     if(!chosen.length)return [];
@@ -2034,5 +2098,5 @@ return Object.freeze({schema,mode:'T',choose});
     return {session:state.completed+1,completed:state.completed,unlocked:available.length,
       practiced:topicsDone.size,seen:attempted.size,active:!!state.active};
   }
-  return {eligibility,adaptiveDiagnostics,createForTests:fixture=>{if(!fixture||fixture.schema!=='QPJB_PREREQUIS_V1'||Object.keys(fixture.byId||{}).some(id=>/^SEF-/i.test(id)))throw Error('Fixtures only; production IDs forbidden');return factory(fixture,sessionPlan)},VERSION,ROADMAP,INTRO,audit3000Revision:audit3000Enabled?AUDIT3000_REVISION:null,audit3000Risk:()=>Object.keys(AUDIT3000_RISK),MICRO_LABELS,microKey,weaknesses,AXIS_LABELS,AXIS_AUDIT,axisKey,axisWeaknesses,DASH_LABELS,dashboard,focusLabel,consolidationPlan,startConsolidation,empty,load,select,start,studySuggestions,record,move,finish,adjustDifficulty,exportProgress,importProgress,selectionDiagnostics,SELECTION_REASONS,summary,levelFor};
+  return {eligibility,adaptiveDiagnostics,createForTests:fixture=>{if(!fixture||fixture.schema!=='QPJB_PREREQUIS_V1'||Object.keys(fixture.byId||{}).some(id=>/^SEF-/i.test(id)))throw Error('Fixtures only; production IDs forbidden');return factory(fixture,sessionPlan)},VERSION,ROADMAP,INTRO,audit3000Revision:audit3000Enabled?AUDIT3000_REVISION:null,audit3000Risk:()=>Object.keys(AUDIT3000_RISK),MICRO_LABELS,microKey,weaknesses,AXIS_LABELS,AXIS_AUDIT,axisKey,axisWeaknesses,DASH_LABELS,dashboard,focusLabel,consolidationPlan,startConsolidation,startSupplemental604,empty,load,select,start,studySuggestions,record,move,finish,adjustDifficulty,exportProgress,importProgress,selectionDiagnostics,SELECTION_REASONS,summary,levelFor};
 });

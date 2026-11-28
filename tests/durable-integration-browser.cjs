@@ -49,7 +49,8 @@ async function main(){
    assert(await page.locator('#durable-study').isHidden());
    assert.equal(await page.locator('#durable-lesson-output').textContent(),'');
    const q=await page.evaluate(()=>{
-    const state=JSON.parse(localStorage.getItem('qpjb-sef-parcours-01')),all=JSON.parse(document.querySelector('#training-data').textContent).exercises;
+    const state=JSON.parse(localStorage.getItem('qpjb-sef-parcours-01')),raw=JSON.parse(document.querySelector('#training-data').textContent).exercises;
+    const all=window.QPJBEditorialS1.prepare(raw,{byId:{...window.QPJBPrerequis.byId}});
     const exercise=all.find(x=>x.id===state.active.ids[0]);
     return {answer:exercise.answer,wrong:exercise.choices.find(c=>c!==exercise.answer),explain:exercise.explain};
    });

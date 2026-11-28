@@ -1,0 +1,98 @@
+name: Adaptatif 604 - rappel et transfert
+on:
+  pull_request:
+    branches: [main, editorial/20261128-integration]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  protected:
+    if: (github.head_ref == 'adaptive/20261128-604-recall-transfer' || github.head_ref == 'editorial/20261128-integration')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check quizz-parcours.js
+      - run: node --check tests/adaptive-604-longitudinal.cjs
+      - run: node tests/editorial-m7-integration.cjs
+      - run: node tests/editorial-m7-diagnostics.cjs
+      - run: node tests/editorial-m7-f-coverage.cjs
+      - run: node tests/editorial-s1-contexts.cjs
+      - run: git diff --exit-code e04d3de8a0bda2981dd47fcfb589029427db1baa -- quizz.html quizz-editorial-s1.js quizz-durable-m6-lab.js
+  public-experiment:
+    if: (github.head_ref == 'adaptive/20261128-604-recall-transfer' || github.head_ref == 'editorial/20261128-integration')
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [autonome, intermediaire, faible, cible, aide, passe]
+        seed: [11, 47, 103]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tests/adaptive-604-longitudinal.cjs ${{ matrix.profile }} ${{ matrix.seed }} 180
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: adaptive604-supplemental-${{ matrix.profile }}-${{ matrix.seed }}
+          path: m7-public-output/report.json
+  aggregate:
+    if: always() && (github.head_ref == 'adaptive/20261128-604-recall-transfer' || github.head_ref == 'editorial/20261128-integration')
+    needs: [protected, public-experiment]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: adaptive604-*
+          path: paired-reports
+      - run: |
+          python3 - <<'PY'
+          import json, pathlib, sys
+          from collections import Counter
+          profiles=['autonome','intermediaire','faible','cible','aide','passe']
+          seeds=[11,47,103]
+          expected={(p,s) for p in profiles for s in seeds}
+          seen=set()
+          stats=Counter()
+          detail=[]
+          for path in sorted(pathlib.Path('paired-reports').rglob('report.json')):
+              d=json.loads(path.read_text())
+              key=(d.get('profile'),d.get('seed'))
+              if key not in expected or key in seen or d.get('schema')!='QPJB_ADAPTIVE_604_SUPPLEMENT_V4':
+                  print('Missing/invalid/duplicate report:',path,key)
+                  continue
+              seen.add(key)
+              x=d['pairedActual'][-1]
+              a=x['delta']
+              n=len(d['supplements'])
+              ok=(d['sameMain'] and not d['violations'] and not d['earlyConcepts'] and
+                  not any(g['eligible'] for g in d['missingGoals']) and a['overdue']<=0 and
+                  a['neverAnswered']<=0 and a['crossSessionNewProof']>=0)
+              stats.update({'reports':1,'passed':int(ok),'sessions':n,'overdue':a['overdue'],
+                  'attempts':x['after']['extraAttempts'],'autonomous':x['after']['extraAutonomous'],
+                  'extraTransfer':x['after']['extraTransfer'],'crossSessionProof':a['crossSessionNewProof']})
+              detail.append({'profile':key[0],'seed':key[1],'ok':ok,'sessions':n,'delta':a,
+                  'attempts':x['after']['extraAttempts'],'autonomous':x['after']['extraAutonomous'],
+                  'extraTransfer':x['after']['extraTransfer']})
+          accepted=(seen==expected and stats['passed']==18 and stats['sessions']>0 and
+                    stats['overdue']<0 and stats['autonomous']>0 and stats['extraTransfer']>0)
+          out={'reports':len(seen),'missing':sorted(expected-seen),'stats':dict(stats),'eligible':accepted,'detail':detail}
+          pathlib.Path('adaptive604-aggregate.json').write_text(json.dumps(out,indent=2))
+          print(json.dumps(out,indent=2))
+          if not accepted:sys.exit(1)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: adaptive604-aggregate
+          path: adaptive604-aggregate.json

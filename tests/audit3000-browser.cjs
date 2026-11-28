@@ -57,7 +57,7 @@ async function main(){
    },{key,raw:oldRaw,origin});
    const page=await context.newPage(),errors=[];
    await page.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():r.abort());
-   if(mode==='old-engine')await page.route('**/quizz-parcours.js?v=26',r=>r.fulfill({contentType:'application/javascript',body:git('quizz-parcours.js')}));
+   if(mode==='old-engine')await page.route('**/quizz-parcours.js?v=*',r=>r.fulfill({contentType:'application/javascript',body:git('quizz-parcours.js')}));
    if(mode==='old-metadata')await page.route('**/quizz-prerequis.js?v=5',r=>r.fulfill({contentType:'application/javascript',body:git('quizz-prerequis.js')}));
    page.on('pageerror',e=>errors.push(e.message));
    const snapshot=()=>page.evaluate(k=>localStorage.getItem(k),key);

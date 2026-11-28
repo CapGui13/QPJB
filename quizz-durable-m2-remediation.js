@@ -1,8 +1,9 @@
 /* QPJB #396/#398. M2 durable — post-réponse, aucune modification du moteur. */
 (function(root,factory){
- if(typeof module==='object'&&module.exports)module.exports=factory(require('./quizz-durable-m2-data.js'));
- else root.QPJBDurableRemediation=factory(root.QPJBDurableM2Data);
-})(typeof globalThis!=='undefined'?globalThis:this,function(data){
+ const view=q=>{let ed;try{ed=typeof module==='object'&&module.exports?require('./quizz-editorial-s1.js'):root.QPJBEditorialS1;}catch(_){return q;}return ed?.diagnosticView(q)??q;};
+ if(typeof module==='object'&&module.exports)module.exports=factory(require('./quizz-durable-m2-data.js'),view);
+ else root.QPJBDurableRemediation=factory(root.QPJBDurableM2Data,view);
+})(typeof globalThis!=='undefined'?globalThis:this,function(data,view){
  'use strict';
  const schema='QPJB_DURABLE_REMEDIATION_V1', own=(o,k)=>o!=null&&Object.prototype.hasOwnProperty.call(o,k);
  const suits=['♠','♥','♦','♣'], names=['Piques','Cœurs','Carreaux','Trèfles'];
@@ -614,10 +615,10 @@
   return null;
  }
  function explain(input={}){
-  const q=input?.exercise,a=input?.answer;
+  const visible=input?.exercise,q=view(visible),a=input?.answer;
   const out={canonical:'',feedback:null,reminder:null,checkNext:null,targetConcept:null,targetCriteria:[],kind:'unanswered'};
   if(!q||!a||!['correct','wrong','skipped'].includes(a.result)||(a.id!=null&&a.id!==q.id))return out;
-  out.canonical=typeof q.explain==='string'?q.explain:'';
+  out.canonical=typeof visible.explain==='string'?visible.explain:'';
   if(a.result==='skipped')return {...out,kind:'skipped'};
   if(!bid(a.choice)||!bid(q.answer)||(a.result==='correct')!==(a.choice===q.answer))return {...out,kind:'unknown'};
   const row=valid(q)?rowFor(q):null;
