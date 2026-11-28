@@ -10,4 +10,6 @@ Passe 3 : 140/280 QCM effectivement relus, jusqu’à SEF-V410-013 inclus. Dix c
 
 Passe 4 : 190/280 QCM effectivement relus, jusqu’à SEF-V412-018 inclus. Seize corrections cumulées ; mini-maxi confirmé et seuil de 2 sur 1 compétitif précisé. Prochain ID : SEF-V412-019. 90 restant à relire.
 
+Passe 5 : 240/280 QCM effectivement relus, jusqu’à SEF-V419-009 inclus. Vingt-deux corrections cumulées, notamment deux erreurs de décompte HLD (13 au lieu d’environ 12). Prochain ID : SEF-V420-001. 40 restant à relire.
+
 MISSION DÉFINITIVEMENT TERMINÉE : NON.
