@@ -61,6 +61,18 @@ function redundantAuction(q,c,a){
  if(c==='vous avez ouvert et votre partenaire a répondu au palier de 1. quelle est votre redemande ?'&&noIntervention&&actual.length===2&&own(actual[0],'vous')&&own(actual[1],'partenaire')&&actual[1].bid.startsWith('1'))return true;
  m=c.match(intervention);
  if(m&&actual.length===2&&own(actual[0],'partenaire',m[1])&&opp(actual[1])&&actual[1].bid===m[2])return true;
+ // Complete competitive auctions, with every non-pass and intervening
+ // pass checked against the actual sequence rather than a theme keyword.
+ m=c.match(new RegExp("^l'adversaire ouvre de ("+bidPattern+"), votre partenaire intervient à ("+bidPattern+"), puis l'adversaire suivant passe\\. quelle est votre réponse selon le sef\\s*\\?$"));
+ if(m&&parsed.length===3&&opp(parsed[0])&&parsed[0].bid===m[1]&&own(parsed[1],'partenaire',m[2])&&opp(parsed[2])&&parsed[2].bid==='passe'&&/intervention/.test(parsed[1].raw))return true;
+ m=c.match(new RegExp("^votre adversaire de gauche ouvre de ("+bidPattern+")\\. votre partenaire passe, puis l'autre adversaire passe\\. vous êtes en position de réveil : quelle est votre enchère\\s*\\?$"));
+ if(m&&parsed.length===3&&opp(parsed[0])&&parsed[0].bid===m[1]&&own(parsed[1],'partenaire','passe')&&opp(parsed[2])&&parsed[2].bid==='passe')return true;
+ if(c==="le partenaire a ouvert, puis l'adversaire de droite est intervenu. quelle réponse choisis-tu ?"&&parsed.length===2&&own(parsed[0],'partenaire')&&opp(parsed[1])&&/^[1-7]/.test(parsed[1].bid))return true;
+ if(c==="le partenaire a contré d'appel, et l'adversaire suivant a passé. tu dois choisir une enchère."&&parsed.length===3&&opp(parsed[0])&&own(parsed[1],'partenaire','contre')&&/d'appel/.test(parsed[1].raw)&&opp(parsed[2])&&parsed[2].bid==='passe')return true;
+ if(c==="vous êtes l'ouvreur. votre partenaire a utilisé la quatrième couleur forcing. quelle est votre troisième enchère avec cette main ?"&&noIntervention&&actual.length===4&&own(actual[0],'vous')&&own(actual[1],'partenaire')&&own(actual[2],'vous')&&own(actual[3],'partenaire')&&/(?:4e|quatrième) couleur forcing/.test(actual[3].raw))return true;
+ if((c==="les adversaires passent. appliquez le traitement qpjb après passe initial et ouverture majeure en troisième ou quatrième position. quelle est votre enchère ?"||c==="vous avez passé d'entrée. votre partenaire ouvre en majeure en troisième position, sans intervention. quelle est votre première réponse selon le sef 2024 ?")&&noIntervention&&parsed.length===4&&own(parsed[0],'vous','passe')&&opp(parsed[1])&&parsed[1].bid==='passe'&&own(parsed[2],'partenaire')&&/^1[♥♠]$/.test(parsed[2].bid)&&/3e position/.test(parsed[2].raw)&&opp(parsed[3])&&parsed[3].bid==='passe')return true;
+ m=c.match(new RegExp("^le partenaire ouvre de ("+bidPattern+"), les adversaires passent\\. quelle réponse\\s*\\?$"));
+ if(m&&natural.has(q.theme)&&noIntervention&&actual.length===1&&own(actual[0],'partenaire',m[1]))return true;
  return false;
 }
 function contextDecision(q){
@@ -70,6 +82,7 @@ function contextDecision(q){
  if(q.theme==='ouv'&&!a.length&&/^(?:passe|1[♣♦♥♠]|1sa|2sa)$/.test(norm(q.answer))){
  if(opening.test(c)||generic.test(c))return 'masquer-ouverture';
  if(c==="vous donnez en première position, tous non vulnérables. quelle est votre ouverture ?"&&/^[12]sa$/.test(norm(q.answer)))return 'masquer-ouverture-sa';}
+ if(!a.length&&['barrage','fortes'].includes(q.theme)&&opening.test(c))return 'masquer-ouverture';
  if(a.length&&generic.test(c))return 'masquer-question';
  if(redundantAuction(q,c,a))return 'masquer-sequence-redondante';
  if(a.length&&natural.has(q.theme)&&a.some(s=>/^(?:adversaire|est|ouest)[^:]*:\s*passe$/.test(s))&&a.filter(s=>/^(?:adversaire|est|ouest)[^:]*:/.test(s)).every(s=>/:\s*passe$/.test(s))&&/^les adversaires passent(?: à chaque tour| sauf indication contraire)?\. /.test(c)&&generic.test(c.replace(/^les adversaires passent(?: à chaque tour| sauf indication contraire)?\. /,'')))return 'masquer-passes-explicites';
