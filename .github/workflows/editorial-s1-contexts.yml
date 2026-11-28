@@ -23,6 +23,8 @@ jobs:
         run: node tests/editorial-m7-integration.cjs
       - if: github.head_ref == 'editorial/20261128-integration'
         run: node tests/editorial-m7-diagnostics.cjs
+      - if: github.head_ref == 'editorial/20261128-integration'
+        run: node tests/editorial-m7-f-coverage.cjs
   diagnostic-base:
     if: (github.head_ref == 'editorial/20261128-s1-contextes' || github.head_ref == 'editorial/20261128-integration')
     runs-on: ubuntu-latest

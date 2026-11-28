@@ -70,7 +70,9 @@ jobs:
           name: durable-historical-reference
           path: quick-pair.json
   longitudinal:
-    needs: historical-reference
+    needs: [quick, historical-reference]
+    # M7-F diagnostic: keep historical-reference red, but collect independent evidence.
+    if: ${{ !cancelled() && needs.quick.result == 'success' && (needs.historical-reference.result == 'success' || (github.event_name == 'pull_request' && github.head_ref == 'editorial/20261128-integration' && needs.historical-reference.result == 'failure')) }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -92,7 +94,9 @@ jobs:
           name: durable-${{ matrix.profile }}-${{ matrix.seed }}
           path: paired.json
   sensitivity:
-    needs: historical-reference
+    needs: [quick, historical-reference]
+    # M7-F diagnostic: keep historical-reference red, but collect independent evidence.
+    if: ${{ !cancelled() && needs.quick.result == 'success' && (needs.historical-reference.result == 'success' || (github.event_name == 'pull_request' && github.head_ref == 'editorial/20261128-integration' && needs.historical-reference.result == 'failure')) }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -108,7 +112,9 @@ jobs:
           name: durable-sensitivity
           path: sensitivity.json
   semantic:
-    needs: historical-reference
+    needs: [quick, historical-reference]
+    # M7-F diagnostic: keep historical-reference red, but collect independent evidence.
+    if: ${{ !cancelled() && needs.quick.result == 'success' && (needs.historical-reference.result == 'success' || (github.event_name == 'pull_request' && github.head_ref == 'editorial/20261128-integration' && needs.historical-reference.result == 'failure')) }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
