@@ -1,0 +1,46 @@
+/* #578 — validated S1 V5, separate guided variants; preserve the 3000 historical questions. */
+(function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.QPJBEditorialS1=api;})(typeof globalThis==='object'?globalThis:this,function(){
+'use strict';
+const ids=Object.freeze(['SEF-N023-1','SEF-Q685-B-004','SEF-N012-1','SEF-EDITORIAL-S1-V5-04','SEF-PN26-M1-001','SEF-Q400-A-018','SEF-EDITORIAL-S1-V5-07','SEF-Q400-A-010','SEF-EDITORIAL-S1-V5-09','SEF-006-1']);
+const explanations=Object.freeze([
+"Avec moins de 12 H, on passe.",
+"15 points dans une main régulière. Ouverture de 1 SA (15–17).",
+"14 points dans une main régulière, sans majeure cinquième, on ouvre de la meilleure mineure, donc 1♣ (3 cartes à trèfle contre 2 cartes à carreau).",
+"16 points dans une main régulière, sans majeure cinquième : 1 SA.",
+"13 points, pas de majeure cinquième, on ouvre de la meilleure mineure, donc 1♣ (avec 3 cartes dans chaque mineure, on ouvre de 1♣, conformément au système meilleure mineure).",
+"13 points avec une majeure cinquième, on ouvre donc de 1♥.",
+"11 points dans une main plate, il manque un point, donc Passe.",
+"14 points, les deux mineures quatrièmes, on ouvre de 1♦, même si les trèfles sont beaucoup plus beaux (avec les mineures 4–4, on ouvre de 1♦, conformément au système meilleure mineure).",
+"16 points dans une main irrégulière, on ne peut donc pas ouvrir de 1 SA. À défaut de majeure cinquième, on ouvre de la meilleure mineure : 1♣.",
+"5 cartes à pique et 14 points, donc de quoi ouvrir : 1♠."
+]);
+const variants=[
+{id:ids[3],source:'SEF-Q685-B-004',hand:[['D','8','4'],['R','7','3'],['A','D','9','5'],['A','V','6']],h:16,shape:[3,3,4,3],answer:'1SA',choices:['1SA','1♥','Passe','1♦'],context:'Vous êtes donneur en première position. Personne n’a encore enchéri. Quelle est votre décision ?'},
+{id:ids[6],source:'SEF-N024-1',hand:[['R','V','8','4'],['D','9','7','3'],['A','8','5'],['V','6']],h:11,shape:[4,4,3,2],answer:'Passe',choices:['Passe','1♣','1♦','1SA'],context:'Vous êtes donneur en première position. Personne n’a encore enchéri. Quelle est votre décision ?'},
+{id:ids[8],source:'SEF-N012-1',hand:[['R','D','8'],['6'],['A','V','8','4'],['A','D','9','7','3']],h:16,shape:[3,1,4,5],answer:'1♣',choices:['1♣','1♦','1SA','Passe'],context:'Vous êtes donneur en première position. Quelle est votre ouverture ?'}];
+function prepare(exercises,prerequis){
+ const byId=new Map(exercises.map(q=>[q.id,q]));
+ if(exercises.length!==3000||ids.some(id=>!byId.has(id)&&!variants.some(v=>v.id===id))||!prerequis?.byId)throw Error('Catalogue S1 V5 incompatible');
+ const extra=variants.map(({source,...v})=>{
+ const q=byId.get(source),m=prerequis.byId[source];if(!q||!m||byId.has(v.id))throw Error('Variante incompatible : '+v.id);
+ prerequis.byId[v.id]={...m,requires:m.requires.map(r=>({...r}))};
+ return {...v,theme:'ouv',auction:[],difficulty:1,caseFamily:'editorial-s1-v5-'+v.id.slice(-2),difficultyReason:'Ouverture naturelle au palier de un.'};});
+ return [...exercises,...extra].map(q=>{const i=ids.indexOf(q.id);return i<0?q:{...q,explain:explanations[i]};});
+}
+const norm=s=>String(s??'').normalize('NFC').replace(/[’‘]/g,"'").replace(/\s+/g,' ').trim().toLowerCase();
+const generic=/^quelle (?:est (?:votre|ton) (?:enchère|décision|réponse|ouverture|redemande|prochaine enchère)|enchère (?:choisissez-vous|convient le mieux)|ouverture choisissez-vous)(?: selon le sef(?: 2024| du catalogue)?)?\s*\?$/;
+const opening=/^(?:vous êtes donneur(?: en première position)?\.|première position, aucune enchère préalable\.|tu es donneur, en première position\.|donneur(?: en première position)?\.)(?: personne n'a (?:encore enchéri|parlé|encore parlé)\.)? (?:quelle (?:est (?:votre|ton) (?:décision|ouverture)|enchère choisissez-vous|ouverture(?: choisissez-vous| décrit le mieux votre jeu)?)(?: selon le sef(?: 2024)?)?\s*\?)$/;
+const natural=new Set(['mineur','majeur','sa','red','second','stayman','apres_fit']);
+function contextDecision(q){
+ const c=norm(q.context),a=Array.isArray(q.auction)?q.auction.map(norm):[];
+ if(!c)return 'vide';
+ if(ids.includes(q.id))return 'masquer-s1-v5';
+ if(q.theme==='ouv'&&!a.length&&/^(?:passe|1[♣♦♥♠]|1sa|2sa)$/.test(norm(q.answer))){
+ if(opening.test(c)||generic.test(c))return 'masquer-ouverture';
+ if(c==="vous donnez en première position, tous non vulnérables. quelle est votre ouverture ?"&&/^[12]sa$/.test(norm(q.answer)))return 'masquer-ouverture-sa';}
+ if(a.length&&generic.test(c))return 'masquer-question';
+ if(a.length&&natural.has(q.theme)&&a.some(s=>/^(?:adversaire|est|ouest)[^:]*:\s*passe$/.test(s))&&a.filter(s=>/^(?:adversaire|est|ouest)[^:]*:/.test(s)).every(s=>/:\s*passe$/.test(s))&&/^les adversaires passent(?: à chaque tour| sauf indication contraire)?\. /.test(c)&&generic.test(c.replace(/^les adversaires passent(?: à chaque tour| sauf indication contraire)?\. /,'')))return 'masquer-passes-explicites';
+ return 'conserver';
+}
+return Object.freeze({ids,explanations,variants,prepare,contextDecision,isVariant:id=>variants.some(v=>v.id===id)});
+});
