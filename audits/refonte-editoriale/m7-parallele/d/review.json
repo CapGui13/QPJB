@@ -240,7 +240,47 @@
     "SEF-V419-006",
     "SEF-V419-007",
     "SEF-V419-008",
-    "SEF-V419-009"
+    "SEF-V419-009",
+    "SEF-V420-001",
+    "SEF-V420-002",
+    "SEF-V420-003",
+    "SEF-V420-004",
+    "SEF-V420-005",
+    "SEF-V420-006",
+    "SEF-V420-007",
+    "SEF-V420-008",
+    "SEF-V420-009",
+    "SEF-V420-010",
+    "SEF-V420-011",
+    "SEF-V420-012",
+    "SEF-V420-013",
+    "SEF-V420-014",
+    "SEF-V421-001",
+    "SEF-V421-002",
+    "SEF-V421-003",
+    "SEF-V421-004",
+    "SEF-V421-005",
+    "SEF-V421-006",
+    "SEF-V421-007",
+    "SEF-V421-008",
+    "SEF-V421-009",
+    "SEF-V421-010",
+    "SEF-V422-003",
+    "SEF-V422-004",
+    "SEF-V422-005",
+    "SEF-V422-006",
+    "SEF-V422-007",
+    "SEF-V423-004",
+    "SEF-V423-005",
+    "SEF-V423-006",
+    "SEF-V424-001",
+    "SEF-V424-002",
+    "SEF-V424-003",
+    "SEF-V424-004",
+    "SEF-V424-005",
+    "SEF-V424-006",
+    "SEF-V424-007",
+    "SEF-V425-001"
   ],
   "changes": {
     "SEF-V3-036-1": {
@@ -352,6 +392,31 @@
       "old": "Deux Cœurs face à la répétition de 2♥, normalement sixième : fit huitième. Avec 11 H, 3♥ propose la manche.",
       "new": "11 H et un doubleton Cœur face à la répétition normalement sixième : 12 HLD avec le fit huitième attendu. 3♥ propose la manche.",
       "reason": "Expliciter la réévaluation et l’hypothèse de longueur."
+    },
+    "SEF-V420-004": {
+      "old": "Quatre Carreaux face au 2♦ naturel auto-forcing : soutien à 3♦, sans saut ni promesse de surplus de force.",
+      "new": "14 H et quatre Carreaux face au 2♦ naturel auto-forcing : soutien à 3♦, sans saut ni promesse de surplus de force.",
+      "reason": "Expliciter la force de la main sans inventer une zone de soutien forte."
+    },
+    "SEF-V420-005": {
+      "old": "16 H et six beaux Trèfles : répétition à saut à 3♣, plus forte que 2♣.",
+      "new": "16 H et six beaux Trèfles (18 HL) : répétition à saut à 3♣, plus forte que 2♣.",
+      "reason": "Distinguer la force H de la force HL qui justifie le saut."
+    },
+    "SEF-V421-004": {
+      "old": "10 H et fit 4–4 à Cœur établi : 3♥ propose la manche.",
+      "new": "10 H et un doubleton Pique : 11 HLD dans le fit 4–4 à Cœur. 3♥ propose la manche.",
+      "reason": "Expliciter la réévaluation en HLD et le caractère propositionnel."
+    },
+    "SEF-V421-005": {
+      "old": "6 H et cinq Carreaux face aux quatre au moins annoncés : Passe sur 2♦, contrat partiel fitté.",
+      "new": "6 H et cinq Carreaux face aux quatre au moins annoncés : neuf atouts, mais deux honneurs seconds peu valorisants. Passe sur 2♦, contrat partiel fitté.",
+      "reason": "Justifier la prudence malgré la longueur du fit et distinguer HLD bruts et valeur pratique."
+    },
+    "SEF-V424-003": {
+      "old": "16 H et deux couleurs cinquièmes (18 HL) : 3♣ bicolore fort au palier de trois après 1♠–2♦. La préférence à 3♠ reste au même palier, mais la force exigée est supérieure à celle du bicolore économique au palier de deux.",
+      "new": "16 H et deux couleurs cinquièmes (18 HL) : 3♣, bicolore cher après le 2 sur 1 auto-forcing. L’annonce de la seconde couleur dépasse 2♠, palier de répétition de la première ; le minimum de force peut être atténué après un 2 sur 1.",
+      "reason": "Préciser le critère du bicolore cher au palier de trois et la nuance de force après 2 sur 1."
     }
   },
   "anomalies": [
@@ -376,9 +441,20 @@
       "ids": [
         "SEF-V410-005",
         "SEF-V411-018",
-        "SEF-V412-003"
+        "SEF-V412-003",
+        "SEF-V421-001",
+        "SEF-V421-002",
+        "SEF-V421-003",
+        "SEF-V421-004",
+        "SEF-V421-005"
       ],
-      "description": "Le contexte fixe explicitement 1♥–1SA non forcing (SEF du catalogue). La préférence QPJB éventuelle pour 1SA forcing est un accord distinct ; ne pas modifier silencieusement. La redemande 2♦ reste cohérente."
+      "description": "Le catalogue retient explicitement 1M–1SA non forcing. Une version QPJB avec 1SA forcing constitue un accord différent. Conserver les contextes et les réponses actuels ; ne pas uniformiser silencieusement les suites de cette séquence."
+    },
+    {
+      "ids": [
+        "SEF-V420-012"
+      ],
+      "description": "Réponse de 2SA au contre d’appel : certains enseignements exigent un arrêt et demi dans la couleur adverse. Avec l’As troisième à Pique et 11 H, 2SA reste la meilleure réponse proposée, mais la condition de tenue dépend de la référence retenue."
     }
   ],
   "sources": [
@@ -396,15 +472,35 @@
     "https://dev.ibridge-club.fr/public/fichedetails/560 — soutien de la deuxième couleur après 1/1 propositionnel",
     "https://dev.ibridge-club.fr/public/fichedetails/391 — rectification fittée sur 2SA",
     "https://abc-du-bridge.scenari-community.org/002-10/co/002-10-Synthese.html — sous-Texas après réponse de 2SA au Stayman",
-    "https://amourdubridge.fr/forums/topic/revue-de-presse-sef-2024/page/3/ — seuil Truscott 9 H (source secondaire, forum)"
+    "https://amourdubridge.fr/forums/topic/revue-de-presse-sef-2024/page/3/ — seuil Truscott 9 H (source secondaire, forum)",
+    "https://www.bridge-chailley.fr/sachez-annoncer-vos-bicolores-2/ — critère et force du bicolore cher",
+    "https://www.bridge-chailley.fr/1347/ — nuance de force après le 2 sur 1",
+    "https://www.hegerm.ch/textes/sif.html — comparaison au palier de répétition de la première couleur"
   ],
   "controles": {
     "attendus": 280,
     "uniques": 280,
-    "relus": 240,
-    "erreursStructure": []
+    "relus": 280,
+    "catalogue": 3000,
+    "catalogueIdsUniques": 3000,
+    "priorManifestes": 5,
+    "priorIds": 1601,
+    "priorIdsUniques": 1601,
+    "priorIdsAbsents": [],
+    "resteAvantMission": 1399,
+    "plageLexicaleExacte": true,
+    "intersectionDejaRelus": [],
+    "intersectionS1V5": [],
+    "intersectionHarmonisations": [],
+    "harmonisationsExistantes": 98,
+    "textesS1V5": 10,
+    "erreursStructure": [],
+    "correctionsInvalides": [],
+    "corrections": 27
   },
   "limites": [
-    "Livraison partielle : 40 IDs non encore attestés ; sources pédagogiques secondaires, pas de consultation exhaustive de l'ouvrage SEF."
+    "Contre-expertise individuelle complète des 280 QCM, avec confrontation ciblée à des supports pédagogiques SEF 2024 et, lorsque signalé, à des références antérieures ou secondaires ; pas de certification de conformité à l’intégralité de l’ouvrage officiel.",
+    "Les anomalies et nuances non tranchées restent signalées sans changement de réponse, de main, de choix, de contexte ni d’accord implicite.",
+    "Contrôles structurels et de couverture exécutés sur les données figées ; tests d’intégration moteur/catalogue réservés à M7-F."
   ]
 }
