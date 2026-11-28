@@ -1,0 +1,12 @@
+# Reprise M4 — lot 3
+
+Base immuable : `792e0e31c26b291649e5e45f065bb828a9abd191` ; issues #577 et #581.
+Catalogue `quizz.html`, bloc `training-data`, 3000 exercices ; tri lexical code units ; rangs 1201–1800 (`SEF-Q685-A-057` à `SEF-Q685-D-146`).
+
+- 199/600 entrées livrées : A057–A170, B001–B085.
+- Dernier commit de patch : `b76199088e41296b2cf1f523898c49003bc787ec`.
+- Reprendre B086–B170, C001–C170, D001–D146 (401 restants).
+- Format : objet indexé par ID, valeurs `{old,new}` ; `old` est le texte exact du champ `explain` figé.
+- Réserve : le catalogue qualifie 1SA de recours sur majeure de non forcing ; conserver le sens source, arbitrage global si nécessaire. Aucun changement de réponse.
+- Contrôles de construction : correspondance unique des règles éditoriales et absence de texte vide ; contrôle final complet restant.
+- Mission NON terminée ; aucune fusion.
