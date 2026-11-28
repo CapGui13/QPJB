@@ -73,6 +73,79 @@ function redundantAuction(q,c,a){
  if((c==="les adversaires passent. appliquez le traitement qpjb après passe initial et ouverture majeure en troisième ou quatrième position. quelle est votre enchère ?"||c==="vous avez passé d'entrée. votre partenaire ouvre en majeure en troisième position, sans intervention. quelle est votre première réponse selon le sef 2024 ?")&&noIntervention&&parsed.length===4&&own(parsed[0],'vous','passe')&&opp(parsed[1])&&parsed[1].bid==='passe'&&own(parsed[2],'partenaire')&&/^1[♥♠]$/.test(parsed[2].bid)&&/3e position/.test(parsed[2].raw)&&opp(parsed[3])&&parsed[3].bid==='passe')return true;
  m=c.match(new RegExp("^le partenaire ouvre de ("+bidPattern+"), les adversaires passent\\. quelle réponse\\s*\\?$"));
  if(m&&natural.has(q.theme)&&noIntervention&&actual.length===1&&own(actual[0],'partenaire',m[1]))return true;
+
+ // Revue 2 : seules les reformulations vérifiables des enchères sont masquées.
+ const soleAdversary=parsed.length===1&&opp(parsed[0]);
+ if(soleAdversary&&/^1[♣♦♥♠]$/.test(parsed[0].bid)){
+  m=c.match(new RegExp("^votre adversaire de droite ouvre de ("+bidPattern+")\\. vous êtes en (?:deuxième position|intervention directe(?:, en deuxième position)?)\\. (?:quelle est votre enchère selon le sef|quelle enchère choisissez-vous(?: selon le sef 2024)?)\\s*\\?$"));
+  if(m&&parsed[0].bid===m[1])return true;
+  m=c.match(new RegExp("^l'adversaire de droite ouvre de ("+bidPattern+")\\. (?:vous êtes en intervention immédiate\\. quelle enchère choisissez-vous avec cette main|quelle décision prenez-vous en intervention directe avec cette main)\\s*\\?$"));
+  if(m&&parsed[0].bid===m[1])return true;
+  if(c==="l'adversaire de droite vient d'ouvrir. c'est à toi d'intervenir : que dis-tu ?")return true;
+ }
+ const reopening=parsed.length===3&&opp(parsed[0])&&own(parsed[1],'partenaire','passe')&&opp(parsed[2])&&parsed[2].bid==='passe';
+ if(reopening){
+  m=c.match(new RegExp("^(?:l'adversaire de gauche ouvre de ("+bidPattern+")(?:\\.|, puis| ;) (?:votre partenaire et (?:le n°3|l'adversaire de droite) passent)\\.|ouest ouvre de ("+bidPattern+")(?:,| ;) nord et est passent\\.|l'adversaire ouvre de ("+bidPattern+")(?: ; votre partenaire et le répondant adverse passent| et les deux joueurs suivants passent)\\.) (?:vous êtes en (?:réveil|position de réveil)\\. )?(?:quelle est votre enchère(?: de réveil)?(?: selon le sef(?: 2024)?)?|quelle enchère de réveil (?:choisissez-vous|décrit le mieux votre main)|quelle enchère choisissez-vous)\\s*\\?$"));
+  if(m&&parsed[0].bid===(m[1]||m[2]||m[3]))return true;
+  m=c.match(new RegExp("^après ("+bidPattern+") adverse et deux passe, (?:vous êtes en réveil\\. quelle est votre enchère|quelle est votre première enchère de réveil)\\s*\\?$"));
+  if(m&&parsed[0].bid===m[1])return true;
+  if(c==="l'adversaire a ouvert, puis les deux joueurs suivants ont passé. tu es en réveil : que choisis-tu ?")return true;
+ }
+ if(parsed.length===3&&opp(parsed[0])&&own(parsed[1],'partenaire','contre')&&opp(parsed[2])){
+  // Sur une ouverture naturelle de 1 à la couleur, le contre immédiat
+  // du partenaire est d'appel. Sur 1SA, deux faible ou séquence spéciale,
+  // conserver l'accord sauf si l'annotation le fournit déjà.
+  const takeout=/d'appel/.test(parsed[1].raw)||(/^1[♣♦♥♠]$/.test(parsed[0].bid)&&!/\(/.test(parsed[1].raw));
+  if(takeout){
+   if(parsed[2].bid==='passe'&&c==="le partenaire a contré d'appel, et l'adversaire suivant a passé. tu dois choisir une enchère.")return true;
+   m=c.match(new RegExp("^l'adversaire ouvre de ("+bidPattern+")( faible)?, votre partenaire contre d'appel et le n°3 passe\\. quelle réponse choisissez-vous\\s*\\?$"));
+   if(m&&parsed[0].bid===m[1]&&(!m[2]||/faible/.test(parsed[0].raw))&&parsed[2].bid==='passe')return true;
+   m=c.match(new RegExp("^l'adversaire ouvre de ("+bidPattern+"), votre partenaire contre d'appel et le n°3 soutient à ("+bidPattern+")\\. quelle enchère choisissez-vous(?: selon le sef 2024)?\\s*\\?$"));
+   if(m&&parsed[0].bid===m[1]&&parsed[2].bid===m[2]&&m[1].slice(1)===m[2].slice(1))return true;
+   m=c.match(new RegExp("^après ("+bidPattern+")( faible)?[–-]contre[–-]passe, (?:quelle réponse décrit le mieux votre main|quelle réponse choisissez-vous avec cette main)\\s*\\?$"));
+   if(m&&parsed[0].bid===m[1]&&(!m[2]||/faible/.test(parsed[0].raw))&&parsed[2].bid==='passe')return true;
+  }
+ }
+ if(noIntervention&&actual.length===3&&own(actual[0],'partenaire')&&own(actual[1],'vous')&&own(actual[2],'partenaire')){
+  if(/^au deuxième tour du répondant, quelle enchère (?:décrit le mieux la main|convient le mieux)\\s*\\?$/.test(c))return true;
+  if(c==="ton partenaire a ouvert de 1sa, tu as utilisé le stayman. quelle est maintenant ton enchère ?"&&actual[0].bid==='1sa'&&actual[1].bid==='2♣'&&/^2[♦♥♠]|2sa$/.test(actual[2].bid))return true;
+  m=c.match(new RegExp("^votre partenaire a ouvert de 1sa \\(15[–-]17 h\\)\\. vous avez fait un texas à ("+bidPattern+") pour les (piques|cœurs), rectifié par l'ouvreur à ("+bidPattern+")\\. quelle est votre deuxième enchère\\s*\\?$"));
+  if(m&&actual[0].bid==='1sa'&&actual[1].bid===m[1]&&actual[2].bid===m[3]&&((m[2]==='piques'&&m[1]==='2♥'&&m[3]==='2♠')||(m[2]==='cœurs'&&m[1]==='2♦'&&m[3]==='2♥')))return true;
+  m=c.match(new RegExp("^votre partenaire ouvre de ("+bidPattern+") et, après votre réponse de ("+bidPattern+"), vous soutient à ("+bidPattern+")\\. quelle est votre conclusion\\s*\\?$"));
+  if(m&&actual[0].bid===m[1]&&actual[1].bid===m[2]&&actual[2].bid===m[3]&&m[2].slice(1)===m[3].slice(1))return true;
+  m=c.match(new RegExp("^après ("+bidPattern+")[–-]("+bidPattern+")[–-]("+bidPattern+"), (?:votre partenaire a confirmé le fit\\. comment poursuivez-vous|réévaluez votre main en tenant compte du fit annoncé\\. quelle est votre enchère|le fit majeur est confirmé\\. quelle enchère choisissez-vous)\\s*\\?$"));
+  if(m&&actual[0].bid===m[1]&&actual[1].bid===m[2]&&actual[2].bid===m[3]&&m[2].slice(1)===m[3].slice(1))return true;
+  m=c.match(new RegExp("^votre partenaire soutient votre réponse de ("+bidPattern+") à ("+bidPattern+") après son ouverture de ("+bidPattern+")\\. quelle enchère choisissez-vous\\s*\\?$"));
+  if(m&&actual[0].bid===m[3]&&actual[1].bid===m[1]&&actual[2].bid===m[2]&&m[1].slice(1)===m[2].slice(1))return true;
+  m=c.match(new RegExp("^après ("+bidPattern+")[–-]("+bidPattern+")[–-]("+bidPattern+"), votre partenaire répète sa couleur d'ouverture\\. quelle est votre deuxième enchère\\s*\\?$"));
+  if(m&&actual[0].bid===m[1]&&actual[1].bid===m[2]&&actual[2].bid===m[3]&&m[1].slice(1)===m[3].slice(1))return true;
+ }
+ if(noIntervention&&actual.length===2&&own(actual[0],'vous')&&own(actual[1],'partenaire')){
+  m=c.match(new RegExp("^vous avez ouvert de ("+bidPattern+") \\((20[–-]21|15[–-]17) h\\)\\. votre partenaire (?:fait un stayman à quatre réponses ; les adversaires passent|a fait ("+bidPattern+") stayman)\\. quelle est votre (?:redemande|réponse selon le stayman sef à quatre réponses)\\s*\\?$"));
+  // La quatrième réponse 2SA/3SA relève du référentiel ; conserver le
+  // contexte si le choix entre trois et quatre réponses n'est pas établi.
+  if(m&&actual[0].bid===m[1]&&/stayman/.test(actual[1].raw)&&(!m[3]||actual[1].bid===m[3])&&/^[12]sa$/.test(m[1]))return true;
+  m=c.match(new RegExp("^après votre ouverture de ("+bidPattern+") et le texas trèfle du partenaire, quelle (?:est votre redemande|redemande choisissez-vous) selon le traitement qpjb\\s*\\?$"));
+  if(m&&actual[0].bid===m[1]&&/texas (?:pour les )?trèfles?/.test(actual[1].raw))return true;
+  m=c.match(new RegExp("^vous avez ouvert de ("+bidPattern+") conventionnel ; les adversaires passent et votre partenaire répond ("+bidPattern+")\\. quelle redemande décrit votre main selon le sef 2024\\s*\\?$"));
+  if(m&&actual[0].bid===m[1]&&actual[1].bid===m[2]&&/barrage/.test(actual[0].raw)&&/\(/.test(actual[1].raw))return true;
+ }
+ if(parsed.length===4&&own(parsed[0],'vous')&&opp(parsed[1])&&own(parsed[2],'partenaire')&&opp(parsed[3])){
+  m=c.match(new RegExp("^vous ouvrez de ("+bidPattern+")\\. l'adversaire de gauche passe, votre partenaire répond ("+bidPattern+") et l'adversaire de droite intervient à ("+bidPattern+")\\. quelle est votre redemande selon le sef\\s*\\?$"));
+  if(m&&parsed[0].bid===m[1]&&parsed[1].bid==='passe'&&parsed[2].bid===m[2]&&parsed[3].bid===m[3])return true;
+  m=c.match(new RegExp("^vous ouvrez de ("+bidPattern+") \\(15[–-]17 h\\)\\. l'adversaire intervient naturellement à ("+bidPattern+") ; votre partenaire répond ("+bidPattern+") \\(texas impossible, stayman forcing de manche\\) et l'adversaire suivant passe\\. quelle est votre redemande\\s*\\?$"));
+  if(m&&parsed[0].bid===m[1]&&parsed[1].bid===m[2]&&/naturel/.test(parsed[1].raw)&&parsed[2].bid===m[3]&&/texas impossible/.test(parsed[2].raw)&&/stayman forcing de manche/.test(parsed[2].raw)&&parsed[3].bid==='passe')return true;
+ }
+ if(parsed.length===3&&opp(parsed[0])&&own(parsed[1],'partenaire')&&opp(parsed[2])&&parsed[2].bid==='passe'){
+  if(c==="après l'ouverture adverse, votre partenaire intervient naturellement à 1sa (16–18 hl), puis le troisième joueur passe. quelle réponse choisissez-vous dans le traitement sef du catalogue ?"&&parsed[1].bid==='1sa'&&/16[–-]18 hl/.test(parsed[1].raw)&&/naturel/.test(parsed[1].raw))return true;
+ }
+ if(actual.length===2&&own(actual[0],'partenaire')&&opp(actual[1])){
+  m=c.match(new RegExp("^(?:votre partenaire ouvre de ("+bidPattern+") ; l'adversaire(?: de droite)? intervient naturellement à ("+bidPattern+")|le partenaire ouvre de ("+bidPattern+") et l'adversaire de droite intervient à ("+bidPattern+"))\\. quelle est votre réponse(?: selon le sef 2024)?\\s*\\?$"));
+  if(m&&actual[0].bid===(m[1]||m[3])&&actual[1].bid===(m[2]||m[4])&&(!m[1]||/naturel/.test(actual[1].raw)))return true;
+ }
+ if(q.theme==='ouv'&&parsed.length===1&&soleAdversary&&parsed[0].bid==='passe'&&c==="l'adversaire de droite a passé ; vous êtes en deuxième position. quelle est votre décision ?")return true;
+ if(q.theme==='ouv'&&parsed.length===3&&parsed.every(x=>x.bid==='passe')&&c==="trois passe vous précèdent. vous êtes en quatrième position. quelle est votre décision ?")return true;
+ if(q.theme==='chelem'&&noIntervention&&actual.length===2&&own(actual[0],'vous','1sa')&&own(actual[1],'partenaire','4sa')&&/quantitatif/.test(actual[1].raw)&&c==="les adversaires passent. quelle est votre enchère avec la main affichée ?")return true;
  return false;
 }
 function contextDecision(q){
@@ -88,5 +161,43 @@ function contextDecision(q){
  if(a.length&&natural.has(q.theme)&&a.some(s=>/^(?:adversaire|est|ouest)[^:]*:\s*passe$/.test(s))&&a.filter(s=>/^(?:adversaire|est|ouest)[^:]*:/.test(s)).every(s=>/:\s*passe$/.test(s))&&/^les adversaires passent(?: à chaque tour| sauf indication contraire)?\. /.test(c)&&generic.test(c.replace(/^les adversaires passent(?: à chaque tour| sauf indication contraire)?\. /,'')))return 'masquer-passes-explicites';
  return 'conserver';
 }
-return Object.freeze({ids,explanations,variants,prepare,contextDecision,isVariant:id=>variants.some(v=>v.id===id)});
+
+const genericQuestionSentence=/^(?:quelle (?:est (?:votre|ton) (?:enchère|réponse|décision|redemande|ouverture|prochaine enchère|première réponse|deuxième enchère|troisième enchère|suite)|(?:enchère|réponse|ouverture|redemande) (?:choisissez-vous|convient le mieux|décrit le mieux (?:votre|la) main|décrit votre main))(?: avec (?:cette|la) main(?: affichée)?| selon le sef(?: 2024| du catalogue)?| selon le traitement qpjb| dans le traitement sef du catalogue)?|que (?:choisissez-vous|répondez-vous|fais-tu|dis-tu))\s*\?$/i;
+function sentenceParts(t){return t.match(/[^.!?]+(?:[.!?]+|$)/gu)||[];}
+function displayContext(q){
+ if(contextDecision(q)!=='conserver')return '';
+ const original=String(q.context||'').trim();
+ const a=Array.isArray(q.auction)?q.auction.map(norm):[],p=calls(a);
+ let parts=sentenceParts(original).map(x=>x.trim()).filter(Boolean);
+ // Only a stand-alone question with no constraint is redundant with
+ // "Quelle enchère convient le mieux ?" in the quiz. Keep questions
+ // which specify an objective, a convention, or an unusual criterion.
+ let shown=parts.filter(x=>!genericQuestionSentence.test(norm(x))&&
+   !/^(?:les enchères affichées précèdent votre tour|sud est à la parole)\.$/.test(norm(x)));
+ if(!shown.length)return original; // unknown/ambiguous one-line situations: fail safe
+ // Strip repeated position / opening information only if independently
+ // visible in the actual auction. Vulnerability, prior-pass information,
+ // convention and strategic intent survive.
+ if(p.length===1&&p[0]&&/^(?:adversaire|est|ouest)/.test(p[0].role)&&/^1[♣♦♥♠]$/.test(p[0].bid)){
+   shown=shown.map(x=>{
+    const z=norm(x);
+    const m=z.match(new RegExp("^(?:votre |l')?adversaire de droite (?:vient d'ouvrir|ouvre(?: de ("+bidPattern+"))?)\\.$"));
+    if(m&&(!m[1]||m[1]===p[0].bid))return '';
+    if(/^vous êtes en (?:intervention immédiate|intervention directe|deuxième position)\.$/.test(z))return '';
+    return x.replace(/^Vous êtes en (?:intervention immédiate|intervention directe|deuxième position),\s*/i,'').replace(/^L’adversaire de droite ouvre ; vous êtes en intervention immédiate\.$/i,'');
+   }).filter(Boolean);
+ }
+ if(p.length===3&&p.every(Boolean)&&/^(?:adversaire|ouest)/.test(p[0].role)&&p[1].role==='partenaire'&&p[1].bid==='passe'&&/^(?:adversaire|est)/.test(p[2].role)&&p[2].bid==='passe'){
+   shown=shown.map(x=>{
+    const z=norm(x);
+    if(/^vous êtes en (?:quatrième position, en réveil après l'ouverture adverse et deux passe|position de réveil|réveil)\.$/.test(z))return '';
+    return x;
+   }).filter(Boolean);
+ }
+ if(!shown.length)return original;
+ const joined=shown.join(' ');
+ return joined.charAt(0).toUpperCase()+joined.slice(1);
+}
+
+return Object.freeze({ids,explanations,variants,prepare,contextDecision,displayContext,isVariant:id=>variants.some(v=>v.id===id)});
 });
