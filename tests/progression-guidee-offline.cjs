@@ -74,24 +74,25 @@ const server=http.createServer((req,res)=>{
   live.on('pageerror',e=>liveErrors.push(e.message));
   await live.goto(url+'quizz.html',{waitUntil:'domcontentloaded'});
   await live.locator('#parcours-start').click();
-  async function answerCurrent(){
-   const correct=await live.evaluate(()=>deck[position].answer);
+  async function answerCurrent(correct){
+   await live.locator('#free-answer').waitFor({state:'visible'});
    await live.locator('#free-answer').fill(correct);
    await live.locator('#free-form').evaluate(form=>form.requestSubmit());
    await live.locator('#answer-verdict').waitFor({state:'visible'});
    assert.match(await live.locator('#answer-verdict').textContent(),/Bonne réponse sans aide/);
    await live.locator('#next').click();
   }
-  for(let i=0;i<10;i++)await answerCurrent();
+  for(const answer of ['Passe','1SA','1♣','1SA','1♣','1♥','Passe','1♦','1♣','1♠'])await answerCurrent(answer);
   await live.locator('[data-difficulty-feedback="same"]').click();
   await live.locator('#free-answer').waitFor({state:'visible'});
   const s2=await live.evaluate(()=>JSON.parse(localStorage.getItem('qpjb-sef-parcours-01')));
   assert.equal(s2.completed,1);assert.equal(s2.difficultyFeedback.at(-1).choice,'same');
   assert.deepEqual(s2.active.ids,['SEF-PN26-M1-002','SEF-PN26-M1-004','SEF-Q400-A-026','SEF-EDITORIAL-S2-V2-04','SEF-022-1','SEF-028-1','SEF-016-1','SEF-EDITORIAL-S2-V2-08','SEF-V410-022','SEF-PN26-M1-005']);
-  for(let i=0;i<3;i++)await answerCurrent();
+  for(const answer of ['1♣','1♦','1♥'])await answerCurrent(answer);
   assert.match(await live.locator('#body .meta').textContent(),/4 points H/);
-  const card=await live.evaluate(()=>({id:deck[position].id,hand:deck[position].hand,auction:deck[position].auction,answer:deck[position].answer}));
-  assert.deepEqual(card,{id:'SEF-EDITORIAL-S2-V2-04',hand:[['8','7','2'],['10','8','5'],['A','9','7','4'],['10','8','5']],auction:['Partenaire : 1♦','Adversaire : Passe'],answer:'Passe'});
+  assert.equal(await live.locator('#body .hand').getAttribute('aria-label'),'Votre main : Pique 8 7 2, Coeur 10 8 5, Carreau A 9 7 4, Trèfle 10 8 5');
+  assert.match((await live.locator('#body .auc').textContent()).replace(/\s/g,''),/1♦/);
+  await answerCurrent('Passe');
   assert.deepEqual(liveErrors,[]);
   console.log('PASS '+engine+': actual free-entry UI, neutral feedback, exact approved S2 Q4.');
   await clean.close();
