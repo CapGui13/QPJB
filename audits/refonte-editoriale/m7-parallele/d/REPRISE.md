@@ -4,4 +4,6 @@ Base : `99f88cd62854b88309a070425b0051231aca1327` ; contrat #592 ; mission #596.
 
 Passe 1 : 40/280 QCM effectivement relus dans l’ordre exact de l’issue, jusqu’à SEF-V3-056-1 inclus. Trois corrections de rédaction, aucun changement hors manifeste. 240 restent à lire. Prochain ID : SEF-V3-056-4. Contrôles structurels consignés dans review.json. Aucune fusion.
 
+Passe 2 : 90/280 QCM effectivement relus, jusqu’à SEF-V3-088-2 inclus. Huit corrections cumulées ; deux points de vigilance SEF (zones de réponse au contre et soutiens compétitifs faibles). Prochain ID : SEF-V3-089-1. 190 restant à relire.
+
 MISSION DÉFINITIVEMENT TERMINÉE : NON.
