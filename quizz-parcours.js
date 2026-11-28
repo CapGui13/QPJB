@@ -931,7 +931,7 @@ return Object.freeze({schema,mode:'T',choose});
     // S1 V5 variants are introduced only by the explicit initial deck.
     // Once attempted they participate in ordinary spaced revision; they do not
     // expand the discovery pool for pre-V5 profiles or create extra lessons.
-    return exercises.filter(q=>(!/^SEF-EDITORIAL-S1-V5-(?:04|07|09)$/.test(q.id)||Object.hasOwn(state.entries||{},q.id))&&evaluate(q,state,e).eligible);
+    return exercises.filter(q=>(!/^SEF-EDITORIAL-(?:S1-V5-(?:04|07|09)|S2-V2-(?:04|08))$/.test(q.id)||Object.hasOwn(state.entries||{},q.id))&&(q.id!=='SEF-043-1'||state.completed>=5||Object.hasOwn(state.entries||{},q.id))&&evaluate(q,state,e).eligible);
   }
   function passWeakness(state,e){
     if((state.micros?.['ouv:passe']?.score||0)<0)return true;
@@ -1656,9 +1656,26 @@ return Object.freeze({schema,mode:'T',choose});
   const editorialS1Ready=(state,byId,options)=>state.completed===0&&
     Array.isArray(options.editorialS1V5)&&options.editorialS1V5.join('|')===editorialS1Ids.join('|')&&
     editorialS1Ids.every(id=>byId.has(id));
+  // Exact approved path only after independent, error-free completion of
+  // every preceding approved session. Other students retain native selection.
+  const editorialEarlyDecks=[editorialS1Ids,...[["SEF-PN26-M1-002","SEF-PN26-M1-004","SEF-Q400-A-026","SEF-EDITORIAL-S2-V2-04","SEF-022-1","SEF-028-1","SEF-016-1","SEF-EDITORIAL-S2-V2-08","SEF-V410-022","SEF-PN26-M1-005"],["SEF-PN26-M1-021","SEF-PN26-M1-032","SEF-027-1","SEF-V44-010","SEF-Q400-A-041","SEF-N074-1","SEF-N076-2","SEF-Q400-A-039","SEF-Q26-M1-012","SEF-N045-1"],["SEF-Q400-B-007","SEF-Q400-B-008","SEF-Q400-B-010","SEF-N091-3","SEF-002-1","SEF-004-1","SEF-V44-005","SEF-V44-006","SEF-V44-007","SEF-V44-003"],["SEF-044-1","SEF-N107-2","SEF-Q685-A-100","SEF-N124-1","SEF-048-1","SEF-Q400-A-062","SEF-043-1","SEF-V49-042","SEF-V49-036","SEF-050-2"]]];
+  function editorialEarlyDeck(state,byId,options,exercises){
+    const s=state.completed,deck=editorialEarlyDecks[s];
+    if(s<1||s>4||!deck||!Array.isArray(options.editorialS1V5)||
+       options.editorialS1V5.join('|')!==editorialS1Ids.join('|')||
+       (state.difficultyFeedback||[]).length||state.difficultyAdjustment||
+       (state.foundationRecalls||[]).length)return null;
+    const history=state.journal||[];
+    if(history.length!==s||!history.every((event,i)=>event.mode==='parcours'&&event.session===i+1&&
+       Array.isArray(event.answers)&&event.answers.length===10&&event.answers.every((a,j)=>
+       a.id===editorialEarlyDecks[i][j]&&a.result==='correct'&&!a.assisted&&!a.hadFreeError)))return null;
+    const e=evidence(state,exercises);
+    return deck.every(id=>byId.has(id)&&evaluate(byId.get(id),state,e).eligible)?deck:null;
+  }
   function start(state,exercises,options={}){
     const byId=new Map(exercises.map(x=>[x.id,x]));
     const editorialReady=editorialS1Ready(state,byId,options);
+    const earlyDeck=editorialEarlyDeck(state,byId,options,exercises);
     if(state.active){
       if(state.active.ids.every(id=>byId.has(id))){
         const deck=state.active.ids.map(id=>byId.get(id));
@@ -1666,13 +1683,19 @@ return Object.freeze({schema,mode:'T',choose});
         // Une séance commencée conserve exactement ses réponses et son ordre.
         const untouched=state.active.mode!=='consolidation'&&state.active.index===0&&
           Object.keys(state.active.answers||{}).length===0;
-        if(!untouched||passOrderOK(deck,state.completed)||(state.completed===0&&state.active.ids.join('|')===editorialS1Ids.join('|')))return deck;
+        if(!untouched||passOrderOK(deck,state.completed)||(editorialEarlyDecks[state.completed]&&state.active.ids.join('|')===editorialEarlyDecks[state.completed].join('|')))return deck;
       }
       state.active=null;
     }
     if(editorialReady&&!Object.keys(state.entries||{}).length&&!(state.journal||[]).length){
       state.active={ids:editorialS1Ids.slice(),index:0,answers:{},createdAt:0,
         selection:editorialS1Ids.map(id=>({id,kind:'nouveau',reason:'equilibre_ouvertures'}))};
+      return state.active.ids.map(id=>byId.get(id));
+    }
+    if(earlyDeck){
+      state.active={ids:earlyDeck.slice(),index:0,answers:{},createdAt:state.completed,
+        selection:earlyDeck.map(id=>({id,kind:Object.hasOwn(state.entries||{},id)?'revision':'nouveau',
+          reason:Object.hasOwn(state.entries||{},id)?'rappel_question':'nouveau_qcm'}))};
       return state.active.ids.map(id=>byId.get(id));
     }
     let chosen=select(exercises,state,10,options);

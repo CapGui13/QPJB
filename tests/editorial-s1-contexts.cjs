@@ -15,7 +15,7 @@ const api=scope.QPJBParcours,ed=scope.QPJBEditorialS1,m3=scope.QPJB_COHERENCE_M3
 const equal=(a,b,msg)=>assert.equal(JSON.stringify(a),JSON.stringify(b),msg);
 const original=JSON.stringify(cat.exercises),all=ed.prepare(cat.exercises,scope.QPJBPrerequis);
 assert.equal(cat.exercises.length,3000);assert.equal(JSON.stringify(cat.exercises),original);
-assert.equal(all.length,3003);assert.equal(new Set(all.map(q=>q.id)).size,3003);
+assert.equal(all.length,3005);assert.equal(new Set(all.map(q=>q.id)).size,3005);
 const options={editorialS1V5:ed.ids,coherenceAtomic:scope.QPJBReprise6D,coherenceM2:scope.QPJBCoherenceM2,coherenceFullOrder:!!m3,transitionGroups:m3?[{simple:m3.TEXAS_ELEMENTARY,complex:m3.TEXAS},{simple:m3.STAYMAN_SIMPLE,complex:m3.STAYMAN_FOURTH}]:[]};
 const expectedIds=["SEF-N023-1","SEF-Q685-B-004","SEF-N012-1","SEF-EDITORIAL-S1-V5-04","SEF-PN26-M1-001","SEF-Q400-A-018","SEF-EDITORIAL-S1-V5-07","SEF-Q400-A-010","SEF-EDITORIAL-S1-V5-09","SEF-006-1"];
 const expectedHands=[[["10","9"],["R","D","V","6","4"],["9","5","4","2"],["5","4"]],[["R","D","7","4"],["A","8","3"],["D","9","2"],["R","V","8"]],[["A","V","8","2"],["A","10","9","3"],["10","2"],["A","V","3"]],[["D","8","4"],["R","7","3"],["A","D","9","5"],["A","V","6"]],[["A","D","V","6"],["8","5","2"],["R","D","7"],["V","9","4"]],[["V","8","4"],["A","R","D","9","2"],["7","6"],["R","8","5"]],[["R","V","8","4"],["D","9","7","3"],["A","8","5"],["V","6"]],[["A","8"],["V","7","3"],["9","7","5","2"],["A","R","D","6"]],[["R","D","8"],["6"],["A","V","8","4"],["A","D","9","7","3"]],[["A","V","10","6","3"],["D","10"],["10","9","6","3"],["A","R"]]];
