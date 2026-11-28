@@ -1598,8 +1598,15 @@ return Object.freeze({schema,mode:'T',choose});
       targets:plan.items.map(x=>x.target)};
     return state.active.ids.map(id=>byId.get(id));
   }
+  // #578 — explicit S1 V5 only for a pristine profile with the dedicated variants.
+  // Never rewrite a begun/legacy session or change later adaptive selection.
+  const editorialS1Ids=Object.freeze(["SEF-N023-1","SEF-Q685-B-004","SEF-N012-1","SEF-EDITORIAL-S1-V5-04","SEF-PN26-M1-001","SEF-Q400-A-018","SEF-EDITORIAL-S1-V5-07","SEF-Q400-A-010","SEF-EDITORIAL-S1-V5-09","SEF-006-1"]);
+  const editorialS1Ready=(state,byId,options)=>state.completed===0&&
+    Array.isArray(options.editorialS1V5)&&options.editorialS1V5.join('|')===editorialS1Ids.join('|')&&
+    editorialS1Ids.every(id=>byId.has(id));
   function start(state,exercises,options={}){
     const byId=new Map(exercises.map(x=>[x.id,x]));
+    const editorialReady=editorialS1Ready(state,byId,options);
     if(state.active){
       if(state.active.ids.every(id=>byId.has(id))){
         const deck=state.active.ids.map(id=>byId.get(id));
@@ -1607,9 +1614,14 @@ return Object.freeze({schema,mode:'T',choose});
         // Une séance commencée conserve exactement ses réponses et son ordre.
         const untouched=state.active.mode!=='consolidation'&&state.active.index===0&&
           Object.keys(state.active.answers||{}).length===0;
-        if(!untouched||passOrderOK(deck,state.completed))return deck;
+        if(!untouched||passOrderOK(deck,state.completed)||(editorialReady&&state.active.ids.join('|')===editorialS1Ids.join('|')))return deck;
       }
       state.active=null;
+    }
+    if(editorialReady&&!Object.keys(state.entries||{}).length&&!(state.journal||[]).length){
+      state.active={ids:editorialS1Ids.slice(),index:0,answers:{},createdAt:0,
+        selection:editorialS1Ids.map(id=>({id,kind:'nouveau',reason:'equilibre_ouvertures'}))};
+      return state.active.ids.map(id=>byId.get(id));
     }
     let chosen=select(exercises,state,10,options);
     if(!chosen.length)return [];
