@@ -43,3 +43,9 @@ Run 46196919697 : 18/18 jobs réussis. Sur 18 parcours guidés (11700 QCM), ligh
 
 ## Phase 4 — prototype logiciel isolé
 Module JS dans audits/, non chargé par le site ; quatre QCM facultatifs au plus en S10/20/30/40/50/60, deux au minimum si assez d'exercices éligibles. Journal séparé, versionné par révision du catalogue. Planification en lecture seule du vrai journal guidé ; aucun déblocage, aucune écriture du moteur. Reprise d'une mini-séance à son créneau, abandon explicite ou refus possibles, pas de double enregistrement. Changement de révision rejeté, aucune migration ou écriture de stockage effectuée. Recette : 18 trajectoires, comparaison des IDs au plan de phase 3, vérification de l'état guidé et de la reprise à chaque réponse, cas de refus, abandon, double réponse, fin prématurée et révision incompatible. La branche ne doit pas être publiée en l'état. Une éventuelle intégration UI, stockage réel et gestion des interruptions par changement de créneau nécessitent une recette séparée et une décision explicite.
+
+## Phase 4 : validation
+Run 46198664712 : 18/18 profils-graines, 89 mini-séances, 354 reprises après réponse, sélection identique au laboratoire. Training smoke 46198664654 réussi.
+
+## Phase 5 : pré-intégration navigateur
+Fonctionnalité derrière `?rappels-pilote=1` uniquement. Nouveau stockage indépendant qpjb-sef-rappels-pilote-01, révision calculée sur catalogue préparé et métadonnées ; aucune écriture du parcours guidé. Vérification du snapshot guidé et du stockage avant écriture ; conflit ou révision incompatible bloque le rappel sans écraser les données. Refus, reprise, abandon, réponses libres/propositions, explication, bilan. Export et remise à zéro incluent le stockage facultatif. Cache v118 et ressources ajoutées à la liste publique. Catalogue brut identique ; moteur guidé non modifié. Les tests navigateur restent à exécuter. Ne pas publier ni activer sans décision explicite.

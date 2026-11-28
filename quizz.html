@@ -350,6 +350,7 @@ body.parcours-session .parcours-session-banner{display:block}
  #body .bid-key-suits{grid-template-columns:repeat(3,minmax(0,1fr))}
  #body .bid-key-calls{grid-template-columns:minmax(0,1fr)}
 }
+.optional-recall-panel [data-recall-form]{display:flex;flex-wrap:wrap;gap:8px;align-items:end}.optional-recall-panel [data-recall-form] label{flex:1;min-width:140px}.optional-recall-panel [data-recall-input]{display:block;width:100%;margin-top:5px;padding:8px}.optional-recall-panel .hand{margin:8px 0}.optional-recall-panel .answers{margin:8px 0}.optional-recall-panel button{margin-top:6px}
 </style></head><body>
 <a class="qpjb-quiz-skip" href="#parcours-start">Aller directement à la préparation</a><div class="app-shell"><nav class="qpjb-quiz-nav" aria-label="Navigation QPJB"><a href="./" id="qpjb-quiz-return" class="qpjb-quiz-back">← Accueil QPJB</a><span>Entraînement · Quizz</span></nav><header class="app-top"><div class="app-logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" aria-hidden="true"><rect width="256" height="256" fill="#c0a8dc"/><path fill="#5e259d" fill-rule="evenodd" d="M135,142 135,219 184,219 185,218 191,218 203,213 208,208 210,204 210,200 211,199 210,191 208,187 203,182 198,180 196,178 203,172 206,164 205,155 203,151 200,148 193,144 187,143 186,142Z M157,189 158,188 164,188 165,187 177,187 178,188 182,188 184,189 187,193 187,199 184,202 179,204 158,204 157,203Z M157,158 158,157 178,157 183,161 184,166 183,168 178,172 158,172 157,171Z M67,142 67,158 95,158 96,159 95,194 94,195 94,197 91,200 87,202 81,202 75,199 70,194 70,193 69,193 56,206 56,208 64,215 74,219 77,219 78,220 93,220 94,219 101,218 109,214 115,208 118,202 119,196 120,195 120,142Z M135,44 135,122 157,122 157,102 158,101 181,101 182,100 191,99 201,94 208,86 210,81 210,78 211,77 211,67 207,57 200,50 192,46 185,45 184,44Z M157,62 158,61 178,61 183,63 187,69 187,76 186,78 182,82 178,84 158,84 157,83Z M57,51 50,58 46,64 46,66 43,72 43,76 42,77 42,87 43,88 43,93 50,107 57,114 63,118 76,122 87,132 92,135 94,135 98,137 106,137 107,138 108,137 114,137 115,136 118,136 127,131 130,127 122,118 114,123 105,123 101,120 102,118 104,118 110,115 119,107 122,103 127,91 127,87 128,86 128,77 127,76 127,72 126,71 126,68 120,57 110,48 104,45 102,45 98,43 95,43 94,42 79,42 78,43 74,43 73,44 68,45Z M83,58 87,58 91,60 95,64 96,66 96,73 94,76 100,76 102,77 106,81 107,86 108,87 107,88 106,93 103,96 99,98 94,98 93,97 91,97 87,93 91,102 93,104 92,106 77,106 76,105 80,100 82,94 76,98 71,98 70,97 68,97 64,93 62,89 63,82 68,77 70,76 76,76 74,73 74,66 80,59 82,59Z"/></svg></div><div class="app-brand"><span class="kicker">QPJB · ENTRAÎNEMENT</span><strong>Quizz</strong><small>Programme d’entraînement · SEF</small></div></header>
 <main>
@@ -363,6 +364,7 @@ body.parcours-session .parcours-session-banner{display:block}
 <p class="parcours-consolidation-note" id="parcours-consolidation-note"></p>
 </div>
 <div id="parcours-consolidation-report" class="parcours-report" hidden aria-live="polite"></div>
+<section id="optional-recall-home" class="parcours-report optional-recall-panel" hidden></section>
 <details class="parcours-dashboard" id="parcours-dashboard">
 <summary><span>Mon tableau de progression</span><span class="parcours-dashboard-chevron" aria-hidden="true">›</span></summary>
 <div class="parcours-dashboard-content" id="parcours-dashboard-content">
@@ -414,6 +416,7 @@ body.parcours-session .parcours-session-banner{display:block}
 <script src="./parcours-recommandations.js?v=1"></script><script src="./quizz-apprentissage-concepts.js?v=1"></script><script src="./quizz-diagnostic-erreurs.js?v=1"></script><script src="./quizz-remediation.js?v=1"></script><script src="./quizz-professeur.js?v=1"></script>
 <script src="./quizz-durable-m1-adaptation.js?v=2"></script><script src="./quizz-durable-m1-guard.js?v=2"></script><script src="./quizz-durable-m2-data.js?v=2"></script><script src="./quizz-durable-m2-remediation.js?v=2"></script><script src="./quizz-durable-m3-maitrise.js?v=2"></script><script src="./quizz-durable-m4-transfert.js?v=2"></script><script src="./quizz-durable-m5-lecons.js?v=2"></script><script src="./quizz-durable-integration.js?v=2"></script><script src="./quizz-coherence-m3-prerequis.js?v=1"></script><script src="./quizz-coherence-m2-ordre.js?v=2"></script><script src="./quizz-coherence-m5-study.js?v=1"></script><script src="./quizz-coherence-study-ui.js?v=1"></script><script src="./quizz-parcours.js?v=29"></script>
 <script src="./quizz-editorial-s1.js?v=3"></script>
+<script src="./quizz-optional-recall-pilot.js?v=1"></script><script src="./quizz-optional-recall-ui.js?v=1"></script>
 <script>
 (()=>{'use strict';
 
@@ -746,6 +749,8 @@ let parcoursState;
 try{parcoursState=QPJBParcours.load(localStorage.getItem(parcoursKey))}
 catch(_){parcoursState=QPJBParcours.empty()}
 let sessionType='libre';
+let optionalRecallUI=null;
+const optionalRecallKey='qpjb-sef-rappels-pilote-01';
 function saveParcours(){
  try{localStorage.setItem(parcoursKey,JSON.stringify(parcoursState));return true}
  catch(_){return false}
@@ -757,7 +762,7 @@ function resetMyProgress(){
    const keys=[];
    for(let i=0;i<localStorage.length;i++){
      const k=localStorage.key(i);
-     if(k===saveKey||k===parcoursKey||k?.startsWith(parcoursKey+'-avant-import-')||/^qpjb-sef-.*-prototype-01$/.test(k||''))keys.push(k);
+     if(k===saveKey||k===parcoursKey||k===optionalRecallKey||k?.startsWith(parcoursKey+'-avant-import-')||/^qpjb-sef-.*-prototype-01$/.test(k||''))keys.push(k);
    }
    for(const k of keys)localStorage.removeItem(k);
    window.location.reload();
@@ -767,6 +772,7 @@ function exportMyProgress(){
  const status=$('progress-export-status');
  try{
    const exported=QPJBParcours.exportProgress(parcoursState,DATA.exercises,saved);
+   const optionalRaw=localStorage.getItem(optionalRecallKey);if(optionalRaw!==null){try{exported.optionalRecallPilot=JSON.parse(optionalRaw)}catch(_){exported.optionalRecallPilotRaw=optionalRaw}}
    const data=new Blob([JSON.stringify(exported,null,2)],{type:'application/json;charset=utf-8'});
    const url=URL.createObjectURL(data),a=document.createElement('a');
    a.href=url;a.download='QPJB_progression_'+new Date().toISOString().slice(0,10)+'.json';
@@ -1049,6 +1055,7 @@ function parcoursHomeStatus(){
  parcoursDashboard();
  parcoursRecommendations();
  renderDurableStudy();
+ optionalRecallUI?.attach($('optional-recall-home'));
 }
 function startParcours(mode){
  const resuming=Boolean(parcoursState.active);
@@ -1466,6 +1473,7 @@ function finishSession(){
        '<button type="button" data-difficulty-feedback="same" class="primary">Niveau adapté — Continuer</button>'+
        '<button type="button" data-difficulty-feedback="decrease">Trop difficile — Diminuer la difficulté</button>'+
        '</div></fieldset><div class="nextrow"><button id="done-home">← Accueil</button></div>');
+   if(advanced&&!focused&&optionalRecallUI){const panel=document.createElement('section');panel.className='parcours-report optional-recall-panel';panel.id='optional-recall-summary';panel.hidden=true;$('body').querySelector('.session-summary').after(panel);optionalRecallUI.attach(panel);}
    if(advanced&&!focused){
      const cue=earlyContrast(parcoursState.completed,deck,DATA.exercises,window.QPJBPrerequis?.byId);
      if(cue&&QPJBParcours.eligibility(cue.example,parcoursState,DATA.exercises).eligible){
@@ -1675,6 +1683,10 @@ document.addEventListener('keydown',event=>{
  if(!answered||!next||next.disabled||!feedback||!feedback.contains(target))return;
  event.preventDefault();next.click();
 });
+if(new URLSearchParams(location.search).get('rappels-pilote')==='1'&&window.QPJBOptionalRecallUI){
+ optionalRecallUI=window.QPJBOptionalRecallUI.mount({getState:()=>parcoursState,guidedKey:parcoursKey,api:QPJBParcours,exercises:DATA.exercises,meta:window.QPJBPrerequis.byId,escapeHTML,normalizeBid,sortChoices:sortedBridgeChoices,resize:quizReportHeight,
+ question:x=>'<h4>Vous êtes en Sud</h4>'+auctionHTML(x.auction)+'<div class="hand">'+x.hand.map((cards,i)=>'<div class="suit"><b>'+['♠','♥','♦','♣'][i]+'</b><span class="rank">'+escapeHTML(cards.join(''))+'</span></div>').join('')+'</div><p class="meta">'+x.h+' H · '+x.shape.join('-')+'</p>'+conventionNote(x)+'<h4>Quelle enchère convient le mieux ?</h4>'});
+}
 makeOptions();$('progress-reset').addEventListener('click',resetMyProgress);$('progress-export').addEventListener('click',exportMyProgress);$('parcours-dashboard').addEventListener('toggle',()=>quizReportHeight(),true);$('parcours-start').addEventListener('click',()=>quizFadeNavigate(startParcours));
 $('parcours-consolidation').addEventListener('click',()=>quizFadeNavigate(()=>startParcours('consolidation')));$('new').addEventListener('click',()=>quizFadeNavigate(start));$('topic').addEventListener('change',()=>{updateLevelCounts();renderHomePlaceholder();stats()});$('mode').addEventListener('change',()=>{renderHomePlaceholder();stats()});$('selection-mode').addEventListener('change',()=>{renderHomePlaceholder();stats()});$('difficulty').addEventListener('change',()=>{updateLevelCounts();renderHomePlaceholder();stats()});$('back-home').addEventListener('click',()=>quizFadeNavigate(()=>{exitSession();renderHomePlaceholder();stats()}));
 $('restart-session').addEventListener('click',()=>quizFadeNavigate(start));

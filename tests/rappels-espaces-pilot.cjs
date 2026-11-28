@@ -14,7 +14,7 @@ const api=scope.QPJBParcours,ex=scope.QPJBEditorialS1.prepare(JSON.parse(JSON.st
 const fam=q=>q.caseFamily||q.id,concept=q=>meta[q.id].concept;
 const probability=(s,c)=>profile==='moyen'?.7:profile==='fragile'?.4:profile==='irregulier'?.85:profile==='progressif'?.4+.55*(s-1)/64:profile==='stayman'&&c.includes('stayman')?0:1;
 const variants=[{name:'short10',cadence:10,limit:4,min:2,seed:seed^0x4422,events:[]}];
-const pilot=require('../audits/rappels-espaces-20261128/optional-recall-pilot.js'),revision='PR608-P4';
+const pilot=require('../quizz-optional-recall-pilot.js'),revision='PR608-P4';
 let save=pilot.empty(revision),resumes=0;
 assert.throws(()=>pilot.load(JSON.stringify(save),'other-revision'));
 assert.throws(()=>pilot.load('{"schema":"bad"}',revision));
