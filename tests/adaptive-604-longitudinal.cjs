@@ -123,7 +123,14 @@ assert.equal(before.violations.length,0,'Baseline structural violation');
 assert.equal(after.violations.length,0,'Candidate structural violation');
 assert.equal(after.missingGoals.filter(g=>g.eligible>0).length,0,'Eligible planned objective omitted');
 assert.equal(after.unscheduled.length,0,'Premature introduction');
-assert(after.decisions.length>0,'No experimental selection observed');
+// V2 deliberately abstains where the native deck has no safe donor. An
+// unchanged trajectory is acceptable per profile, but not a global benefit.
+if(!after.decisions.length)assert.deepEqual(after.events,before.events,'No reported intervention but trajectory changed');
+for(const d of after.decisions){
+ const deck=after.events.find(ev=>ev.s===d.session);
+ assert(deck&&deck.ids.includes(d.actualId)&&!deck.ids.includes(d.oldId),'Reported replacement not in actual native deck');
+ assert(d.oldId&&d.actualId!==d.oldId,'Invalid replacement');
+}
 assert(after.decisions.every(d=>d.session>=66),'Early experiment decision');
 assert.equal(new Set(after.decisions.map(d=>d.session)).size,after.decisions.length,'More than one intervention per session');
 const final=pairedActual.at(-1),last=compare.at(-1);
