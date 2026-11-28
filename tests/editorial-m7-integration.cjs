@@ -38,6 +38,8 @@ for(let i=0;i<before.exercises.length;i++){
  const {explain:a,...restA}=before.exercises[i],{explain:b,...restB}=after.exercises[i];
  assert.deepEqual(restA,restB,restA.id+' other fields');
  assert.equal(b,expected.get(restA.id),restA.id+' explanation');
+ assert.deepEqual(ed.diagnosticView(after.exercises[i]),before.exercises[i],restA.id+' diagnostic evidence');
+ if(a!==b){const q=after.exercises[i];for(const altered of [{...q,explain:q.explain+' !'},{...q,answer:'9SA'},{...q,context:q.context+' !'},{...q,choices:[...q.choices,'9SA']},{...q,hand:[]}])assert.equal(ed.diagnosticView(altered),altered,'fail closed '+q.id);}
  if(a===b)unchanged.push(restA.id);
 }
 assert.deepEqual(unchanged,['SEF-Q685-D-146']);

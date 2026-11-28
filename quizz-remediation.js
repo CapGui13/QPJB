@@ -1,5 +1,6 @@
 /* QPJB M4 — remédiation locale, pure, post-réponse. Contrat #386/#390. */
 (function(root,factory){
+  const view=q=>{let ed;try{ed=typeof module==='object'&&module.exports?require('./quizz-editorial-s1.js'):root.QPJBEditorialS1;}catch(_){return q;}return ed?.diagnosticView(q)??q;};
   const api=factory({
   "SEF-001-1": {
     "signature": "[\"SEF-001-1\",\"ouv\",15,[3,3,4,3],[[\"R\",\"D\",\"6\"],[\"A\",\"R\",\"V\"],[\"V\",\"9\",\"8\",\"4\"],[\"V\",\"6\",\"2\"]],[],\"Vous êtes donneur. Personne n’a encore enchéri. Quelle est votre décision ?\",\"1SA\",[\"1♣\",\"2SA\",\"1♦\",\"1SA\"],\"Avec 15 H et une main régulière, vous êtes dans la zone d’ouverture de 1SA (15–17 H). Ouvrez de 1SA, qui décrit immédiatement votre force et votre répartition.\"]",
@@ -296,9 +297,9 @@
       }
     }
   }
-});
+},view);
   if(typeof module==='object'&&module.exports)module.exports=api;else root.QPJBRemediation=api;
-})(typeof globalThis!=='undefined'?globalThis:this,function factory(rules){
+})(typeof globalThis!=='undefined'?globalThis:this,function factory(rules,view){
   'use strict';
   const schema='QPJB_REMEDIATION_V1';
   const categories=new Set(['force','distribution','fit','priorite','niveau','forcing','convention','competition','contexte','autre','inconnu']);
@@ -355,8 +356,8 @@
     return false;
   }
   function explain(input){
-    const a=input&&typeof input==='object'?input:{},q=a.exercise;
-    const canonical=q&&typeof q.explain==='string'?q.explain:'';
+    const a=input&&typeof input==='object'?input:{},visible=a.exercise,q=view(visible);
+    const canonical=visible&&typeof visible.explain==='string'?visible.explain:'';
     const out={canonical,feedback:null,reminder:null,checkNext:null,kind:'unknown'};
     if(!q||!canonical||!cleanBid(q.answer))return out;
     const choice=cleanBid(a.choice);
@@ -373,7 +374,7 @@
     const r=findRule(q,choice);
     if(!r||r.category!==d.category)return {...out,kind:'wrong-unknown'};
     // When the canonical already names the rejected bid, prefer a transfer prompt rather than repeat it.
-    const feedback=canonical.includes(choice)?null:r.feedback;
+    const feedback=q.explain.includes(choice)?null:r.feedback;
     const prior=repeated(a.history,q,choice);
     return {...out,kind:'targeted',feedback,
       reminder:prior?'Tu avais déjà choisi cette même enchère lors d’une séance précédente. Reprends le critère de décision.':null,

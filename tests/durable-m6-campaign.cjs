@@ -72,7 +72,7 @@ function verifyAuditRevision(b,c,audit){
  assert(original.size===3000&&audit.exercises.length===3000&&Object.keys(audit.meta.byId).length===3000,'Audit base coverage');
  assert(live.size===c.exercises.length,'Candidate ID uniqueness');
  for(const [id,q] of original){
-  const next=live.get(id),m=audit.meta.byId[id],n=c.meta.byId[id];
+  const current=live.get(id),next=audit.editorialView?audit.editorialView(current):current,m=audit.meta.byId[id],n=c.meta.byId[id];
   assert(next&&m&&n,'Lost audited ID or metadata '+id);
   if(Object.hasOwn(qm,id)){
    assert(GUARDS.sameHistorical(qm[id].before,q)&&!GUARDS.sameHistorical(qm[id].before,qm[id].after),'Invalid audit exercise record '+id);
@@ -143,7 +143,15 @@ if(require.main===module){
  const readGit=(ref,p)=>cp.execFileSync('git',['show',ref+':'+p],{cwd:root,encoding:'utf8',maxBuffer:24*1024*1024});
  const auditOptions=()=>{
   if(!fs.existsSync(path.join(root,revisionDir+'INTEGRATION-CATALOGUE.json')))return {};
+  const editorialPath=path.join(root,'tests/editorial-m7-integration.cjs');
+  let editorialView;
+  if(fs.existsSync(editorialPath)){
+   assert(cp.execFileSync('git',['hash-object','quizz.html'],{cwd:root,encoding:'utf8'}).trim()==='357d3a71893d4dda66ea49675fe67c0915106165','Unapproved M7 catalogue blob');
+   cp.execFileSync(process.execPath,[editorialPath],{cwd:root,encoding:'utf8',maxBuffer:24*1024*1024});
+   editorialView=require('../quizz-editorial-s1.js').diagnosticView;
+  }
   return {auditRevision:{
+   editorialView,
    exercises:data(readGit(AUDIT_BASE,'quizz.html')),
    meta:compile(readGit(AUDIT_BASE,'quizz-prerequis.js'),require),
    catalogue:JSON.parse(cp.execFileSync('git',['cat-file','blob',AUDIT_CATALOGUE_BLOB],{cwd:root,encoding:'utf8',maxBuffer:24*1024*1024})),
