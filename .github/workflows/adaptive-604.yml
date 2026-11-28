@@ -1,0 +1,47 @@
+name: Adaptatif 604 - rappel et transfert
+on:
+  push:
+    branches: [adaptive/20261128-604-recall-transfer]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  protected:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check quizz-parcours.js
+      - run: node --check tests/adaptive-604-longitudinal.cjs
+      - run: node tests/editorial-m7-integration.cjs
+      - run: node tests/editorial-m7-diagnostics.cjs
+      - run: node tests/editorial-m7-f-coverage.cjs
+      - run: node tests/editorial-s1-contexts.cjs
+      - run: git diff --exit-code e04d3de8a0bda2981dd47fcfb589029427db1baa -- quizz.html quizz-editorial-s1.js quizz-durable-m6-lab.js
+  public-experiment:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [autonome, intermediaire, faible, cible, aide, passe]
+        seed: [11, 47, 103]
+        variant: [core, core-transfer]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tests/adaptive-604-longitudinal.cjs ${{ matrix.profile }} ${{ matrix.seed }} 180 ${{ matrix.variant }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: adaptive604-${{ matrix.variant }}-${{ matrix.profile }}-${{ matrix.seed }}
+          path: m7-public-output/report.json
