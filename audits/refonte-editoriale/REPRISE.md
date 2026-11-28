@@ -22,4 +22,12 @@ Contrat #577. Base figée 792e0e31c26b291649e5e45f065bb828a9abd191. Branche edit
 - Constater la recette du dernier SHA après correction des diagnostics ; ne pas assimiler les résultats navigateur du SHA précédent à ceux du nouveau SHA.
 - Les cinq lots attestent une lecture éditoriale individuelle ; M7 a contrôlé la couverture et procédé à une revue ciblée, mais n'atteste pas une contre-expertise SEF indépendante exhaustive des 3000 corrigés. Les hypothèses SEF explicites du catalogue, notamment 1M-1SA non forcing, sont conservées.
 - PR globale brouillon jusqu'à validation des contrôles et clôture de la revue. Ne pas fusionner les PR individuelles, ne pas déployer.
-MISSION DÉFINITIVEMENT TERMINÉE : NON à ce stade.
+
+
+## Reprise après saturation de la conversation — contrôle complémentaire
+- SHA e43547059c6865fa5817cdad4f89753b09d8de4e : vérification des résultats terminés sur GitHub Actions : les quatre jobs éditoriaux (recette Node, diagnostic-base, Chromium, WebKit) sont verts (https://github.com/CapGui13/QPJB/actions/runs/46163086838). Le laboratoire durable général : quick et les deux jobs navigateurs verts ; historical-reference en échec (exit 2), sensitivity/longitudinal/semantic ignorés à cause de cette dépendance (https://github.com/CapGui13/QPJB/actions/runs/46163086813). Ne pas assimiler ces tests non exécutés à une réussite.
+- Comparaison textuelle des 3000 patches (17 harmonisations déjà incluses), avec six familles de signaux : forcing de manche, forcing un tour, conventions locales, vulnérabilité, position, arrêt. Les signaux se recouvrent, sont imparfaits et ne constituent pas une contre-expertise SEF indépendante.
+- Huit compléments éditoriaux appliqués dans le manifeste harmonisation-m7.json (25 retouches au total) : SEF-L22-005, SEF-Q685-A-107, SEF-Q400-D-067, SEF-Q685-D-048, V2-M3-020, V2-M5-001, SEF-L01-E-04, SEF-Q400-C-002. Restauration de nuances présentes dans les explications sources ; aucune nouvelle convention ou réponse. Nouveau blob catalogue afee8d791d77824a36f9552b53a3ba471a122bf4.
+- Contrôles effectués en JavaScript sur les blobs : 3000 objets avant et après, exactement huit explications changées, tous les autres champs inchangés, signature précédente vérifiée puis recalculée pour chaque ID concerné ; les preuves historiques restent identiques. Garde du blob catalogue actualisée, sans élargir son périmètre. La CI du nouveau SHA doit être constatée séparément.
+- Limites : contre-expertise SEF indépendante exhaustive encore non réalisée ; laboratoire longitudinal historique non résolu. PR brouillon, aucune fusion, aucun déploiement.
+MISSION DÉFINITIVEMENT TERMINÉE : NON.
