@@ -928,7 +928,10 @@ return Object.freeze({schema,mode:'T',choose});
   function eligiblePool(exercises,state,e=evidence(state,exercises)){
     // Une erreur d'intégration ne doit jamais devenir un accès par défaut.
     if(exercises.some(q=>!metadata(q)))throw Error('QPJB: prérequis manquants ou invalides (catalogue incomplet)');
-    return exercises.filter(q=>evaluate(q,state,e).eligible);
+    // S1 V5 variants are introduced only by the explicit initial deck.
+    // Once attempted they participate in ordinary spaced revision; they do not
+    // expand the discovery pool for pre-V5 profiles or create extra lessons.
+    return exercises.filter(q=>(!/^SEF-EDITORIAL-S1-V5-(?:04|07|09)$/.test(q.id)||Object.hasOwn(state.entries||{},q.id))&&evaluate(q,state,e).eligible);
   }
   function passWeakness(state,e){
     if((state.micros?.['ouv:passe']?.score||0)<0)return true;
