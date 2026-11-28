@@ -2,7 +2,24 @@
 // M7-F follow-up: exercise the exact public guided start, not the legacy two-argument API.
 // The historical reference remains independent and retains its original thresholds.
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),cp=require('node:child_process');
-const LAB=require('../quizz-durable-m6-lab.js');
+// The historical lab compares JSON strings at roundtrip; public coherence
+// inserts orderReferenceIds last while the reader emits it before answers.
+// Check every actual field (including all ordered arrays) without treating
+// object-member insertion order as a change of stored evidence.
+const labModule={exports:{}};
+const labSource=fs.readFileSync(path.resolve(__dirname,'../quizz-durable-m6-lab.js'),'utf8');
+const exportAnchor='JSON.stringify(restored.journal)!==JSON.stringify(state.journal)||JSON.stringify(restored.entries)!==JSON.stringify(state.entries)';
+assert.equal(labSource.split(exportAnchor).length,2,'Exact roundtrip instrumentation anchor');
+let roundtripChecks=[];
+function sameExport(restored,state,s){
+ const a=JSON.parse(JSON.stringify(state)),b=JSON.parse(JSON.stringify(restored));
+ assert.deepEqual(b,a,'Actual state changed on export/import at S'+s);
+ const reordered=a.journal.map((event,i)=>({session:event.session,before:Object.keys(event),after:Object.keys(b.journal[i])})).filter(x=>x.before.join('|')!==x.after.join('|'));
+ roundtripChecks.push({session:s,reordered:reordered.length,example:reordered[0]??null});
+ return true;
+}
+new Function('module','require','sameExport',labSource.replace(exportAnchor,'!sameExport(restored,state,s)'))(labModule,require,sameExport);
+const LAB=labModule.exports;
 const root=path.resolve(__dirname,'..'),prior='99f88cd62854b88309a070425b0051231aca1327';
 const name=process.argv[2]||'intermediaire',seed=Number(process.argv[3]||47),horizon=Number(process.argv[4]||180);
 const read=(p,ref)=>ref?cp.execFileSync('git',['show',ref+':'+p],{cwd:root,encoding:'utf8',maxBuffer:24*1024*1024}):fs.readFileSync(path.join(root,p),'utf8');
@@ -10,6 +27,7 @@ const parse=h=>JSON.parse(h.match(/<script id="training-data" type="application\
 const serial=x=>JSON.parse(JSON.stringify(x));
 const roles=new Set(['objectif','transition','réinvestissement','transfert']);
 function evaluate(ref){
+ roundtripChecks=[];
  const html=read('quizz.html',ref),plan=JSON.parse(read('audits/programme-65-20261127/programme-normalise.json',ref)).sessions;
  const paths=[...html.matchAll(/<script[^>]+src="\.\/([^"?]+\.js)(?:\?[^" ]*)?"/g)].map(m=>m[1]).filter(p=>p!=='quizz-coherence-study-ui.js');
  let now=Date.UTC(2026,0,1);
@@ -55,11 +73,18 @@ function evaluate(ref){
   const planned=plan.findIndex(p=>p.groups.some(g=>roles.has(g.role)&&!/^report_S/.test(g.phase||'')&&g.ids.some(id=>meta.byId[id]?.concept===concept)))+1;
   if(planned&&s<planned)unscheduled.push({concept,first:s,planned});
  }
- return {summary,events:serial(result.events),violations:serial(result.violations),goals:serial(goals),first,missingGoals,unscheduled};
+ return {summary,events:serial(result.events),violations:serial(result.violations),goals:serial(goals),first,missingGoals,unscheduled,roundtrips:serial(roundtripChecks)};
 }
-const before=evaluate(prior),after=evaluate();
+const runs={};
+for(const [key,ref] of [['before',prior],['after',undefined]]){try{runs[key]=evaluate(ref)}catch(e){runs[key]={error:e.stack||String(e),roundtrips:roundtripChecks};}}
+if(runs.before.error||runs.after.error){
+ const errors={profile:name,seed,horizon,before:runs.before.error??null,after:runs.after.error??null,beforeRoundtrips:runs.before.roundtrips,afterRoundtrips:runs.after.roundtrips};
+ fs.mkdirSync(path.join(root,'m7-public-output'),{recursive:true});fs.writeFileSync(path.join(root,'m7-public-output/report.json'),JSON.stringify(errors,null,2));
+ console.error(JSON.stringify(errors,null,2));throw Error('Public trajectory failed (see both revisions above)');
+}
+const {before,after}=runs;
 const invariant=JSON.stringify(before)===JSON.stringify(after);
-const report={schema:'QPJB_M7_PUBLIC_LONGITUDINAL_V1',profile:name,seed,horizon,prior,invariant,summary:after.summary,violations:after.violations,first:after.first,missingGoals:after.missingGoals,earlyConcepts:after.unscheduled,allGoals:after.goals,limits:'Synthetic answers, not a measure of real student learning. Missing objectives with no eligible QCM remain explicit.'};
+const report={schema:'QPJB_M7_PUBLIC_LONGITUDINAL_V1',profile:name,seed,horizon,prior,invariant,summary:after.summary,violations:after.violations,first:after.first,missingGoals:after.missingGoals,earlyConcepts:after.unscheduled,allGoals:after.goals,roundtrips:after.roundtrips,limits:'Synthetic answers, not a measure of real student learning. Missing objectives with no eligible QCM remain explicit.'};
 fs.mkdirSync(path.join(root,'m7-public-output'),{recursive:true});fs.writeFileSync(path.join(root,'m7-public-output/report.json'),JSON.stringify(report,null,2));
 console.log(JSON.stringify({...report,allGoals:undefined},null,2));
 // This is a separate regression test for editorial changes, not a replacement of historical alerts.
