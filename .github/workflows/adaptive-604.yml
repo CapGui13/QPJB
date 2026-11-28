@@ -1,12 +1,13 @@
 name: Adaptatif 604 - rappel et transfert
 on:
-  push:
-    branches: [adaptive/20261128-604-recall-transfer]
+  pull_request:
+    branches: [editorial/20261128-integration]
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   protected:
+    if: github.head_ref == 'adaptive/20261128-604-recall-transfer'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -24,6 +25,7 @@ jobs:
       - run: node tests/editorial-s1-contexts.cjs
       - run: git diff --exit-code e04d3de8a0bda2981dd47fcfb589029427db1baa -- quizz.html quizz-editorial-s1.js quizz-durable-m6-lab.js
   public-experiment:
+    if: github.head_ref == 'adaptive/20261128-604-recall-transfer'
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
