@@ -1,0 +1,36 @@
+name: Editorial S1 V5 et contextes
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  recette:
+    if: github.head_ref == 'editorial/20261128-s1-contextes'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check quizz-editorial-s1.js
+      - run: node --check quizz-parcours.js
+      - run: node tests/editorial-s1-contexts.cjs
+  navigateur:
+    if: github.head_ref == 'editorial/20261128-s1-contextes'
+    runs-on: ubuntu-latest
+    container: mcr.microsoft.com/playwright:v1.64.1-noble
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: npm install --no-save playwright@1.64.1
+      - run: PW_BROWSER=${{ matrix.browser }} node tests/quizz-parcours-browser.cjs
+      - run: PW_BROWSER=${{ matrix.browser }} node tests/quizz-browser.cjs

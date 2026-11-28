@@ -1,0 +1,19 @@
+# REPRISE — M1 #578 — S1 V5 et contextes
+Base commune : 792e0e31c26b291649e5e45f065bb828a9abd191. Contrat #577. Source de validation ouverte : QPJB-seance-1-v5.html, simulation 5b68f104842a520fff2f07644954aa4640b2327a.
+
+## Livré
+- 10 mains, réponses, explications et ordre exacts : SEF-N023-1, SEF-Q685-B-004, SEF-N012-1, SEF-EDITORIAL-S1-V5-04, SEF-PN26-M1-001, SEF-Q400-A-018, SEF-EDITORIAL-S1-V5-07, SEF-Q400-A-010, SEF-EDITORIAL-S1-V5-09, SEF-006-1.
+- Trois variantes distinctes, sans écrasement des anciens IDs : Q4, Q7, Q9. Le JSON intégré reste exactement à 3000 QCM ; les variantes sont réservées au parcours (3003 objets en mémoire), et ne rejoignent le vivier adaptatif qu'après avoir été jouées. Les 7 explications communes sont surchargées à l'exécution pour préserver les patches des autres lots.
+- Exception ciblée au démarrage du profil neuf ; deux Passes aux positions 1 et 7. Aucune modification des règles de notation, d'éligibilité des 3000 historiques ni des échéances de rappel. Reprise d'une séance commencée ou historique inchangée.
+- Politique des contextes : redondances prouvées par concordance des enchères/rôles, texte original conservé. Blackwood, atout convenu, vulnérabilité, accord et position non encodée conservés. Une ambiguïté reste visible.
+- Liste des 3000 décisions : context-decisions.json ; 980 masquées, 2020 conservées. Classification automatique, pas une contre-expertise manuelle individuelle des cas conservés.
+- Service worker et liste de fichiers publics adaptés ; tests Node et navigateur ajoutés/actualisés.
+
+## Contrôles effectués
+- Reconstruction de la séance source par exécution des modules de sélection et notation à la date de la fiche : 10 QCM et finish=true.
+- Exécution du moteur branché via JavaScript isolé sur le catalogue réel : profils 0 erreur / 3 erreurs, sauvegarde puis reprise, séance 2 différente, rappel de SEF-EDITORIAL-S1-V5-07 après erreur, anciennes séances préservées.
+- Passage de la politique sur les 3000 contextes, vérification que les Blackwood/RKCB, les atouts agréés et vulnérabilités explicites testés demeurent affichés.
+- Recette complète Node et Chromium/WebKit prévue dans le workflow dédié. À constater dans les résultats CI du SHA final ; aucun succès navigateur revendiqué sans exécution.
+
+## Intégration M7
+Appliquer d'abord les patches des autres lots par ID sur le JSON source ; ne pas écraser la surcharge explicite de la S1. Si la règle de visibilité est affinée, régénérer le manifeste sur les 3000 contextes. Ne pas fusionner cette PR individuellement.
