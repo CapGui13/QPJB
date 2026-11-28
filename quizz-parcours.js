@@ -1617,7 +1617,7 @@ return Object.freeze({schema,mode:'T',choose});
         // Une séance commencée conserve exactement ses réponses et son ordre.
         const untouched=state.active.mode!=='consolidation'&&state.active.index===0&&
           Object.keys(state.active.answers||{}).length===0;
-        if(!untouched||passOrderOK(deck,state.completed)||(editorialReady&&state.active.ids.join('|')===editorialS1Ids.join('|')))return deck;
+        if(!untouched||passOrderOK(deck,state.completed)||(state.completed===0&&state.active.ids.join('|')===editorialS1Ids.join('|')))return deck;
       }
       state.active=null;
     }

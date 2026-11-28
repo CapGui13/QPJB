@@ -35,6 +35,8 @@ function run(wrong){
   assert(q.choices.includes(q.answer));assert(ed.contextDecision(q).startsWith('masquer'));
  }
  equal(api.start(state,all,options).map(q=>q.id),expectedIds,'untouched resume');
+ equal(api.start(state,all).map(q=>q.id),expectedIds,'V5 untouched resume without options');
+ equal(api.startConsolidation(state,all).map(q=>q.id),expectedIds,'active V5 takes precedence over consolidation');
  for(let i=0;i<deck.length;i++){
   const q=deck[i],err=wrong&&[3,6,8].includes(i);
   assert(api.record(state,q,err?'wrong':'correct',i,err?q.choices.find(x=>x!==q.answer):q.answer,false,false,null));
@@ -52,7 +54,7 @@ const clean=run(false),weak=run(true);assert.equal(clean.errors,0);assert.equal(
 const legacy=api.empty(),legacyOpt={...options};delete legacyOpt.editorialS1V5;
 const previous=api.start(legacy,cat.exercises,legacyOpt);
 const restored=api.load(JSON.stringify(legacy));equal(api.start(restored,all,options).map(q=>q.id),previous.map(q=>q.id),'pre-V5 active preserved');
-const d=cat.exercises.map(q=>({id:q.id,decision:ed.contextDecision(q)})).sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0);
+const d=cat.exercises.map(q=>{const decision=ed.contextDecision(q),display=ed.displayContext(q);return {id:q.id,decision,presentation:decision==='conserver'?(display===q.context.trim()?'intégrale':'abrégée'):'masquée',...(decision==='conserver'&&display!==q.context.trim()?{display}:{})};}).sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0);
 equal(d,manifest.decisions,'all 3000 IDs accounted for');
 assert.equal(new Set(d.map(x=>x.id)).size,3000);
 for(const q of cat.exercises.filter(x=>/blackwood|rkcb|atout.+agréé|vulnérable contre/i.test(x.context)))assert.equal(ed.contextDecision(q),'conserver',q.id);
@@ -61,3 +63,20 @@ assert.equal(ed.contextDecision({id:'test',theme:'drury',auction:['Partenaire : 
 assert.equal(ed.contextDecision({id:'test',theme:'red',auction:['Vous : 1♦'],context:'Vous avez ouvert de 1♦ et votre partenaire a répondu 1♥. Quelle est votre redemande ?'}),'conserver','incomplete auction must keep text');
 assert.equal(ed.contextDecision({id:'test',theme:'red',auction:['Vous : 1♦','Partenaire : 1♥'],context:'Vous avez ouvert de 1♦ et votre partenaire a répondu 1♥. Quelle est votre redemande ?'}),'masquer-sequence-redondante');
 console.log('PASS S1 exact / histories / adaptation / 3000 contexts',JSON.stringify({counts:manifest.counts,cleanS2:clean.ids,wrongS2:weak.ids}));
+assert.deepEqual(manifest.presentations,d.reduce((o,v)=>(o[v.presentation]=(o[v.presentation]||0)+1,o),{}));
+const protectedTerms=[/blackwood/ig,/rkcb/ig,/30[–-]41/g,/non vulnérabl(?:e|es)/ig,/vulnérabilit[ée]/ig,/tous non vulnérables/ig,/n['’]avez pas passé/ig,/sans walsh/ig,/mini[ -]cue[ -]bid/ig,/auto[ -]forcing/ig,/non forcing/ig];
+for(const q of cat.exercises){
+ const decision=ed.contextDecision(q),display=ed.displayContext(q);
+ if(decision==='conserver'){
+  assert(display.length,q.id+' retained text is nonempty');
+  for(const re of protectedTerms)if(q.context.match(re)?.length)assert(display.match(re)?.length,q.id+' lost '+re);
+ }else assert.equal(display,'',q.id+' hidden text');
+}
+const incomplete={id:'fixture-incomplete',theme:'chelem',auction:['Partenaire : 4SA'],context:'Atout Pique agréé. Blackwood cinq clés, réponses 30-41. Quelle est votre réponse ?'};
+assert.equal(ed.displayContext(incomplete),'Atout Pique agréé. Blackwood cinq clés, réponses 30-41.');
+const complete={id:'fixture-complete',theme:'intervenir',auction:['Adversaire : 1♥'],context:'Votre adversaire de droite ouvre de 1♥. Vous êtes en deuxième position. Quelle est votre enchère selon le SEF ?'};
+assert.equal(ed.displayContext(complete),'');
+const vulnerable={...complete,context:'L’adversaire de droite vient d’ouvrir. Vous êtes en intervention immédiate, non vulnérable contre vulnérables. Quelle enchère choisissez-vous ?'};
+assert.equal(ed.displayContext(vulnerable),'Non vulnérable contre vulnérables.');
+assert.equal(ed.displayContext({...complete,context:'La force est estimée à 1.5 levées. Quelle est votre enchère ?'}),'La force est estimée à 1.5 levées.');
+console.log('PASS présentation',JSON.stringify(manifest.presentations));

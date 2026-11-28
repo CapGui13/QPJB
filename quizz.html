@@ -1572,8 +1572,8 @@ function stats(){
 }
 function conventionNote(x){
   const notes=[];
-  const context=String(x.context||'').trim();
-  const showContext=window.QPJBEditorialS1.contextDecision(x)==='conserver';
+  const context=window.QPJBEditorialS1.displayContext(x);
+  const showContext=!!context;
   if(showContext)notes.push(context);
   const speakers={'vous':'Sud','partenaire':'Nord','adversaire':'Adversaire','réponse':'Sud'};
   for(const call of x.auction){

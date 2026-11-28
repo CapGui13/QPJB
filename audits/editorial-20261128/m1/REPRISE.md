@@ -6,7 +6,7 @@ Base commune : 792e0e31c26b291649e5e45f065bb828a9abd191. Contrat #577. Source de
 - Trois variantes distinctes, sans écrasement des anciens IDs : Q4, Q7, Q9. Le JSON intégré reste exactement à 3000 QCM ; les variantes sont réservées au parcours (3003 objets en mémoire), et ne rejoignent le vivier adaptatif qu'après avoir été jouées. Les 7 explications communes sont surchargées à l'exécution pour préserver les patches des autres lots.
 - Exception ciblée au démarrage du profil neuf ; deux Passes aux positions 1 et 7. Aucune modification des règles de notation, d'éligibilité des 3000 historiques ni des échéances de rappel. Reprise d'une séance commencée ou historique inchangée.
 - Politique des contextes : redondances prouvées par concordance des enchères/rôles, texte original conservé. Blackwood, atout convenu, vulnérabilité, accord et position non encodée conservés. Une ambiguïté reste visible.
-- Liste des 3000 décisions : context-decisions.json ; 980 masquées, 2020 conservées. Classification automatique, pas une contre-expertise manuelle individuelle des cas conservés.
+- Liste des 3000 décisions : context-decisions.json ; 1193 masquées, 1807 conservées dont 916 abrégées à l’affichage. Classification automatique, pas une contre-expertise manuelle individuelle des cas conservés.
 - Service worker et liste de fichiers publics adaptés ; tests Node et navigateur ajoutés/actualisés.
 
 ## Contrôles effectués
@@ -18,7 +18,14 @@ Base commune : 792e0e31c26b291649e5e45f065bb828a9abd191. Contrat #577. Source de
 ## CI observée — PR #590
 - SHA 03d2c4a8eb8205b6a71cd62ee8153043288196be : recette Node M1 réussie (job 141020287169), intégrité du catalogue réussie (run 46158487859).
 - Laboratoire durable : intégration et preuves réussies, puis échec du test statique des assets qui attendait encore v26 et une ancienne liste des ressources (job 141020285832). Test mis en conformité v27 et module éditorial au commit b0d9dc36f1994f47e379b45008fd8f95fb5ab194 ; nouvelle CI à vérifier, pas de succès présumé.
-- Recettes navigateur et contrôles généraux non conclus à cette observation. Aucune fusion. Reste à réaliser la contre-expertise éditoriale manuelle des contextes conservés avant de déclarer la mission intégralement terminée.
+- Recettes navigateur et contrôles généraux non conclus à cette observation. Aucune fusion. Nouvelle passe de revue des familles et réduction d’affichage : voir ci-dessous.
 
 ## Intégration M7
 Appliquer d'abord les patches des autres lots par ID sur le JSON source ; ne pas écraser la surcharge explicite de la S1. Si la règle de visibilité est affinée, régénérer le manifeste sur les 3000 contextes. Ne pas fusionner cette PR individuellement.
+
+## Reprise — passe 2
+- SHA f777ba2 : recette Node, inventaire public, intégrité, quick durable et Training smoke (ciblé) réussis. Chromium et WebKit échouaient car le test lisait le JSON brut, ignorant les trois variantes V5. Correction du test au SHA c4fa103 ; lecture du catalogue effectif sans mutation de progression.
+- Laboratoire historique (job 141020766009) : code 2, diagnostic longitudinal de comparaison historique ; aucune assertion JS échouée dans le log. Cause précise non établie.
+- Revue des familles restantes : interventions naturelles directes, réveils, contre d'appel, redemandes, réponses naturelles, Texas, Stayman, Rubensohl et séquences complètes ; contrôle des appels et annotations. Les formulations ambiguës restent visibles.
+- Bilan final de cette passe sur les 3000 entrées : 1193 entièrement masquées, 916 abrégées, 891 conservées intégralement. Chaque décision et texte affiché abrégé figure dans le manifeste. Aucun texte source modifié.
+- Tests effectifs JavaScript : classification des 3000, contrôle des mots/accords protégés dans les contextes abrégés, non-masquage des Blackwood et vulnérabilités explicites. Nouvelle recette Node/navigateur à vérifier sur le SHA final. Reprise V5 non entamée protégée même si start est appelé sans option ou via startConsolidation.
