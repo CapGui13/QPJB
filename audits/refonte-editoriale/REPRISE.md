@@ -59,3 +59,11 @@ MISSION DÉFINITIVEMENT TERMINÉE : NON.
 - Manifeste : `audits/refonte-editoriale/REVUE-INDIVIDUELLE-M7-03.json`. Contrôle V8 des 3 000 objets, des 2 999 signatures diagnostiques et conservation des preuves historiques. Nouveau blob 448a0576c7ce2e4146666066276ee09352ef5a81.
 - CI éditoriale du SHA 0d3a907 : verte ; CI de cette révision à constater. Échec historique S20 non résolu. Aucune fusion ni publication.
 - MISSION DÉFINITIVEMENT TERMINÉE : NON.
+
+
+### Relecture individuelle M7 — quatrième tranche
+- 192 QCM supplémentaires : Rubensohl 92 et réveils 100. Cumul 1 374 / 3 000, reste 1 626 ; aucune intersection avec les tranches précédentes.
+- 25 explications précisées ; 79 harmonisations distinctes. Unification des unités H/HL pour les zones de réveil ; 14–17 HL sur deux faible selon le document SEF 2024 du Comité de l’Adour ; maintien des variantes Rubensohl QPJB. Aucune autre donnée modifiée.
+- Manifeste : `audits/refonte-editoriale/REVUE-INDIVIDUELLE-M7-04.json` (sources et changements). Contrôle V8 des 3 000 objets, des 2 999 signatures diagnostiques et conservation des preuves historiques. Nouveau blob a69e638a9d8a48e1e188f0e1a06c65c7f03ee08c.
+- CI de cette révision à constater. Échec historique S20 non résolu. Aucune fusion ni publication.
+- MISSION DÉFINITIVEMENT TERMINÉE : NON.
