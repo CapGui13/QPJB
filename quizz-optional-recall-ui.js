@@ -19,7 +19,7 @@
    if(!raw)throw Error('La progression guidée doit être sauvegardée avant les rappels.');
    const actual=o.api.load(raw),current=o.getState();
    const sig=s=>JSON.stringify([s.completed,s.active,s.journal]);
-   if(sig(actual)!==sig(current))throw Error('La progression a changé dans un autre onglet. Recharge cette page.');
+   if(sig(actual)!==sig(o.api.load(JSON.stringify(current))))throw Error('La progression a changé dans un autre onglet. Recharge cette page.');
    return {raw,current};
   }
   function transact(fn){

@@ -49,3 +49,5 @@ Run 46198664712 : 18/18 profils-graines, 89 mini-séances, 354 reprises après r
 
 ## Phase 5 : pré-intégration navigateur
 Fonctionnalité derrière `?rappels-pilote=1` uniquement. Nouveau stockage indépendant qpjb-sef-rappels-pilote-01, révision calculée sur catalogue préparé et métadonnées ; aucune écriture du parcours guidé. Vérification du snapshot guidé et du stockage avant écriture ; conflit ou révision incompatible bloque le rappel sans écraser les données. Refus, reprise, abandon, réponses libres/propositions, explication, bilan. Export et remise à zéro incluent le stockage facultatif. Cache v118 et ressources ajoutées à la liste publique. Catalogue brut identique ; moteur guidé non modifié. Les tests navigateur restent à exécuter. Ne pas publier ni activer sans décision explicite.
+
+Recette phase 5 ajoutée : deux navigateurs (WebKit mobile, Chromium bureau), fin de S10 réelle, réponses libres et assistées, interruption/reprise hors ligne, refus S20, ancienne révision conservée, export et remise à zéro ; comparaison stricte du stockage guidé. Six profils/graine 47 rejouent le module public. Résultats à confirmer.

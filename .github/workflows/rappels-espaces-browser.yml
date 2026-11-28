@@ -1,0 +1,50 @@
+name: QPJB — mini-rappels facultatifs (phase 5 navigateur)
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    if: github.event_name == 'workflow_dispatch' || github.head_ref == 'pedagogie/20261128-rappels-espaces'
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+    env:
+      PW_BROWSER: ${{ matrix.browser }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node --check quizz-optional-recall-pilot.js
+          node --check quizz-optional-recall-ui.js
+          npm install --no-save playwright@1.64.1
+          npx playwright install --with-deps ${{ matrix.browser }}
+          python3 scripts/build_catalogue.py
+          python3 scripts/build_public_site.py --output _public_site
+          node tests/rappels-espaces-browser.cjs _public_site
+  oracle:
+    if: github.event_name == 'workflow_dispatch' || github.head_ref == 'pedagogie/20261128-rappels-espaces'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [parfait, moyen, fragile, irregulier, progressif, stayman]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tests/rappels-espaces-pilot.cjs ${{ matrix.profile }} 47
