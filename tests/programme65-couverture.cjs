@@ -8,7 +8,7 @@ assert.deepEqual(embedded,plan.map(s=>({o:s.objective,g:s.groups.map(g=>[g.role,
 const raw=JSON.parse(html.match(/<script id="training-data" type="application\/json">([\s\S]*?)<\/script>/)[1]).exercises;
 assert.equal(raw.length,3000);
 const profiles=['parfait','moyen','fragile','irregulier','progressif','stayman'];
-const added=['chelem.splinter.variante','chelem.blackwood.suite','chelem.blackwood.dame_rois','michaels.defense'];
+const added=['sa1.stayman.contre','chelem.splinter.variante','chelem.blackwood.suite','chelem.blackwood.dame_rois','michaels.defense'];
 for(const profile of profiles){
  let now=Date.UTC(2026,10,28,12),day=0,rng=47;
  class Clock extends Date{constructor(...a){super(...(a.length?a:[now]));}static now(){return now;}}
@@ -30,11 +30,13 @@ for(const profile of profiles){
    assert(api.record(state,q,ok?'correct':'wrong',i,ok?q.answer:q.choices.find(a=>a!==q.answer),false,false,null));
   }
   assert(api.finish(state,ex));assert(api.adjustDifficulty(state,'same'));state=api.load(JSON.stringify(state));
+  if(profile==='parfait'&&s===27)assert(deck.some(q=>q.id==='SEF-L25-001')&&deck.some(q=>q.id==='SEF-L25-003'),'Stayman contre: contraste QPJB');
+  if(profile==='parfait'&&s===63)assert(deck.some(q=>q.id==='SEF-V473-009')&&deck.some(q=>q.id==='SEF-V473-010'),'Michaels: deux cue-bids');
   if(profile==='parfait'&&s===52){
    const a=deck.filter(q=>meta[q.id].concept==='chelem.cles').map(q=>q.answer);
    assert(a.includes('5♥')&&a.includes('5♠'),'Blackwood contrast S52');
   }
  }
  assert.equal(state.completed,65);for(const c of added)assert(concepts.has(c),profile+' absent '+c);
- assert(concepts.size>=98,profile+' concepts');console.log(JSON.stringify({profile,correct,questions:650,distinct:seen.size,concepts:concepts.size,staymanContre:concepts.has('sa1.stayman.contre')}));
+ assert(concepts.size>=99,profile+' concepts');console.log(JSON.stringify({profile,correct,questions:650,distinct:seen.size,concepts:concepts.size,staymanContre:concepts.has('sa1.stayman.contre')}));
 }

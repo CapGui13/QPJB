@@ -3039,6 +3039,22 @@
       "objective": "Adapter la réponse de l'ouvreur à un contre d'entame sur Stayman ou Texas",
       "groups": [
         {
+          "decision": "Stayman contré QPJB : sans arrêt Trèfle",
+          "role": "objectif",
+          "ids": [
+            "SEF-L25-001"
+          ],
+          "phase": "initial"
+        },
+        {
+          "decision": "Stayman contré QPJB : majeure quatrième et arrêt Trèfle",
+          "role": "objectif",
+          "ids": [
+            "SEF-L25-003"
+          ],
+          "phase": "initial"
+        },
+        {
           "decision": "Stayman contré",
           "role": "objectif",
           "ids": [
@@ -5211,6 +5227,14 @@
       "session": 49,
       "objective": "Après fit agréé, annoncer le premier contrôle disponible (As, Roi ou courte) et repérer le contrôle sauté.",
       "groups": [
+        {
+          "decision": "Premier cue-bid après preuves indépendantes en défense",
+          "role": "objectif",
+          "ids": [
+            "V2-M5-038"
+          ],
+          "phase": "initial"
+        },
         {
           "decision": "annoncer le contrôle économique ou freiner : 4♦",
           "role": "objectif",
@@ -7402,12 +7426,26 @@
       "objective": "Identifier le camp et le contexte avant d’utiliser Multi-Landy, Rubensohl, Michaels ou Truscott.",
       "groups": [
         {
-          "decision": "Cue-bid après bicolore adverse, après preuves indépendantes",
+          "decision": "Premier cue-bid : fit forcing",
+          "role": "objectif",
+          "ids": [
+            "SEF-V473-009"
+          ],
+          "phase": "initial"
+        },
+        {
+          "decision": "Second cue-bid : autre majeure forcing",
+          "role": "objectif",
+          "ids": [
+            "SEF-V473-010"
+          ],
+          "phase": "initial"
+        },
+        {
+          "decision": "Réinvestir le cue-bid",
           "role": "objectif",
           "ids": [
             "V2-M5-038",
-            "SEF-V473-009",
-            "SEF-V473-010",
             "SEF-L19-001",
             "SEF-L19-002"
           ],
