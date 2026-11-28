@@ -25,7 +25,7 @@ function run(profile,seed,variant){
   if(s>1)day+=profile==='irregulier'&&s%5===0?8:1;now=Date.UTC(2026,10,28,12)+day*86400000;
   const deck=api.start(state,ex,options);assert.equal(deck.length,10,profile+' S'+s);assert.equal(new Set(deck.map(q=>q.id)).size,10);
   if(s>5)for(const q of deck)assert(api.eligibility(q,state,ex).eligible,profile+' S'+s+' '+q.id);
-  decks.push(deck.map(q=>q.id));
+  decks.push(Array.from(deck,q=>q.id));
   const concepts=new Set(deck.map(q=>meta[q.id].concept)),clean=new Set();
   for(const c of concepts){if(!exposure.has(c))exposure.set(c,[]);exposure.get(c).push({session:s,day});}
   for(let i=0;i<deck.length;i++){
@@ -46,7 +46,7 @@ const profile=process.argv[2]||'parfait',seed=Number(process.argv[3]||47);assert
 const base=run(profile,seed,'base'),rows=[];
 for(const variant of ['once','guarded','strong']){
  const r=run(profile,seed,variant);
- assert.deepEqual(r.decks.slice(0,26),base.decks.slice(0,26),'S1–26 must remain exact');
+ for(let i=0;i<26;i++)assert.deepEqual(r.decks[i],base.decks[i],profile+' '+seed+' '+variant+' S'+(i+1)+' must remain exact');
  const missing=base.concepts.filter(c=>!r.concepts.includes(c));
  const delta=Object.fromEntries(Object.keys(base.metrics).map(k=>[k,r.metrics[k]-base.metrics[k]]));
  const warnings=[];
