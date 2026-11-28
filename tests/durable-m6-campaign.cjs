@@ -174,7 +174,7 @@ if(require.main===module){
  const diagnosticSources=Object.fromEntries(diagnosticPaths.map(p=>[p,cp.execFileSync('git',['show',BASE+':'+p],{cwd:root,encoding:'utf8',maxBuffer:16*1024*1024})]));
  const ruleMap=referenceRules(gitSources,diagnosticSources);
  const opts={ruleMap,overrides:{pauseDays:5}};
- result={tally:ruleMap.tally,categories:ruleMap.categories,result:cmd==='semantic-pair'?pair(gitSources,local(),name,seed,h,opts):run(gitSources,name,seed,h,opts)};
+ result={tally:ruleMap.tally,categories:ruleMap.categories,result:cmd==='semantic-pair'?pair(gitSources,local(),name,seed,h,{...opts,...auditOptions()}):run(gitSources,name,seed,h,opts)};
  }
  else if(cmd==='legacy')result=legacy(gitSources);
  else if(cmd==='size'){
