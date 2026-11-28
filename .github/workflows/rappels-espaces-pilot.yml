@@ -1,0 +1,28 @@
+name: QPJB — laboratoire mini-rappels facultatifs (phase 4 — pilote isolé)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compare:
+    if: github.event_name == 'workflow_dispatch' || github.head_ref == 'pedagogie/20261128-rappels-espaces'
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [parfait, moyen, fragile, irregulier, progressif, stayman]
+        seed: [47, 11, 89]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tests/rappels-espaces-pilot.cjs ${{ matrix.profile }} ${{ matrix.seed }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pilot-${{ matrix.profile }}-${{ matrix.seed }}
+          path: optional-output/
