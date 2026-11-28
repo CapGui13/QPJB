@@ -108,7 +108,7 @@ function redundantAuction(q,c,a){
  }
  if(noIntervention&&actual.length===3&&own(actual[0],'partenaire')&&own(actual[1],'vous')&&own(actual[2],'partenaire')){
   if(/^au deuxième tour du répondant, quelle enchère (?:décrit le mieux la main|convient le mieux)\\s*\\?$/.test(c))return true;
-  if(c==="ton partenaire a ouvert de 1sa, tu as utilisé le stayman. quelle est maintenant ton enchère ?"&&actual[0].bid==='1sa'&&actual[1].bid==='2♣'&&/^2[♦♥♠]|2sa$/.test(actual[2].bid))return true;
+  if(c==="ton partenaire a ouvert de 1sa, tu as utilisé le stayman. quelle est maintenant ton enchère ?"&&actual[0].bid==='1sa'&&actual[1].bid==='2♣'&&/^(?:2[♦♥♠]|2sa)$/.test(actual[2].bid))return true;
   m=c.match(new RegExp("^votre partenaire a ouvert de 1sa \\(15[–-]17 h\\)\\. vous avez fait un texas à ("+bidPattern+") pour les (piques|cœurs), rectifié par l'ouvreur à ("+bidPattern+")\\. quelle est votre deuxième enchère\\s*\\?$"));
   if(m&&actual[0].bid==='1sa'&&actual[1].bid===m[1]&&actual[2].bid===m[3]&&((m[2]==='piques'&&m[1]==='2♥'&&m[3]==='2♠')||(m[2]==='cœurs'&&m[1]==='2♦'&&m[3]==='2♥')))return true;
   m=c.match(new RegExp("^votre partenaire ouvre de ("+bidPattern+") et, après votre réponse de ("+bidPattern+"), vous soutient à ("+bidPattern+")\\. quelle est votre conclusion\\s*\\?$"));
@@ -124,7 +124,7 @@ function redundantAuction(q,c,a){
   m=c.match(new RegExp("^vous avez ouvert de ("+bidPattern+") \\((20[–-]21|15[–-]17) h\\)\\. votre partenaire (?:fait un stayman à quatre réponses ; les adversaires passent|a fait ("+bidPattern+") stayman)\\. quelle est votre (?:redemande|réponse selon le stayman sef à quatre réponses)\\s*\\?$"));
   // La quatrième réponse 2SA/3SA relève du référentiel ; conserver le
   // contexte si le choix entre trois et quatre réponses n'est pas établi.
-  if(m&&actual[0].bid===m[1]&&/stayman/.test(actual[1].raw)&&(!m[3]||actual[1].bid===m[3])&&/^[12]sa$/.test(m[1]))return true;
+  if(m&&actual[0].bid===m[1]&&/stayman/.test(actual[1].raw)&&/quatre réponses/.test(actual[1].raw)&&(!m[3]||actual[1].bid===m[3])&&/^[12]sa$/.test(m[1]))return true;
   m=c.match(new RegExp("^après votre ouverture de ("+bidPattern+") et le texas trèfle du partenaire, quelle (?:est votre redemande|redemande choisissez-vous) selon le traitement qpjb\\s*\\?$"));
   if(m&&actual[0].bid===m[1]&&/texas (?:pour les )?trèfles?/.test(actual[1].raw))return true;
   m=c.match(new RegExp("^vous avez ouvert de ("+bidPattern+") conventionnel ; les adversaires passent et votre partenaire répond ("+bidPattern+")\\. quelle redemande décrit votre main selon le sef 2024\\s*\\?$"));
@@ -163,7 +163,7 @@ function contextDecision(q){
 }
 
 const genericQuestionSentence=/^(?:quelle (?:est (?:votre|ton) (?:enchère|réponse|décision|redemande|ouverture|prochaine enchère|première réponse|deuxième enchère|troisième enchère|suite)|(?:enchère|réponse|ouverture|redemande) (?:choisissez-vous|convient le mieux|décrit le mieux (?:votre|la) main|décrit votre main))(?: avec (?:cette|la) main(?: affichée)?| selon le sef(?: 2024| du catalogue)?| selon le traitement qpjb| dans le traitement sef du catalogue)?|que (?:choisissez-vous|répondez-vous|fais-tu|dis-tu))\s*\?$/i;
-function sentenceParts(t){return t.match(/[^.!?]+(?:[.!?]+|$)/gu)||[];}
+function sentenceParts(t){return t.split(/(?<=[.!?])\s+(?=[\p{Lu}(])/u);}
 function displayContext(q){
  if(contextDecision(q)!=='conserver')return '';
  const original=String(q.context||'').trim();
@@ -193,6 +193,35 @@ function displayContext(q){
     if(/^vous êtes en (?:quatrième position, en réveil après l'ouverture adverse et deux passe|position de réveil|réveil)\.$/.test(z))return '';
     return x;
    }).filter(Boolean);
+ }
+
+ // For mixed contexts retain the non-redundant agreement verbatim, but
+ // suppress the opening/rebid clause when its bids and roles are visible.
+ if(p.length&&p.every(Boolean)){
+  const own=(x,r,b)=>x?.role===r&&(b===undefined||x.bid===b);
+  const opp=x=>/^(?:adversaire|est|ouest)/.test(x.role);
+  const active=p.filter(x=>x.bid!=='passe');
+  const silent=!active.some(opp);
+  if(silent&&active.length===1&&own(active[0],'partenaire')){
+   shown=shown.map(x=>{
+    const z=norm(x);
+    let m=z.match(new RegExp("^(?:votre|le) partenaire ouvre de ("+bidPattern+") ; (vous n'avez pas passé et les adversaires passent)\\.$"));
+    if(m&&active[0].bid===m[1])return x.slice(x.indexOf(';')+1).trim();
+    m=z.match(new RegExp("^(?:votre|le) partenaire ouvre de ("+bidPattern+")\\.$"));
+    if(m&&active[0].bid===m[1]&&shown.length>1)return '';
+    return x;
+   }).filter(Boolean);
+  }
+  if(silent&&active.length===2&&own(active[0],'vous')&&own(active[1],'partenaire')){
+   shown=shown.filter(x=>{
+    const z=norm(x);
+    const m=z.match(new RegExp("^vous avez ouvert de ("+bidPattern+") et votre partenaire a répondu ("+bidPattern+")\\.$"));
+    return !(shown.length>1&&m&&active[0].bid===m[1]&&active[1].bid===m[2]);
+   });
+  }
+  if(p.length===3&&opp(p[0])&&own(p[1],'partenaire','contre')&&/d'appel/.test(p[1].raw)&&opp(p[2])&&p[2].bid==='passe'){
+   shown=shown.filter(x=>!(shown.length>1&&/^vous répondez au contre d'appel du partenaire ; le troisième joueur a passé\.$/.test(norm(x))));
+  }
  }
  if(!shown.length)return original;
  const joined=shown.join(' ');
