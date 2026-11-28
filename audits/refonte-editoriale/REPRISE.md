@@ -1,0 +1,19 @@
+# REPRISE — M7 #584 — intégration finale
+Contrat #577. Base figée 792e0e31c26b291649e5e45f065bb828a9abd191. Branche editorial/20261128-integration.
+## Intégration
+- M1 incorporée par avance rapide de la seule branche d'intégration jusqu'au SHA ba5d93bd545f3abe2cd0a2fa6eb0544383db2beb. Aucune fusion vers main.
+- Cinq patches originaux et leurs REPRISE.md conservés dans audits/refonte-editoriale. Normalisation à la lecture des trois schémas (oldExplain/newExplain, enveloppe byId, old/new).
+- Catalogue intégré : commit 7ca0e3161156e02c1357909cc6296c90bcee68c9 ; priorité absolue aux sept textes historiques V5, les trois variantes restent isolées dans le module de M1. 2999 changements d'explication, SEF-Q685-D-146 inchangée. Aucun autre champ ni métadonnée modifié.
+- Seconde lecture ciblée : 93 QCM signalés par comparaison textuelle des plages H/HL/HLD et 10 par disparition de la locution non forcing (signal indicatif, pas preuve d'erreur). 17 ajustements documentés dans harmonisation-m7.json, dont seuils du soutien, deux faibles, distinction des cue-bids, et conservation explicite de l'hypothèse 1SA non forcing du catalogue. Pas de changement de système ni de réponse. Les dix textes V5 ne sont pas modifiés.
+- Catalogue final : blob 357d3a71893d4dda66ea49675fe67c0915106165, 647374 -> 365797 caractères.
+## Contrôles réellement effectués
+- Lecture et reconstruction indépendante depuis les blobs GitHub : 3000/3000 IDs, 600 par lot, plages exactes, 0 chevauchement, 0 manque, 0 ancienne explication discordante, 0 nouvelle vide.
+- Relecture du catalogue final commité et des cinq patches conservés : correspondance stricte des 3000 explications après priorité V5 et 17 retouches ; tous les autres champs identiques.
+- Exécution du module éditorial réel en JavaScript : 3003 objets effectifs, 10 explications V5 exactes, 10 réponses et IDs attendus ; classification et affichage des 3000 contextes strictement égaux au manifeste (1293 masqués, 1183 abrégés, 524 intégraux). Données de contexte non modifiées.
+- Test reproductible tests/editorial-m7-integration.cjs ajouté. Workflow M1 élargi à M7 (Node, diagnostic historique, Chromium, WebKit, site construit et hors ligne).
+- M1 au SHA ba5d93b : workflow éditorial complet, intégrité, inventaire et Training smoke réussis ; laboratoire durable général en échec. M1 a établi précédemment que le diagnostic historique est déjà présent sur la base immédiate (drapeaux concepts/theme-coverage à S20) ; ne pas supprimer ni traiter comme vert. Les résultats M1 ne remplacent pas la recette du SHA M7.
+## Restant / garde-fous
+- Constater les résultats des contrôles Node, navigateur et historiques sur la PR M7 elle-même. La suite intégrée n'est pas encore attestée au moment de ce commit.
+- Les cinq lots attestent une lecture éditoriale individuelle ; M7 a contrôlé la couverture et procédé à une revue ciblée, mais n'atteste pas une contre-expertise SEF indépendante exhaustive des 3000 corrigés. Les hypothèses SEF explicites du catalogue, notamment 1M-1SA non forcing, sont conservées.
+- PR globale brouillon jusqu'à validation des contrôles et clôture de la revue. Ne pas fusionner les PR individuelles, ne pas déployer.
+MISSION DÉFINITIVEMENT TERMINÉE : NON à ce stade.
