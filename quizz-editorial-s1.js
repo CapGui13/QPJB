@@ -30,7 +30,39 @@ function prepare(exercises,prerequis){
 const norm=s=>String(s??'').normalize('NFC').replace(/[’‘]/g,"'").replace(/\s+/g,' ').trim().toLowerCase();
 const generic=/^quelle (?:est (?:votre|ton) (?:enchère|décision|réponse|ouverture|redemande|prochaine enchère)|enchère (?:choisissez-vous|convient le mieux)|ouverture choisissez-vous)(?: selon le sef(?: 2024| du catalogue)?)?\s*\?$/;
 const opening=/^(?:vous êtes donneur(?: en première position)?\.|première position, aucune enchère préalable\.|tu es donneur, en première position\.|donneur(?: en première position)?\.)(?: personne n'a (?:encore enchéri|parlé|encore parlé)\.)? (?:quelle (?:est (?:votre|ton) (?:décision|ouverture)|enchère choisissez-vous|ouverture(?: choisissez-vous| décrit le mieux votre jeu)?)(?: selon le sef(?: 2024)?)?\s*\?)$/;
-const natural=new Set(['mineur','majeur','sa','red','second','stayman','apres_fit']);
+const natural=new Set(['mineur','majeur','sa','red','second','stayman','apres_fit','fortes','forcing','roudi','drury']);
+const bidPattern='[1-7](?:sa|[♣♦♥♠])';
+const passPrompt=/^(?:sud est à la parole\. )?les adversaires passent(?: à chaque tour| sauf indication contraire)?\. (?:quelle (?:est votre (?:enchère|prochaine enchère)|enchère choisissez-vous)(?: selon le (?:sef(?: du catalogue| 2024)?|traitement qpjb)| avec la main affichée)?|selon les traitements qpjb indiqués par la séquence, quelle est votre prochaine enchère)\s*\?$/;
+const sequencePrompt=new RegExp("^après ("+bidPattern+")\\s*[–-]\\s*("+bidPattern+")\\s*[–-]\\s*("+bidPattern+"),? (?:c'est à vous de reparler\\. quelle est votre enchère selon le sef|sans intervention, quelle est votre deuxième enchère|vous êtes le répondant\\. quelle est votre deuxième enchère)\\s*\\?$");
+const partnerOpen=new RegExp("^votre partenaire ouvre de ("+bidPattern+")(?: \\((15[–-]17|20[–-]21) h\\))?(?: et les adversaires passent|,? sans intervention(?: adverse)?|, les adversaires passent)\\. quelle est votre (?:première )?réponse(?: selon le sef(?: 2024)?)?\\s*\\?$");
+const openerRebid=new RegExp("^vous avez ouvert de ("+bidPattern+") et votre partenaire (?:a répondu|répond) ("+bidPattern+")\\. quelle est votre redemande(?: selon le sef)?\\s*\\?$");
+const intervention=new RegExp("^votre partenaire ouvre de ("+bidPattern+")(?:, puis| et) l'adversaire(?: de droite)? intervient (?:par|à) ("+bidPattern+")\\. quelle est votre réponse(?: selon le sef(?: 2024)?)?\\s*\\?$");
+function calls(a){
+ return a.map(x=>{const m=x.match(/^([^:]+):\s*([1-7](?:sa|[♣♦♥♠])|passe|surcontre|contre)(?:\s*\(.*\))?$/);return m?{role:m[1].trim(),bid:m[2],raw:x}:null});
+}
+function redundantAuction(q,c,a){
+ if(!a.length)return false;
+ const parsed=calls(a);if(parsed.some(x=>!x))return false;
+ const opp=x=>/^(?:adversaire|est|ouest)/.test(x.role);
+ const actual=parsed.filter(x=>x.bid!=='passe');
+ const noIntervention=!actual.some(opp);
+ const own=(x,r,b)=>x?.role===r&&(b===undefined||x.bid===b);
+ // A generic statement of the already-displayed auction cannot hide a fit,
+ // vulnerability, agreement or previous pass: those phrases do not match.
+ if(c==='quelle est votre enchère selon le traitement qpjb décrit dans la séquence ?')return true;
+ if(passPrompt.test(c)&&noIntervention&&natural.has(q.theme))return true;
+ if(c==='quelle enchère choisissez-vous ? les enchères adverses non indiquées sont des passes.'&&noIntervention&&natural.has(q.theme))return true;
+ let m=c.match(partnerOpen);
+ if(m&&natural.has(q.theme)&&noIntervention&&actual.length===1&&own(actual[0],'partenaire',m[1])&&(!m[2]||(m[1]==='1sa'&&m[2].replace('–','-')==='15-17')||(m[1]==='2sa'&&m[2].replace('–','-')==='20-21')))return true;
+ m=c.match(sequencePrompt);
+ if(m&&noIntervention&&actual.length===3&&own(actual[0],'partenaire',m[1])&&own(actual[1],'vous',m[2])&&own(actual[2],'partenaire',m[3]))return true;
+ m=c.match(openerRebid);
+ if(m&&noIntervention&&actual.length===2&&own(actual[0],'vous',m[1])&&own(actual[1],'partenaire',m[2]))return true;
+ if(c==='vous avez ouvert et votre partenaire a répondu au palier de 1. quelle est votre redemande ?'&&noIntervention&&actual.length===2&&own(actual[0],'vous')&&own(actual[1],'partenaire')&&actual[1].bid.startsWith('1'))return true;
+ m=c.match(intervention);
+ if(m&&actual.length===2&&own(actual[0],'partenaire',m[1])&&opp(actual[1])&&actual[1].bid===m[2])return true;
+ return false;
+}
 function contextDecision(q){
  const c=norm(q.context),a=Array.isArray(q.auction)?q.auction.map(norm):[];
  if(!c)return 'vide';
@@ -39,6 +71,7 @@ function contextDecision(q){
  if(opening.test(c)||generic.test(c))return 'masquer-ouverture';
  if(c==="vous donnez en première position, tous non vulnérables. quelle est votre ouverture ?"&&/^[12]sa$/.test(norm(q.answer)))return 'masquer-ouverture-sa';}
  if(a.length&&generic.test(c))return 'masquer-question';
+ if(redundantAuction(q,c,a))return 'masquer-sequence-redondante';
  if(a.length&&natural.has(q.theme)&&a.some(s=>/^(?:adversaire|est|ouest)[^:]*:\s*passe$/.test(s))&&a.filter(s=>/^(?:adversaire|est|ouest)[^:]*:/.test(s)).every(s=>/:\s*passe$/.test(s))&&/^les adversaires passent(?: à chaque tour| sauf indication contraire)?\. /.test(c)&&generic.test(c.replace(/^les adversaires passent(?: à chaque tour| sauf indication contraire)?\. /,'')))return 'masquer-passes-explicites';
  return 'conserver';
 }
