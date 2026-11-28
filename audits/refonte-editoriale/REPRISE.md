@@ -67,3 +67,11 @@ MISSION DÉFINITIVEMENT TERMINÉE : NON.
 - Manifeste : `audits/refonte-editoriale/REVUE-INDIVIDUELLE-M7-04.json` (sources et changements). Contrôle V8 des 3 000 objets, des 2 999 signatures diagnostiques et conservation des preuves historiques. Nouveau blob a69e638a9d8a48e1e188f0e1a06c65c7f03ee08c.
 - CI de cette révision à constater. Échec historique S20 non résolu. Aucune fusion ni publication.
 - MISSION DÉFINITIVEMENT TERMINÉE : NON.
+
+
+### Relecture individuelle M7 — cinquième tranche
+- 227 QCM supplémentaires : après fit 107 et couleurs forcing 120. Cumul 1 601 / 3 000, reste 1 399 ; aucune intersection avec les tranches précédentes.
+- 19 explications précisées ; 98 harmonisations distinctes. Minimum d'atouts garanti, essai dans l'autre majeure, arrêts des couleurs non nommées naturellement et distinction auto-forcing/forcing de manche. Aucune autre donnée modifiée.
+- Manifeste : `audits/refonte-editoriale/REVUE-INDIVIDUELLE-M7-05.json` (sources et changements). Contrôle V8 des 3 000 objets, des 2 999 signatures diagnostiques et conservation des preuves historiques. Nouveau blob b7d0d6daad16b3df8482f6243034fd559e8886b5.
+- CI éditoriale du SHA f62ae2d verte, laboratoire durable en échec ; CI de cette révision à constater. Échec historique S20 non résolu. Aucune fusion ni publication.
+- MISSION DÉFINITIVEMENT TERMINÉE : NON.
