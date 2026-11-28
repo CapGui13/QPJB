@@ -1426,10 +1426,10 @@ return Object.freeze({schema,mode:'T',choose});
         }
       }
     }
-    // #604 v2: build the native deck FIRST. Never compete with a protected
-    // priority, explicit error, discovery or transfer opportunity. Replace at
-    // most one already-proven, repeated family from the ordinary fill phase
-    // with an eligible NEW family on a known concept. Fail closed if no safe swap.
+    // #604 v3: build the native deck first. One optional ordinary fill swap.
+    // A novel donor is allowed only on a redundant or robust recent concept;
+    // the recipient must itself be a new family with prior autonomous proof.
+    // Protect explicit errors, actual first concepts, due reviews, and theme coverage.
     if(s>=65&&limit===10&&final.length===limit&&
        ['core','core-transfer'].includes(options.adaptive604)){
       const core=new Set(['ouv.passe','ouv.mineure','ouv.majeure','ouv.sa1','mineur.base','majeur.base','majeur.soutien','sa1.seuil','red.base']);
@@ -1449,41 +1449,61 @@ return Object.freeze({schema,mode:'T',choose});
         return new Set(p.map(x=>x.family)).size>=2&&new Set(p.map(x=>x.session)).size>=2;
       };
       const countConcept=c=>final.filter(v=>mOf(v.exercise).concept===c).length;
-      const oldEnough=c=>lastAnswered.has(c)&&s-lastAnswered.get(c)>=12;
+      const oldEnough=c=>lastAnswered.has(c)&&s-lastAnswered.get(c)>=10;
       const noCrossProof=c=>{const p=e.proofs.get(c)||[];return !p.some(a=>p.some(b=>a.family!==b.family&&a.session!==b.session));};
       const targets=[...e.seen.keys()].filter(c=>!countConcept(c)&&transferable(c)&&
         (core.has(c)&&oldEnough(c)||options.adaptive604==='core-transfer'&&!core.has(c)&&
-          noCrossProof(c)&&lastAnswered.has(c)&&s-lastAnswered.get(c)>=12))
+          noCrossProof(c)&&lastAnswered.has(c)&&s-lastAnswered.get(c)>=10))
         .sort((a,b)=>Number(core.has(b))-Number(core.has(a))||lastAnswered.get(a)-lastAnswered.get(b)||a.localeCompare(b));
-      const donors=final.map((v,i)=>({v,i})).filter(({v,i})=>{
+      const rawDonors=final.map((v,i)=>({v,i})).filter(({v,i})=>{
         const q=v.exercise,c=mOf(q).concept;
-        return i>=adaptive604FillStart&&['rappel_question','rappel_nouvelle_situation','complement_catalogue'].includes(v.reason)&&
-          !novelFamily(q)&&proven(c,family(q))&&robust(c)&&!weak(q)&&!e.localFragility.has(c)&&
-          !due(q)&&lastAnswered.has(c)&&s-lastAnswered.get(c)<=4;
-      }).sort((a,b)=>lastAnswered.get(mOf(a.v.exercise).concept)-lastAnswered.get(mOf(b.v.exercise).concept)||b.i-a.i);
-      let swap=null;
+        return i>=adaptive604FillStart&&['rappel_question','rappel_nouvelle_situation','complement_catalogue','nouveau_qcm'].includes(v.reason)&&
+          e.seen.has(c)&&!weak(q)&&!e.localFragility.has(c)&&!due(q)&&lastAnswered.has(c)&&s-lastAnswered.get(c)<=5;
+      });
+      const donors=rawDonors.filter(({v})=>{
+        const q=v.exercise,c=mOf(q).concept,p=e.proofs.get(c)||[];
+        const repeated=countConcept(c)>=2;
+        // Never sacrifice a concept with no independent proof or a novel
+        // family on an unproven concept. A truly redundant in-deck concept
+        // can donate even if both questions are from different new families.
+        const wellProven=robust(c)&&new Set(p.map(x=>x.family)).size>=3&&new Set(p.map(x=>x.session)).size>=3;
+        return robust(c)&&(repeated||!novelFamily(q)&&proven(c,family(q))||
+          options.adaptive604==='core-transfer'&&!core.has(c)&&wellProven&&s-lastAnswered.get(c)<=3);
+      }).sort((a,b)=>{
+        const qa=a.v.exercise,qb=b.v.exercise,ca=mOf(qa).concept,cb=mOf(qb).concept;
+        return Number(novelFamily(qa))-Number(novelFamily(qb))||countConcept(cb)-countConcept(ca)||
+          lastAnswered.get(ca)-lastAnswered.get(cb)||b.i-a.i;
+      });
+      let swap=null,eligibleTargets=0,compatiblePairs=0;
       for(const c of targets){
         const eligible=pool.filter(q=>mOf(q).concept===c&&e.seen.has(c)&&novelFamily(q)&&fresh(q)&&
           !ids.has(q.id)&&!families.has(family(q))&&mOf(q).stage<=1&&q.difficulty<=3&&
           q.difficulty<=(e.localTargets.get(c)||targetByTheme[q.theme]||1));
+        if(eligible.length)eligibleTargets++;
         for(const {v,i} of donors){
-          const old=v.exercise;
+          const old=v.exercise,oldConceptKey=mOf(old).concept;
           const choices=eligible.filter(q=>q.difficulty<=old.difficulty&&openingPass(q)===openingPass(old)&&
-            (q.theme===old.theme||(themes[q.theme]||0)<4));
+            (q.theme===old.theme||((themes[old.theme]||0)>=2&&(themes[q.theme]||0)<4))&&
+            (countConcept(oldConceptKey)>=2||q.theme===old.theme)&&
+            (!core.has(oldConceptKey)||countConcept(oldConceptKey)>=2));
+          compatiblePairs+=choices.length;
           choices.sort((a,b)=>score(b,'maintenance')-score(a,'maintenance')||a.id.localeCompare(b.id));
           for(const q of choices){
             const trial=final.map((v,j)=>j===i?{exercise:q,kind:'revision',reason:core.has(c)?'rappel_nouvelle_situation':'transfert_contexte'}:v);
             if(new Set(trial.map(v=>v.exercise.id)).size!==10||new Set(trial.map(v=>family(v.exercise))).size!==10||
                !passOrderOK(logicalOrder(trial,state).map(v=>v.exercise),s))continue;
-            swap={trial,old,q,c};break;
+            swap={trial,old,q,c,i};break;
           }
           if(swap)break;
         }
         if(swap)break;
       }
+      reportDecision({session:s+1,adaptive604Opportunity:{targets:targets.length,rawDonors:rawDonors.length,donors:donors.length,eligibleTargets,compatiblePairs,swapped:!!swap}});
       if(swap){
+        const nativeIds=final.map(v=>v.exercise.id);
         final=swap.trial;reportDecision({session:s+1,adaptive604:core.has(swap.c)?'core':'transfer',
-          concept:swap.c,actualId:swap.q.id,oldId:swap.old.id});
+          concept:swap.c,actualId:swap.q.id,oldId:swap.old.id,nativeIds,donorConcept:mOf(swap.old).concept,
+          donorNovel:novelFamily(swap.old),donorIndex:swap.i,fillStart:adaptive604FillStart});
       }
     }
     return logicalOrder(final,state).map(v=>({id:v.exercise.id,kind:v.kind,reason:v.reason}));
