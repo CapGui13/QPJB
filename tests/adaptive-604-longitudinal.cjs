@@ -48,7 +48,7 @@ function evaluate(ref){
  vm.runInContext(fn[0],scope);
  const native=scope.QPJBParcours,ed=scope.QPJBEditorialS1,meta=scope.QPJBPrerequis,options=scope.coherenceOptions(),exercises=ed.prepare(parse(html),meta);
  assert.equal(exercises.length,3003);assert.equal(Object.keys(meta.byId).length,3003);
- const byId=new Map(exercises.map(q=>[q.id,q])),goals=[],first={},known=new Set(),decisions=[];
+ const byId=new Map(exercises.map(q=>[q.id,q])),goals=[],first={},known=new Set(),decisions=[],opportunities=[];
  const api={...native,start(state,qs){
   const fresh=!state.active,s=state.completed+1;
   let candidates=[],eligible=[];
@@ -57,7 +57,7 @@ function evaluate(ref){
    const checks=native.eligibilityBatch(candidates,state,qs);
    eligible=candidates.filter((q,i)=>checks[i].eligible);
   }
-  const deck=native.start(state,qs,ref?options:{...options,adaptive604:variant,observe:d=>{if(d.adaptive604)decisions.push(serial(d));}});
+  const deck=native.start(state,qs,ref?options:{...options,adaptive604:variant,observe:d=>{if(d.adaptive604)decisions.push(serial(d));if(d.adaptive604Opportunity)opportunities.push(serial(d));}});
   if(fresh){
    if(s===1)assert.deepEqual(serial(deck.map(q=>q.id)),serial(ed.ids),'Actual public S1 V5');
    for(const q of deck){const c=meta.byId[q.id].concept;if(!known.has(c)){known.add(c);first[c]=s;}}
@@ -102,7 +102,7 @@ function evaluate(ref){
   const planned=plan.findIndex(p=>p.groups.some(g=>roles.has(g.role)&&!/^report_S/.test(g.phase||'')&&g.ids.some(id=>meta.byId[id]?.concept===concept)))+1;
   if(planned&&s<planned)unscheduled.push({concept,first:s,planned});
  }
- return {summary,events:serial(result.events),violations:serial(result.violations),goals:serial(goals),first,missingGoals,unscheduled,roundtrips:serial(roundtripChecks),actual,decisions,lab:{profile:result.profile,seed:result.seed,model:result.model,parameters:result.parameters,horizon:result.horizon,checkpoints:summary}};
+ return {summary,events:serial(result.events),violations:serial(result.violations),goals:serial(goals),first,missingGoals,unscheduled,roundtrips:serial(roundtripChecks),actual,decisions,opportunities,lab:{profile:result.profile,seed:result.seed,model:result.model,parameters:result.parameters,horizon:result.horizon,checkpoints:summary}};
 }
 const runs={};
 for(const [key,ref] of [['before',prior],['after',undefined]]){try{runs[key]=evaluate(ref)}catch(e){runs[key]={error:e.stack||String(e),roundtrips:roundtripChecks};}}
@@ -115,9 +115,10 @@ const {before,after}=runs;
 const sameUntil65=JSON.stringify(before.events.filter(x=>x.s<=65))===JSON.stringify(after.events.filter(x=>x.s<=65))&&JSON.stringify(before.goals)===JSON.stringify(after.goals);
 const compare=LAB.compare(before.lab,after.lab);
 const pairedActual=before.actual.map((a,i)=>{const b=after.actual[i];assert.equal(a.session,b.session);return {session:a.session,before:a,after:b,delta:{overdue:b.overdue-a.overdue,neverAnswered:b.neverAnswered-a.neverAnswered,crossSessionNewProof:b.crossSessionNewProof-a.crossSessionNewProof,novelTransferOpportunities:b.novelTransferOpportunities-a.novelTransferOpportunities,novelTransferSuccesses:b.novelTransferSuccesses-a.novelTransferSuccesses}};});
-const report={schema:'QPJB_ADAPTIVE_604_V1',variant,profile:name,seed,horizon,prior,sameUntil65,compare,pairedActual,decisions:after.decisions,before:before.summary,after:after.summary,violations:after.violations,missingGoals:after.missingGoals,earlyConcepts:after.unscheduled,roundtrips:after.roundtrips,limits:'Synthetic answers, not measured learning; historical comparison remains independent and unchanged.'};
+const opportunityTotals=after.opportunities.reduce((acc,d)=>{for(const [k,v] of Object.entries(d.adaptive604Opportunity))acc[k]=(acc[k]||0)+Number(v);return acc;},{});
+const report={schema:'QPJB_ADAPTIVE_604_V3',variant,profile:name,seed,horizon,prior,sameUntil65,compare,pairedActual,decisions:after.decisions,opportunities:after.opportunities,opportunityTotals,before:before.summary,after:after.summary,violations:after.violations,missingGoals:after.missingGoals,earlyConcepts:after.unscheduled,roundtrips:after.roundtrips,limits:'Synthetic answers, not measured learning; historical comparison remains independent and unchanged.'};
 fs.mkdirSync(path.join(root,'m7-public-output'),{recursive:true});fs.writeFileSync(path.join(root,'m7-public-output/report.json'),JSON.stringify(report,null,2));
-console.log(JSON.stringify({variant,profile:name,seed,sameUntil65,compare,actual:pairedActual.map(x=>({session:x.session,delta:x.delta})),decisions:after.decisions.length,violations:after.violations},null,2));
+console.log(JSON.stringify({variant,profile:name,seed,sameUntil65,compare,actual:pairedActual.map(x=>({session:x.session,delta:x.delta})),decisions:after.decisions.length,opportunityTotals,violations:after.violations},null,2));
 assert(sameUntil65,'S1–65 changed');
 assert.equal(before.violations.length,0,'Baseline structural violation');
 assert.equal(after.violations.length,0,'Candidate structural violation');
@@ -130,8 +131,14 @@ for(const d of after.decisions){
  const deck=after.events.find(ev=>ev.s===d.session);
  assert(deck&&deck.ids.includes(d.actualId)&&!deck.ids.includes(d.oldId),'Reported replacement not in actual native deck');
  assert(d.oldId&&d.actualId!==d.oldId,'Invalid replacement');
+ assert.equal(d.nativeIds.length,10,'Native deck length');
+ assert.equal(new Set(d.nativeIds).size,10,'Native deck IDs');
+ assert(d.donorIndex>=d.fillStart&&d.nativeIds[d.donorIndex]===d.oldId,'Protected slot replaced');
+ assert.deepEqual(deck.ids.filter(id=>!d.nativeIds.includes(id)),[d.actualId],'More than one actual insertion');
+ assert.deepEqual(d.nativeIds.filter(id=>!deck.ids.includes(id)),[d.oldId],'More than one actual removal');
 }
 assert(after.decisions.every(d=>d.session>=66),'Early experiment decision');
+assert.equal(opportunityTotals.swapped||0,after.decisions.length,'Opportunity telemetry and actual swaps disagree');
 assert.equal(new Set(after.decisions.map(d=>d.session)).size,after.decisions.length,'More than one intervention per session');
 const final=pairedActual.at(-1),last=compare.at(-1);
 assert(final.delta.overdue<=0,'Answered-core debt worsened');
