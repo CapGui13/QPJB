@@ -51,3 +51,11 @@ MISSION DÉFINITIVEMENT TERMINÉE : NON.
 - 9 précisions (Roudi : force précisée en cas de fit ; Drury : distinction courte promise/couleur révélée, soutien après Passe ; barrage : relais et prolongation non forcing). Total harmonisations : 48.
 - Preuve : `audits/refonte-editoriale/REVUE-INDIVIDUELLE-M7-02.json`. Contrôle local des 3 000 objets, seules les 9 explications ont changé. CI de cette révision à constater.
 - MISSION DÉFINITIVEMENT TERMINÉE : NON. Aucune fusion ni publication.
+
+
+### Relecture individuelle M7 — troisième tranche
+- 145 QCM supplémentaires : Multi-Landy 70 et Michaëls 75. Cumul 1 182 / 3 000, reste 1 818 ; aucune intersection avec les deux premières tranches.
+- Six précisions rédactionnelles (minimum d’atouts, vulnérabilité, accord QPJB), total 54 harmonisations. Aucune autre donnée modifiée.
+- Manifeste : `audits/refonte-editoriale/REVUE-INDIVIDUELLE-M7-03.json`. Contrôle V8 des 3 000 objets, des 2 999 signatures diagnostiques et conservation des preuves historiques. Nouveau blob 448a0576c7ce2e4146666066276ee09352ef5a81.
+- CI éditoriale du SHA 0d3a907 : verte ; CI de cette révision à constater. Échec historique S20 non résolu. Aucune fusion ni publication.
+- MISSION DÉFINITIVEMENT TERMINÉE : NON.
