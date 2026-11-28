@@ -2260,6 +2260,24 @@
       "objective": "Distinguer bicolore économique et cher selon coût de la préférence et force; répondre sans passer au bicolore cher.",
       "groups": [
         {
+          "decision": "Bicolore cher positif : force et coût de préférence",
+          "role": "objectif",
+          "ids": [
+            "V2-M3-002"
+          ],
+          "phase": "initial"
+        },
+        {
+          "decision": "Refuser un bicolore cher avec une force insuffisante",
+          "role": "objectif",
+          "ids": [
+            "SEF-V413-013",
+            "V2-M3-001",
+            "V1-M1-001"
+          ],
+          "phase": "initial"
+        },
+        {
           "decision": "Bicolore cher : force requise, ou répétition si insuffisante",
           "role": "objectif",
           "ids": [
@@ -2378,6 +2396,17 @@
       "session": 21,
       "objective": "Choisir ouverture naturelle, barrage ou Passe",
       "groups": [
+        {
+          "decision": "Répondre au bicolore cher : cas intermédiaires éligibles",
+          "role": "objectif",
+          "ids": [
+            "V2-M3-019",
+            "V2-M3-020",
+            "V2-M3-021",
+            "V2-M3-022"
+          ],
+          "phase": "initial"
+        },
         {
           "decision": "Deux faible / naturelle / Passe",
           "role": "objectif",
@@ -4894,6 +4923,16 @@
       "objective": "Sur notre ouverture et un bicolore adverse connu, distinguer les deux cue-bids disponibles selon leur ordre réel.",
       "groups": [
         {
+          "decision": "Défense sur bicolore adverse : Passe, Contre, 3SA avant les cue-bids",
+          "role": "objectif",
+          "ids": [
+            "V1-M4-003",
+            "V1-M4-004",
+            "V1-M4-005"
+          ],
+          "phase": "initial"
+        },
+        {
           "decision": "répondre au bicolore adverse par cue-bid ou enchère adaptée : 3♣",
           "role": "objectif",
           "ids": [
@@ -5035,6 +5074,16 @@
       "session": 48,
       "objective": "Sans fit agréé, utiliser 4SA comme invitation quantitative au petit chelem et distinguer les seuils de manche.",
       "groups": [
+        {
+          "decision": "Réinvestir les réponses élémentaires sur bicolore adverse",
+          "role": "objectif",
+          "ids": [
+            "V1-M4-003",
+            "V1-M4-004",
+            "V1-M4-005"
+          ],
+          "phase": "initial"
+        },
         {
           "decision": "inviter ou conclure sans fit agréé : 4SA",
           "role": "objectif",
@@ -5267,6 +5316,26 @@
       "objective": "Reconnaître le Splinter direct : annoncer simultanément le fit quatrième et la courte dans la zone prévue.",
       "groups": [
         {
+          "decision": "Introduction Blackwood : zéro ou trois clés",
+          "role": "objectif",
+          "ids": [
+            "SEF-V45-050",
+            "SEF-V45-054",
+            "SEF-Q400-D-085"
+          ],
+          "phase": "initial"
+        },
+        {
+          "decision": "Introduction Blackwood : une ou quatre clés",
+          "role": "objectif",
+          "ids": [
+            "SEF-V45-051",
+            "SEF-V45-055",
+            "SEF-PN26-M1-036"
+          ],
+          "phase": "initial"
+        },
+        {
           "decision": "décrire fit et courte : 4♦",
           "role": "objectif",
           "ids": [
@@ -5437,6 +5506,14 @@
       "objective": "Compter les cinq clés et coder les réponses 0/3 et 1/4 en 30–41 ; ne pas compter la Dame ni les Rois annexes.",
       "groups": [
         {
+          "decision": "Conclusion après Splinter indirect, sans inventer d'arrêt",
+          "role": "objectif",
+          "ids": [
+            "V1-M6-002"
+          ],
+          "phase": "initial"
+        },
+        {
           "decision": "compter les clés et appliquer 30–41 : 5♣",
           "role": "objectif",
           "ids": [
@@ -5564,6 +5641,34 @@
       "session": 52,
       "objective": "Après contrôles et fit, déclencher le Blackwood, distinguer 5♥/5♠ à deux clés et choisir une suite selon le bilan.",
       "groups": [
+        {
+          "decision": "Deux clés sans Dame d'atout",
+          "role": "objectif",
+          "ids": [
+            "SEF-V45-052",
+            "SEF-Q685-D-102"
+          ],
+          "phase": "initial"
+        },
+        {
+          "decision": "Deux clés avec Dame d'atout",
+          "role": "objectif",
+          "ids": [
+            "SEF-V45-053",
+            "SEF-Q685-D-105"
+          ],
+          "phase": "initial"
+        },
+        {
+          "decision": "Première décision après la réponse au Blackwood",
+          "role": "objectif",
+          "ids": [
+            "V1-M6-003",
+            "V1-M6-004",
+            "V1-M6-005"
+          ],
+          "phase": "initial"
+        },
         {
           "decision": "compter les clés et appliquer 30–41 : 5♥",
           "role": "rappel",
@@ -5696,6 +5801,14 @@
       "session": 53,
       "objective": "Choisir la conclusion quantitative minimum/maximum ou, avec fit, répondre à la question de Dame ou de Roi annexe.",
       "groups": [
+        {
+          "decision": "Répondre à la question à la Dame d'atout",
+          "role": "objectif",
+          "ids": [
+            "V1-M6-006"
+          ],
+          "phase": "initial"
+        },
         {
           "decision": "accepter ou refuser une invitation quantitative : 6SA",
           "role": "objectif",
@@ -7288,6 +7401,18 @@
       "session": 63,
       "objective": "Identifier le camp et le contexte avant d’utiliser Multi-Landy, Rubensohl, Michaels ou Truscott.",
       "groups": [
+        {
+          "decision": "Cue-bid après bicolore adverse, après preuves indépendantes",
+          "role": "objectif",
+          "ids": [
+            "V2-M5-038",
+            "SEF-V473-009",
+            "SEF-V473-010",
+            "SEF-L19-001",
+            "SEF-L19-002"
+          ],
+          "phase": "initial"
+        },
         {
           "decision": "décrire les longueurs sur 1SA adverse : 2♣",
           "role": "réinvestissement",
