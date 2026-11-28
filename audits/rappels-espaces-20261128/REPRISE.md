@@ -1,0 +1,24 @@
+# Rappels espacés — laboratoire indépendant
+
+Base publiée : 4048e406ca6841a6cbc8e5e42e6118f9eb38351d (PR608). Ne pas fusionner ce laboratoire comme une modification de production. Les candidats sont injectés uniquement dans une VM de test, aucun fichier de production n'est modifié.
+
+## Premiers essais locaux, graine 47
+
+Bonus de 90 points pour un candidat de maintenance éligible, nouvelle famille et ID, concept absent du deck courant, pas d'erreur récente, une seule séance de preuve indépendante, ancienneté >=9, S27–65. Les priorités, prérequis, règles d'erreur et ordre éditorial ne sont pas modifiés. Les autres variantes ajoutent une restriction au profil natif de sélection.
+
+| Profil | Concepts | Notions sur une séance (base → once) | Max intervalle | Intervalles >20 | Intervalles >14 |
+|---|---:|---:|---:|---:|---:|
+| parfait | 99 | 16→9 | 35→36 | 12→11 | 22→24 |
+| moyen | 99 | 19→13 | 50→33 | 11→7 | 25→24 |
+| fragile | 99 | 22→21 | 38→36 | 8→12 | 16→23 |
+| irregulier | 99 | 21→14 | 40→31 | 10→8 | 19→17 |
+| progressif | 99 | 21→16 | 44→44 | 14→10 | 29→32 |
+| stayman | 99 | 25→20 | 32→29 | 14→10 | 29→24 |
+
+Autres essais sur parfait : bonus tardif S54 (13 concepts vus une seule séance, max 39, 15 intervalles >20), bonus d'âge seul (18, 33, 14), non retenus. Garde non-weak : fragile 22 concepts sur une séance, 10 intervalles >20, moyen 13/7. Garde strong : fragile et moyen identiques à base sur cette graine. Le bonus sans garde présente un compromis réel, pas une amélioration universelle. Aucun candidat activé.
+
+## Recette
+6 profils × 3 graines × 4 variantes = 72 parcours et 46 800 réponses simulées, à exécuter sur CI. Journal complet des questions, comparaisons de couverture et contrastes, répétitions, jours et séances, preuves indépendantes et remédiation. Les 26 premières séances doivent être exactement identiques à la base pour chaque paire. Les avertissements ne sont pas masqués : une campagne exécutée n'est pas un visa pédagogique.
+
+## Suite
+Analyser les compromis par profil et graine ; chercher une variante conservant les acquis, en particulier la remédiation fragile et les contrastes. Comparaison longitudinale de rétention synthétique à réaliser séparément : ces tirages de réussite ne mesurent pas la mémorisation humaine.
