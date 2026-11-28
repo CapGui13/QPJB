@@ -12,4 +12,10 @@ Passe 4 : 190/280 QCM effectivement relus, jusqu’à SEF-V412-018 inclus. Seize
 
 Passe 5 : 240/280 QCM effectivement relus, jusqu’à SEF-V419-009 inclus. Vingt-deux corrections cumulées, notamment deux erreurs de décompte HLD (13 au lieu d’environ 12). Prochain ID : SEF-V420-001. 40 restant à relire.
 
-MISSION DÉFINITIVEMENT TERMINÉE : NON.
+Passe 6 : 280/280 QCM effectivement relus, jusqu’à SEF-V425-001 inclus. 27 corrections cumulées (253 explications conservées). Quatre groupes de nuances/anomalies documentés, dont le référentiel de 1SA non forcing et la tenue pour 2SA en réponse au contre d’appel. Aucune réponse modifiée.
+
+Contrôle final exécuté : 3000 ID uniques dans le catalogue, 1601 ID uniques dans les cinq manifestes antérieurs, complément de 1399 ID, plage D exacte [840,1120), 280 ID uniques relus, zéro intersection avec les relectures antérieures, les 98 harmonisations ou les 10 textes S1 V5 ; zéro erreur de structure (13 cartes, H, distribution, choix et réponse), zéro correction invalide (old identique à la base, new et reason non vides). Manifeste complet : `review.json`, commit `4145d6d8989553da2016e2fc5f37cf95f879e1e7`.
+
+Les tests moteur/catalogue et l’intégration des lots relèvent de M7-F. Sources SEF ciblées, non certification exhaustive de l’ouvrage officiel. Aucune fusion, aucune modification du moteur ou du catalogue. Reste à intégrer par M7-F après réception de tous les manifestes.
+
+MISSION DÉFINITIVEMENT TERMINÉE : OUI.
