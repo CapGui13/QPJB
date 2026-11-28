@@ -8,4 +8,6 @@ Passe 2 : 90/280 QCM effectivement relus, jusqu’à SEF-V3-088-2 inclus. Huit c
 
 Passe 3 : 140/280 QCM effectivement relus, jusqu’à SEF-V410-013 inclus. Dix corrections cumulées ; hypothèse explicite 1M–1SA non forcing conservée, distincte d’un éventuel accord QPJB. Prochain ID : SEF-V410-014. 140 restant à relire.
 
+Passe 4 : 190/280 QCM effectivement relus, jusqu’à SEF-V412-018 inclus. Seize corrections cumulées ; mini-maxi confirmé et seuil de 2 sur 1 compétitif précisé. Prochain ID : SEF-V412-019. 90 restant à relire.
+
 MISSION DÉFINITIVEMENT TERMINÉE : NON.
