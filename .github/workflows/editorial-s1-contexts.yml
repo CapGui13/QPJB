@@ -34,3 +34,6 @@ jobs:
       - run: npm install --no-save playwright@1.64.1
       - run: PW_BROWSER=${{ matrix.browser }} node tests/quizz-parcours-browser.cjs
       - run: PW_BROWSER=${{ matrix.browser }} node tests/quizz-browser.cjs
+      - run: python3 scripts/build_catalogue.py && python3 scripts/build_public_site.py --output _public_site
+      - run: PW_BROWSER=${{ matrix.browser }} node tests/durable-integration-browser.cjs _public_site
+      - run: PW_BROWSER=${{ matrix.browser }} node tests/progression-guidee-offline.cjs _public_site
