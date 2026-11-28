@@ -47,3 +47,53 @@ jobs:
         with:
           name: adaptive604-${{ matrix.variant }}-${{ matrix.profile }}-${{ matrix.seed }}
           path: m7-public-output/report.json
+  aggregate:
+    if: always() && github.head_ref == 'adaptive/20261128-604-recall-transfer'
+    needs: [protected, public-experiment]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: adaptive604-*
+          path: paired-reports
+      - run: |
+          python3 - <<'PY'
+          import json, pathlib, sys
+          from collections import Counter
+          profiles=['autonome','intermediaire','faible','cible','aide','passe']
+          seeds=[11,47,103]
+          variants=['core','core-transfer']
+          expected={(v,p,s) for v in variants for p in profiles for s in seeds}
+          seen=set()
+          stats={v:Counter() for v in variants}
+          detail=[]
+          for path in sorted(pathlib.Path('paired-reports').rglob('report.json')):
+              d=json.loads(path.read_text())
+              key=(d.get('variant'),d.get('profile'),d.get('seed'))
+              if key not in expected or key in seen or 'pairedActual' not in d:
+                  print('Missing/invalid/duplicate report:',path,key)
+                  continue
+              seen.add(key)
+              v,p,s=key
+              a=d['pairedActual'][-1]['delta']
+              n=len(d['decisions'])
+              flags=d['compare'][-1]['review']
+              ok=(d['sameUntil65'] and not d['violations'] and
+                  not d['earlyConcepts'] and not any(g['eligible'] for g in d['missingGoals']) and
+                  a['overdue']<=0 and a['neverAnswered']<=0 and a['crossSessionNewProof']>=0 and not flags)
+              stats[v].update({'reports':1,'passed':int(ok),'swaps':n,'overdue':a['overdue'],'transfer':a['crossSessionNewProof'],'novelSuccesses':a['novelTransferSuccesses']})
+              detail.append({'variant':v,'profile':p,'seed':s,'ok':ok,'swaps':n,'delta':a,'flags':flags})
+          selected=[]
+          for v,c in stats.items():
+              if c['reports']==18 and c['passed']==18 and c['swaps']>0 and c['overdue']<0 and c['transfer']>=0 and (v!='core-transfer' or c['transfer']>0):
+                  selected.append(v)
+          out={'reports':len(seen),'missing':sorted(expected-seen),'stats':{v:dict(c) for v,c in stats.items()},'eligibleVariants':selected,'detail':detail}
+          pathlib.Path('adaptive604-aggregate.json').write_text(json.dumps(out,indent=2))
+          print(json.dumps(out,indent=2))
+          if seen!=expected or not selected:sys.exit(1)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: adaptive604-aggregate
+          path: adaptive604-aggregate.json
