@@ -53,12 +53,14 @@ const server=http.createServer((req,res)=>{
    let state=await page.evaluate(()=>JSON.parse(localStorage.getItem('qpjb-sef-parcours-01')));
    assert.equal(state.active.ids.length,10);
    const themeMap=await page.evaluate(()=>{
-     const all=typeof DATA==='object'?DATA.exercises:JSON.parse(document.querySelector('#training-data').textContent).exercises;
+     const raw=JSON.parse(document.querySelector('#training-data').textContent).exercises;
+     const all=window.QPJBEditorialS1?window.QPJBEditorialS1.prepare(raw,{byId:{...window.QPJBPrerequis.byId}}):raw;
      return Object.fromEntries(all.map(x=>[x.id,x.theme]));
    });
    assert.ok(state.active.ids.every(id=>themeMap[id]==='ouv'),'First session opens only');
    const openingBids=await page.evaluate(ids=>{
-     const all=typeof DATA==='object'?DATA.exercises:JSON.parse(document.querySelector('#training-data').textContent).exercises;
+     const raw=JSON.parse(document.querySelector('#training-data').textContent).exercises;
+     const all=window.QPJBEditorialS1?window.QPJBEditorialS1.prepare(raw,{byId:{...window.QPJBPrerequis.byId}}):raw;
      const byId=new Map(all.map(x=>[x.id,x.answer]));
      return ids.map(id=>byId.get(id));
    },state.active.ids);
@@ -93,7 +95,8 @@ const server=http.createServer((req,res)=>{
    state=await page.evaluate(()=>JSON.parse(localStorage.getItem('qpjb-sef-parcours-01')));
    if(!useHistorical){
      const passes=await page.evaluate(ids=>{
-       const all=typeof DATA==='object'?DATA.exercises:JSON.parse(document.querySelector('#training-data').textContent).exercises;
+       const raw=JSON.parse(document.querySelector('#training-data').textContent).exercises;
+     const all=window.QPJBEditorialS1?window.QPJBEditorialS1.prepare(raw,{byId:{...window.QPJBPrerequis.byId}}):raw;
        const byId=new Map(all.map(x=>[x.id,x]));
        return ids.flatMap((id,i)=>byId.get(id).theme==='ouv'&&byId.get(id).answer==='Passe'?[i+1]:[]);
      },state.active.ids);
@@ -103,7 +106,8 @@ const server=http.createServer((req,res)=>{
    assert.ok(secondTopics.includes('majeur')&&secondTopics.includes('mineur'),
      'Second session mixes opening responses: '+secondTopics.join(','));
    const responseOpeners=await page.evaluate(ids=>{
-     const all=typeof DATA==='object'?DATA.exercises:JSON.parse(document.querySelector('#training-data').textContent).exercises;
+     const raw=JSON.parse(document.querySelector('#training-data').textContent).exercises;
+     const all=window.QPJBEditorialS1?window.QPJBEditorialS1.prepare(raw,{byId:{...window.QPJBPrerequis.byId}}):raw;
      const byId=new Map(all.map(x=>[x.id,x]));
      return ids.map(id=>byId.get(id))
        .filter(x=>x.theme==='mineur'||x.theme==='majeur')
@@ -186,7 +190,8 @@ const server=http.createServer((req,res)=>{
    await page.waitForFunction(()=>document.body.classList.contains('parcours-session'));
    const targeted=await page.evaluate(()=>{
      const state=JSON.parse(localStorage.getItem('qpjb-sef-parcours-01'));
-     const all=typeof DATA==='object'?DATA.exercises:JSON.parse(document.querySelector('#training-data').textContent).exercises;
+     const raw=JSON.parse(document.querySelector('#training-data').textContent).exercises;
+     const all=window.QPJBEditorialS1?window.QPJBEditorialS1.prepare(raw,{byId:{...window.QPJBPrerequis.byId}}):raw;
      const byId=new Map(all.map(x=>[x.id,x]));
      return {state,keys:state.active.ids.map(id=>window.QPJBParcours.microKey(byId.get(id)))};
    });
