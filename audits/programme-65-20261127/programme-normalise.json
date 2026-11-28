@@ -2260,24 +2260,6 @@
       "objective": "Distinguer bicolore économique et cher selon coût de la préférence et force; répondre sans passer au bicolore cher.",
       "groups": [
         {
-          "decision": "Bicolore cher positif : force et coût de préférence",
-          "role": "objectif",
-          "ids": [
-            "V2-M3-002"
-          ],
-          "phase": "initial"
-        },
-        {
-          "decision": "Refuser un bicolore cher avec une force insuffisante",
-          "role": "objectif",
-          "ids": [
-            "SEF-V413-013",
-            "V2-M3-001",
-            "V1-M1-001"
-          ],
-          "phase": "initial"
-        },
-        {
           "decision": "Bicolore cher : force requise, ou répétition si insuffisante",
           "role": "objectif",
           "ids": [
@@ -2394,8 +2376,26 @@
     },
     {
       "session": 21,
-      "objective": "Choisir ouverture naturelle, barrage ou Passe",
+      "objective": "Choisir ouverture naturelle, barrage ou Passe ; consolider le bicolore cher et la réponse.",
       "groups": [
+        {
+          "decision": "Bicolore cher positif : force et coût de préférence",
+          "role": "objectif",
+          "ids": [
+            "V2-M3-002"
+          ],
+          "phase": "initial"
+        },
+        {
+          "decision": "Refuser un bicolore cher avec une force insuffisante",
+          "role": "objectif",
+          "ids": [
+            "SEF-V413-013",
+            "V2-M3-001",
+            "V1-M1-001"
+          ],
+          "phase": "initial"
+        },
         {
           "decision": "Répondre au bicolore cher : cas intermédiaires éligibles",
           "role": "objectif",
