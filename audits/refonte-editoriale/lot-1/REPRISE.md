@@ -24,6 +24,6 @@ Après relecture du patch commité depuis GitHub et extraction du catalogue JSON
 - Aucun test navigateur/moteur exécuté : le patch est un livrable non intégré, le code d'exécution n'a pas changé. Les vérifications pédagogiques sont des relectures éditoriales et non une preuve automatisée de conformité SEF.
 
 ## Reprise / intégration
-Rien à reprendre pour la production du lot. Ouvrir une PR brouillon, aucune fusion. L'intégrateur M7 devra comparer les anciennes valeurs à la base commune, contrôler l'absence de recouvrement des cinq lots, résoudre la priorité des corrections S1 validées en M1, appliquer les nouvelles valeurs puis exécuter les tests du moteur et de l'interface. Ce REPRISE.md est isolé dans le sous-dossier lot-1 pour éviter les conflits avec les autres missions.
+Rien à reprendre pour la production du lot. PR brouillon [#586](https://github.com/CapGui13/QPJB/pull/586) ouverte sur main ; aucune fusion. L'intégrateur M7 devra comparer les anciennes valeurs à la base commune, contrôler l'absence de recouvrement des cinq lots, résoudre la priorité des corrections S1 validées en M1, appliquer les nouvelles valeurs puis exécuter les tests du moteur et de l'interface. Ce REPRISE.md est isolé dans le sous-dossier lot-1 pour éviter les conflits avec les autres missions.
 
-MISSION DÉFINITIVEMENT TERMINÉE : OUI (périmètre M2, sous réserve de l'ouverture de la PR brouillon).
+MISSION DÉFINITIVEMENT TERMINÉE : OUI (périmètre M2, PR brouillon ouverte).
