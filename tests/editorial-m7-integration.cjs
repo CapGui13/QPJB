@@ -28,7 +28,7 @@ assert.equal(rawV5Ids.length,7);
 for(const id of rawV5Ids){
  const i=ed.ids.indexOf(id);
  // Obtain exact V5 explanation from the effective module, with a copy of prerequisites.
- const prerequisites={byId:Object.fromEntries(before.exercises.map(q=>[q.id,{requires:[]}]))};
+ const prerequisites={byId:structuredClone(require('../quizz-prerequis.js').byId)};
  const effective=ed.prepare(before.exercises,prerequisites);
  expected.set(id,effective.find(q=>q.id===id).explain);
  assert(i>=0);

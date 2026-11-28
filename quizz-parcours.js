@@ -1663,7 +1663,7 @@ return Object.freeze({schema,mode:'T',choose});
     const s=state.completed,deck=editorialEarlyDecks[s];
     if(s<1||s>4||!deck||!Array.isArray(options.editorialS1V5)||
        options.editorialS1V5.join('|')!==editorialS1Ids.join('|')||
-       (state.difficultyFeedback||[]).length||state.difficultyAdjustment||
+       (state.difficultyFeedback||[]).some(f=>f.choice!=='same')||state.difficultyAdjustment||
        (state.foundationRecalls||[]).length)return null;
     const history=state.journal||[];
     if(history.length!==s||!history.every((event,i)=>event.mode==='parcours'&&event.session===i+1&&

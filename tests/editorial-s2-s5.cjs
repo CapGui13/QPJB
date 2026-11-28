@@ -17,3 +17,9 @@ for(let s=0;s<5;s++){const d=api.start(clean,ex,options);assert.equal(json(ids(d
 const next=api.start(clean,ex,options);assert.equal(next.length,10);assert.equal(new Set(ids(next)).size,10);assert(next.some(q=>['2♦','2♥'].includes(q.answer)&&q.auction[0]==='Partenaire : 1SA'&&q.h<8&&(q.shape[0]>=5||q.shape[1]>=5)),'S6 Texas');
 for(let s=0;s<4;s++){const weak=api.empty();for(let i=0;i<=s;i++){const d=api.start(weak,ex,options);answer(weak,d,i===s);}const rem=api.start(weak,ex,options);assert.equal(rem.length,10);assert.notEqual(json(ids(rem)),json(expected[s+1]),'adaptive after error in S'+(s+1));}
 console.log('PASS approved S1–S5, original catalogue, both S2 hands, clean resume, adaptive errors, S6 Texas');
+
+// The real UI records even neutral difficulty feedback before starting the next session.
+let neutral=api.empty();
+for(let s=0;s<5;s++){const d=api.start(neutral,ex,options);assert.equal(json(ids(d)),json(expected[s]),'neutral UI feedback S'+(s+1));answer(neutral,d);assert(api.adjustDifficulty(neutral,'same'));neutral=api.load(JSON.stringify(neutral));}
+for(const choice of ['increase','decrease']){const changed=api.empty();answer(changed,api.start(changed,ex,options));assert(api.adjustDifficulty(changed,choice));assert.notEqual(json(ids(api.start(changed,ex,options))),json(expected[1]),'real difficulty change '+choice);}
+console.log('PASS real UI neutral feedback, persisted sessions S1–S5, explicit difficulty changes remain adaptive');
