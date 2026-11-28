@@ -15,5 +15,10 @@ Base commune : 792e0e31c26b291649e5e45f065bb828a9abd191. Contrat #577. Source de
 - Passage de la politique sur les 3000 contextes, vérification que les Blackwood/RKCB, les atouts agréés et vulnérabilités explicites testés demeurent affichés.
 - Recette complète Node et Chromium/WebKit prévue dans le workflow dédié. À constater dans les résultats CI du SHA final ; aucun succès navigateur revendiqué sans exécution.
 
+## CI observée — PR #590
+- SHA 03d2c4a8eb8205b6a71cd62ee8153043288196be : recette Node M1 réussie (job 141020287169), intégrité du catalogue réussie (run 46158487859).
+- Laboratoire durable : intégration et preuves réussies, puis échec du test statique des assets qui attendait encore v26 et une ancienne liste des ressources (job 141020285832). Test mis en conformité v27 et module éditorial au commit b0d9dc36f1994f47e379b45008fd8f95fb5ab194 ; nouvelle CI à vérifier, pas de succès présumé.
+- Recettes navigateur et contrôles généraux non conclus à cette observation. Aucune fusion. Reste à réaliser la contre-expertise éditoriale manuelle des contextes conservés avant de déclarer la mission intégralement terminée.
+
 ## Intégration M7
 Appliquer d'abord les patches des autres lots par ID sur le JSON source ; ne pas écraser la surcharge explicite de la S1. Si la règle de visibilité est affinée, régénérer le manifeste sur les 3000 contextes. Ne pas fusionner cette PR individuellement.
