@@ -82,7 +82,9 @@ jobs:
                   not d['earlyConcepts'] and not any(g['eligible'] for g in d['missingGoals']) and
                   a['overdue']<=0 and a['neverAnswered']<=0 and a['crossSessionNewProof']>=0 and not flags)
               stats[v].update({'reports':1,'passed':int(ok),'swaps':n,'overdue':a['overdue'],'transfer':a['crossSessionNewProof'],'novelSuccesses':a['novelTransferSuccesses']})
-              detail.append({'variant':v,'profile':p,'seed':s,'ok':ok,'swaps':n,'delta':a,'flags':flags})
+              for k,value in d.get('opportunityTotals',{}).items():
+                  stats[v]['opportunity_'+k]+=value
+              detail.append({'variant':v,'profile':p,'seed':s,'ok':ok,'swaps':n,'delta':a,'flags':flags,'opportunities':d.get('opportunityTotals',{})})
           selected=[]
           for v,c in stats.items():
               if c['reports']==18 and c['passed']==18 and c['swaps']>0 and c['overdue']<0 and c['transfer']>=0 and (v!='core-transfer' or c['transfer']>0):
