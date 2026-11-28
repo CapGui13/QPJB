@@ -29,3 +29,11 @@ Appliquer d'abord les patches des autres lots par ID sur le JSON source ; ne pas
 - Revue des familles restantes : interventions naturelles directes, réveils, contre d'appel, redemandes, réponses naturelles, Texas, Stayman, Rubensohl et séquences complètes ; contrôle des appels et annotations. Les formulations ambiguës restent visibles.
 - Bilan final de cette passe sur les 3000 entrées : 1193 entièrement masquées, 916 abrégées, 891 conservées intégralement. Chaque décision et texte affiché abrégé figure dans le manifeste. Aucun texte source modifié.
 - Tests effectifs JavaScript : classification des 3000, contrôle des mots/accords protégés dans les contextes abrégés, non-masquage des Blackwood et vulnérabilités explicites. Nouvelle recette Node/navigateur à vérifier sur le SHA final. Reprise V5 non entamée protégée même si start est appelé sans option ou via startConsolidation.
+
+## Reprise — clôture de la revue complémentaire
+- SHA ec86d11 : recette M1 Node, Chromium et WebKit entièrement réussie (run 46159007509) ; Training smoke ciblé, inventaire et intégrité du catalogue réussis.
+- Comparaison directe de la base figée et du moteur M1 hors V5, catalogue brut de 3000 QCM, modules navigateur réels, horloge déterministe : 20 séances parfaites, 20 mixtes, 20 avec réponses passées. 60/60 sélections et états de progression strictement identiques.
+- Artefact historique 15268582194 : seuils de revue « concepts » et « theme-coverage » à S20 ; aucune violation de trajectoire avant/après, transfert commun +1,16 point. Comparaison à l'ancienne référence, à distinguer du test strict M1/base immédiate. Diagnostic à ne pas masquer.
+- Dernière passe : correction d'une expression régulière et suppression des reformulations génériques vérifiées (Stayman/Texas, Drury, deuxième tour, réveil, ouverture) ; conservation des accords de Blackwood même lorsque la question générique est retirée.
+- Décompte actualisé : 1225 masquées ; 955 abrégées ; 820 intégrales, sur 3000. Contrôles de termes protégés exécutés sur toutes les entrées. Le catalogue source demeure inchangé. Recette CI du nouveau SHA à constater.
+- Limite : revue groupée et politique positive, pas d'attestation manuelle individuelle de chaque contexte résiduel ; en cas d'incertitude pédagogique, affichage conservé.

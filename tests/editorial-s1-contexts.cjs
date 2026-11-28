@@ -80,3 +80,8 @@ const vulnerable={...complete,context:'L’adversaire de droite vient d’ouvrir
 assert.equal(ed.displayContext(vulnerable),'Non vulnérable contre vulnérables.');
 assert.equal(ed.displayContext({...complete,context:'La force est estimée à 1.5 levées. Quelle est votre enchère ?'}),'La force est estimée à 1.5 levées.');
 console.log('PASS présentation',JSON.stringify(manifest.presentations));
+
+assert.equal(ed.displayContext(cat.exercises.find(q=>q.id==='SEF-V410-018')),'','generic second turn');
+assert.equal(ed.displayContext(cat.exercises.find(q=>q.id==='SEF-V3-025-1')),'','explicit Texas rectification');
+assert.equal(ed.displayContext(cat.exercises.find(q=>q.id==='SEF-V4-100-2')),'','explicit initial pass and third position');
+assert.equal(ed.displayContext(cat.exercises.find(q=>q.id==='SEF-Q400-D-085')),'Atout Pique fixé, réponses 30–41. Les enchères adverses non indiquées sont des Passes.','retain agreed trump and key count');
