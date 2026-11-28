@@ -43,3 +43,11 @@ Contrat #577. Base figée 792e0e31c26b291649e5e45f065bb828a9abd191. Branche edit
 - Contrôles V8 exécutés sur les blobs : 3000 objets conservés, seules 14 explications changées, anciennes signatures vérifiées et recalculées pour les ID concernés ; preuves historiques inchangées. Nouveau blob 32bb5a436c7ca842e469d35e8c7d11b062855cf3, garde exacte actualisée. CI du nouveau commit à constater.
 - Les 2251 autres QCM ne sont pas déclarés relus individuellement au titre de cette seconde passe. Aucune fusion ni mise en production.
 MISSION DÉFINITIVEMENT TERMINÉE : NON.
+
+### Relecture individuelle M7 — deuxième tranche
+
+- 288 QCM supplémentaires relus : barrages 108, Roudi 91, Drury 89.
+- Cumul : 1 037 / 3 000, reste 1 963.
+- 9 précisions (Roudi : force précisée en cas de fit ; Drury : distinction courte promise/couleur révélée, soutien après Passe ; barrage : relais et prolongation non forcing). Total harmonisations : 48.
+- Preuve : `audits/refonte-editoriale/REVUE-INDIVIDUELLE-M7-02.json`. Contrôle local des 3 000 objets, seules les 9 explications ont changé. CI de cette révision à constater.
+- MISSION DÉFINITIVEMENT TERMINÉE : NON. Aucune fusion ni publication.

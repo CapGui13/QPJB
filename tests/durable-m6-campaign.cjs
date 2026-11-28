@@ -146,7 +146,7 @@ if(require.main===module){
   const editorialPath=path.join(root,'tests/editorial-m7-integration.cjs');
   let editorialView;
   if(fs.existsSync(editorialPath)){
-   assert(cp.execFileSync('git',['hash-object','quizz.html'],{cwd:root,encoding:'utf8'}).trim()==='32bb5a436c7ca842e469d35e8c7d11b062855cf3','Unapproved M7 catalogue blob');
+   assert(cp.execFileSync('git',['hash-object','quizz.html'],{cwd:root,encoding:'utf8'}).trim()==='d30061953a4dffc306375432e9da2a3ac83400c6','Unapproved M7 catalogue blob');
    cp.execFileSync(process.execPath,[editorialPath],{cwd:root,encoding:'utf8',maxBuffer:24*1024*1024});
    editorialView=require('../quizz-editorial-s1.js').diagnosticView;
   }
