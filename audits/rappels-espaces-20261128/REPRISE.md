@@ -22,3 +22,6 @@ Autres essais sur parfait : bonus tardif S54 (13 concepts vus une seule séance,
 
 ## Suite
 Analyser les compromis par profil et graine ; chercher une variante conservant les acquis, en particulier la remédiation fragile et les contrastes. Comparaison longitudinale de rétention synthétique à réaliser séparément : ces tirages de réussite ne mesurent pas la mémorisation humaine.
+
+## Reprise de la campagne
+Le premier run 46196046434 a échoué avant la production des rapports sur l'assertion S1–26. Les tableaux issus de VM différentes sont convertis en tableaux natifs avant comparaison ; l'assertion reste stricte, maintenant séance par séance avec contexte profil/graine/variante. Correction a13a528. Ajout d'une synthèse qui vérifie les 18 rapports, les 65 séances, les 650 réponses, l'identité des 26 premières séances et les deltas recalculés. Toute matrice incomplète échoue avec rapport partiel conservé. Aucune activation, aucun résultat multi-graine encore confirmé.
