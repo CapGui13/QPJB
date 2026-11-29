@@ -1,0 +1,791 @@
+{
+  "lot": "L16",
+  "base_sha256": "50ef50f3c78e1f2376bac39f82b18e5b212e2f62c67348ce9075acd86a8207bf",
+  "results": [
+    {
+      "id": "SEF-V422-007",
+      "statut": "valide",
+      "reponse": "13 cartes, 7 H, distribution 3-3-5-2 ♠♥♦♣; enchères et choix légaux. 3SA: 25–26 H avec le rebid 18–19, 8 HL mais ♦ peu productifs; 3SA justifié.",
+      "distracteurs": {
+        "Passe": "renonce à 25–26 H",
+        "3♦": "cinquième médiocre et pas de fit certain",
+        "4♦": "dépasse 3SA sans ambition de chelem"
+      },
+      "justification": "25–26 H avec le rebid 18–19, 8 HL mais ♦ peu productifs; 3SA justifié.",
+      "contexte": "Séquence seule suffisante.",
+      "pedagogie": "Contraste utile avec V423-006.",
+      "source": "non consultée",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V423-006",
+      "statut": "corriger",
+      "reponse": "13 cartes, 5 H, distribution 3-3-5-2 ♠♥♦♣; enchères et choix légaux. Passe: 6 HL, 23–24 H; arrêt raisonnable malgré l'éventualité d'une manche sur maximum et longue affranchie.",
+      "distracteurs": {
+        "3SA": "23–24 H et ♦ sans honneur",
+        "3♦": "longue fragile, pas de fit certain",
+        "3♣": "doubleton seulement"
+      },
+      "justification": "6 HL, 23–24 H; arrêt raisonnable malgré l'éventualité d'une manche sur maximum et longue affranchie.",
+      "contexte": "Le contexte donne la zone 18–19 et le comptage; supprimer l'indice. Intégration : vider displayContext effectif et empêcher la réapparition automatique du contexte interne (sans changer ce dernier).",
+      "pedagogie": "Contraste 5/7 H avec V422-007.",
+      "source": "non consultée",
+      "patch": {
+        "displayContext": {
+          "avant": "Vous avez répondu 1♦ avec 6 HL (5 H et cinq Carreaux) à l'ouverture de 1♣. L'ouvreur redemande 2SA à saut (18–19 H).",
+          "apres": ""
+        }
+      }
+    },
+    {
+      "id": "SEF-V425-001",
+      "statut": "reserve",
+      "reponse": "13 cartes, 11 H, distribution 4-3-3-3 ♠♥♦♣; enchères et choix légaux. 3♥: 11 HLD plats, soutien différé à saut propositionnel. Attention à la réponse initiale 1♠: avec trois ♥ et 11 HLD, 2SA fitté direct est disponible; 1♠ peut dépendre de l'accord de priorité.",
+      "distracteurs": {
+        "2♥": "préférence faible, sous-évalue trois atouts",
+        "3♦": "fit ♦ incertain et fit ♥ prioritaire",
+        "4♥": "impose la manche sur minimum"
+      },
+      "justification": "11 HLD plats, soutien différé à saut propositionnel. Attention à la réponse initiale 1♠: avec trois ♥ et 11 HLD, 2SA fitté direct est disponible; 1♠ peut dépendre de l'accord de priorité.",
+      "contexte": "Séquence visible; pas de précision sur la priorité de la réponse initiale.",
+      "pedagogie": "Cas intéressant mais réserver l'enchère initiale en cohérence avec 2SA fitté QPJB.",
+      "source": "Chapitre 4, §4-2a/b/e : https://stph.scenari-community.org/bridge/A2-1/co/A2-1-4-Red-Suite-Rep1CP.html (cours secondaire)",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V425-002",
+      "statut": "valide",
+      "reponse": "13 cartes, 10 H, distribution 4-2-4-3 ♠♥♦♣; enchères et choix légaux. 3♦: 10 H + quatre ♦ face à six usuels; soutien propositionnel. Pas de meilleur SA avec ♥95.",
+      "distracteurs": {
+        "2♠": "quatre cartes",
+        "2SA": "absence de tenue ♥",
+        "3SA": "force et tenue ♥ insuffisantes"
+      },
+      "justification": "10 H + quatre ♦ face à six usuels; soutien propositionnel. Pas de meilleur SA avec ♥95.",
+      "contexte": "Sans contexte ajouté; répétition économique visible.",
+      "pedagogie": "Apprendre fit mineur et tenue de quatrième couleur.",
+      "source": "Chapitre 4, §4-2a/b/e : https://stph.scenari-community.org/bridge/A2-1/co/A2-1-4-Red-Suite-Rep1CP.html (cours secondaire)",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V44-021",
+      "statut": "valide",
+      "reponse": "13 cartes, 8 H, distribution 4-4-3-2 ♠♥♦♣; enchères et choix légaux. 2♠: 8 H + doubleton = 9 HLD, fit 4–4 et soutien simple.",
+      "distracteurs": {
+        "1SA": "masque fit 4–4",
+        "2♥": "quatre ♥ seulement",
+        "3♠": "surévalue la main"
+      },
+      "justification": "8 H + doubleton = 9 HLD, fit 4–4 et soutien simple.",
+      "contexte": "Séquence suffisante.",
+      "pedagogie": "Fit découvert au deuxième tour, distinct du soutien de l'ouvreur.",
+      "source": "Chapitre 4, §4-2a/b/e : https://stph.scenari-community.org/bridge/A2-1/co/A2-1-4-Red-Suite-Rep1CP.html (cours secondaire)",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V44-022",
+      "statut": "valide",
+      "reponse": "13 cartes, 13 H, distribution 3-4-3-3 ♠♥♦♣; enchères et choix légaux. 4♥: 13 HLD + zone de soutien, manche prioritaire malgré 4333.",
+      "distracteurs": {
+        "3♥": "ne garantit pas la manche",
+        "2SA": "essai inutile",
+        "3SA": "abandonne fit majeur"
+      },
+      "justification": "13 HLD + zone de soutien, manche prioritaire malgré 4333.",
+      "contexte": "Aucun indice extérieur nécessaire.",
+      "pedagogie": "Cas manche en 4–4.",
+      "source": "Chapitre 4, §4-2a/b/e : https://stph.scenari-community.org/bridge/A2-1/co/A2-1-4-Red-Suite-Rep1CP.html (cours secondaire)",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V44-023",
+      "statut": "valide",
+      "reponse": "13 cartes, 10 H, distribution 4-3-4-2 ♠♥♦♣; enchères et choix légaux. 2SA: 11 HLD, essai généralisé cohérent avec le fit; autres essais de couleur possibles mais non offerts et 2SA descriptif.",
+      "distracteurs": {
+        "3♠": "prolongement barrage selon traitement, pas essai",
+        "4♠": "impose sur minimum",
+        "Passe": "renonce à essai"
+      },
+      "justification": "11 HLD, essai généralisé cohérent avec le fit; autres essais de couleur possibles mais non offerts et 2SA descriptif.",
+      "contexte": "Séquence suffisante; accord d'essai à enseigner.",
+      "pedagogie": "Contraste avec V49-024 et V49-041.",
+      "source": "Chapitre 4, §4-2a/b/e : https://stph.scenari-community.org/bridge/A2-1/co/A2-1-4-Red-Suite-Rep1CP.html (cours secondaire)",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V44-024",
+      "statut": "valide",
+      "reponse": "13 cartes, 8 H, distribution 6-2-3-2 ♠♥♦♣; enchères et choix légaux. 2♠: 10 HL, six ♠ RDV1092: répétition simple adaptée; Passe sur ♦ est moins attractif avec trois petits ♦.",
+      "distracteurs": {
+        "3♠": "saut demande davantage de HL",
+        "2SA": "11–12 HL et tenue ♣ absente",
+        "3SA": "force insuffisante"
+      },
+      "justification": "10 HL, six ♠ RDV1092: répétition simple adaptée; Passe sur ♦ est moins attractif avec trois petits ♦.",
+      "contexte": "Séquence suffisante.",
+      "pedagogie": "Répétition sixième faible.",
+      "source": "Chapitre 4, §4-2a/b/e : https://stph.scenari-community.org/bridge/A2-1/co/A2-1-4-Red-Suite-Rep1CP.html (cours secondaire)",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V44-025",
+      "statut": "valide",
+      "reponse": "13 cartes, 7 H, distribution 2-6-2-3 ♠♥♦♣; enchères et choix légaux. 2♥: 9 HL, six ♥ ADV983, partielle à ♥; Passe sur ♣ n'exploite pas la sixième.",
+      "distracteurs": {
+        "3♥": "trop fort",
+        "2SA": "9 HL et pas d'arrêt ♦",
+        "3SA": "force insuffisante"
+      },
+      "justification": "9 HL, six ♥ ADV983, partielle à ♥; Passe sur ♣ n'exploite pas la sixième.",
+      "contexte": "Séquence suffisante.",
+      "pedagogie": "Variation symétrique V44-024.",
+      "source": "Chapitre 4, §4-2a/b/e : https://stph.scenari-community.org/bridge/A2-1/co/A2-1-4-Red-Suite-Rep1CP.html (cours secondaire)",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V49-022",
+      "statut": "reserve",
+      "reponse": "13 cartes, 6 H, distribution 2-5-3-3 ♠♥♦♣; enchères et choix légaux. Passe: 6 H + L1 + D1 + 2 neuvième = 10 HLD. Passe raisonnable; 3♥ barrage reste possible selon tactique, ne pas présenter comme illégal.",
+      "distracteurs": {
+        "2SA": "10 HLD limite basse, invitation non nécessaire",
+        "3♥": "barrage possible avec neuvième atout mais silence adverse",
+        "4♥": "manche injustifiée"
+      },
+      "justification": "6 H + L1 + D1 + 2 neuvième = 10 HLD. Passe raisonnable; 3♥ barrage reste possible selon tactique, ne pas présenter comme illégal.",
+      "contexte": "Pas de vulnérabilité ou objectif tactique, silence présumé.",
+      "pedagogie": "Réserve sur unicité si 3♥ tactique; opposition faible/fort V49-023.",
+      "source": "Chapitre 4, §4-2a/b/e : https://stph.scenari-community.org/bridge/A2-1/co/A2-1-4-Red-Suite-Rep1CP.html (cours secondaire)",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V49-023",
+      "statut": "valide",
+      "reponse": "13 cartes, 11 H, distribution 2-5-3-3 ♠♥♦♣; enchères et choix légaux. 4♥: 11 H+1L+1D+2 atout=15 HLD, manche. Métadonnée parle de 14 HLD, à signaler sans la modifier.",
+      "distracteurs": {
+        "Passe": "renonce manche",
+        "2SA": "sous-évalue 15 HLD",
+        "3♥": "pas un essai dans le traitement"
+      },
+      "justification": "11 H+1L+1D+2 atout=15 HLD, manche. Métadonnée parle de 14 HLD, à signaler sans la modifier.",
+      "contexte": "Séquence suffisante.",
+      "pedagogie": "Contraste V49-022, différence réelle de force.",
+      "source": "Chapitre 4, §4-2a/b/e : https://stph.scenari-community.org/bridge/A2-1/co/A2-1-4-Red-Suite-Rep1CP.html (cours secondaire)",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V49-024",
+      "statut": "valide",
+      "reponse": "13 cartes, 12 H, distribution 5-4-2-2 ♠♥♦♣; enchères et choix légaux. 4♠: 17 HLD (12+1+2+2). Manche certaine, chelem dépendrait du maximum et contrôles; 4♠ est la conclusion proposée.",
+      "distracteurs": {
+        "3SA": "écarte fit neuvième",
+        "2SA": "essai inutile",
+        "3♠": "ne conclut pas"
+      },
+      "justification": "17 HLD (12+1+2+2). Manche certaine, chelem dépendrait du maximum et contrôles; 4♠ est la conclusion proposée.",
+      "contexte": "Séquence suffisante.",
+      "pedagogie": "Manche avec fit neuvième; attention à ne pas interdire exploration avec accords.",
+      "source": "Chapitre 4, §4-2a/b/e : https://stph.scenari-community.org/bridge/A2-1/co/A2-1-4-Red-Suite-Rep1CP.html (cours secondaire)",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V49-025",
+      "statut": "valide",
+      "reponse": "13 cartes, 6 H, distribution 4-3-4-2 ♠♥♦♣; enchères et choix légaux. Passe: 6 H + D1, passe sur soutien simple.",
+      "distracteurs": {
+        "2SA": "7 HLD trop faible",
+        "3♠": "pas de 9e atout pour barrage",
+        "4♠": "sans force"
+      },
+      "justification": "6 H + D1, passe sur soutien simple.",
+      "contexte": "Séquence suffisante.",
+      "pedagogie": "Minimum 4–4 distinct du neuf atouts V49-022.",
+      "source": "Chapitre 4, §4-2a/b/e : https://stph.scenari-community.org/bridge/A2-1/co/A2-1-4-Red-Suite-Rep1CP.html (cours secondaire)",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V49-026",
+      "statut": "reserve",
+      "reponse": "13 cartes, 6 H, distribution 2-4-2-5 ♠♥♦♣; enchères et choix légaux. Passe: 7 HL et fit ♣ très long, environ 9–11 HLD selon nombre d'atouts; passe raisonnable en silence mais 3♣ pourrait se défendre à titre obstructif ou constructif selon accord.",
+      "distracteurs": {
+        "2♥": "seulement quatre",
+        "2♦": "deux cartes sans force",
+        "3♣": "soutien à palier supérieur sans objectif précisé"
+      },
+      "justification": "7 HL et fit ♣ très long, environ 9–11 HLD selon nombre d'atouts; passe raisonnable en silence mais 3♣ pourrait se défendre à titre obstructif ou constructif selon accord.",
+      "contexte": "Vulnérabilité et tactique absentes; ne pas inventer.",
+      "pedagogie": "Réserve sur unicité de Passe/3♣ avec fit exceptionnel.",
+      "source": "Chapitre 4, §4-2a/b/e : https://stph.scenari-community.org/bridge/A2-1/co/A2-1-4-Red-Suite-Rep1CP.html (cours secondaire)",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V49-028",
+      "statut": "reserve",
+      "reponse": "13 cartes, 9 H, distribution 3-2-5-3 ♠♥♦♣; enchères et choix légaux. 1SA: 9 H+1 L, 1SA limité sans fit ♥. ♠ non tenu mais 1SA économique ne promet pas toujours tenue. Vérifier si 2♦ avec cinq peut convenir selon traitement, non proposé.",
+      "distracteurs": {
+        "2♥": "doubleton",
+        "2SA": "10 HL, trop haut",
+        "3♦": "seulement cinq et force limitée"
+      },
+      "justification": "9 H+1 L, 1SA limité sans fit ♥. ♠ non tenu mais 1SA économique ne promet pas toujours tenue. Vérifier si 2♦ avec cinq peut convenir selon traitement, non proposé.",
+      "contexte": "Séquence seule suffit.",
+      "pedagogie": "Décision de contrat partiel; réserve sur alternative 2♦ non proposée.",
+      "source": "Chapitre 4, §4-2a/b/e : https://stph.scenari-community.org/bridge/A2-1/co/A2-1-4-Red-Suite-Rep1CP.html (cours secondaire)",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V49-038",
+      "statut": "valide",
+      "reponse": "13 cartes, 8 H, distribution 6-2-3-2 ♠♥♦♣; enchères et choix légaux. 2♠: 10 HL, répétition faible sixième; 2♠ NF.",
+      "distracteurs": {
+        "Passe": "abandonne six ♠ face à ♣",
+        "2SA": "10 HL et ♥/♦ non tenus",
+        "3♠": "force insuffisante"
+      },
+      "justification": "10 HL, répétition faible sixième; 2♠ NF.",
+      "contexte": "Séquence suffisante.",
+      "pedagogie": "Même mécanisme V44-024, couleur moins belle.",
+      "source": "Chapitre 4, §4-2a/b/e : https://stph.scenari-community.org/bridge/A2-1/co/A2-1-4-Red-Suite-Rep1CP.html (cours secondaire)",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V49-039",
+      "statut": "valide",
+      "reponse": "13 cartes, 6 H, distribution 3-4-3-3 ♠♥♦♣; enchères et choix légaux. Passe: 6 H, trois ♦, quatre ♥; passe non forcing.",
+      "distracteurs": {
+        "2♥": "quatre ♥",
+        "2SA": "force insuffisante",
+        "3♦": "trois ♦ et 6 H"
+      },
+      "justification": "6 H, trois ♦, quatre ♥; passe non forcing.",
+      "contexte": "Séquence suffisante.",
+      "pedagogie": "Contraste avec répétition sixième.",
+      "source": "Chapitre 4, §4-2a/b/e : https://stph.scenari-community.org/bridge/A2-1/co/A2-1-4-Red-Suite-Rep1CP.html (cours secondaire)",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V49-040",
+      "statut": "valide",
+      "reponse": "13 cartes, 11 H, distribution 3-4-3-3 ♠♥♦♣; enchères et choix légaux. 2SA: 11 H réguliers en face de 12–14, 2SA invite; pas de raison de Roudi avec quatre ♥.",
+      "distracteurs": {
+        "Passe": "renonce à manche sur 14 H",
+        "2♥": "quatre cartes",
+        "3SA": "23–25 H seulement"
+      },
+      "justification": "11 H réguliers en face de 12–14, 2SA invite; pas de raison de Roudi avec quatre ♥.",
+      "contexte": "Séquence suffisante.",
+      "pedagogie": "Invitation naturelle après rebid 1SA.",
+      "source": "Chapitre 4, §4-2a/b/e : https://stph.scenari-community.org/bridge/A2-1/co/A2-1-4-Red-Suite-Rep1CP.html (cours secondaire)",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V49-041",
+      "statut": "valide",
+      "reponse": "13 cartes, 11 H, distribution 3-4-3-3 ♠♥♦♣; enchères et choix légaux. 2SA: 11 HLD sans courte, 2SA essai généralisé après soutien simple.",
+      "distracteurs": {
+        "Passe": "renonce à manche possible",
+        "3♥": "prolongement barrage et pas essai",
+        "4♥": "force limite"
+      },
+      "justification": "11 HLD sans courte, 2SA essai généralisé après soutien simple.",
+      "contexte": "Séquence suffisante.",
+      "pedagogie": "Même décision que V44-023 avec 4333 au lieu de doubleton.",
+      "source": "Chapitre 4, §4-2a/b/e : https://stph.scenari-community.org/bridge/A2-1/co/A2-1-4-Red-Suite-Rep1CP.html (cours secondaire)",
+      "patch": {}
+    },
+    {
+      "id": "SEF-L15-001",
+      "statut": "corriger",
+      "reponse": "13 cartes, 5 H, distribution 5-2-4-2 ♠♥♦♣; enchères et choix légaux. 2♠: 6 HL avec cinq ♠; 2♠ forcing un tour, pas manche; bicolore cher autoforcing.",
+      "distracteurs": {
+        "2SA": "masque cinquième ♠",
+        "3♣": "doubleton et forcing de manche",
+        "4♠": "pas de force ni fit certain"
+      },
+      "justification": "6 HL avec cinq ♠; 2♠ forcing un tour, pas manche; bicolore cher autoforcing.",
+      "contexte": "Contexte donne majeure cinquième et objectif, trop directif; supprimer affichage. Intégration : vider displayContext effectif et empêcher la réapparition automatique du contexte interne (sans changer ce dernier).",
+      "pedagogie": "Contraste modérateur quatre cartes et répétition cinq.",
+      "source": "Bicolores chers, sections soutien, répétition, 3SA et modérateur : https://abc-du-bridge.scenari-community.org/003-01/co/10-1_2_1.html ; fiche iBridge 774 : https://www.ibridge.fr/public/fichedetails/774 (sources secondaires)",
+      "patch": {
+        "displayContext": {
+          "avant": "Votre partenaire ouvre de 1♣, vous répondez 1♠ puis il annonce 2♥ : un bicolore cher, fort et forcing pour un tour. Avec seulement 5 H et cinq Piques, vous voulez freiner la séquence sans promettre de manche. Quelle enchère décrira votre majeure cinquième ?",
+          "apres": ""
+        }
+      }
+    },
+    {
+      "id": "SEF-L15-002",
+      "statut": "corriger",
+      "reponse": "13 cartes, 9 H, distribution 5-4-2-2 ♠♥♦♣; enchères et choix légaux. 4♥: 9 H, 12 HLD environ (9+1+2) face à bicolore cher; conclusion 4♥. Le seuil 18 HL est plus précis que 17 H environ.",
+      "distracteurs": {
+        "2♠": "masque fit ♥",
+        "3♥": "soutien fort orienté chelem",
+        "3SA": "écarte fit 4–4"
+      },
+      "justification": "9 H, 12 HLD environ (9+1+2) face à bicolore cher; conclusion 4♥. Le seuil 18 HL est plus précis que 17 H environ.",
+      "contexte": "Contexte dévoile force de manche, fit et conclusion; enlever affichage. Intégration : vider displayContext effectif et empêcher la réapparition automatique du contexte interne (sans changer ce dernier).",
+      "pedagogie": "Différence utile avec soutien de chelem V1-M1-002.",
+      "source": "Bicolores chers, sections soutien, répétition, 3SA et modérateur : https://abc-du-bridge.scenari-community.org/003-01/co/10-1_2_1.html ; fiche iBridge 774 : https://www.ibridge.fr/public/fichedetails/774 (sources secondaires)",
+      "patch": {
+        "displayContext": {
+          "avant": "L'ouvreur décrit un bicolore cher, donc une main forte (au moins 17 H environ). Vous détenez quatre Cœurs, cinq Piques et 9 H. Le fit Cœur est au moins 4-4 et la manche est acquise : quelle conclusion naturelle choisissez-vous ?",
+          "apres": ""
+        }
+      }
+    },
+    {
+      "id": "SEF-L15-003",
+      "statut": "reserve",
+      "reponse": "13 cartes, 10 H, distribution 4-2-3-4 ♠♥♦♣; enchères et choix légaux. 3SA: 10 H, ♣ RV96 arrêt mais trois ♦ D94 avec gros honneur face à cinq: 3♦ forcing constructif non offert, concurrent selon cours. 3SA plausible sans conclure unique.",
+      "distracteurs": {
+        "2♠": "quatre ♠",
+        "3♣": "4e couleur possible mais ♣ déjà tenus",
+        "3♥": "deux ♥"
+      },
+      "justification": "10 H, ♣ RV96 arrêt mais trois ♦ D94 avec gros honneur face à cinq: 3♦ forcing constructif non offert, concurrent selon cours. 3SA plausible sans conclure unique.",
+      "contexte": "Contexte dirige vers manche naturelle, masque l'alternative de soutien ♦.",
+      "pedagogie": "Réserve à arbitrer entre 3SA et soutien forcing mineur.",
+      "source": "Bicolores chers, sections soutien, répétition, 3SA et modérateur : https://abc-du-bridge.scenari-community.org/003-01/co/10-1_2_1.html ; fiche iBridge 774 : https://www.ibridge.fr/public/fichedetails/774 (sources secondaires)",
+      "patch": {}
+    },
+    {
+      "id": "SEF-L16-001",
+      "statut": "corriger",
+      "reponse": "13 cartes, 6 H, distribution 4-3-3-3 ♠♥♦♣; enchères et choix légaux. 2SA: 6 HL; modérateur avec quatre ♠ et sans fit constructif, 3♣ retour minimum possible.",
+      "distracteurs": {
+        "2♠": "quatre seulement",
+        "3♦": "trois petits, soutien fort non justifié",
+        "3SA": "force insuffisante"
+      },
+      "justification": "6 HL; modérateur avec quatre ♠ et sans fit constructif, 3♣ retour minimum possible.",
+      "contexte": "Question donne le nom modérateur; enlever contexte affiché. Intégration : vider displayContext effectif et empêcher la réapparition automatique du contexte interne (sans changer ce dernier).",
+      "pedagogie": "Mécanisme de frein différent de répétition 5e.",
+      "source": "Bicolores chers, sections soutien, répétition, 3SA et modérateur : https://abc-du-bridge.scenari-community.org/003-01/co/10-1_2_1.html ; fiche iBridge 774 : https://www.ibridge.fr/public/fichedetails/774 (sources secondaires)",
+      "patch": {
+        "displayContext": {
+          "avant": "Après 1♣–1♠–2♦, le partenaire montre un bicolore cher. Vous n'avez que quatre Piques, 6 H, et pas de fit mineur constructif. Quelle enchère modératrice évite d'imposer la manche ?",
+          "apres": ""
+        }
+      }
+    },
+    {
+      "id": "SEF-L16-002",
+      "statut": "corriger",
+      "reponse": "13 cartes, 11 H, distribution 6-2-2-3 ♠♥♦♣; enchères et choix légaux. 3♥: 13 HL, six ♥ ADV1098 une perdante maximum usuelle, 3♥ à saut forcing de manche; la main a de la marge pour explorer.",
+      "distracteurs": {
+        "2♥": "répétition ambiguë faible",
+        "2SA": "modérateur",
+        "4♥": "fixe trop tôt sans fit connu"
+      },
+      "justification": "13 HL, six ♥ ADV1098 une perdante maximum usuelle, 3♥ à saut forcing de manche; la main a de la marge pour explorer.",
+      "contexte": "Question demande déjà saut; enlever contexte affiché. Intégration : vider displayContext effectif et empêcher la réapparition automatique du contexte interne (sans changer ce dernier).",
+      "pedagogie": "Contraste faible/fort sur sixième.",
+      "source": "Bicolores chers, sections soutien, répétition, 3SA et modérateur : https://abc-du-bridge.scenari-community.org/003-01/co/10-1_2_1.html ; fiche iBridge 774 : https://www.ibridge.fr/public/fichedetails/774 (sources secondaires)",
+      "patch": {
+        "displayContext": {
+          "avant": "Après 1♣–1♥–2♦, l'ouvreur a montré un bicolore cher. Vous détenez six beaux Cœurs et 11 H. Quelle répétition à saut annonce une sixième forte, dans une séquence de manche ?",
+          "apres": ""
+        }
+      }
+    },
+    {
+      "id": "SEF-L16-003",
+      "statut": "corriger",
+      "reponse": "13 cartes, 9 H, distribution 4-2-3-4 ♠♥♦♣; enchères et choix légaux. 3♣: 9 H et quatre ♣ RV96, soutien forcing de manche justifié; 3♦ demanderait arrêt mais soutien prioritaire.",
+      "distracteurs": {
+        "2SA": "freine malgré 9 H et fit",
+        "3♦": "4e couleur moins descriptive",
+        "3SA": "♦974 sans arrêt"
+      },
+      "justification": "9 H et quatre ♣ RV96, soutien forcing de manche justifié; 3♦ demanderait arrêt mais soutien prioritaire.",
+      "contexte": "Contexte annonce littéralement le soutien mineur; enlever affichage. Intégration : vider displayContext effectif et empêcher la réapparition automatique du contexte interne (sans changer ce dernier).",
+      "pedagogie": "Soutien mineur constructif sur cher.",
+      "source": "Bicolores chers, sections soutien, répétition, 3SA et modérateur : https://abc-du-bridge.scenari-community.org/003-01/co/10-1_2_1.html ; fiche iBridge 774 : https://www.ibridge.fr/public/fichedetails/774 (sources secondaires)",
+      "patch": {
+        "displayContext": {
+          "avant": "Après 1♣–1♠–2♥, vous détenez quatre Trèfles commandés par le Roi et le Valet et 9 H. Vous voulez donner un soutien constructif et forcing de manche dans la mineure de l'ouvreur.",
+          "apres": ""
+        }
+      }
+    },
+    {
+      "id": "SEF-L16-004",
+      "statut": "corriger",
+      "reponse": "13 cartes, 11 H, distribution 6-2-2-3 ♠♥♦♣; enchères et choix légaux. 3♠: 13 HL, six ♠ ARV1096; saut forcing de manche, 3SA reste possible si singleton chez ouvreur.",
+      "distracteurs": {
+        "2♠": "ne décrit pas force et qualité",
+        "2SA": "frein",
+        "4♠": "conclusion prématurée"
+      },
+      "justification": "13 HL, six ♠ ARV1096; saut forcing de manche, 3SA reste possible si singleton chez ouvreur.",
+      "contexte": "Contexte annonce sixième forte et force de manche; enlever affichage. Intégration : vider displayContext effectif et empêcher la réapparition automatique du contexte interne (sans changer ce dernier).",
+      "pedagogie": "Symétrique L16-002, répétition utile si éloignée.",
+      "source": "Bicolores chers, sections soutien, répétition, 3SA et modérateur : https://abc-du-bridge.scenari-community.org/003-01/co/10-1_2_1.html ; fiche iBridge 774 : https://www.ibridge.fr/public/fichedetails/774 (sources secondaires)",
+      "patch": {
+        "displayContext": {
+          "avant": "Après 1♦–1♠–2♥, vous avez six beaux Piques et 11 H, sans fit Cœur. Quelle enchère décrit ce sixième Pique avec force suffisante pour la manche, sans conclure immédiatement ?",
+          "apres": ""
+        }
+      }
+    },
+    {
+      "id": "SEF-L16-005",
+      "statut": "corriger",
+      "reponse": "13 cartes, 6 H, distribution 4-3-2-4 ♠♥♦♣; enchères et choix légaux. Passe: 6 H, quatre ♣ face à cinq au moins et retour minimum; arrêt possible après 2SA modérateur.",
+      "distracteurs": {
+        "3♦": "doubleton et aucune raison de quitter ♣",
+        "3♠": "quatre ♠",
+        "3SA": "6 H face au minimum"
+      },
+      "justification": "6 H, quatre ♣ face à cinq au moins et retour minimum; arrêt possible après 2SA modérateur.",
+      "contexte": "Contexte donne la réponse sous forme de but « rester au bon contrat partiel »; enlever affichage, séquence complète. Intégration : vider displayContext effectif et empêcher la réapparition automatique du contexte interne (sans changer ce dernier).",
+      "pedagogie": "Deuxième étape du modérateur, non doublon.",
+      "source": "Bicolores chers, sections soutien, répétition, 3SA et modérateur : https://abc-du-bridge.scenari-community.org/003-01/co/10-1_2_1.html ; fiche iBridge 774 : https://www.ibridge.fr/public/fichedetails/774 (sources secondaires)",
+      "patch": {
+        "displayContext": {
+          "avant": "Après 1♣–1♠–2♦, vous avez annoncé 2SA modérateur. L'ouvreur, minimum de son bicolore cher, revient à 3♣. Vous avez 6 H et quatre Trèfles. Comment rester au bon contrat partiel ?",
+          "apres": ""
+        }
+      }
+    },
+    {
+      "id": "SEF-L34-001",
+      "statut": "corriger",
+      "reponse": "13 cartes, 10 H, distribution 4-3-3-3 ♠♥♦♣; enchères et choix légaux. 3SA: 10 H 4333, ♥A98 arrêt de quatrième couleur, pas de soutien ♣ fort. 3SA naturel.",
+      "distracteurs": {
+        "2♠": "quatre cartes",
+        "2SA": "modérateur",
+        "3♦": "trois ♦ et pas de fit certain"
+      },
+      "justification": "10 H 4333, ♥A98 arrêt de quatrième couleur, pas de soutien ♣ fort. 3SA naturel.",
+      "contexte": "Contexte annonce directement force, arrêt et manche; enlever affichage. Intégration : vider displayContext effectif et empêcher la réapparition automatique du contexte interne (sans changer ce dernier).",
+      "pedagogie": "Même principe que A-080 avec autre mineure.",
+      "source": "Bicolores chers, sections soutien, répétition, 3SA et modérateur : https://abc-du-bridge.scenari-community.org/003-01/co/10-1_2_1.html ; fiche iBridge 774 : https://www.ibridge.fr/public/fichedetails/774 (sources secondaires)",
+      "patch": {
+        "displayContext": {
+          "avant": "Votre partenaire a ouvert de 1♣ puis montré un bicolore cher à 2♦ après votre réponse de 1♠. Vous détenez 10 H réguliers, quatre Piques seulement, un arrêt Cœur avec ♥A98 et aucun bon fit dans les couleurs du partenaire. Quelle enchère directe de manche est la plus descriptive ?",
+          "apres": ""
+        }
+      }
+    },
+    {
+      "id": "SEF-L34-002",
+      "statut": "corriger",
+      "reponse": "13 cartes, 6 H, distribution 5-4-2-2 ♠♥♦♣; enchères et choix légaux. 3♥: 6 H+1L, fit ♥, soutien différé NF après modérateur et retour 3♦; priorité au fit établi.",
+      "distracteurs": {
+        "Passe": "laisser ♦ avec deux alors que fit ♥",
+        "3♠": "cinq ♠ mais fit ♥ certain",
+        "3SA": "force et arrêt ♣ absents"
+      },
+      "justification": "6 H+1L, fit ♥, soutien différé NF après modérateur et retour 3♦; priorité au fit établi.",
+      "contexte": "Contexte décrit tout le raisonnement; enlever affichage. Intégration : vider displayContext effectif et empêcher la réapparition automatique du contexte interne (sans changer ce dernier).",
+      "pedagogie": "Différence soutien faible direct/différé.",
+      "source": "Bicolores chers, sections soutien, répétition, 3SA et modérateur : https://abc-du-bridge.scenari-community.org/003-01/co/10-1_2_1.html ; fiche iBridge 774 : https://www.ibridge.fr/public/fichedetails/774 (sources secondaires)",
+      "patch": {
+        "displayContext": {
+          "avant": "Après 1♦–1♠–2♥, vous avez utilisé le 2SA modérateur avec seulement 6 H. L'ouvreur, minimum de son bicolore cher, revient à 3♦. Vous avez cinq Piques, quatre Cœurs dont ♥RV86 et seulement deux Carreaux : vous voulez maintenant montrer votre fit Cœur tout en signalant votre faiblesse. Que dites-vous ?",
+          "apres": ""
+        }
+      }
+    },
+    {
+      "id": "SEF-Q400-A-078",
+      "statut": "valide",
+      "reponse": "13 cartes, 6 H, distribution 5-2-4-2 ♠♥♦♣; enchères et choix légaux. 2♠: 7 HL et cinq ♠ RV974; 2♠ forcing un tour, pas FM.",
+      "distracteurs": {
+        "3♣": "deux et soutien forcing",
+        "4♠": "manche sans force",
+        "2SA": "masque cinq ♠"
+      },
+      "justification": "7 HL et cinq ♠ RV974; 2♠ forcing un tour, pas FM.",
+      "contexte": "Contexte répète la nature du bicolore, non indispensable; retirer si uniformisation.",
+      "pedagogie": "Variante L15-001.",
+      "source": "Bicolores chers, sections soutien, répétition, 3SA et modérateur : https://abc-du-bridge.scenari-community.org/003-01/co/10-1_2_1.html ; fiche iBridge 774 : https://www.ibridge.fr/public/fichedetails/774 (sources secondaires)",
+      "patch": {}
+    },
+    {
+      "id": "SEF-Q400-A-079",
+      "statut": "valide",
+      "reponse": "13 cartes, 6 H, distribution 4-3-3-3 ♠♥♦♣; enchères et choix légaux. 2SA: 6 HL, quatre ♠ et pas de fit, 2SA artificiel.",
+      "distracteurs": {
+        "2♠": "quatre cartes",
+        "3♦": "3 petits ♦, manche injustifiée",
+        "3SA": "force insuffisante"
+      },
+      "justification": "6 HL, quatre ♠ et pas de fit, 2SA artificiel.",
+      "contexte": "Contexte rappelle le cher mais ne donne pas réponse; superflu.",
+      "pedagogie": "Variante L16-001.",
+      "source": "Bicolores chers, sections soutien, répétition, 3SA et modérateur : https://abc-du-bridge.scenari-community.org/003-01/co/10-1_2_1.html ; fiche iBridge 774 : https://www.ibridge.fr/public/fichedetails/774 (sources secondaires)",
+      "patch": {}
+    },
+    {
+      "id": "SEF-Q400-A-080",
+      "statut": "valide",
+      "reponse": "13 cartes, 11 H, distribution 4-2-3-4 ♠♥♦♣; enchères et choix légaux. 3SA: 11 H, quatre ♠, V62 ♦ pas de gros honneur, ♣ RV95 tenue; 3SA naturel.",
+      "distracteurs": {
+        "2♠": "quatre cartes",
+        "3♣": "4e couleur sans nécessité avec ♣ RV95",
+        "3♥": "deux cartes"
+      },
+      "justification": "11 H, quatre ♠, V62 ♦ pas de gros honneur, ♣ RV95 tenue; 3SA naturel.",
+      "contexte": "Contexte générique superflu.",
+      "pedagogie": "Contraste 3SA/modérateur.",
+      "source": "Bicolores chers, sections soutien, répétition, 3SA et modérateur : https://abc-du-bridge.scenari-community.org/003-01/co/10-1_2_1.html ; fiche iBridge 774 : https://www.ibridge.fr/public/fichedetails/774 (sources secondaires)",
+      "patch": {}
+    },
+    {
+      "id": "SEF-Q685-A-127",
+      "statut": "reserve",
+      "reponse": "13 cartes, 10 H, distribution 4-2-3-4 ♠♥♦♣; enchères et choix légaux. 3SA: 10 H avec ♦ DV2 et cinq promis, soutien 3♦ forcing non offert, possible voire prioritaire selon cours; 3SA plausible mais pas unique.",
+      "distracteurs": {
+        "2♠": "quatre ♠",
+        "2SA": "frein",
+        "3♥": "deux ♥"
+      },
+      "justification": "10 H avec ♦ DV2 et cinq promis, soutien 3♦ forcing non offert, possible voire prioritaire selon cours; 3SA plausible mais pas unique.",
+      "contexte": "Sans contexte: aucune exclusion de l'alternative.",
+      "pedagogie": "Réserve sur concurrence fit mineur/SA, éviter doublon A-130.",
+      "source": "Bicolores chers, sections soutien, répétition, 3SA et modérateur : https://abc-du-bridge.scenari-community.org/003-01/co/10-1_2_1.html ; fiche iBridge 774 : https://www.ibridge.fr/public/fichedetails/774 (sources secondaires)",
+      "patch": {}
+    },
+    {
+      "id": "SEF-Q685-A-130",
+      "statut": "valide",
+      "reponse": "13 cartes, 11 H, distribution 4-3-2-4 ♠♥♦♣; enchères et choix légaux. 3SA: 11 H, ♣ AR85, deux ♦ et trois ♥, aucun fit certain; manche à SA.",
+      "distracteurs": {
+        "2♠": "quatre",
+        "2SA": "frein",
+        "3♥": "trois seulement"
+      },
+      "justification": "11 H, ♣ AR85, deux ♦ et trois ♥, aucun fit certain; manche à SA.",
+      "contexte": "Séquence suffit.",
+      "pedagogie": "Contraste avec A-127 sans fit mineur.",
+      "source": "Bicolores chers, sections soutien, répétition, 3SA et modérateur : https://abc-du-bridge.scenari-community.org/003-01/co/10-1_2_1.html ; fiche iBridge 774 : https://www.ibridge.fr/public/fichedetails/774 (sources secondaires)",
+      "patch": {}
+    },
+    {
+      "id": "SEF-Q685-A-103",
+      "statut": "valide",
+      "reponse": "13 cartes, 6 H, distribution 4-2-3-4 ♠♥♦♣; enchères et choix légaux. 2SA: 6 H, pas de fit ♥, ♦1073, 2SA modérateur.",
+      "distracteurs": {
+        "2♠": "quatre",
+        "3♦": "3 petits et forcing de manche",
+        "3SA": "force et tenue ♣ insuffisantes"
+      },
+      "justification": "6 H, pas de fit ♥, ♦1073, 2SA modérateur.",
+      "contexte": "Séquence suffit.",
+      "pedagogie": "Cas faible sans majeure cinquième.",
+      "source": "Bicolores chers, sections soutien, répétition, 3SA et modérateur : https://abc-du-bridge.scenari-community.org/003-01/co/10-1_2_1.html ; fiche iBridge 774 : https://www.ibridge.fr/public/fichedetails/774 (sources secondaires)",
+      "patch": {}
+    },
+    {
+      "id": "SEF-Q685-A-107",
+      "statut": "valide",
+      "reponse": "13 cartes, 7 H, distribution 4-2-3-4 ♠♥♦♣; enchères et choix légaux. 2SA: 7 H, quatre ♠ et deux ♥; modérateur cohérent.",
+      "distracteurs": {
+        "2♠": "quatre",
+        "3♦": "Vxx, force trop faible",
+        "3SA": "7 H sans tenue ♣"
+      },
+      "justification": "7 H, quatre ♠ et deux ♥; modérateur cohérent.",
+      "contexte": "Séquence suffit.",
+      "pedagogie": "Même famille A-103, seuil 7 H plutôt que 6.",
+      "source": "Bicolores chers, sections soutien, répétition, 3SA et modérateur : https://abc-du-bridge.scenari-community.org/003-01/co/10-1_2_1.html ; fiche iBridge 774 : https://www.ibridge.fr/public/fichedetails/774 (sources secondaires)",
+      "patch": {}
+    },
+    {
+      "id": "SEF-Q685-A-111",
+      "statut": "valide",
+      "reponse": "13 cartes, 7 H, distribution 4-2-3-4 ♠♥♦♣; enchères et choix légaux. 2SA: 7 H et trois ♦ à l'As: modérateur prudent, soutien direct peut surévaluer; 3♦ constructif nécessite force de manche.",
+      "distracteurs": {
+        "2♠": "quatre",
+        "3♦": "Axx mais 7 H, 3♦ forcing manche",
+        "3SA": "absence tenue ♣"
+      },
+      "justification": "7 H et trois ♦ à l'As: modérateur prudent, soutien direct peut surévaluer; 3♦ constructif nécessite force de manche.",
+      "contexte": "Séquence suffit.",
+      "pedagogie": "Même famille mais honneur de fit; contraste utile si expliqué.",
+      "source": "Bicolores chers, sections soutien, répétition, 3SA et modérateur : https://abc-du-bridge.scenari-community.org/003-01/co/10-1_2_1.html ; fiche iBridge 774 : https://www.ibridge.fr/public/fichedetails/774 (sources secondaires)",
+      "patch": {}
+    },
+    {
+      "id": "SEF-Q685-A-115",
+      "statut": "valide",
+      "reponse": "13 cartes, 6 H, distribution 5-3-2-3 ♠♥♦♣; enchères et choix légaux. 2♠: 7 HL avec cinq ♠, répétition forcing un tour.",
+      "distracteurs": {
+        "2♥": "4e couleur sans force ni besoin",
+        "2SA": "masque cinquième",
+        "3♠": "pas six ni force"
+      },
+      "justification": "7 HL avec cinq ♠, répétition forcing un tour.",
+      "contexte": "Séquence suffit.",
+      "pedagogie": "Variante cinq ♠ minimum.",
+      "source": "Bicolores chers, sections soutien, répétition, 3SA et modérateur : https://abc-du-bridge.scenari-community.org/003-01/co/10-1_2_1.html ; fiche iBridge 774 : https://www.ibridge.fr/public/fichedetails/774 (sources secondaires)",
+      "patch": {}
+    },
+    {
+      "id": "SEF-Q685-A-119",
+      "statut": "valide",
+      "reponse": "13 cartes, 7 H, distribution 5-3-2-3 ♠♥♦♣; enchères et choix légaux. 2♠: 8 HL, cinq ♠ et deux ♦; 2♠, pas de manche imposée.",
+      "distracteurs": {
+        "2♥": "4e couleur et pas de problème prioritaire",
+        "2SA": "masque cinquième",
+        "3♠": "pas six"
+      },
+      "justification": "8 HL, cinq ♠ et deux ♦; 2♠, pas de manche imposée.",
+      "contexte": "Séquence suffit.",
+      "pedagogie": "Très proche A-115, espacer.",
+      "source": "Bicolores chers, sections soutien, répétition, 3SA et modérateur : https://abc-du-bridge.scenari-community.org/003-01/co/10-1_2_1.html ; fiche iBridge 774 : https://www.ibridge.fr/public/fichedetails/774 (sources secondaires)",
+      "patch": {}
+    },
+    {
+      "id": "SEF-Q685-A-123",
+      "statut": "valide",
+      "reponse": "13 cartes, 8 H, distribution 5-3-2-3 ♠♥♦♣; enchères et choix légaux. 2♠: 9 HL, cinq ♠; répétition 2♠ ambiguë en force mais forcing un tour.",
+      "distracteurs": {
+        "2♥": "4e couleur moins descriptive",
+        "2SA": "masque cinquième",
+        "3♠": "pas six"
+      },
+      "justification": "9 HL, cinq ♠; répétition 2♠ ambiguë en force mais forcing un tour.",
+      "contexte": "Séquence suffit.",
+      "pedagogie": "Proche A-115/119; distinguer seuil de force sans saut.",
+      "source": "Bicolores chers, sections soutien, répétition, 3SA et modérateur : https://abc-du-bridge.scenari-community.org/003-01/co/10-1_2_1.html ; fiche iBridge 774 : https://www.ibridge.fr/public/fichedetails/774 (sources secondaires)",
+      "patch": {}
+    },
+    {
+      "id": "V1-M1-002",
+      "statut": "valide",
+      "reponse": "13 cartes, 14 H, distribution 5-4-2-2 ♠♥♦♣; enchères et choix légaux. 3♥: 17 HLD environ et quatre ♥; soutien forcing de manche avec espoir de chelem. 3♥ naturel prioritaire.",
+      "distracteurs": {
+        "2♠": "masque fit fort",
+        "2SA": "modérateur",
+        "4♥": "ferme chelem"
+      },
+      "justification": "17 HLD environ et quatre ♥; soutien forcing de manche avec espoir de chelem. 3♥ naturel prioritaire.",
+      "contexte": "Contexte précise le but de chelem, utile pour discrimination 3/4 mais main suffit; ne pas modifier sans accord (réserve éditoriale seulement).",
+      "pedagogie": "Contraste avec L15-002.",
+      "source": "Bicolores chers, sections soutien, répétition, 3SA et modérateur : https://abc-du-bridge.scenari-community.org/003-01/co/10-1_2_1.html ; fiche iBridge 774 : https://www.ibridge.fr/public/fichedetails/774 (sources secondaires)",
+      "patch": {}
+    },
+    {
+      "id": "V2-M3-019",
+      "statut": "corriger",
+      "reponse": "13 cartes, 6 H, distribution 6-2-2-3 ♠♥♦♣; enchères et choix légaux. 2♠: 8 HL, six ♠ DV9874; répétition au palier 2, forcing un tour.",
+      "distracteurs": {
+        "3♠": "sixième insuffisamment belle et faible",
+        "2SA": "masque majeure",
+        "3SA": "pas de force"
+      },
+      "justification": "8 HL, six ♠ DV9874; répétition au palier 2, forcing un tour.",
+      "contexte": "Contexte donne répétition faible; enlever affichage. Intégration : vider displayContext effectif et empêcher la réapparition automatique du contexte interne (sans changer ce dernier).",
+      "pedagogie": "Paire g10, vraie opposition de qualité/force.",
+      "source": "Bicolores chers, sections soutien, répétition, 3SA et modérateur : https://abc-du-bridge.scenari-community.org/003-01/co/10-1_2_1.html ; fiche iBridge 774 : https://www.ibridge.fr/public/fichedetails/774 (sources secondaires)",
+      "patch": {
+        "displayContext": {
+          "avant": "Après le bicolore cher 2♥ de l'ouvreur, comment répétez-vous vos six Piques avec une force limitée, sans imposer la manche ?",
+          "apres": ""
+        }
+      }
+    },
+    {
+      "id": "V2-M3-020",
+      "statut": "corriger",
+      "reponse": "13 cartes, 11 H, distribution 6-2-2-3 ♠♥♦♣; enchères et choix légaux. 3♠: 13 HL, RDV1098 et A♥, belle sixième forcing de manche.",
+      "distracteurs": {
+        "2♠": "ambigu en force",
+        "2SA": "frein",
+        "3SA": "masque longue sixième"
+      },
+      "justification": "13 HL, RDV1098 et A♥, belle sixième forcing de manche.",
+      "contexte": "Contexte donne la solution par « répétition »; enlever affichage. Intégration : vider displayContext effectif et empêcher la réapparition automatique du contexte interne (sans changer ce dernier).",
+      "pedagogie": "Paire g10 complémentaire.",
+      "source": "Bicolores chers, sections soutien, répétition, 3SA et modérateur : https://abc-du-bridge.scenari-community.org/003-01/co/10-1_2_1.html ; fiche iBridge 774 : https://www.ibridge.fr/public/fichedetails/774 (sources secondaires)",
+      "patch": {
+        "displayContext": {
+          "avant": "Après le bicolore cher 2♥ de l'ouvreur, quelle répétition décrit vos six beaux Piques et votre force de manche ?",
+          "apres": ""
+        }
+      }
+    },
+    {
+      "id": "V2-M3-021",
+      "statut": "corriger",
+      "reponse": "13 cartes, 6 H, distribution 4-3-3-3 ♠♥♦♣; enchères et choix légaux. 2SA: 6 H, quatre ♠, ♥R83, 2SA modérateur artificiel.",
+      "distracteurs": {
+        "3SA": "force insuffisante",
+        "2♠": "quatre",
+        "3♣": "trois petits, soutien FM"
+      },
+      "justification": "6 H, quatre ♠, ♥R83, 2SA modérateur artificiel.",
+      "contexte": "Contexte suggère modération; enlever affichage. Intégration : vider displayContext effectif et empêcher la réapparition automatique du contexte interne (sans changer ce dernier).",
+      "pedagogie": "Paire g11 faible/fort.",
+      "source": "Bicolores chers, sections soutien, répétition, 3SA et modérateur : https://abc-du-bridge.scenari-community.org/003-01/co/10-1_2_1.html ; fiche iBridge 774 : https://www.ibridge.fr/public/fichedetails/774 (sources secondaires)",
+      "patch": {
+        "displayContext": {
+          "avant": "Après le bicolore cher 2♦ de l'ouvreur, vous avez quatre Piques et une tenue Cœur modeste. Quelle enchère modère les ambitions du camp ?",
+          "apres": ""
+        }
+      }
+    },
+    {
+      "id": "V2-M3-022",
+      "statut": "corriger",
+      "reponse": "13 cartes, 10 H, distribution 4-3-3-3 ♠♥♦♣; enchères et choix légaux. 3SA: 10 H, arrêt ♥AR3, quatre ♠, 3SA naturel.",
+      "distracteurs": {
+        "2SA": "modérateur",
+        "2♠": "quatre",
+        "3♣": "Vxx seulement et soutien FM sans gros honneur"
+      },
+      "justification": "10 H, arrêt ♥AR3, quatre ♠, 3SA naturel.",
+      "contexte": "Contexte donne conclusion manche naturelle; enlever affichage. Intégration : vider displayContext effectif et empêcher la réapparition automatique du contexte interne (sans changer ce dernier).",
+      "pedagogie": "Paire g11 forte.",
+      "source": "Bicolores chers, sections soutien, répétition, 3SA et modérateur : https://abc-du-bridge.scenari-community.org/003-01/co/10-1_2_1.html ; fiche iBridge 774 : https://www.ibridge.fr/public/fichedetails/774 (sources secondaires)",
+      "patch": {
+        "displayContext": {
+          "avant": "Après le bicolore cher 2♦ de l'ouvreur, quelle enchère de manche naturelle décrit votre force et votre tenue Cœur, sans fit majeur ?",
+          "apres": ""
+        }
+      }
+    },
+    {
+      "id": "V2-M3-023",
+      "statut": "corriger",
+      "reponse": "13 cartes, 6 H, distribution 4-4-2-3 ♠♥♦♣; enchères et choix légaux. 2SA: 7 HLD environ, vrai fit ♥ mais faible, 2SA puis 3♥ NF sur retour minimum.",
+      "distracteurs": {
+        "3♥": "soutien direct FM",
+        "4♥": "manche trop haute",
+        "2♠": "quatre"
+      },
+      "justification": "7 HLD environ, vrai fit ♥ mais faible, 2SA puis 3♥ NF sur retour minimum.",
+      "contexte": "Contexte donne fit faible et objectif NF; enlever affichage. Intégration : vider displayContext effectif et empêcher la réapparition automatique du contexte interne (sans changer ce dernier).",
+      "pedagogie": "Paire g12 opposition faible/fort.",
+      "source": "Bicolores chers, sections soutien, répétition, 3SA et modérateur : https://abc-du-bridge.scenari-community.org/003-01/co/10-1_2_1.html ; fiche iBridge 774 : https://www.ibridge.fr/public/fichedetails/774 (sources secondaires)",
+      "patch": {
+        "displayContext": {
+          "avant": "Vous avez un vrai fit Cœur, mais une main faible. Quelle enchère prépare un soutien non forcing ?",
+          "apres": ""
+        }
+      }
+    },
+    {
+      "id": "V2-M3-024",
+      "statut": "corriger",
+      "reponse": "13 cartes, 15 H, distribution 4-4-2-3 ♠♥♦♣; enchères et choix légaux. 3♥: 16 HLD environ, quatre ♥ et bicolore cher: 3♥ forcing manche et espoir de chelem.",
+      "distracteurs": {
+        "2SA": "modérateur",
+        "4♥": "ferme chelem",
+        "2♠": "quatre"
+      },
+      "justification": "16 HLD environ, quatre ♥ et bicolore cher: 3♥ forcing manche et espoir de chelem.",
+      "contexte": "Contexte donne objectif fit et dialogue; enlever affichage. Intégration : vider displayContext effectif et empêcher la réapparition automatique du contexte interne (sans changer ce dernier).",
+      "pedagogie": "Paire g12 forte, distinct du faible.",
+      "source": "Bicolores chers, sections soutien, répétition, 3SA et modérateur : https://abc-du-bridge.scenari-community.org/003-01/co/10-1_2_1.html ; fiche iBridge 774 : https://www.ibridge.fr/public/fichedetails/774 (sources secondaires)",
+      "patch": {
+        "displayContext": {
+          "avant": "Vous avez un vrai fit Cœur et une main forte. Quelle enchère établit le fit sans fermer prématurément le dialogue ?",
+          "apres": ""
+        }
+      }
+    }
+  ]
+}
