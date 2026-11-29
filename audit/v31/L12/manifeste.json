@@ -1,0 +1,52 @@
+{
+  "lot": "L12",
+  "base_sha256": "50ef50f3c78e1f2376bac39f82b18e5b212e2f62c67348ce9075acd86a8207bf",
+  "archive_lot_sha256": "4352d36c256059737cc6a42a5f86b83f5fecb1fb2346b7a45f41ec5f32de3cc9",
+  "cartes_json_sha256": "85d11963e25182f05d82a32a02a722336079ffa765e6d2432d4e6a6324a0bea0",
+  "issue": 622,
+  "contrat_issue": 610,
+  "counts": {
+    "valide": 174,
+    "corriger": 2,
+    "reserve": 12,
+    "non_revu": 0
+  },
+  "total": 188,
+  "fragments": [
+    {
+      "path": "livraison-01.json",
+      "results": 50,
+      "first_id": "SEF-L30-003",
+      "last_id": "SEF-Q685-C-017",
+      "git_blob_sha": "5f12a8e75c31915c732e549f35c784c7867c179c"
+    },
+    {
+      "path": "livraison-02.json",
+      "results": 50,
+      "first_id": "V2-M4-033",
+      "last_id": "SEF-V4-049-2",
+      "git_blob_sha": "26dfdf6009c0365ff9ff5ed97405e19096158f68"
+    },
+    {
+      "path": "livraison-03.json",
+      "results": 50,
+      "first_id": "SEF-V4-050-1",
+      "last_id": "SEF-Q685-C-120",
+      "git_blob_sha": "1e925c2b8a09ab6af8f686e3619126dbc94951f8"
+    },
+    {
+      "path": "livraison-04.json",
+      "results": 38,
+      "first_id": "SEF-Q685-C-121",
+      "last_id": "SEF-V4-092-2",
+      "git_blob_sha": "ab09909264762cd9ac6adcabad3b2d3c2441287b"
+    }
+  ],
+  "recomposition": "Lire les quatre fragments dans l'ordre 01, 02, 03, 04. Copier lot et base_sha256 du premier fragment, concaténer les tableaux results sans modifier les lignes. Le résultat reconstitué est le livraison.json conforme au modèle.",
+  "validation": {
+    "ordre_ids_exact": true,
+    "ids_uniques": 188,
+    "resultats_invalides": 0,
+    "patchs_avant_verifies_sur_base": true
+  }
+}
