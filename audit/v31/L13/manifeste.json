@@ -1,0 +1,70 @@
+{
+  "lot": "L13",
+  "issue": 623,
+  "contrat": 610,
+  "base_sha256": "50ef50f3c78e1f2376bac39f82b18e5b212e2f62c67348ce9075acd86a8207bf",
+  "archive": {
+    "nom": "L13.zip",
+    "file_id": "file_00000000386481f4864a9deebd800a79",
+    "sha256": "0745c874a947a2318342536c9224a290a2c9adedd75983b12ae9f92bc3fe6a11"
+  },
+  "fragments": [
+    {
+      "path": "livraison-01.json",
+      "rang": [
+        1,
+        81
+      ],
+      "count": 81,
+      "statuts": {
+        "valide": 78,
+        "reserve": 3,
+        "corriger": 0,
+        "non_revu": 0
+      }
+    },
+    {
+      "path": "livraison-02.json",
+      "rang": [
+        82,
+        135
+      ],
+      "count": 54,
+      "statuts": {
+        "valide": 48,
+        "reserve": 4,
+        "corriger": 2,
+        "non_revu": 0
+      }
+    },
+    {
+      "path": "livraison-03.json",
+      "rang": [
+        136,
+        188
+      ],
+      "count": 53,
+      "statuts": {
+        "valide": 49,
+        "reserve": 3,
+        "corriger": 1,
+        "non_revu": 0
+      }
+    }
+  ],
+  "statuts": {
+    "valide": 175,
+    "corriger": 3,
+    "reserve": 10,
+    "non_revu": 0
+  },
+  "controle": {
+    "ids_uniques": 188,
+    "empreinte_fnv1a_32": "f9800ee4",
+    "format": "concaténation par LF des lignes id|h|shape|answer|distracteurs triés ; couleurs ♣→T, ♦→K, ♥→C, ♠→S ; distribution sans séparateur ; 6765 caractères ASCII ; comparaison base locale et livraison GitHub",
+    "avant_patches_verifies": true,
+    "markdown_vs_json": 188,
+    "ecarts_structure_main": 0
+  },
+  "recomposition": "Lire les trois objets JSON dans l'ordre 01, 02, 03 ; vérifier lot et base_sha256 identiques ; concaténer leurs tableaux results dans un seul objet {lot,base_sha256,results}. Ne pas intégrer les réserves comme corrections."
+}
