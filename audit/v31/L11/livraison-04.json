@@ -1,0 +1,585 @@
+{
+  "lot": "L11",
+  "base_sha256": "50ef50f3c78e1f2376bac39f82b18e5b212e2f62c67348ce9075acd86a8207bf",
+  "results": [
+    {
+      "id": "SEF-L24-006",
+      "statut": "valide",
+      "reponse": "19H 4432, 2♥, 3SA naturel après X selon 2024.",
+      "distracteurs": {
+        "1♠": "trois",
+        "2♥": "deux",
+        "2SA": "zone moins précise"
+      },
+      "justification": "Bonne distinction ancien 3SA artificiel et naturel.",
+      "contexte": "X d'appel visible.",
+      "pedagogie": "Contraste hors intervention; règle 2024.",
+      "source": "O. Chailley, Le SEF 2024 (1), redemandes après intervention : https://www.bridge-chailley.fr/le-sef-2024-1/",
+      "patch": {}
+    },
+    {
+      "id": "SEF-L29-002",
+      "statut": "reserve",
+      "reponse": "19H 5431, singleton ♠, 3SA naturel non fitté mais 2♥ non proposé est défendable.",
+      "distracteurs": {
+        "2♣": "minimise",
+        "2SA": "irrégulier et moins fort",
+        "3♣": "cinq seulement"
+      },
+      "justification": "La signification est correcte, pas une décision unique sur cette main.",
+      "contexte": "La question demande expressément SA, oriente fortement.",
+      "pedagogie": "Réserve sur choix de main pour tester sens de 3SA.",
+      "source": "O. Chailley, Le SEF 2024 (1), redemandes après intervention : https://www.bridge-chailley.fr/le-sef-2024-1/",
+      "patch": {}
+    },
+    {
+      "id": "SEF-L29-003",
+      "statut": "corriger",
+      "reponse": "19H 20HL, 5♦ 4♠, singleton ♥: 2♠ naturel.",
+      "distracteurs": {
+        "Contre": "punitif après 2/1, singleton",
+        "3♣": "trois",
+        "3♦": "cache majeure"
+      },
+      "justification": "Justification correcte.",
+      "contexte": "Conserver naturel 2♣, supprimer réponse suggérée.",
+      "pedagogie": "Test compétition et priorité majeure.",
+      "source": "iBridge, contre après 2 sur 1 : https://www.ibridge.fr/public/fichedetails/188",
+      "patch": {
+        "context": {
+          "avant": "Après 1♦–(Passe)–2♣ naturel–(2♥), vous avez une main forte de 19 H, un singleton Cœur et quatre Piques. Quelle redemande naturelle montre votre seconde couleur quatrième ?",
+          "apres": "Le 2♣ du partenaire est naturel."
+        },
+        "displayContext": {
+          "avant": "Après 1♦–(Passe)–2♣ naturel–(2♥), vous avez une main forte de 19 H, un singleton Cœur et quatre Piques. Quelle redemande naturelle montre votre seconde couleur quatrième ?",
+          "apres": "Le 2♣ du partenaire est naturel."
+        }
+      }
+    },
+    {
+      "id": "SEF-L32-001",
+      "statut": "valide",
+      "reponse": "12H 5332 sans arrêt ♥: 1SA obligé après 1♠ forcing.",
+      "distracteurs": {
+        "Passe": "forcing",
+        "2♦": "cinq seulement",
+        "2♠": "deux"
+      },
+      "justification": "Distinction SA forcé/libre correcte.",
+      "contexte": "Positions visibles.",
+      "pedagogie": "Contraste L32-002.",
+      "source": "O. Chailley, Le SEF 2024 (1), redemandes après intervention : https://www.bridge-chailley.fr/le-sef-2024-1/",
+      "patch": {}
+    },
+    {
+      "id": "SEF-L32-002",
+      "statut": "valide",
+      "reponse": "13H 5332 avec A93 ♠: 1SA libre; passe légal moins descriptif.",
+      "distracteurs": {
+        "Passe": "légal moins précis",
+        "2♦": "cinq",
+        "2♥": "deux"
+      },
+      "justification": "Arrêt et zone correctement explicités.",
+      "contexte": "Positions visibles.",
+      "pedagogie": "Contraste L32-001.",
+      "source": "O. Chailley, Le SEF 2024 (1), redemandes après intervention : https://www.bridge-chailley.fr/le-sef-2024-1/",
+      "patch": {}
+    },
+    {
+      "id": "SEF-L36-001",
+      "statut": "reserve",
+      "reponse": "12H, deux majeures quatrièmes, 2♥ économique plausible.",
+      "distracteurs": {
+        "2♠": "autre majeure possible selon traitement",
+        "3♣": "cue-bid plus fort",
+        "4♥": "excès"
+      },
+      "justification": "Pas de source officielle consultée confirmant priorité ♥ avec deux majeures après 2♣.",
+      "contexte": "Spoutnik visible.",
+      "pedagogie": "Réserve sur priorité exacte, comparer L36-002.",
+      "source": "Discussion Kerlero, https://amourdubridge.fr/forums/topic/ue-id-or-not-cue-bid/ (source secondaire, pas texte officiel)",
+      "patch": {}
+    },
+    {
+      "id": "SEF-L36-002",
+      "statut": "reserve",
+      "reponse": "15H 4441, singleton ♣, 4♣ cue-bid plausible.",
+      "distracteurs": {
+        "2♥": "minimise",
+        "3♣": "autre cue-bid selon accord",
+        "4♥": "engage sans préciser courte"
+      },
+      "justification": "Source secondaire décrit 15–17H et 4441/4450, non simplement au moins 15H.",
+      "contexte": "Spoutnik visible.",
+      "pedagogie": "Arbitrer plage et traitement exact avant patch.",
+      "source": "Discussion Kerlero, https://amourdubridge.fr/forums/topic/ue-id-or-not-cue-bid/ (source secondaire, pas texte officiel)",
+      "patch": {}
+    },
+    {
+      "id": "SEF-Q400-C-063",
+      "statut": "valide",
+      "reponse": "12H 13HLD, quatre ♥, soutien 2♥.",
+      "distracteurs": {
+        "Passe": "cache fit",
+        "1SA": "pas arrêt",
+        "2♦": "quatre"
+      },
+      "justification": "Soutien minimum correct.",
+      "contexte": "Positions visibles.",
+      "pedagogie": "Contraste C-064 longue plutôt que fit.",
+      "source": "O. Chailley, Le SEF 2024 (1), redemandes après intervention : https://www.bridge-chailley.fr/le-sef-2024-1/",
+      "patch": {}
+    },
+    {
+      "id": "SEF-Q400-C-064",
+      "statut": "valide",
+      "reponse": "12H 14HL six ♦ ARDV96, 2♦ libre.",
+      "distracteurs": {
+        "Passe": "légal moins descriptif",
+        "1SA": "pas arrêt",
+        "2♥": "singleton"
+      },
+      "justification": "Bonne répétition libre.",
+      "contexte": "Vulnérabilité indiquée, non déterminante.",
+      "pedagogie": "Contraste C-063.",
+      "source": "O. Chailley, Le SEF 2024 (1), redemandes après intervention : https://www.bridge-chailley.fr/le-sef-2024-1/",
+      "patch": {}
+    },
+    {
+      "id": "SEF-Q400-C-061",
+      "statut": "valide",
+      "reponse": "12H minimum, trois ♥, V84 sans arrêt: passe.",
+      "distracteurs": {
+        "1SA": "pas arrêt",
+        "2♦": "quatre",
+        "2♥": "trois"
+      },
+      "justification": "Redemande libre, minimum; contre de soutien non nécessaire selon traitement bonne ouverture.",
+      "contexte": "Vulnérabilité visible.",
+      "pedagogie": "Contraste C-062.",
+      "source": "O. Chailley, Le SEF 2024 (1), redemandes après intervention : https://www.bridge-chailley.fr/le-sef-2024-1/",
+      "patch": {}
+    },
+    {
+      "id": "SEF-Q400-C-062",
+      "statut": "valide",
+      "reponse": "12H et AD9 ♠, 1SA libre.",
+      "distracteurs": {
+        "Passe": "légal moins descriptif",
+        "2♦": "quatre",
+        "2SA": "trop fort"
+      },
+      "justification": "Bonne zone et arrêt.",
+      "contexte": "Vulnérabilité visible.",
+      "pedagogie": "Contraste C-061 arrêt vs pas arrêt.",
+      "source": "O. Chailley, Le SEF 2024 (1), redemandes après intervention : https://www.bridge-chailley.fr/le-sef-2024-1/",
+      "patch": {}
+    },
+    {
+      "id": "SEF-Q400-C-066",
+      "statut": "valide",
+      "reponse": "12H, trois ♠, 1SA imposé sans arrêt ♥.",
+      "distracteurs": {
+        "Passe": "forcing",
+        "2♦": "quatre",
+        "2♠": "trois"
+      },
+      "justification": "Justification correcte.",
+      "contexte": "Vulnérabilité visible.",
+      "pedagogie": "Contraste C-061 libre.",
+      "source": "O. Chailley, Le SEF 2024 (1), redemandes après intervention : https://www.bridge-chailley.fr/le-sef-2024-1/",
+      "patch": {}
+    },
+    {
+      "id": "SEF-Q400-C-065",
+      "statut": "valide",
+      "reponse": "19H régulier AR8 ♠: 2SA libre fort.",
+      "distracteurs": {
+        "Passe": "sous-évalue",
+        "1SA": "faible",
+        "2♥": "deux"
+      },
+      "justification": "Force et arrêt clairs.",
+      "contexte": "Vulnérabilité visible.",
+      "pedagogie": "Contraste C-062 zone.",
+      "source": "O. Chailley, Le SEF 2024 (1), redemandes après intervention : https://www.bridge-chailley.fr/le-sef-2024-1/",
+      "patch": {}
+    },
+    {
+      "id": "SEF-Q685-C-161",
+      "statut": "valide",
+      "reponse": "12H 5332, 1SA forcé sans arrêt ♥.",
+      "distracteurs": {
+        "Passe": "forcing",
+        "2♣": "cinq",
+        "2♠": "trois"
+      },
+      "justification": "Correct.",
+      "contexte": "Séquence répétée en contexte mais pas réponse donnée.",
+      "pedagogie": "Variante ouverture ♣ du cas C-066.",
+      "source": "O. Chailley, Le SEF 2024 (1), redemandes après intervention : https://www.bridge-chailley.fr/le-sef-2024-1/",
+      "patch": {}
+    },
+    {
+      "id": "SEF-Q685-C-068",
+      "statut": "reserve",
+      "reponse": "13H, trois ♥ R72, passe possible sans arrêt ♠.",
+      "distracteurs": {
+        "1SA": "pas arrêt",
+        "2♦": "quatre",
+        "2♥": "trois"
+      },
+      "justification": "Contre de soutien non offert, plausible si bonne ouverture QPJB inclut 13H.",
+      "contexte": "Vulnérabilité visible.",
+      "pedagogie": "Réserve cohérence avec V472-005.",
+      "source": "O. Chailley, dictionnaire, Spoutnik de l’ouvreur : https://www.bridge-chailley.fr/dictionnaires/index-m-z/s/ (ne fixe pas l’accord QPJB précis)",
+      "patch": {}
+    },
+    {
+      "id": "SEF-Q685-C-070",
+      "statut": "reserve",
+      "reponse": "13H, trois ♥ R72, passe possible.",
+      "distracteurs": {
+        "1SA": "pas arrêt",
+        "2♣": "quatre",
+        "2♥": "trois"
+      },
+      "justification": "Contre de soutien concurrent selon seuil QPJB non fixé.",
+      "contexte": "Vulnérabilité visible.",
+      "pedagogie": "Variante C-068, arbitrer ensemble.",
+      "source": "O. Chailley, dictionnaire, Spoutnik de l’ouvreur : https://www.bridge-chailley.fr/dictionnaires/index-m-z/s/ (ne fixe pas l’accord QPJB précis)",
+      "patch": {}
+    },
+    {
+      "id": "SEF-Q685-C-069",
+      "statut": "valide",
+      "reponse": "12H 14HL, six ♦, 2♦ libre.",
+      "distracteurs": {
+        "3♦": "trop fort",
+        "1SA": "pas arrêt",
+        "2♥": "trois"
+      },
+      "justification": "Bonne description de longue, minimum; passe légal.",
+      "contexte": "Contexte répète positions.",
+      "pedagogie": "Contraste C-068.",
+      "source": "O. Chailley, Le SEF 2024 (1), redemandes après intervention : https://www.bridge-chailley.fr/le-sef-2024-1/",
+      "patch": {}
+    },
+    {
+      "id": "SEF-Q685-C-071",
+      "statut": "valide",
+      "reponse": "12H 14HL six ♣, 2♣ libre.",
+      "distracteurs": {
+        "1SA": "pas arrêt",
+        "2♦": "deux",
+        "3♣": "trop fort"
+      },
+      "justification": "Correct.",
+      "contexte": "Positions répétées.",
+      "pedagogie": "Variante mineure C-069.",
+      "source": "O. Chailley, Le SEF 2024 (1), redemandes après intervention : https://www.bridge-chailley.fr/le-sef-2024-1/",
+      "patch": {}
+    },
+    {
+      "id": "SEF-Q685-C-094",
+      "statut": "reserve",
+      "reponse": "13H 15HL six ♦ ARDV108, 2♦ naturel plausible.",
+      "distracteurs": {
+        "3♦": "plus de force",
+        "2♠": "trois",
+        "2SA": "pas arrêt ♣"
+      },
+      "justification": "Contre de soutien possible avec trois ♠ et bonne ouverture, arbitrer priorité longue.",
+      "contexte": "Vulnérabilité visible.",
+      "pedagogie": "Réserve sur concurrence non proposée.",
+      "source": "O. Chailley, dictionnaire, Spoutnik de l’ouvreur : https://www.bridge-chailley.fr/dictionnaires/index-m-z/s/ (ne fixe pas l’accord QPJB précis)",
+      "patch": {}
+    },
+    {
+      "id": "SEF-Q685-C-072",
+      "statut": "reserve",
+      "reponse": "13H 4333 AR8 ♠, 1SA libre plausible.",
+      "distracteurs": {
+        "2SA": "trop fort",
+        "2♣": "quatre",
+        "2♥": "trois"
+      },
+      "justification": "Contre de soutien concurrent si accord prioritaire sur 1SA.",
+      "contexte": "Vulnérabilité visible.",
+      "pedagogie": "Arbitrer avec C-068 et V471-002.",
+      "source": "O. Chailley, dictionnaire, Spoutnik de l’ouvreur : https://www.bridge-chailley.fr/dictionnaires/index-m-z/s/ (ne fixe pas l’accord QPJB précis)",
+      "patch": {}
+    },
+    {
+      "id": "SEF-Q685-C-162",
+      "statut": "valide",
+      "reponse": "12H, AR94 ♥, 1SA libre.",
+      "distracteurs": {
+        "Passe": "légal moins descriptif",
+        "2♣": "quatre",
+        "2♦": "deux"
+      },
+      "justification": "Correct.",
+      "contexte": "Vulnérabilité visible.",
+      "pedagogie": "Variante réponse mineure, contraste C-161.",
+      "source": "O. Chailley, Le SEF 2024 (1), redemandes après intervention : https://www.bridge-chailley.fr/le-sef-2024-1/",
+      "patch": {}
+    },
+    {
+      "id": "SEF-Q685-C-093",
+      "statut": "valide",
+      "reponse": "18H 5332 AR8 ♠, 2SA libre fort.",
+      "distracteurs": {
+        "1SA": "sous-évalue",
+        "2♦": "cinq",
+        "3SA": "prématuré"
+      },
+      "justification": "Bonne force et tenue; 2SA décrit mieux que soutien trois cartes éventuel.",
+      "contexte": "Vulnérabilité visible.",
+      "pedagogie": "Contraste C-072 fort/faible.",
+      "source": "O. Chailley, Le SEF 2024 (1), redemandes après intervention : https://www.bridge-chailley.fr/le-sef-2024-1/",
+      "patch": {}
+    },
+    {
+      "id": "V1-M1-003",
+      "statut": "valide",
+      "reponse": "13H 16HLD, quatre ♠, 2♠ minimum haut.",
+      "distracteurs": {
+        "Passe": "forcing",
+        "1SA": "cache fit",
+        "2♣": "cinq"
+      },
+      "justification": "Fit majeur prioritaire.",
+      "contexte": "Naturel et positions visibles.",
+      "pedagogie": "Préserver séance, contraste redemande libre.",
+      "source": "O. Chailley, Le SEF 2024 (1), redemandes après intervention : https://www.bridge-chailley.fr/le-sef-2024-1/",
+      "patch": {}
+    },
+    {
+      "id": "V1-M1-004",
+      "statut": "valide",
+      "reponse": "15H 16HL, 5♥ 4♦, 2♦ économique.",
+      "distracteurs": {
+        "Passe": "légal sous-décrit",
+        "2♥": "cinq et cache ♦",
+        "2♠": "deux"
+      },
+      "justification": "Correct, préférence à 2♥.",
+      "contexte": "Contexte demande naturel sans fit, pas le palier.",
+      "pedagogie": "Préserver, exemple bicolore libre.",
+      "source": "non consultée",
+      "patch": {}
+    },
+    {
+      "id": "V2-M3-013",
+      "statut": "valide",
+      "reponse": "12H 4333, 1SA forcé.",
+      "distracteurs": {
+        "Passe": "forcing",
+        "2♣": "quatre",
+        "2♠": "trois"
+      },
+      "justification": "Juste, ne garantit pas arrêt.",
+      "contexte": "Partenaire non passé indiqué.",
+      "pedagogie": "Contraste exact V2-M3-014.",
+      "source": "O. Chailley, Le SEF 2024 (1), redemandes après intervention : https://www.bridge-chailley.fr/le-sef-2024-1/",
+      "patch": {}
+    },
+    {
+      "id": "V2-M3-014",
+      "statut": "valide",
+      "reponse": "12H 4333, passe libre après 2♦.",
+      "distracteurs": {
+        "2SA": "trop faible",
+        "3♣": "quatre",
+        "2♠": "trois"
+      },
+      "justification": "Correct; R76 ♦ tenue possible mais insuffisance de force.",
+      "contexte": "Positions visibles.",
+      "pedagogie": "Même main que 013, excellent contraste à préserver.",
+      "source": "O. Chailley, Le SEF 2024 (1), redemandes après intervention : https://www.bridge-chailley.fr/le-sef-2024-1/",
+      "patch": {}
+    },
+    {
+      "id": "V2-M3-015",
+      "statut": "reserve",
+      "reponse": "13H, trois ♠, XX de soutien selon accord annoncé.",
+      "distracteurs": {
+        "Passe": "légal mais cache soutien selon accord",
+        "2♠": "quatre requis",
+        "2♥": "cinq"
+      },
+      "justification": "Accord exact QPJB non confirmé indépendamment, seuil bonne ouverture à fixer.",
+      "contexte": "QPJB indiqué.",
+      "pedagogie": "Paire de contraste 016; ne pas modifier.",
+      "source": "O. Chailley, dictionnaire, Spoutnik de l’ouvreur : https://www.bridge-chailley.fr/dictionnaires/index-m-z/s/ (ne fixe pas l’accord QPJB précis)",
+      "patch": {}
+    },
+    {
+      "id": "V2-M3-016",
+      "statut": "reserve",
+      "reponse": "13H 16HLD, quatre ♠, 2♠ naturel.",
+      "distracteurs": {
+        "Passe": "cache fit",
+        "Surcontre": "trois selon accord",
+        "2♥": "cache fit"
+      },
+      "justification": "Réponse solide; distracteur XX dépend de convention à confirmer.",
+      "contexte": "QPJB indiqué.",
+      "pedagogie": "Préserver contraste avec 015, réserve d’accord seulement.",
+      "source": "O. Chailley, dictionnaire, Spoutnik de l’ouvreur : https://www.bridge-chailley.fr/dictionnaires/index-m-z/s/ (ne fixe pas l’accord QPJB précis)",
+      "patch": {}
+    },
+    {
+      "id": "V2-M3-017",
+      "statut": "valide",
+      "reponse": "14H 5332, A87 ♠, 1SA libre.",
+      "distracteurs": {
+        "Passe": "légal moins descriptif",
+        "2♥": "deux",
+        "2♣": "cinq"
+      },
+      "justification": "Correct, arrêt et bonne ouverture.",
+      "contexte": "Positions visibles.",
+      "pedagogie": "Contraste 018 même arrêt avec fit.",
+      "source": "O. Chailley, Le SEF 2024 (1), redemandes après intervention : https://www.bridge-chailley.fr/le-sef-2024-1/",
+      "patch": {}
+    },
+    {
+      "id": "V2-M3-018",
+      "statut": "valide",
+      "reponse": "14H 15HLD, quatre ♥, 2♥.",
+      "distracteurs": {
+        "Passe": "cache fit",
+        "1SA": "masque fit",
+        "2♣": "quatre"
+      },
+      "justification": "Priorité fit correct.",
+      "contexte": "Positions visibles.",
+      "pedagogie": "Contraste 017, préserver.",
+      "source": "O. Chailley, Le SEF 2024 (1), redemandes après intervention : https://www.bridge-chailley.fr/le-sef-2024-1/",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V471-006",
+      "statut": "valide",
+      "reponse": "13H 4333, 1SA forcé sans arrêt ♥.",
+      "distracteurs": {
+        "Passe": "forcing",
+        "2♦": "quatre",
+        "2♠": "trois"
+      },
+      "justification": "Correct.",
+      "contexte": "Positions visibles.",
+      "pedagogie": "Variante C-066, répétition à espacer.",
+      "source": "O. Chailley, Le SEF 2024 (1), redemandes après intervention : https://www.bridge-chailley.fr/le-sef-2024-1/",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V471-001",
+      "statut": "reserve",
+      "reponse": "14H, trois ♥ AR5, passe proposé sans arrêt.",
+      "distracteurs": {
+        "1SA": "pas arrêt",
+        "2♦": "quatre",
+        "2♥": "trois"
+      },
+      "justification": "Contre de soutien particulièrement crédible selon QPJB, absent des choix.",
+      "contexte": "Enchères seules suffisent.",
+      "pedagogie": "Prioritaire à arbitrer, comparer V472-005.",
+      "source": "O. Chailley, dictionnaire, Spoutnik de l’ouvreur : https://www.bridge-chailley.fr/dictionnaires/index-m-z/s/ (ne fixe pas l’accord QPJB précis)",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V471-002",
+      "statut": "reserve",
+      "reponse": "14H, trois ♥ R75, 1SA libre avec A94 ♠.",
+      "distracteurs": {
+        "Passe": "légal moins précis",
+        "2♦": "quatre",
+        "2SA": "trop fort"
+      },
+      "justification": "Contre de soutien concurrent crédible; vérifier priorité conventionnelle.",
+      "contexte": "Enchères visibles.",
+      "pedagogie": "Contraste 001 à garder après arbitrage.",
+      "source": "O. Chailley, dictionnaire, Spoutnik de l’ouvreur : https://www.bridge-chailley.fr/dictionnaires/index-m-z/s/ (ne fixe pas l’accord QPJB précis)",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V471-003",
+      "statut": "valide",
+      "reponse": "13H 14HLD, quatre ♥, 2♥.",
+      "distracteurs": {
+        "Passe": "cache fit",
+        "1SA": "pas arrêt",
+        "2♦": "quatre"
+      },
+      "justification": "Correct.",
+      "contexte": "Enchères seules suffisent.",
+      "pedagogie": "Contraste 001, fit réel.",
+      "source": "O. Chailley, Le SEF 2024 (1), redemandes après intervention : https://www.bridge-chailley.fr/le-sef-2024-1/",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V471-004",
+      "statut": "valide",
+      "reponse": "12H 14HL six ♦ ARD1085, 2♦ libre.",
+      "distracteurs": {
+        "Passe": "légal moins descriptif",
+        "1SA": "pas arrêt",
+        "2♥": "deux"
+      },
+      "justification": "Correct.",
+      "contexte": "Enchères seules suffisent.",
+      "pedagogie": "Variante C-064, espacer.",
+      "source": "O. Chailley, Le SEF 2024 (1), redemandes après intervention : https://www.bridge-chailley.fr/le-sef-2024-1/",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V471-005",
+      "statut": "valide",
+      "reponse": "18H 4432 AR7 ♠, 2SA fort libre.",
+      "distracteurs": {
+        "Passe": "sous-évalue",
+        "1SA": "trop faible",
+        "2♥": "trois"
+      },
+      "justification": "Correct; 2SA décrit force mieux que contre de soutien éventuel.",
+      "contexte": "Enchères seules suffisent.",
+      "pedagogie": "Contraste 002, zone forte.",
+      "source": "O. Chailley, Le SEF 2024 (1), redemandes après intervention : https://www.bridge-chailley.fr/le-sef-2024-1/",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V472-005",
+      "statut": "reserve",
+      "reponse": "13H, trois ♥ AD8, X soutien selon cours.",
+      "distracteurs": {
+        "Passe": "légal mais masque trois atouts selon accord",
+        "1SA": "pas arrêt",
+        "2♥": "quatre requis"
+      },
+      "justification": "Accord QPJB et seuil bonne ouverture non vérifiés indépendamment.",
+      "contexte": "Traitement QPJB mentionné.",
+      "pedagogie": "Réserve d'accord, nécessaire pour cohérence avec V471.",
+      "source": "O. Chailley, dictionnaire, Spoutnik de l’ouvreur : https://www.bridge-chailley.fr/dictionnaires/index-m-z/s/ (ne fixe pas l’accord QPJB précis)",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V472-006",
+      "statut": "reserve",
+      "reponse": "13H, trois ♠ AD5, XX soutien selon cours.",
+      "distracteurs": {
+        "Passe": "légal moins descriptif selon accord",
+        "2♥": "cinq et cache soutien",
+        "2♠": "quatre requis"
+      },
+      "justification": "Accord QPJB exact non vérifié.",
+      "contexte": "Contre d’appel visible.",
+      "pedagogie": "Variante V2-M3-015, préserver contraste.",
+      "source": "O. Chailley, dictionnaire, Spoutnik de l’ouvreur : https://www.bridge-chailley.fr/dictionnaires/index-m-z/s/ (ne fixe pas l’accord QPJB précis)",
+      "patch": {}
+    }
+  ]
+}
