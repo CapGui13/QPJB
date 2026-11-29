@@ -1,0 +1,57 @@
+{
+  "lot": "L07",
+  "base_sha256": "50ef50f3c78e1f2376bac39f82b18e5b212e2f62c67348ce9075acd86a8207bf",
+  "archive": "L07.zip",
+  "archive_sha256": "b6ce31ef13898c1c31331d8ac457ced47ed76b2a3e2e663ed006057440df93b1",
+  "archive_file_id": "file_0000000062b081f489803a2e4b91b899",
+  "mission_issue": 617,
+  "contract_issue": 610,
+  "total": 188,
+  "counts": {
+    "valide": 184,
+    "corriger": 1,
+    "reserve": 3,
+    "non_revu": 0
+  },
+  "fragments": [
+    {
+      "file": "livraison-01.json",
+      "count": 45,
+      "concept": "intervenir.base / intervenir.deux_faible",
+      "blob_sha": "58ec5aaf131399d700dcbb4cb56a809bfe3abbd4",
+      "fnv_ids_distracteurs": "f8a65928",
+      "fnv_ids_h_shape_answer": "68ab142e"
+    },
+    {
+      "file": "livraison-02.json",
+      "count": 21,
+      "concept": "fit.2sa",
+      "blob_sha": "9ffc25c5c69d08e3b5e05bdc881f2ba2670e869e",
+      "fnv_ids_distracteurs": "4a627eb0",
+      "fnv_ids_h_shape_answer": "e6c522af"
+    },
+    {
+      "file": "livraison-03.json",
+      "count": 77,
+      "concept": "majeur.base",
+      "blob_sha": "124d3a15abe17d931aaa038dbaf359b2a00c7389",
+      "fnv_ids_distracteurs": "d3dc92eb",
+      "fnv_ids_h_shape_answer": "51e91364"
+    },
+    {
+      "file": "livraison-04.json",
+      "count": 45,
+      "concept": "majeur.soutien",
+      "blob_sha": "10dc20ee03276da62b09f889c1249a969aecad3c",
+      "fnv_ids_distracteurs": "410c92e6",
+      "fnv_ids_h_shape_answer": "55948951"
+    }
+  ],
+  "verification": {
+    "ids_distincts": 188,
+    "distracteurs": 564,
+    "patch_before": "7da3c2b0",
+    "method": "FNV-1a 32 bits sur unités UTF-16 ; chaînes par ligne id|distracteurs triés séparés par virgule et id|H|shape avec tirets|answer, jointes par LF sans LF terminal ; comparées au ZIP local. Patch avant : context + LF + displayContext."
+  },
+  "recomposition": "Lire les quatre fragments dans l'ordre numérique. Vérifier lot et base_sha256 identiques, concaténer les arrays results, contrôler 188 IDs distincts, écrire {lot,base_sha256,results} dans livraison.json. Aucun autre champ de manifeste ne doit entrer dans le fichier recomposé."
+}
