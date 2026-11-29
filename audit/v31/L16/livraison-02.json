@@ -1,0 +1,596 @@
+{
+  "lot": "L16",
+  "base_sha256": "50ef50f3c78e1f2376bac39f82b18e5b212e2f62c67348ce9075acd86a8207bf",
+  "results": [
+    {
+      "id": "V2-M2-017",
+      "statut": "valide",
+      "reponse": "13 cartes, 12 H, 5-4-2-2 ♠♥♦♣; choix légaux. 2♣: 13 HL, 5 ♠ et 4 ♥, Stayman puis chassé-croisé sur réponse négative, priorité au 4–4. Aucune autre enchère initiale proposée n'est meilleure.",
+      "distracteurs": {
+        "2♦": "Texas ♥ sur quatre seulement",
+        "2♥": "Texas ♠ masquerait les quatre ♥",
+        "3SA": "renonce aux deux fits potentiels"
+      },
+      "justification": "13 HL, 5 ♠ et 4 ♥, Stayman puis chassé-croisé sur réponse négative, priorité au 4–4. Aucune autre enchère initiale proposée n'est meilleure.",
+      "contexte": "Séquence sans intervention suffisante.",
+      "pedagogie": "Cas 5–4 forcing, prépare V2-M2-019/020.",
+      "source": "Club d'Alençon, Stayman, réponses et suites : https://alenconbridge.club.ffbridge.fr/en-savoir-plus/stayman-112041 (cours secondaire) ; https://www.bridge-chailley.fr/dictionnaires/index-m-z/s/comment-page-1/ (entrée Stayman).",
+      "patch": {}
+    },
+    {
+      "id": "SEF-L25-001",
+      "statut": "corriger",
+      "reponse": "13 cartes, 16 H, 4-3-4-2 ♠♥♦♣; choix légaux. Passe: 16 H, quatre ♠ mais ♣93, Passe laisse partenaire reprendre selon QPJB.",
+      "distracteurs": {
+        "Surcontre": "deux ♣ petits",
+        "2♦": "quatre ♦, pas cinq",
+        "2♠": "pas d'arrêt ♣"
+      },
+      "justification": "16 H, quatre ♠ mais ♣93, Passe laisse partenaire reprendre selon QPJB.",
+      "contexte": "Contre d'entame visible, nommer l'accord QPJB explicitement car conventions variables. Intégrer le libellé dans displayContext effectif, sans indice sur la réponse.",
+      "pedagogie": "Opposition avec L25-003 (tenue).",
+      "source": "iBridge, fiche 626 « L'ouvreur après le contre du Stayman », section différentes redemandes : https://www.ibridge.fr/public/fichedetails/626 ; traitement QPJB explicité dans le lot, pas une règle universelle.",
+      "patch": {
+        "displayContext": {
+          "avant": "Après votre 1SA, le Stayman du partenaire est contré pour l'entame Trèfle.",
+          "apres": "Appliquez l’accord QPJB après le contre d’entame du Stayman."
+        }
+      }
+    },
+    {
+      "id": "SEF-L25-002",
+      "statut": "corriger",
+      "reponse": "13 cartes, 15 H, 3-3-2-5 ♠♥♦♣; choix légaux. Surcontre: 15 H, cinq ♣ avec AR, proposition de jouer surcontré, non une certitude de gain.",
+      "distracteurs": {
+        "Passe": "ne valorise pas ♣ AR1083",
+        "2♦": "deux ♦",
+        "2SA": "pas deux majeures et ne décrit pas la volonté de jouer ♣"
+      },
+      "justification": "15 H, cinq ♣ avec AR, proposition de jouer surcontré, non une certitude de gain.",
+      "contexte": "Nommer accord QPJB, déjà contre visible. Intégrer le libellé dans displayContext effectif, sans indice sur la réponse.",
+      "pedagogie": "Contraste Surcontre Stayman/Texas; cas rare mais utile.",
+      "source": "iBridge, fiche 626 « L'ouvreur après le contre du Stayman », section différentes redemandes : https://www.ibridge.fr/public/fichedetails/626 ; traitement QPJB explicité dans le lot, pas une règle universelle.",
+      "patch": {
+        "displayContext": {
+          "avant": "Après votre 1SA, le Stayman du partenaire est contré pour l'entame Trèfle.",
+          "apres": "Appliquez l’accord QPJB après le contre d’entame du Stayman."
+        }
+      }
+    },
+    {
+      "id": "SEF-L25-003",
+      "statut": "corriger",
+      "reponse": "13 cartes, 17 H, 3-4-3-3 ♠♥♦♣; choix légaux. 2♥: 17 H, quatre ♥ et A83 ♣; nomination naturelle permet à l'ouvreur de recevoir entame.",
+      "distracteurs": {
+        "Passe": "masque fit et tenue A♣",
+        "Surcontre": "trois ♣ seulement",
+        "2♦": "trois ♦"
+      },
+      "justification": "17 H, quatre ♥ et A83 ♣; nomination naturelle permet à l'ouvreur de recevoir entame.",
+      "contexte": "Nommer accord QPJB explicitement. Intégrer le libellé dans displayContext effectif, sans indice sur la réponse.",
+      "pedagogie": "Variation avec V2-M2-037, espacer.",
+      "source": "iBridge, fiche 626 « L'ouvreur après le contre du Stayman », section différentes redemandes : https://www.ibridge.fr/public/fichedetails/626 ; traitement QPJB explicité dans le lot, pas une règle universelle.",
+      "patch": {
+        "displayContext": {
+          "avant": "Après votre 1SA, le Stayman du partenaire est contré pour l'entame Trèfle.",
+          "apres": "Appliquez l’accord QPJB après le contre d’entame du Stayman."
+        }
+      }
+    },
+    {
+      "id": "V1-M3-001",
+      "statut": "valide",
+      "reponse": "13 cartes, 16 H, 3-2-5-3 ♠♥♦♣; choix légaux. 2♦: 16 H, cinq ♦ ADV94, aucune majeure quatrième, 2♦ dans la méthode iBridge nommée; arrêt ♣ présent mais non nécessaire dans cette méthode.",
+      "distracteurs": {
+        "Passe": "aucune raison de taire cinq ♦ selon iBridge",
+        "Surcontre": "trois ♣ seulement",
+        "2♥": "deux ♥"
+      },
+      "justification": "16 H, cinq ♦ ADV94, aucune majeure quatrième, 2♦ dans la méthode iBridge nommée; arrêt ♣ présent mais non nécessaire dans cette méthode.",
+      "contexte": "Référence iBridge visible indispensable, ne pas supprimer.",
+      "pedagogie": "Cas distinct du simple Passe sans tenue, attention aux différences de traitement.",
+      "source": "iBridge, fiche 626 « L'ouvreur après le contre du Stayman », section différentes redemandes : https://www.ibridge.fr/public/fichedetails/626 ; traitement QPJB explicité dans le lot, pas une règle universelle.",
+      "patch": {}
+    },
+    {
+      "id": "V2-M2-037",
+      "statut": "valide",
+      "reponse": "13 cartes, 17 H, 3-4-3-3 ♠♥♦♣; choix légaux. 2♥: 17 H, quatre ♥ et A63 ♣; réponse naturelle selon accord QPJB.",
+      "distracteurs": {
+        "Passe": "tenue A♣ présente",
+        "Surcontre": "trois ♣",
+        "2♦": "trois ♦"
+      },
+      "justification": "17 H, quatre ♥ et A63 ♣; réponse naturelle selon accord QPJB.",
+      "contexte": "Accord QPJB visible, à conserver.",
+      "pedagogie": "Paire à tenue constante inversée avec V2-M2-038.",
+      "source": "iBridge, fiche 626 « L'ouvreur après le contre du Stayman », section différentes redemandes : https://www.ibridge.fr/public/fichedetails/626 ; traitement QPJB explicité dans le lot, pas une règle universelle.",
+      "patch": {}
+    },
+    {
+      "id": "V2-M2-038",
+      "statut": "valide",
+      "reponse": "13 cartes, 17 H, 3-4-3-3 ♠♥♦♣; choix légaux. Passe: 17 H, même quatre ♥ mais ♣963, Passe pour éviter mauvaise orientation; pas absence de majeure.",
+      "distracteurs": {
+        "Surcontre": "♣963 sans force",
+        "2♦": "trois ♦",
+        "2♥": "quatre ♥ mais pas d'arrêt ♣"
+      },
+      "justification": "17 H, même quatre ♥ mais ♣963, Passe pour éviter mauvaise orientation; pas absence de majeure.",
+      "contexte": "Accord visible indispensable.",
+      "pedagogie": "Contraste direct V2-M2-037.",
+      "source": "iBridge, fiche 626 « L'ouvreur après le contre du Stayman », section différentes redemandes : https://www.ibridge.fr/public/fichedetails/626 ; traitement QPJB explicité dans le lot, pas une règle universelle.",
+      "patch": {}
+    },
+    {
+      "id": "SEF-Q400-B-009",
+      "statut": "valide",
+      "reponse": "13 cartes, 16 H, 4-2-4-3 ♠♥♦♣; choix légaux. Passe: 16 H, quatre ♠ et ♣852; Passe ne nie pas la majeure.",
+      "distracteurs": {
+        "Surcontre": "♣852",
+        "2♦": "quatre ♦",
+        "2♠": "absence d'arrêt ♣"
+      },
+      "justification": "16 H, quatre ♠ et ♣852; Passe ne nie pas la majeure.",
+      "contexte": "Accord QPJB visible.",
+      "pedagogie": "Variante L25-001; même décision.",
+      "source": "iBridge, fiche 626 « L'ouvreur après le contre du Stayman », section différentes redemandes : https://www.ibridge.fr/public/fichedetails/626 ; traitement QPJB explicité dans le lot, pas une règle universelle.",
+      "patch": {}
+    },
+    {
+      "id": "SEF-Q685-B-044",
+      "statut": "valide",
+      "reponse": "13 cartes, 15 H, 3-4-3-3 ♠♥♦♣; choix légaux. 2♥: 15 H, quatre ♥ et A83 ♣, 2♥ avec tenue; force min sans effet sur choix.",
+      "distracteurs": {
+        "Passe": "A♣ est une tenue",
+        "Surcontre": "trois ♣",
+        "2♦": "trois ♦"
+      },
+      "justification": "15 H, quatre ♥ et A83 ♣, 2♥ avec tenue; force min sans effet sur choix.",
+      "contexte": "Accord QPJB visible.",
+      "pedagogie": "Contraste L25-003, variation min/max.",
+      "source": "iBridge, fiche 626 « L'ouvreur après le contre du Stayman », section différentes redemandes : https://www.ibridge.fr/public/fichedetails/626 ; traitement QPJB explicité dans le lot, pas une règle universelle.",
+      "patch": {}
+    },
+    {
+      "id": "SEF-Q685-B-033",
+      "statut": "valide",
+      "reponse": "13 cartes, 17 H, 4-3-4-2 ♠♥♦♣; choix légaux. Passe: 17 H, quatre ♠ et deux ♣ petits; Passe en accord QPJB.",
+      "distracteurs": {
+        "Surcontre": "♣82",
+        "2♦": "quatre ♦",
+        "2♠": "pas de tenue ♣"
+      },
+      "justification": "17 H, quatre ♠ et deux ♣ petits; Passe en accord QPJB.",
+      "contexte": "Accord QPJB visible.",
+      "pedagogie": "Variante L25-001 à maximum.",
+      "source": "iBridge, fiche 626 « L'ouvreur après le contre du Stayman », section différentes redemandes : https://www.ibridge.fr/public/fichedetails/626 ; traitement QPJB explicité dans le lot, pas une règle universelle.",
+      "patch": {}
+    },
+    {
+      "id": "SEF-Q685-B-036",
+      "statut": "valide",
+      "reponse": "13 cartes, 15 H, 2-4-4-3 ♠♥♦♣; choix légaux. Passe: 15 H, quatre ♥ et trois petits ♣: Passe, à distinguer du Texas contré où Passe nie fit.",
+      "distracteurs": {
+        "Surcontre": "♣872",
+        "2♦": "quatre ♦",
+        "2♥": "pas de tenue ♣"
+      },
+      "justification": "15 H, quatre ♥ et trois petits ♣: Passe, à distinguer du Texas contré où Passe nie fit.",
+      "contexte": "Accord visible.",
+      "pedagogie": "Contraste avec Q685-B-044 et B-057.",
+      "source": "iBridge, fiche 626 « L'ouvreur après le contre du Stayman », section différentes redemandes : https://www.ibridge.fr/public/fichedetails/626 ; traitement QPJB explicité dans le lot, pas une règle universelle.",
+      "patch": {}
+    },
+    {
+      "id": "SEF-Q685-B-056",
+      "statut": "valide",
+      "reponse": "13 cartes, 17 H, 3-3-2-5 ♠♥♦♣; choix légaux. Surcontre: 17 H, cinq ♣ AR974, proposition de jouer 2♣ surcontré; jugement tactique dépend adversaires/vulnérabilité mais convention et qualité suffisent ici.",
+      "distracteurs": {
+        "Passe": "sous-exploite ♣ AR974",
+        "2♥": "trois ♥",
+        "2♠": "trois ♠"
+      },
+      "justification": "17 H, cinq ♣ AR974, proposition de jouer 2♣ surcontré; jugement tactique dépend adversaires/vulnérabilité mais convention et qualité suffisent ici.",
+      "contexte": "Accord visible; vulnérabilité non précisée, ne pas déduire gain.",
+      "pedagogie": "Variante L25-002, force supérieure.",
+      "source": "iBridge, fiche 626 « L'ouvreur après le contre du Stayman », section différentes redemandes : https://www.ibridge.fr/public/fichedetails/626 ; traitement QPJB explicité dans le lot, pas une règle universelle.",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V3-011-1",
+      "statut": "valide",
+      "reponse": "13 cartes, 15 H, 3-3-4-3 ♠♥♦♣; 1SA et réponse au Stayman légales. 2♦: Quatre ♦ AD87, trois cartes dans chaque majeure; 2♦ ne décrit pas les ♦.",
+      "distracteurs": {
+        "2♥": "seulement 3 ♥.",
+        "2♠": "seulement 3 ♠.",
+        "2SA": "exigerait les deux majeures quatrièmes, ici 3 ♠ et 3 ♥."
+      },
+      "justification": "Quatre ♦ AD87, trois cartes dans chaque majeure; 2♦ ne décrit pas les ♦.",
+      "contexte": "L'enchère 2♣ et le rôle de l'ouvreur sont visibles; aucun contexte supplémentaire nécessaire.",
+      "pedagogie": "S08-Q08, première reconnaissance du code.",
+      "source": "Club d'Alençon, Stayman, réponses et suites : https://alenconbridge.club.ffbridge.fr/en-savoir-plus/stayman-112041 (cours secondaire) ; https://www.bridge-chailley.fr/dictionnaires/index-m-z/s/comment-page-1/ (entrée Stayman).",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V3-011-3",
+      "statut": "valide",
+      "reponse": "13 cartes, 17 H, 3-3-4-3 ♠♥♦♣; 1SA et réponse au Stayman légales. 2♦: 17 H et quatre ♦ RDV8; maximum sans majeure, la force ne change pas la réponse.",
+      "distracteurs": {
+        "2♥": "seulement 3 ♥.",
+        "2♠": "seulement 3 ♠.",
+        "2SA": "exigerait les deux majeures quatrièmes, ici 3 ♠ et 3 ♥."
+      },
+      "justification": "17 H et quatre ♦ RDV8; maximum sans majeure, la force ne change pas la réponse.",
+      "contexte": "L'enchère 2♣ et le rôle de l'ouvreur sont visibles; aucun contexte supplémentaire nécessaire.",
+      "pedagogie": "Même famille 211, variation force utile.",
+      "source": "Club d'Alençon, Stayman, réponses et suites : https://alenconbridge.club.ffbridge.fr/en-savoir-plus/stayman-112041 (cours secondaire) ; https://www.bridge-chailley.fr/dictionnaires/index-m-z/s/comment-page-1/ (entrée Stayman).",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V3-012-1",
+      "statut": "valide",
+      "reponse": "13 cartes, 15 H, 3-3-3-4 ♠♥♦♣; 1SA et réponse au Stayman légales. 2♦: Quatre ♣ RV76, trois ♠ et trois ♥; négative malgré les ♣.",
+      "distracteurs": {
+        "2♥": "seulement 3 ♥.",
+        "2♠": "seulement 3 ♠.",
+        "2SA": "exigerait les deux majeures quatrièmes, ici 3 ♠ et 3 ♥."
+      },
+      "justification": "Quatre ♣ RV76, trois ♠ et trois ♥; négative malgré les ♣.",
+      "contexte": "L'enchère 2♣ et le rôle de l'ouvreur sont visibles; aucun contexte supplémentaire nécessaire.",
+      "pedagogie": "Famille 212, même code avec mineure différente.",
+      "source": "Club d'Alençon, Stayman, réponses et suites : https://alenconbridge.club.ffbridge.fr/en-savoir-plus/stayman-112041 (cours secondaire) ; https://www.bridge-chailley.fr/dictionnaires/index-m-z/s/comment-page-1/ (entrée Stayman).",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V3-013-4",
+      "statut": "valide",
+      "reponse": "13 cartes, 15 H, 3-4-3-3 ♠♥♦♣; 1SA et réponse au Stayman légales. 2♥: Quatre ♥ RD53 et trois ♠; seule majeure ♥.",
+      "distracteurs": {
+        "2♦": "nierait les deux majeures alors que ♥ est quatrième.",
+        "2♠": "seulement 3 ♠.",
+        "2SA": "exigerait les deux majeures quatrièmes, ici 3 ♠ et 4 ♥."
+      },
+      "justification": "Quatre ♥ RD53 et trois ♠; seule majeure ♥.",
+      "contexte": "L'enchère 2♣ et le rôle de l'ouvreur sont visibles; aucun contexte supplémentaire nécessaire.",
+      "pedagogie": "S08-Q09, contraste immédiat avec 2♦.",
+      "source": "Club d'Alençon, Stayman, réponses et suites : https://alenconbridge.club.ffbridge.fr/en-savoir-plus/stayman-112041 (cours secondaire) ; https://www.bridge-chailley.fr/dictionnaires/index-m-z/s/comment-page-1/ (entrée Stayman).",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V3-014-1",
+      "statut": "valide",
+      "reponse": "13 cartes, 17 H, 2-4-4-3 ♠♥♦♣; 1SA et réponse au Stayman légales. 2♥: Quatre ♥ AR98, deux ♠ et quatre ♦; maximum ne modifie pas code.",
+      "distracteurs": {
+        "2♦": "nierait les deux majeures alors que ♥ est quatrième.",
+        "2♠": "seulement 2 ♠.",
+        "2SA": "exigerait les deux majeures quatrièmes, ici 2 ♠ et 4 ♥."
+      },
+      "justification": "Quatre ♥ AR98, deux ♠ et quatre ♦; maximum ne modifie pas code.",
+      "contexte": "L'enchère 2♣ et le rôle de l'ouvreur sont visibles; aucun contexte supplémentaire nécessaire.",
+      "pedagogie": "Famille 214, variation min/max.",
+      "source": "Club d'Alençon, Stayman, réponses et suites : https://alenconbridge.club.ffbridge.fr/en-savoir-plus/stayman-112041 (cours secondaire) ; https://www.bridge-chailley.fr/dictionnaires/index-m-z/s/comment-page-1/ (entrée Stayman).",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V3-014-2",
+      "statut": "valide",
+      "reponse": "13 cartes, 15 H, 2-4-4-3 ♠♥♦♣; 1SA et réponse au Stayman légales. 2♥: Quatre ♥ A853, deux ♠ et quatre ♦; minimum, même code.",
+      "distracteurs": {
+        "2♦": "nierait les deux majeures alors que ♥ est quatrième.",
+        "2♠": "seulement 2 ♠.",
+        "2SA": "exigerait les deux majeures quatrièmes, ici 2 ♠ et 4 ♥."
+      },
+      "justification": "Quatre ♥ A853, deux ♠ et quatre ♦; minimum, même code.",
+      "contexte": "L'enchère 2♣ et le rôle de l'ouvreur sont visibles; aucun contexte supplémentaire nécessaire.",
+      "pedagogie": "Même famille 214, proche de 014-1.",
+      "source": "Club d'Alençon, Stayman, réponses et suites : https://alenconbridge.club.ffbridge.fr/en-savoir-plus/stayman-112041 (cours secondaire) ; https://www.bridge-chailley.fr/dictionnaires/index-m-z/s/comment-page-1/ (entrée Stayman).",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V3-015-1",
+      "statut": "valide",
+      "reponse": "13 cartes, 15 H, 4-3-3-3 ♠♥♦♣; 1SA et réponse au Stayman légales. 2♠: Quatre ♠ D1075, trois ♥; qualité moyenne sans effet.",
+      "distracteurs": {
+        "2♦": "nierait les deux majeures alors que ♠ est quatrième.",
+        "2♥": "seulement 3 ♥.",
+        "2SA": "exigerait les deux majeures quatrièmes, ici 4 ♠ et 3 ♥."
+      },
+      "justification": "Quatre ♠ D1075, trois ♥; qualité moyenne sans effet.",
+      "contexte": "L'enchère 2♣ et le rôle de l'ouvreur sont visibles; aucun contexte supplémentaire nécessaire.",
+      "pedagogie": "S09-Q01, contraste avec 2♥.",
+      "source": "Club d'Alençon, Stayman, réponses et suites : https://alenconbridge.club.ffbridge.fr/en-savoir-plus/stayman-112041 (cours secondaire) ; https://www.bridge-chailley.fr/dictionnaires/index-m-z/s/comment-page-1/ (entrée Stayman).",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V3-016-1",
+      "statut": "valide",
+      "reponse": "13 cartes, 15 H, 4-2-4-3 ♠♥♦♣; 1SA et réponse au Stayman légales. 2♠: Quatre ♠ D1065, deux ♥; les quatre ♦ sont sans pertinence pour le code.",
+      "distracteurs": {
+        "2♦": "nierait les deux majeures alors que ♠ est quatrième.",
+        "2♥": "seulement 2 ♥.",
+        "2SA": "exigerait les deux majeures quatrièmes, ici 4 ♠ et 2 ♥."
+      },
+      "justification": "Quatre ♠ D1065, deux ♥; les quatre ♦ sont sans pertinence pour le code.",
+      "contexte": "L'enchère 2♣ et le rôle de l'ouvreur sont visibles; aucun contexte supplémentaire nécessaire.",
+      "pedagogie": "Famille 216, variation de distribution.",
+      "source": "Club d'Alençon, Stayman, réponses et suites : https://alenconbridge.club.ffbridge.fr/en-savoir-plus/stayman-112041 (cours secondaire) ; https://www.bridge-chailley.fr/dictionnaires/index-m-z/s/comment-page-1/ (entrée Stayman).",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V3-016-2",
+      "statut": "valide",
+      "reponse": "13 cartes, 17 H, 4-2-4-3 ♠♥♦♣; 1SA et réponse au Stayman légales. 2♠: Quatre ♠ AV62, deux ♥; 17 H ne transforme pas le code en 2SA.",
+      "distracteurs": {
+        "2♦": "nierait les deux majeures alors que ♠ est quatrième.",
+        "2♥": "seulement 2 ♥.",
+        "2SA": "exigerait les deux majeures quatrièmes, ici 4 ♠ et 2 ♥."
+      },
+      "justification": "Quatre ♠ AV62, deux ♥; 17 H ne transforme pas le code en 2SA.",
+      "contexte": "L'enchère 2♣ et le rôle de l'ouvreur sont visibles; aucun contexte supplémentaire nécessaire.",
+      "pedagogie": "Famille 216, contraste force.",
+      "source": "Club d'Alençon, Stayman, réponses et suites : https://alenconbridge.club.ffbridge.fr/en-savoir-plus/stayman-112041 (cours secondaire) ; https://www.bridge-chailley.fr/dictionnaires/index-m-z/s/comment-page-1/ (entrée Stayman).",
+      "patch": {}
+    },
+    {
+      "id": "SEF-PN26-M1-033",
+      "statut": "valide",
+      "reponse": "13 cartes, 15 H, 4-4-2-3 ♠♥♦♣; 1SA et réponse au Stayman légales. 2SA: Quatre ♠ A984 et quatre ♥ RV73; 2SA artificiel même au minimum.",
+      "distracteurs": {
+        "2♦": "nierait les deux majeures alors que ♠ est quatrième.",
+        "2♥": "ne montrerait pas les quatre ♠ également détenus.",
+        "2♠": "ne montrerait pas les quatre ♥ également détenus."
+      },
+      "justification": "Quatre ♠ A984 et quatre ♥ RV73; 2SA artificiel même au minimum.",
+      "contexte": "L'enchère 2♣ et le rôle de l'ouvreur sont visibles; aucun contexte supplémentaire nécessaire.",
+      "pedagogie": "S12-Q03, piège force/forme.",
+      "source": "Club d'Alençon, Stayman, réponses et suites : https://alenconbridge.club.ffbridge.fr/en-savoir-plus/stayman-112041 (cours secondaire) ; https://www.bridge-chailley.fr/dictionnaires/index-m-z/s/comment-page-1/ (entrée Stayman).",
+      "patch": {}
+    },
+    {
+      "id": "SEF-Q400-B-026",
+      "statut": "valide",
+      "reponse": "13 cartes, 15 H, 3-3-5-2 ♠♥♦♣; 1SA et réponse au Stayman légales. 2♦: Cinq ♦ RV952, mais aucune majeure quatrième; 2♦ négatif et non naturel.",
+      "distracteurs": {
+        "2♥": "seulement 3 ♥.",
+        "2♠": "seulement 3 ♠.",
+        "2SA": "exigerait les deux majeures quatrièmes, ici 3 ♠ et 3 ♥."
+      },
+      "justification": "Cinq ♦ RV952, mais aucune majeure quatrième; 2♦ négatif et non naturel.",
+      "contexte": "L'enchère 2♣ et le rôle de l'ouvreur sont visibles; aucun contexte supplémentaire nécessaire.",
+      "pedagogie": "Famille code1, bon contraste longue mineure.",
+      "source": "Club d'Alençon, Stayman, réponses et suites : https://alenconbridge.club.ffbridge.fr/en-savoir-plus/stayman-112041 (cours secondaire) ; https://www.bridge-chailley.fr/dictionnaires/index-m-z/s/comment-page-1/ (entrée Stayman).",
+      "patch": {}
+    },
+    {
+      "id": "SEF-Q400-B-027",
+      "statut": "valide",
+      "reponse": "13 cartes, 17 H, 3-4-3-3 ♠♥♦♣; 1SA et réponse au Stayman légales. 2♥: Quatre ♥ RV94 et trois ♠; maximum sans incidence.",
+      "distracteurs": {
+        "2♦": "nierait les deux majeures alors que ♥ est quatrième.",
+        "2♠": "seulement 3 ♠.",
+        "2SA": "exigerait les deux majeures quatrièmes, ici 3 ♠ et 4 ♥."
+      },
+      "justification": "Quatre ♥ RV94 et trois ♠; maximum sans incidence.",
+      "contexte": "L'enchère 2♣ et le rôle de l'ouvreur sont visibles; aucun contexte supplémentaire nécessaire.",
+      "pedagogie": "Famille code1, réponse ♥.",
+      "source": "Club d'Alençon, Stayman, réponses et suites : https://alenconbridge.club.ffbridge.fr/en-savoir-plus/stayman-112041 (cours secondaire) ; https://www.bridge-chailley.fr/dictionnaires/index-m-z/s/comment-page-1/ (entrée Stayman).",
+      "patch": {}
+    },
+    {
+      "id": "SEF-Q400-B-028",
+      "statut": "valide",
+      "reponse": "13 cartes, 15 H, 4-2-3-4 ♠♥♦♣; 1SA et réponse au Stayman légales. 2♠: Quatre ♠ AV74 et deux ♥; quatre ♣ ne changent rien.",
+      "distracteurs": {
+        "2♦": "nierait les deux majeures alors que ♠ est quatrième.",
+        "2♥": "seulement 2 ♥.",
+        "2SA": "exigerait les deux majeures quatrièmes, ici 4 ♠ et 2 ♥."
+      },
+      "justification": "Quatre ♠ AV74 et deux ♥; quatre ♣ ne changent rien.",
+      "contexte": "L'enchère 2♣ et le rôle de l'ouvreur sont visibles; aucun contexte supplémentaire nécessaire.",
+      "pedagogie": "Famille code1, réponse ♠.",
+      "source": "Club d'Alençon, Stayman, réponses et suites : https://alenconbridge.club.ffbridge.fr/en-savoir-plus/stayman-112041 (cours secondaire) ; https://www.bridge-chailley.fr/dictionnaires/index-m-z/s/comment-page-1/ (entrée Stayman).",
+      "patch": {}
+    },
+    {
+      "id": "SEF-Q400-B-029",
+      "statut": "valide",
+      "reponse": "13 cartes, 15 H, 4-4-3-2 ♠♥♦♣; 1SA et réponse au Stayman légales. 2SA: Quatre ♠ RV83 et quatre ♥ AD74; minimum, les deux majeures.",
+      "distracteurs": {
+        "2♦": "nierait les deux majeures alors que ♠ est quatrième.",
+        "2♥": "ne montrerait pas les quatre ♠ également détenus.",
+        "2♠": "ne montrerait pas les quatre ♥ également détenus."
+      },
+      "justification": "Quatre ♠ RV83 et quatre ♥ AD74; minimum, les deux majeures.",
+      "contexte": "L'enchère 2♣ et le rôle de l'ouvreur sont visibles; aucun contexte supplémentaire nécessaire.",
+      "pedagogie": "Famille code1, quatrième cas.",
+      "source": "Club d'Alençon, Stayman, réponses et suites : https://alenconbridge.club.ffbridge.fr/en-savoir-plus/stayman-112041 (cours secondaire) ; https://www.bridge-chailley.fr/dictionnaires/index-m-z/s/comment-page-1/ (entrée Stayman).",
+      "patch": {}
+    },
+    {
+      "id": "SEF-Q685-B-031",
+      "statut": "valide",
+      "reponse": "13 cartes, 15 H, 4-4-3-2 ♠♥♦♣; 1SA et réponse au Stayman légales. 2SA: Quatre ♠ AD84 et quatre ♥ RV97; 2SA artificiel et non naturel.",
+      "distracteurs": {
+        "2♦": "nierait les deux majeures alors que ♠ est quatrième.",
+        "2♥": "ne montrerait pas les quatre ♠ également détenus.",
+        "2♠": "ne montrerait pas les quatre ♥ également détenus."
+      },
+      "justification": "Quatre ♠ AD84 et quatre ♥ RV97; 2SA artificiel et non naturel.",
+      "contexte": "L'enchère 2♣ et le rôle de l'ouvreur sont visibles; aucun contexte supplémentaire nécessaire.",
+      "pedagogie": "Variante B-029, espacer.",
+      "source": "Club d'Alençon, Stayman, réponses et suites : https://alenconbridge.club.ffbridge.fr/en-savoir-plus/stayman-112041 (cours secondaire) ; https://www.bridge-chailley.fr/dictionnaires/index-m-z/s/comment-page-1/ (entrée Stayman).",
+      "patch": {}
+    },
+    {
+      "id": "SEF-Q685-B-030",
+      "statut": "valide",
+      "reponse": "13 cartes, 15 H, 2-4-4-3 ♠♥♦♣; 1SA et réponse au Stayman légales. 2♥: Quatre ♥ AV74, deux ♠; seule majeure quatrième.",
+      "distracteurs": {
+        "2♦": "nierait les deux majeures alors que ♥ est quatrième.",
+        "2♠": "seulement 2 ♠.",
+        "2SA": "exigerait les deux majeures quatrièmes, ici 2 ♠ et 4 ♥."
+      },
+      "justification": "Quatre ♥ AV74, deux ♠; seule majeure quatrième.",
+      "contexte": "L'enchère 2♣ et le rôle de l'ouvreur sont visibles; aucun contexte supplémentaire nécessaire.",
+      "pedagogie": "Variante V3-014-2, renforcer à distance.",
+      "source": "Club d'Alençon, Stayman, réponses et suites : https://alenconbridge.club.ffbridge.fr/en-savoir-plus/stayman-112041 (cours secondaire) ; https://www.bridge-chailley.fr/dictionnaires/index-m-z/s/comment-page-1/ (entrée Stayman).",
+      "patch": {}
+    },
+    {
+      "id": "SEF-Q685-B-029",
+      "statut": "valide",
+      "reponse": "13 cartes, 15 H, 3-3-4-3 ♠♥♦♣; 1SA et réponse au Stayman légales. 2♦: Trois ♠, trois ♥, quatre ♦ D842; code négatif.",
+      "distracteurs": {
+        "2♥": "seulement 3 ♥.",
+        "2♠": "seulement 3 ♠.",
+        "2SA": "exigerait les deux majeures quatrièmes, ici 3 ♠ et 3 ♥."
+      },
+      "justification": "Trois ♠, trois ♥, quatre ♦ D842; code négatif.",
+      "contexte": "L'enchère 2♣ et le rôle de l'ouvreur sont visibles; aucun contexte supplémentaire nécessaire.",
+      "pedagogie": "Variante V3-011-1, répétition.",
+      "source": "Club d'Alençon, Stayman, réponses et suites : https://alenconbridge.club.ffbridge.fr/en-savoir-plus/stayman-112041 (cours secondaire) ; https://www.bridge-chailley.fr/dictionnaires/index-m-z/s/comment-page-1/ (entrée Stayman).",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V416-007",
+      "statut": "valide",
+      "reponse": "13 cartes, 16 H, 4-4-3-2 ♠♥♦♣; 1SA et réponse au Stayman légales. 2SA: Quatre ♠ AR85 et quatre ♥ RD94, 16 H; 2SA décrit les deux majeures.",
+      "distracteurs": {
+        "2♦": "nierait les deux majeures alors que ♠ est quatrième.",
+        "2♥": "ne montrerait pas les quatre ♠ également détenus.",
+        "2♠": "ne montrerait pas les quatre ♥ également détenus."
+      },
+      "justification": "Quatre ♠ AR85 et quatre ♥ RD94, 16 H; 2SA décrit les deux majeures.",
+      "contexte": "L'enchère 2♣ et le rôle de l'ouvreur sont visibles; aucun contexte supplémentaire nécessaire.",
+      "pedagogie": "S08-Q10, achève les quatre codes.",
+      "source": "Club d'Alençon, Stayman, réponses et suites : https://alenconbridge.club.ffbridge.fr/en-savoir-plus/stayman-112041 (cours secondaire) ; https://www.bridge-chailley.fr/dictionnaires/index-m-z/s/comment-page-1/ (entrée Stayman).",
+      "patch": {}
+    },
+    {
+      "id": "SEF-L18-006",
+      "statut": "corriger",
+      "reponse": "13 cartes, 8 H, 3-4-3-3 ♠♥♦♣; choix légaux. 3♣: 8 H, quatre ♥ et réponse double majeure; 3♣ proposition de manche à ♥, 3♥/4♥ sur décision ouvreur.",
+      "distracteurs": {
+        "3♦": "transfert invitant ♠ non détenus",
+        "3♥": "intérêt chelem et non essai",
+        "4♣": "transfert manche trop fort"
+      },
+      "justification": "8 H, quatre ♥ et réponse double majeure; 3♣ proposition de manche à ♥, 3♥/4♥ sur décision ouvreur.",
+      "contexte": "Rappel de Stayman quatre réponses redondant; retirer affichage. Vider displayContext effectif sans réafficher le contexte interne.",
+      "pedagogie": "Invitation en transfert, contraste L18-007.",
+      "source": "Club d'Alençon, Stayman, réponses et suites : https://alenconbridge.club.ffbridge.fr/en-savoir-plus/stayman-112041 (cours secondaire) ; https://www.bridge-chailley.fr/dictionnaires/index-m-z/s/comment-page-1/ (entrée Stayman).",
+      "patch": {
+        "displayContext": {
+          "avant": "Votre partenaire ouvre de 1SA ; après votre Stayman à quatre réponses, il répond 2SA.",
+          "apres": ""
+        }
+      }
+    },
+    {
+      "id": "SEF-L18-007",
+      "statut": "valide",
+      "reponse": "13 cartes, 11 H, 3-4-3-3 ♠♥♦♣; choix légaux. 4♣: 11 H, quatre ♥, 26–28 H, 4♣ transfert de manche. 4♥ direct serait légitime pour recevoir entame, ici objectif différent.",
+      "distracteurs": {
+        "3♣": "simple invitation",
+        "3♥": "intérêt chelem non établi",
+        "4♥": "contrat possible mais mauvaise main selon objectif explicite"
+      },
+      "justification": "11 H, quatre ♥, 26–28 H, 4♣ transfert de manche. 4♥ direct serait légitime pour recevoir entame, ici objectif différent.",
+      "contexte": "Conserver question sur déclarant, indispensable à unicité 4♣/4♥.",
+      "pedagogie": "Contraste invitation/manche.",
+      "source": "Club d'Alençon, Stayman, réponses et suites : https://alenconbridge.club.ffbridge.fr/en-savoir-plus/stayman-112041 (cours secondaire) ; https://www.bridge-chailley.fr/dictionnaires/index-m-z/s/comment-page-1/ (entrée Stayman).",
+      "patch": {}
+    },
+    {
+      "id": "SEF-L18-008",
+      "statut": "valide",
+      "reponse": "13 cartes, 17 H, 4-3-3-3 ♠♥♦♣; choix légaux. 3♠: 17 H, 32–34 H face à 1SA et quatre ♠; 3♠ ouvre recherche de chelem, contrôles à vérifier.",
+      "distracteurs": {
+        "3♣": "invite ♥ inexistants",
+        "3♦": "invite ♠ et sous-évalue 17 H",
+        "4♦": "transfert manche ferme dialogue"
+      },
+      "justification": "17 H, 32–34 H face à 1SA et quatre ♠; 3♠ ouvre recherche de chelem, contrôles à vérifier.",
+      "contexte": "Contexte précise l'objectif de chelem, sans imposer le code; conserver pour décision ciblée.",
+      "pedagogie": "Troisième branche de la famille double majeure.",
+      "source": "Club d'Alençon, Stayman, réponses et suites : https://alenconbridge.club.ffbridge.fr/en-savoir-plus/stayman-112041 (cours secondaire) ; https://www.bridge-chailley.fr/dictionnaires/index-m-z/s/comment-page-1/ (entrée Stayman).",
+      "patch": {}
+    },
+    {
+      "id": "SEF-L37-005",
+      "statut": "corriger",
+      "reponse": "13 cartes, 12 H, 5-4-2-2 ♠♥♦♣; choix légaux. 3♥: 13 HL, cinq ♠ RDV108 et quatre ♥, 3♥ chassé-croisé FM, ouvreur joue 4♠ avec trois.",
+      "distracteurs": {
+        "2♠": "cinq ♠ mais limitée misère dorée",
+        "3♠": "montrerait cinq ♥ et quatre ♠",
+        "3SA": "masque recherche fit 5–3"
+      },
+      "justification": "13 HL, cinq ♠ RDV108 et quatre ♥, 3♥ chassé-croisé FM, ouvreur joue 4♠ avec trois.",
+      "contexte": "Contexte répète seulement la séquence; retirer affichage. Vider displayContext effectif sans réafficher le contexte interne.",
+      "pedagogie": "Préparation du cas miroir V2-M2-020.",
+      "source": "Club d'Alençon, Stayman, réponses et suites : https://alenconbridge.club.ffbridge.fr/en-savoir-plus/stayman-112041 (cours secondaire) ; https://www.bridge-chailley.fr/dictionnaires/index-m-z/s/comment-page-1/ (entrée Stayman).",
+      "patch": {
+        "displayContext": {
+          "avant": "Votre partenaire ouvre de 1SA (15–17 H). Vous faites un Stayman à quatre réponses, il répond 2♦.",
+          "apres": ""
+        }
+      }
+    },
+    {
+      "id": "SEF-Q26-M2-018",
+      "statut": "corriger",
+      "reponse": "13 cartes, 8 H, 4-2-3-4 ♠♥♦♣; choix légaux. 3♦: 8 H, fit ♠ 4–4, 3♦ invitant; avec doubleton et 8 H l'invitation reste raisonnable.",
+      "distracteurs": {
+        "3♣": "invite ♥ non détenus",
+        "3♠": "intérêt chelem",
+        "4♦": "impose manche"
+      },
+      "justification": "8 H, fit ♠ 4–4, 3♦ invitant; avec doubleton et 8 H l'invitation reste raisonnable.",
+      "contexte": "Contexte rappelle l'objectif invitation, mais donne trop d'indices; retirer affichage. Vider displayContext effectif sans réafficher le contexte interne.",
+      "pedagogie": "Symétrique L18-006.",
+      "source": "Club d'Alençon, Stayman, réponses et suites : https://alenconbridge.club.ffbridge.fr/en-savoir-plus/stayman-112041 (cours secondaire) ; https://www.bridge-chailley.fr/dictionnaires/index-m-z/s/comment-page-1/ (entrée Stayman).",
+      "patch": {
+        "displayContext": {
+          "avant": "Vous avez trouvé un fit à Pique mais ne voulez que proposer la manche. Quelle enchère de relais laisse l’ouvreur décider ?",
+          "apres": ""
+        }
+      }
+    },
+    {
+      "id": "SEF-Q26-M2-019",
+      "statut": "corriger",
+      "reponse": "13 cartes, 15 H, 3-3-4-3 ♠♥♦♣; choix légaux. Passe: 15 H, aucun fit majeur et invitation naturelle; Passe standard, 3SA jugement possible avec partenaire très beau maximum d'invitation mais non garanti.",
+      "distracteurs": {
+        "3♣": "trois ♣",
+        "3♦": "quatre ♦ seulement",
+        "3SA": "15 H min et pas de plus-value claire"
+      },
+      "justification": "15 H, aucun fit majeur et invitation naturelle; Passe standard, 3SA jugement possible avec partenaire très beau maximum d'invitation mais non garanti.",
+      "contexte": "Contexte répète la séquence, retirer affichage. Vider displayContext effectif sans réafficher le contexte interne.",
+      "pedagogie": "Décision de l'ouvreur, différente de l'invitation du répondant.",
+      "source": "Club d'Alençon, Stayman, réponses et suites : https://alenconbridge.club.ffbridge.fr/en-savoir-plus/stayman-112041 (cours secondaire) ; https://www.bridge-chailley.fr/dictionnaires/index-m-z/s/comment-page-1/ (entrée Stayman).",
+      "patch": {
+        "displayContext": {
+          "avant": "Vous avez nié une majeure quatrième. Le partenaire invite à 3SA. Quelle décision avec votre ouverture ?",
+          "apres": ""
+        }
+      }
+    },
+    {
+      "id": "SEF-L07-028",
+      "statut": "valide",
+      "reponse": "13 cartes, 17 H, 3-3-3-4 ♠♥♦♣; choix légaux. 3SA: 17 H maximum, invitation 2SA après Stayman, 3SA accepte. Aucun fit majeur possible.",
+      "distracteurs": {
+        "Passe": "refuse malgré maximum",
+        "3♣": "quatre ♣ seulement et pas nécessaire",
+        "3♥": "trois ♥"
+      },
+      "justification": "17 H maximum, invitation 2SA après Stayman, 3SA accepte. Aucun fit majeur possible.",
+      "contexte": "Séquence suffit.",
+      "pedagogie": "Contraste Q26-M2-019 min/max.",
+      "source": "Club d'Alençon, Stayman, réponses et suites : https://alenconbridge.club.ffbridge.fr/en-savoir-plus/stayman-112041 (cours secondaire) ; https://www.bridge-chailley.fr/dictionnaires/index-m-z/s/comment-page-1/ (entrée Stayman).",
+      "patch": {}
+    }
+  ]
+}
