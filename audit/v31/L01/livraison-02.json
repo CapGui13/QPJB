@@ -232,7 +232,7 @@
       "statut": "valide",
       "reponse": "13 cartes, H et distribution contrôlés ; enchères légales. 9H, ♠R92, ♦AD73, ♣104 : 10HLD, 4♠.",
       "distracteurs": {
-        "3♠": "refus avec AD inutile",
+        "3♠": "refus malgré AD utiles",
         "3SA": "aucune tenue ♣",
         "3♥": "4 petites, détourne fit"
       },
@@ -371,7 +371,7 @@
         "4♥": "fit ♥ non connu",
         "3SA": "♦V2 pas d'arrêt"
       },
-      "justification": "Correct ; V doubleton à dévaluer mais AD/V d'atout compensent.",
+      "justification": "Correct ; V doubleton à dévaluer mais DV d'atout compensent.",
       "contexte": "Contexte interne générique masqué ; main et séquence visibles suffisantes dans le traitement QPJB, aucune vulnérabilité supposée.",
       "pedagogie": "D3 : haut de zone avec doubleton d'honneur.",
       "source": "iBridge, L’enchère d’essai https://dev.ibridge-club.fr/public/fichedetails/544 ; contrat QPJB V31.",
@@ -529,6 +529,10 @@
         "displayContext": {
           "avant": "Après 1♥–(1♠)–2SA fitté (trois Cœurs, 11–15 HLD), l'ouvreur se décrit minimum en revenant à 3♥. Vous détenez 13 H, exactement trois Cœurs, aucun singleton et donc 13 HLD : votre 2SA était dans la zone de manche. Quelle décision prenez-vous maintenant ?",
           "apres": "2SA fitté : trois Cœurs, 11–15 HLD. Le retour à 3♥ montre un ouvreur minimum."
+        },
+        "context": {
+          "avant": "Après 1♥–(1♠)–2SA fitté (trois Cœurs, 11–15 HLD), l'ouvreur se décrit minimum en revenant à 3♥. Vous détenez 13 H, exactement trois Cœurs, aucun singleton et donc 13 HLD : votre 2SA était dans la zone de manche. Quelle décision prenez-vous maintenant ?",
+          "apres": "2SA fitté : trois Cœurs, 11–15 HLD. Le retour à 3♥ montre un ouvreur minimum. Quelle est votre enchère ?"
         }
       }
     },
@@ -549,6 +553,10 @@
         "displayContext": {
           "avant": "Après 1♥–(1♠)–2SA fitté, l'ouvreur revient à 3♥ avec une main minimum. Vous possédez trois Cœurs et 11 HLD sans courte : votre 2SA constituait seulement une proposition de manche. Quelle est maintenant votre décision ?",
           "apres": "2SA fitté : trois Cœurs, 11–15 HLD. Le retour à 3♥ montre un ouvreur minimum."
+        },
+        "context": {
+          "avant": "Après 1♥–(1♠)–2SA fitté, l'ouvreur revient à 3♥ avec une main minimum. Vous possédez trois Cœurs et 11 HLD sans courte : votre 2SA constituait seulement une proposition de manche. Quelle est maintenant votre décision ?",
+          "apres": "2SA fitté : trois Cœurs, 11–15 HLD. Le retour à 3♥ montre un ouvreur minimum. Quelle est votre enchère ?"
         }
       }
     },
@@ -569,6 +577,10 @@
         "displayContext": {
           "avant": "Vous avez ouvert de 1♥ avec 16 H, cinq Cœurs et deux tenues distinctes à Pique (♠AR5). Sur 2SA fitté du partenaire, avec une main non minimum, quelle redemande décrit vos deux arrêts Pique et propose le contrat de 3SA comme alternative à 4♥ ?",
           "apres": "2SA fitté : trois Cœurs, 11–15 HLD. Vous souhaitez proposer une manche alternative à Sans-Atout."
+        },
+        "context": {
+          "avant": "Vous avez ouvert de 1♥ avec 16 H, cinq Cœurs et deux tenues distinctes à Pique (♠AR5). Sur 2SA fitté du partenaire, avec une main non minimum, quelle redemande décrit vos deux arrêts Pique et propose le contrat de 3SA comme alternative à 4♥ ?",
+          "apres": "2SA fitté : trois Cœurs, 11–15 HLD. Vous souhaitez proposer une manche alternative à Sans-Atout. Quelle est votre enchère ?"
         }
       }
     },
@@ -577,7 +589,7 @@
       "statut": "valide",
       "reponse": "13 cartes, H et distribution contrôlés ; enchères légales. 12H, 5♥ AV962, 14HLD bruts : 3♥ si refus choisi, 4♥ discutable en pratique avec 11–12 en face.",
       "distracteurs": {
-        "3♣": "3 cartes D5? en fait ♣D5 doubleton, non descriptif",
+        "3♣": "♣D5 doubleton, pas de bicolore à décrire",
         "3SA": "aucun arrêt certain ♦ ni ♣",
         "4♥": "acceptation, contraire au refus demandé"
       },
