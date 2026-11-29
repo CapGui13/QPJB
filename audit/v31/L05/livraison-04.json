@@ -1,0 +1,736 @@
+{
+  "lot": "L05",
+  "base_sha256": "50ef50f3c78e1f2376bac39f82b18e5b212e2f62c67348ce9075acd86a8207bf",
+  "results": [
+    {
+      "id": "SEF-V45-016",
+      "statut": "valide",
+      "reponse": "13 cartes, H et distribution recomptés ; séquence légale. 14 H, 3-5-3-2, 15 HL : 2♣ quatrième forcing.",
+      "distracteurs": {
+        "2♥": "NF sous-évalue",
+        "2SA": "pas arrêt ♣",
+        "3♥": "saut naturel ne recherche pas fit"
+      },
+      "justification": "Correct, fit et arrêt inconnus.",
+      "contexte": "Contexte indique objectif sans code.",
+      "pedagogie": "Variante D-019, quasi-jumeau.",
+      "source": "iBridge, La quatrième couleur forcing : https://dev.ibridge-club.fr/public/fichedetails/571 ; SEF original non consulté.",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V45-017",
+      "statut": "corriger",
+      "reponse": "13 cartes, H et distribution recomptés ; séquence légale. 13 H, 4-2-5-2, 14 HL : 1♠ naturel forcing un tour.",
+      "distracteurs": {
+        "1SA": "masque ♠",
+        "2♦": "masque ♠ et limite force",
+        "2SA": "masque ♠ et sous-évalue"
+      },
+      "justification": "La convention n'est pas auto-forcing, mais cette main de 14 HL ne doit pas abandonner la recherche de manche ; distinguer caractère conventionnel et décision de la main.",
+      "contexte": "Séquence claire.",
+      "pedagogie": "Contraste avec L24-001, seuil minimal vs force manche.",
+      "source": "Chailley, Le SEF 2024, suite et fin (commentaire secondaire) : https://www.bridge-chailley.fr/le-sef-2024-suite-et-fin/. SEF original non consulté.",
+      "patch": {
+        "explain": {
+          "avant": "Cinq Carreaux, quatre Piques et 13 H. 1♠ est la quatrième couleur naturelle, forcing un tour dès 8 HL selon le SEF 2024. Le répondant n'est pas obligé de reparler sur la prochaine description de l'ouvreur.",
+          "apres": "13 H, cinq Carreaux et quatre Piques (14 HL) : 1♠ naturel, forcing un tour dès 8 HL (SEF 2024). L'enchère n'est pas auto-forcing, mais cette main poursuit la recherche de manche."
+        }
+      }
+    },
+    {
+      "id": "SEF-V45-018",
+      "statut": "valide",
+      "reponse": "13 cartes, H et distribution recomptés ; séquence légale. 14 H, 3-2-5-3, 15 HL : 2♥ quatrième forcing.",
+      "distracteurs": {
+        "2♦": "NF",
+        "2SA": "pas arrêt ♥",
+        "3SA": "pas arrêt ♥"
+      },
+      "justification": "Correct, demande tenue.",
+      "contexte": "Contexte révèle absence d'arrêt, utile.",
+      "pedagogie": "Variante où réponse initiale mineure.",
+      "source": "iBridge, La quatrième couleur forcing : https://dev.ibridge-club.fr/public/fichedetails/571 ; SEF original non consulté.",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V45-019",
+      "statut": "valide",
+      "reponse": "13 cartes, H et distribution recomptés ; séquence légale. 14 H, 5-2-3-3, 15 HL : 2♦ quatrième forcing.",
+      "distracteurs": {
+        "2♠": "NF",
+        "2SA": "D♦ troisième pas arrêt autonome et invitation",
+        "3♠": "saut naturel sans recherche fit"
+      },
+      "justification": "Correct, fit et tenue à explorer.",
+      "contexte": "Objectif manche explicite.",
+      "pedagogie": "Miroir D-008, quatrième différente.",
+      "source": "iBridge, La quatrième couleur forcing : https://dev.ibridge-club.fr/public/fichedetails/571 ; SEF original non consulté.",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V45-020",
+      "statut": "corriger",
+      "reponse": "13 cartes, H et distribution recomptés ; séquence légale. 14 H, 4-3-4-2, 14 HL : 2♥.",
+      "distracteurs": {
+        "2♠": "masque fit",
+        "2SA": "arrêt ♣ mais fit prioritaire",
+        "3♦": "quatre ♦ seulement"
+      },
+      "justification": "La priorité porte sur le soutien par rapport à la description SA, non par rapport au relais déjà effectué.",
+      "contexte": "Contexte identifie 2♣ forcing.",
+      "pedagogie": "Contraste V45-021 et V480-007.",
+      "source": "iBridge, La quatrième couleur forcing : https://dev.ibridge-club.fr/public/fichedetails/571 ; SEF original non consulté.",
+      "patch": {
+        "explain": {
+          "avant": "Trois Cœurs chez l'ouvreur : leur annonce à 2♥ est prioritaire sur le relais de quatrième couleur. Le répondant peut ainsi vérifier le fit 5–3.",
+          "apres": "14 H et trois Cœurs : soutien différé à 2♥, prioritaire sur 2SA malgré l'As de Trèfle. Le répondant peut ainsi vérifier le fit 5–3."
+        }
+      }
+    },
+    {
+      "id": "SEF-V45-021",
+      "statut": "valide",
+      "reponse": "13 cartes, H et distribution recomptés ; séquence légale. 12 H, 4-2-4-3 : 2SA.",
+      "distracteurs": {
+        "2♥": "deux ♥",
+        "2♠": "repli malgré arrêt",
+        "3♦": "quatre ♦"
+      },
+      "justification": "Correct, As ♣ arrêt et absence trois ♥.",
+      "contexte": "Contexte identifie convention.",
+      "pedagogie": "Paire -020 ; contraste fit/arrêt.",
+      "source": "iBridge, La quatrième couleur forcing : https://dev.ibridge-club.fr/public/fichedetails/571 ; SEF original non consulté.",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V480-001",
+      "statut": "valide",
+      "reponse": "13 cartes, H et distribution recomptés ; séquence légale. 13 H, 3-5-1-4, 14 HL : 2♠.",
+      "distracteurs": {
+        "2♥": "masque fit",
+        "2SA": "singleton ♦",
+        "3♠": "surévalue"
+      },
+      "justification": "Correct, soutien différé première zone.",
+      "contexte": "Séquence suffisante.",
+      "pedagogie": "Contraste -002, force supérieure.",
+      "source": "iBridge, La quatrième couleur forcing : https://dev.ibridge-club.fr/public/fichedetails/571 ; SEF original non consulté.",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V480-002",
+      "statut": "valide",
+      "reponse": "13 cartes, H et distribution recomptés ; séquence légale. 17 H, 3-5-1-4, 18 HL : 3♠.",
+      "distracteurs": {
+        "2♠": "sous-évalue",
+        "2SA": "singleton ♦",
+        "3♣": "quatre ♣, masque fit"
+      },
+      "justification": "Correct, saut de soutien deuxième zone.",
+      "contexte": "Séquence suffisante.",
+      "pedagogie": "Contraste -001, même distribution.",
+      "source": "iBridge, La quatrième couleur forcing : https://dev.ibridge-club.fr/public/fichedetails/571 ; SEF original non consulté.",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V480-003",
+      "statut": "valide",
+      "reponse": "13 cartes, H et distribution recomptés ; séquence légale. 13 H, 2-5-2-4, 14 HL : 2SA.",
+      "distracteurs": {
+        "2♥": "masque arrêt",
+        "2♠": "deux ♠",
+        "3SA": "force excessive"
+      },
+      "justification": "Correct, As ♦ et aucun fit.",
+      "contexte": "Séquence suffisante.",
+      "pedagogie": "Contraste -004, arrêt absent.",
+      "source": "iBridge, La quatrième couleur forcing : https://dev.ibridge-club.fr/public/fichedetails/571 ; SEF original non consulté.",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V480-004",
+      "statut": "valide",
+      "reponse": "13 cartes, H et distribution recomptés ; séquence légale. 13 H, 2-5-2-4, 14 HL : 2♥ repli.",
+      "distracteurs": {
+        "2♠": "deux ♠",
+        "2SA": "pas arrêt ♦",
+        "3♣": "quatre ♣ seulement"
+      },
+      "justification": "Correct, repli sur cinq ♥ sans promettre six.",
+      "contexte": "Séquence suffisante.",
+      "pedagogie": "Contraste -003 (arrêt), -005 (5-5).",
+      "source": "iBridge, La quatrième couleur forcing : https://dev.ibridge-club.fr/public/fichedetails/571 ; SEF original non consulté.",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V480-005",
+      "statut": "valide",
+      "reponse": "13 cartes, H et distribution recomptés ; séquence légale. 13 H, 2-5-1-5, 15 HL : 3♣.",
+      "distracteurs": {
+        "2♥": "moins descriptif",
+        "2SA": "singleton ♦",
+        "3♥": "pas six ♥"
+      },
+      "justification": "Correct, 5-5 à préciser.",
+      "contexte": "Séquence suffisante.",
+      "pedagogie": "Contraste -004, seconde couleur cinquième.",
+      "source": "iBridge, La quatrième couleur forcing : https://dev.ibridge-club.fr/public/fichedetails/571 ; SEF original non consulté.",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V480-006",
+      "statut": "valide",
+      "reponse": "13 cartes, H et distribution recomptés ; séquence légale. 13 H, 4-3-4-2 : 2♥.",
+      "distracteurs": {
+        "2♦": "masque fit",
+        "2♠": "masque fit",
+        "2SA": "pas arrêt ♣"
+      },
+      "justification": "Correct, soutien différé.",
+      "contexte": "Séquence suffisante.",
+      "pedagogie": "Contraste -007 arrêt et -008 force.",
+      "source": "iBridge, La quatrième couleur forcing : https://dev.ibridge-club.fr/public/fichedetails/571 ; SEF original non consulté.",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V480-007",
+      "statut": "valide",
+      "reponse": "13 cartes, H et distribution recomptés ; séquence légale. 14 H, 4-3-4-2 : 2♥ malgré arrêt ♣.",
+      "distracteurs": {
+        "2♦": "masque fit",
+        "2SA": "fit prioritaire",
+        "3♥": "surévalue"
+      },
+      "justification": "Correct, priorité fit.",
+      "contexte": "Séquence suffisante.",
+      "pedagogie": "Bon contraste -006 avec arrêt.",
+      "source": "iBridge, La quatrième couleur forcing : https://dev.ibridge-club.fr/public/fichedetails/571 ; SEF original non consulté.",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V480-008",
+      "statut": "valide",
+      "reponse": "13 cartes, H et distribution recomptés ; séquence légale. 16 H, 4-3-5-1, 17 HL : 3♥.",
+      "distracteurs": {
+        "2♥": "sous-évalue",
+        "2SA": "singleton ♣",
+        "3♦": "masque fit et pas six ♦"
+      },
+      "justification": "Correct, saut de soutien avec deuxième zone ; ouverture 1♦ et 1♠ irrégulière.",
+      "contexte": "Séquence suffisante.",
+      "pedagogie": "Contraste -006, force et singleton.",
+      "source": "iBridge, La quatrième couleur forcing : https://dev.ibridge-club.fr/public/fichedetails/571 ; SEF original non consulté.",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V480-009",
+      "statut": "valide",
+      "reponse": "13 cartes, H et distribution recomptés ; séquence légale. 13 H, 4-2-4-3 : 2SA.",
+      "distracteurs": {
+        "2♦": "quatre ♦",
+        "2♥": "deux ♥",
+        "2♠": "repli inutile"
+      },
+      "justification": "Correct, RV10♣ arrêt.",
+      "contexte": "Séquence suffisante.",
+      "pedagogie": "Contraste -010 sans arrêt.",
+      "source": "iBridge, La quatrième couleur forcing : https://dev.ibridge-club.fr/public/fichedetails/571 ; SEF original non consulté.",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V480-010",
+      "statut": "reserve",
+      "reponse": "13 cartes, H et distribution recomptés ; séquence légale. 13 H, 4-2-4-3 : 2♠ repli justifié, mais la phrase sur cinq ♦ reste contestée.",
+      "distracteurs": {
+        "2♦": "quatre cartes sans longueur",
+        "2♥": "deux ♥",
+        "2SA": "aucun arrêt ♣"
+      },
+      "justification": "L'enchère est défendable, mais le contraste avec cinq ♦ ne peut être érigé en règle sans arbitrage (certaines sources exigent six).",
+      "contexte": "Séquence suffisante, accord exact absent.",
+      "pedagogie": "À arbitrer avec -011, Q400-D-013 et Q685-D-010.",
+      "source": "iBridge, La quatrième couleur forcing : https://dev.ibridge-club.fr/public/fichedetails/571 ; SEF original non consulté. ; ABC du bridge, réponses à la quatrième couleur : https://abc-du-bridge.scenari-community.org/003-01/co/10-2_12_1.html ; https://www.ibridge.fr/public/fichedetails/392 (exigence de six cartes).",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V480-011",
+      "statut": "reserve",
+      "reponse": "13 cartes, H et distribution recomptés ; séquence légale. 13 H, 4-2-5-2, 14 HL : 2♦ plausible, 2♠ concurrent suivant accord.",
+      "distracteurs": {
+        "2♥": "deux ♥",
+        "2♠": "repli prévu par autre traitement",
+        "2SA": "pas arrêt ♣"
+      },
+      "justification": "Divergence sur la répétition de ♦ cinq cartes ; ne pas corriger sans accord.",
+      "contexte": "Séquence suffit mais traitement implicite.",
+      "pedagogie": "Paire -010, même réserve que D-013.",
+      "source": "iBridge, La quatrième couleur forcing : https://dev.ibridge-club.fr/public/fichedetails/571 ; SEF original non consulté. ; ABC du bridge, réponses à la quatrième couleur : https://abc-du-bridge.scenari-community.org/003-01/co/10-2_12_1.html ; https://www.ibridge.fr/public/fichedetails/392 (exigence de six cartes).",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V480-012",
+      "statut": "valide",
+      "reponse": "13 cartes, H et distribution recomptés ; séquence légale. 15 H, 4-2-6-1, 17 HL : 3♦ saut.",
+      "distracteurs": {
+        "2♦": "sous-évalue",
+        "2♠": "repli alors que six ♦",
+        "2SA": "singleton ♣"
+      },
+      "justification": "Correct, six ♦ et deuxième zone.",
+      "contexte": "Séquence suffit.",
+      "pedagogie": "Contraste -011 cinq ♦ ; montre six et force.",
+      "source": "iBridge, La quatrième couleur forcing : https://dev.ibridge-club.fr/public/fichedetails/571 ; SEF original non consulté.",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V480-013",
+      "statut": "valide",
+      "reponse": "13 cartes, H et distribution recomptés ; séquence légale. 14 H, 4-3-2-4 : 2♥.",
+      "distracteurs": {
+        "2♠": "masque fit",
+        "2SA": "arrêt mais fit prioritaire",
+        "3♣": "quatre ♣"
+      },
+      "justification": "Correct, priorité soutien.",
+      "contexte": "Séquence suffisante.",
+      "pedagogie": "Miroir -007 après ouverture ♣.",
+      "source": "iBridge, La quatrième couleur forcing : https://dev.ibridge-club.fr/public/fichedetails/571 ; SEF original non consulté.",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V480-014",
+      "statut": "valide",
+      "reponse": "13 cartes, H et distribution recomptés ; séquence légale. 12 H, 4-2-2-5, 13 HL : 2SA.",
+      "distracteurs": {
+        "2♥": "deux ♥",
+        "2♠": "repli malgré arrêt",
+        "3♣": "cinq ♣ seulement et masque arrêt"
+      },
+      "justification": "Correct, arrêt ♦ prioritaire ; 3♣ six cartes dans le traitement étudié.",
+      "contexte": "Séquence suffisante.",
+      "pedagogie": "Contraste -015 sans arrêt et six ♣.",
+      "source": "iBridge, La quatrième couleur forcing : https://dev.ibridge-club.fr/public/fichedetails/571 ; SEF original non consulté.",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V480-015",
+      "statut": "valide",
+      "reponse": "13 cartes, H et distribution recomptés ; séquence légale. 13 H, 4-2-1-6, 15 HL : 3♣.",
+      "distracteurs": {
+        "2♥": "deux ♥",
+        "2♠": "repli moins descriptif",
+        "2SA": "singleton ♦"
+      },
+      "justification": "Correct, bicolore dix cartes et palier minimal.",
+      "contexte": "Séquence suffit.",
+      "pedagogie": "Contraste -014, longueur et arrêt.",
+      "source": "iBridge, La quatrième couleur forcing : https://dev.ibridge-club.fr/public/fichedetails/571 ; SEF original non consulté.",
+      "patch": {}
+    },
+    {
+      "id": "SEF-L04-003",
+      "statut": "valide",
+      "reponse": "13 cartes, H et distribution recomptés ; séquence légale. 14 H, 5-2-3-3, 15 HL : 3SA.",
+      "distracteurs": {
+        "3♠": "pas fit annoncé",
+        "4♣": "fit mineur moins prioritaire",
+        "4♠": "fit non établi"
+      },
+      "justification": "Correct, As ♥ répond à la tenue absente chez ouvreur, bicolore mineur décrit.",
+      "contexte": "Rôle et silence explicites.",
+      "pedagogie": "Application après réponse au relais, différent de l'interrogation.",
+      "source": "iBridge, La quatrième couleur forcing : https://dev.ibridge-club.fr/public/fichedetails/571 ; SEF original non consulté.",
+      "patch": {}
+    },
+    {
+      "id": "SEF-L04-004",
+      "statut": "valide",
+      "reponse": "13 cartes, H et distribution recomptés ; séquence légale. 14 H, 2-4-5-2, 15 HL : 3♦ soutien forcing.",
+      "distracteurs": {
+        "2♥": "quatre seulement",
+        "2SA": "pas arrêt ♣",
+        "3♥": "quatre ♥ et fit non connu"
+      },
+      "justification": "Correct : cinq ♦ garantissent au moins huit atouts même si l'ouverture n'en promet que trois. Le soutien 3♦ reste pertinent indépendamment du litige 2♦.",
+      "contexte": "Séquence et quatrième explicites.",
+      "pedagogie": "Soutien mineur avant manche sans tenue.",
+      "source": "iBridge, La quatrième couleur forcing : https://dev.ibridge-club.fr/public/fichedetails/571 ; SEF original non consulté.",
+      "patch": {}
+    },
+    {
+      "id": "SEF-Q400-D-017",
+      "statut": "valide",
+      "reponse": "13 cartes, H et distribution recomptés ; séquence légale. 14 H, 3-5-3-2, 16 HLD avec fit 5-3 : 4♥.",
+      "distracteurs": {
+        "3♥": "ambition chelem non étayée",
+        "3SA": "fit majeur prioritaire",
+        "4SA": "chelem excessif"
+      },
+      "justification": "Correct, fit huitième connu.",
+      "contexte": "Contexte conclusion explicite.",
+      "pedagogie": "Contraste D-018 sans fit.",
+      "source": "iBridge, La quatrième couleur forcing : https://dev.ibridge-club.fr/public/fichedetails/571 ; SEF original non consulté.",
+      "patch": {}
+    },
+    {
+      "id": "SEF-Q400-D-018",
+      "statut": "valide",
+      "reponse": "13 cartes, H et distribution recomptés ; séquence légale. 13 H, 3-4-3-3, au moins 25 H cumulés : 3SA.",
+      "distracteurs": {
+        "3♥": "quatre ♥",
+        "3♦": "trois ♦ et pas intérêt chelem",
+        "4♥": "sept atouts au plus"
+      },
+      "justification": "Correct : 2SA nie trois ♥ et confirme l'arrêt ♣ ; 4SA possible par le maximum.",
+      "contexte": "Contexte neutre.",
+      "pedagogie": "Contraste D-017, fit absent.",
+      "source": "iBridge, La quatrième couleur forcing : https://dev.ibridge-club.fr/public/fichedetails/571 ; SEF original non consulté.",
+      "patch": {}
+    },
+    {
+      "id": "SEF-Q685-D-014",
+      "statut": "reserve",
+      "reponse": "13 cartes, H et distribution recomptés ; séquence légale. 10 H, 5-2-3-3, 11 HL : 2♠ NF possible, 2SA concurrent invitant avec RV3♦.",
+      "distracteurs": {
+        "3♠": "forcing manche excessif",
+        "3SA": "force insuffisante",
+        "2SA": "concurrent sérieux avec arrêt RV3♦"
+      },
+      "justification": "RV3♦ constitue une tenue ; la justification nie à tort un arrêt fiable. Il faut arbitrer entre partielle à 2♠ et proposition à 2SA plutôt que changer la réponse sans preuve.",
+      "contexte": "Séquence suffisante ; accord de zone invitante non explicité.",
+      "pedagogie": "Comparer V486-029 (V94♦ sans tenue) et D-153 (2SA invitant).",
+      "source": "iBridge, La quatrième couleur forcing : https://dev.ibridge-club.fr/public/fichedetails/571 ; SEF original non consulté.",
+      "patch": {}
+    },
+    {
+      "id": "SEF-Q685-D-153",
+      "statut": "valide",
+      "reponse": "13 cartes, H et distribution recomptés ; séquence légale. 11 H, 2-5-2-4, 12 HL : 2SA NF.",
+      "distracteurs": {
+        "3♣": "forcing au-delà de 2SA",
+        "3♥": "forcing sans force suffisante",
+        "3SA": "manche non assurée"
+      },
+      "justification": "Correct, arrêt A♣ et repli nie fit.",
+      "contexte": "Contexte annonce proposition de manche ; objectif guidé.",
+      "pedagogie": "Contraste D-014, tenue et force.",
+      "source": "iBridge, La quatrième couleur forcing : https://dev.ibridge-club.fr/public/fichedetails/571 ; SEF original non consulté.",
+      "patch": {}
+    },
+    {
+      "id": "SEF-Q685-D-152",
+      "statut": "valide",
+      "reponse": "13 cartes, H et distribution recomptés ; séquence légale. 13 H, 3-4-3-3, 25+ H cumulés : 3SA.",
+      "distracteurs": {
+        "4♥": "fit absent",
+        "3♦": "trois ♦ sans recherche utile",
+        "3♥": "quatre ♥"
+      },
+      "justification": "Correct, tenue annoncée par 2SA.",
+      "contexte": "Contexte demande manche.",
+      "pedagogie": "Quasi-jumeau Q400-D-018.",
+      "source": "iBridge, La quatrième couleur forcing : https://dev.ibridge-club.fr/public/fichedetails/571 ; SEF original non consulté.",
+      "patch": {}
+    },
+    {
+      "id": "SEF-Q685-D-013",
+      "statut": "valide",
+      "reponse": "13 cartes, H et distribution recomptés ; séquence légale. 14 H, 3-5-3-2, 16 HLD en fit : 4♥.",
+      "distracteurs": {
+        "3♥": "chelem non envisagé",
+        "3SA": "priorité fit",
+        "2SA": "partielle alors que manche"
+      },
+      "justification": "Correct.",
+      "contexte": "Contexte annonce trois ♥ et pas chelem.",
+      "pedagogie": "Quasi-jumeau D-017.",
+      "source": "iBridge, La quatrième couleur forcing : https://dev.ibridge-club.fr/public/fichedetails/571 ; SEF original non consulté.",
+      "patch": {}
+    },
+    {
+      "id": "V1-M5-005",
+      "statut": "valide",
+      "reponse": "13 cartes, H et distribution recomptés ; séquence légale. 16 H, 3-4-3-3 : 3SA avec 28–30 H face à première zone.",
+      "distracteurs": {
+        "3♣": "arrêt déjà détenu",
+        "3♥": "sept atouts seulement",
+        "4♥": "fit absent"
+      },
+      "justification": "Correct, pas de fit huitième.",
+      "contexte": "Contexte explicite exactement trois ♥ ; utile pour inférence.",
+      "pedagogie": "Bon contraste avec cinq ♥ donnant manche majeure.",
+      "source": "iBridge, La quatrième couleur forcing : https://dev.ibridge-club.fr/public/fichedetails/571 ; SEF original non consulté.",
+      "patch": {}
+    },
+    {
+      "id": "V2-M6-029",
+      "statut": "valide",
+      "reponse": "13 cartes, H et distribution recomptés ; séquence légale. 11 H, 2-5-3-3, 12 HL : 2SA invitant NF.",
+      "distracteurs": {
+        "3♥": "forcing manche excessive",
+        "3SA": "force incertaine",
+        "4♥": "fit non établi"
+      },
+      "justification": "Correct, troisième enchère à 2SA non forcing.",
+      "contexte": "Séquence suffisante.",
+      "pedagogie": "Paire -030, force différente.",
+      "source": "iBridge, La quatrième couleur forcing : https://dev.ibridge-club.fr/public/fichedetails/571 ; SEF original non consulté.",
+      "patch": {}
+    },
+    {
+      "id": "V2-M6-030",
+      "statut": "valide",
+      "reponse": "13 cartes, H et distribution recomptés ; séquence légale. 14 H, 2-5-3-3, 15 HL : 3SA.",
+      "distracteurs": {
+        "2SA": "limite trop",
+        "3♥": "pas fit et recherche inutile",
+        "4♥": "fit non établi"
+      },
+      "justification": "Correct, arrêt ♣ chez répondant.",
+      "contexte": "Séquence suffit.",
+      "pedagogie": "Excellent contraste -029.",
+      "source": "iBridge, La quatrième couleur forcing : https://dev.ibridge-club.fr/public/fichedetails/571 ; SEF original non consulté.",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V486-026",
+      "statut": "valide",
+      "reponse": "13 cartes, H et distribution recomptés ; séquence légale. 12 H, 3-4-3-3 : 3SA sur 2SA, 24–26 ou 30–31 H cumulés.",
+      "distracteurs": {
+        "3♦": "trois ♦ sans meilleur objectif",
+        "3♥": "quatre ♥ et fit absent",
+        "4♥": "fit absent"
+      },
+      "justification": "Correct, auto-forcing ici et manche minimale non garantie explicitée ; maximum peut proposer chelem.",
+      "contexte": "Contexte donne seulement séquence.",
+      "pedagogie": "Contraste D-018 à 13 H : cas limite intéressant.",
+      "source": "iBridge, La quatrième couleur forcing : https://dev.ibridge-club.fr/public/fichedetails/571 ; SEF original non consulté.",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V486-027",
+      "statut": "valide",
+      "reponse": "13 cartes, H et distribution recomptés ; séquence légale. 13 H, 2-5-3-3, 14 HL et 15 HLD avec fit : 4♥.",
+      "distracteurs": {
+        "2SA": "masque fit",
+        "3♥": "ambition chelem excessive",
+        "3SA": "priorité fit"
+      },
+      "justification": "Correct, soutien troisième et force manche.",
+      "contexte": "Contexte très long répète enchères, signal éditorial sans patch systématique.",
+      "pedagogie": "Proche D-017, variation 1 H.",
+      "source": "iBridge, La quatrième couleur forcing : https://dev.ibridge-club.fr/public/fichedetails/571 ; SEF original non consulté.",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V486-028",
+      "statut": "valide",
+      "reponse": "13 cartes, H et distribution recomptés ; séquence légale. 14 H, 2-5-3-3, 15 HL : 3SA.",
+      "distracteurs": {
+        "2SA": "invitation sous-évalue",
+        "3♣": "demande arrêt déjà détenu",
+        "3♥": "fit non connu"
+      },
+      "justification": "Correct, As ♣ et repli sans fit.",
+      "contexte": "Contexte très long et redondant, convention explicitée.",
+      "pedagogie": "Proche V2-M6-030, variation honorifique.",
+      "source": "iBridge, La quatrième couleur forcing : https://dev.ibridge-club.fr/public/fichedetails/571 ; SEF original non consulté.",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V486-029",
+      "statut": "valide",
+      "reponse": "13 cartes, H et distribution recomptés ; séquence légale. 11 H, 5-2-3-3, 12 HL : 2♠ NF.",
+      "distracteurs": {
+        "2SA": "V94♦ sans arrêt autonome",
+        "3♠": "forcing de manche",
+        "3SA": "ni force assurée ni arrêt"
+      },
+      "justification": "Correct, choix partielle par absence tenue.",
+      "contexte": "Contexte très long et répète séquence.",
+      "pedagogie": "Contraste D-014 où RV3♦ est une tenue.",
+      "source": "iBridge, La quatrième couleur forcing : https://dev.ibridge-club.fr/public/fichedetails/571 ; SEF original non consulté.",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V486-030",
+      "statut": "valide",
+      "reponse": "13 cartes, H et distribution recomptés ; séquence légale. 11 H, 2-5-3-3, 12 HL : 2SA NF.",
+      "distracteurs": {
+        "3♣": "forcing demande arrêt déjà détenu",
+        "3♥": "forcing sans fit",
+        "3SA": "manche non certaine"
+      },
+      "justification": "Correct, As ♣.",
+      "contexte": "Contexte répétitif, convention utile.",
+      "pedagogie": "Proche V2-M6-029 ; risque redondance.",
+      "source": "iBridge, La quatrième couleur forcing : https://dev.ibridge-club.fr/public/fichedetails/571 ; SEF original non consulté.",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V487-006",
+      "statut": "valide",
+      "reponse": "13 cartes, H et distribution recomptés ; séquence légale. 13 H, 3-4-3-3 : 3♣ renouvelle demande d'arrêt.",
+      "distracteurs": {
+        "2SA": "pas arrêt ♣ et force manche",
+        "3♥": "sept atouts",
+        "3SA": "pas arrêt ♣"
+      },
+      "justification": "Correct, quatrième répétée artificielle.",
+      "contexte": "Séquence suffisante.",
+      "pedagogie": "Contraste V1-M5-005 avec arrêt propre.",
+      "source": "iBridge, La quatrième couleur forcing : https://dev.ibridge-club.fr/public/fichedetails/571 ; SEF original non consulté.",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V487-007",
+      "statut": "valide",
+      "reponse": "13 cartes, H et distribution recomptés ; séquence légale. 17 H, 3-5-4-1, 18 HL, 20 HLD en fit : 3♥ forcing avec ambition chelem.",
+      "distracteurs": {
+        "3SA": "fit majeur prioritaire",
+        "4♥": "ferme chelem",
+        "4SA": "prématuré avant contrôles"
+      },
+      "justification": "Correct, soutien forcing différé et courte utile.",
+      "contexte": "Séquence suffit.",
+      "pedagogie": "Contraste -027 conclusion directe 4♥.",
+      "source": "iBridge, La quatrième couleur forcing : https://dev.ibridge-club.fr/public/fichedetails/571 ; SEF original non consulté.",
+      "patch": {}
+    },
+    {
+      "id": "SEF-L03-021",
+      "statut": "valide",
+      "reponse": "13 cartes, H et distribution recomptés ; séquence légale. 14 H, 2-6-3-2, 16 HL : 2♦ troisième forcing.",
+      "distracteurs": {
+        "2♥": "NF",
+        "3♥": "saut naturel, moins exploratoire avec belle couleur et ambition",
+        "3SA": "pas arrêt ♣ propre, fit non établi"
+      },
+      "justification": "Correct : troisième non auto-forcing au sens strict, maintien de la recherche jusqu'à 2SA ; avec 16 HL poursuite nécessaire.",
+      "contexte": "Objectif manche visible.",
+      "pedagogie": "Cas six cartes fortes, contraste répétition faible.",
+      "source": "Chailley, Forcing ou non forcing (2), section troisième couleur : https://www.bridge-chailley.fr/forcing-ou-non-forcing-2/ ; https://www.bridge-chailley.fr/dictionnaires/index-m-z/t-z/ ; SEF original non consulté.",
+      "patch": {}
+    },
+    {
+      "id": "SEF-L03-024",
+      "statut": "valide",
+      "reponse": "13 cartes, H et distribution recomptés ; séquence légale. 13 H, 4-2-3-4 : 2♥ troisième forcing.",
+      "distracteurs": {
+        "2♠": "quatre ♠",
+        "3♦": "soutien ne résout pas arrêt",
+        "3SA": "pas arrêt ♥"
+      },
+      "justification": "Correct, cherche tenue ♥ et description.",
+      "contexte": "Objectif manche visible.",
+      "pedagogie": "Contraste relais 2♥ sur ♦ et 2♦ sur ♣.",
+      "source": "Chailley, Forcing ou non forcing (2), section troisième couleur : https://www.bridge-chailley.fr/forcing-ou-non-forcing-2/ ; https://www.bridge-chailley.fr/dictionnaires/index-m-z/t-z/ ; SEF original non consulté.",
+      "patch": {}
+    },
+    {
+      "id": "SEF-L17-001",
+      "statut": "valide",
+      "reponse": "13 cartes, H et distribution recomptés ; séquence légale. 13 H, 3-2-2-6, 15 HL : 2♠.",
+      "distracteurs": {
+        "2SA": "pas arrêt ♦",
+        "3♣": "masque soutien trois",
+        "3♠": "zone supérieure"
+      },
+      "justification": "Correct, fit prioritaire.",
+      "contexte": "Séquence suffit.",
+      "pedagogie": "Contraste -002 sans trois ♠.",
+      "source": "Chailley, Forcing ou non forcing (2), section troisième couleur : https://www.bridge-chailley.fr/forcing-ou-non-forcing-2/ ; https://www.bridge-chailley.fr/dictionnaires/index-m-z/t-z/ ; SEF original non consulté.",
+      "patch": {}
+    },
+    {
+      "id": "SEF-L17-002",
+      "statut": "valide",
+      "reponse": "13 cartes, H et distribution recomptés ; séquence légale. 14 H, 2-3-2-6, 16 HL : 2SA.",
+      "distracteurs": {
+        "2♠": "deux ♠",
+        "3♣": "masque arrêts",
+        "3SA": "surévalue"
+      },
+      "justification": "Correct, arrêts ♥ et ♦.",
+      "contexte": "Séquence suffit.",
+      "pedagogie": "Contraste -001 (fit), -003 (pas arrêt).",
+      "source": "Chailley, Forcing ou non forcing (2), section troisième couleur : https://www.bridge-chailley.fr/forcing-ou-non-forcing-2/ ; https://www.bridge-chailley.fr/dictionnaires/index-m-z/t-z/ ; SEF original non consulté.",
+      "patch": {}
+    },
+    {
+      "id": "SEF-L17-003",
+      "statut": "valide",
+      "reponse": "13 cartes, H et distribution recomptés ; séquence légale. 13 H, 2-2-3-6, 15 HL : 3♣.",
+      "distracteurs": {
+        "2♠": "deux ♠",
+        "2SA": "pas arrêt ♥",
+        "3SA": "pas arrêt ♥ et force insuffisante"
+      },
+      "justification": "Correct, vraie longue ♣ et repli.",
+      "contexte": "Séquence suffit.",
+      "pedagogie": "Contraste -002, absence arrêt.",
+      "source": "Chailley, Forcing ou non forcing (2), section troisième couleur : https://www.bridge-chailley.fr/forcing-ou-non-forcing-2/ ; https://www.bridge-chailley.fr/dictionnaires/index-m-z/t-z/ ; SEF original non consulté.",
+      "patch": {}
+    },
+    {
+      "id": "SEF-L17-004",
+      "statut": "valide",
+      "reponse": "13 cartes, H et distribution recomptés ; séquence légale. 14 H, 2-3-2-6, 16 HL : 2♥.",
+      "distracteurs": {
+        "2SA": "masque fit, V♦ second pas arrêt",
+        "3♣": "masque fit",
+        "3♥": "force supérieure"
+      },
+      "justification": "Correct, soutien trois ♥ prioritaire.",
+      "contexte": "Séquence suffit.",
+      "pedagogie": "Miroir -001 ; variation majeure.",
+      "source": "Chailley, Forcing ou non forcing (2), section troisième couleur : https://www.bridge-chailley.fr/forcing-ou-non-forcing-2/ ; https://www.bridge-chailley.fr/dictionnaires/index-m-z/t-z/ ; SEF original non consulté.",
+      "patch": {}
+    },
+    {
+      "id": "SEF-L17-005",
+      "statut": "valide",
+      "reponse": "13 cartes, H et distribution recomptés ; séquence légale. 12 H, 2-4-1-6, 14 HL : 3♥ soutien.",
+      "distracteurs": {
+        "2♠": "deux ♠",
+        "2SA": "singleton ♦ et fit ♥",
+        "3♣": "masque fit"
+      },
+      "justification": "Correct, 2♥ naturel forcing, quatre cartes ♥ ; priorité fit.",
+      "contexte": "Séquence suffisante.",
+      "pedagogie": "Excellent contraste avec -001, vrai bicolore vs relais.",
+      "source": "Chailley, Forcing ou non forcing (2), section troisième couleur : https://www.bridge-chailley.fr/forcing-ou-non-forcing-2/ ; https://www.bridge-chailley.fr/dictionnaires/index-m-z/t-z/ ; SEF original non consulté.",
+      "patch": {}
+    },
+    {
+      "id": "SEF-L17-012",
+      "statut": "valide",
+      "reponse": "13 cartes, H et distribution recomptés ; séquence légale. 14 H, 2-2-6-3, 16 HL : 3♦.",
+      "distracteurs": {
+        "2♠": "deux ♠",
+        "2SA": "pas arrêt ♥",
+        "3♥": "deux ♥, relais non naturel"
+      },
+      "justification": "Correct, six ♦ et aucun arrêt ♥.",
+      "contexte": "Séquence suffit.",
+      "pedagogie": "Miroir -003, autre mineure.",
+      "source": "Chailley, Forcing ou non forcing (2), section troisième couleur : https://www.bridge-chailley.fr/forcing-ou-non-forcing-2/ ; https://www.bridge-chailley.fr/dictionnaires/index-m-z/t-z/ ; SEF original non consulté.",
+      "patch": {}
+    },
+    {
+      "id": "SEF-Q400-D-006",
+      "statut": "valide",
+      "reponse": "13 cartes, H et distribution recomptés ; séquence légale. 12 H, 5-3-2-3, 13 HL : 2♦ troisième forcing.",
+      "distracteurs": {
+        "2♠": "NF",
+        "2SA": "pas arrêt ♦ et fit possible",
+        "3♣": "trois ♣ et recherche majeure prioritaire"
+      },
+      "justification": "Correct, 2♦ ne garantit pas longueur.",
+      "contexte": "Objectif meilleure manche visible.",
+      "pedagogie": "Contraste L13-006, pas quatre ♥ donc relais.",
+      "source": "Chailley, Forcing ou non forcing (2), section troisième couleur : https://www.bridge-chailley.fr/forcing-ou-non-forcing-2/ ; https://www.bridge-chailley.fr/dictionnaires/index-m-z/t-z/ ; SEF original non consulté.",
+      "patch": {}
+    }
+  ]
+}

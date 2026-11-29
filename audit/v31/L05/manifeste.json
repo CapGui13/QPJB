@@ -1,0 +1,65 @@
+{
+  "lot": "L05",
+  "issue": 615,
+  "contrat": 610,
+  "base_sha256": "50ef50f3c78e1f2376bac39f82b18e5b212e2f62c67348ce9075acd86a8207bf",
+  "archive": {
+    "nom": "L05.zip",
+    "file_id": "file_00000000bb5081f49458fb5c153071b2",
+    "sha256": "5521dd9972cec4f1f18c5207b933da4b2c967cf154cb00fa0021de965fd22f3a"
+  },
+  "total": 188,
+  "statuts": {
+    "valide": 176,
+    "corriger": 2,
+    "reserve": 10,
+    "non_revu": 0
+  },
+  "fragments": [
+    {
+      "fichier": "livraison-01.json",
+      "blob_sha": "89d54fd353581801719989f14a67a6b82d7e6257",
+      "nombre": 44,
+      "premier": "SEF-V476-005",
+      "dernier": "SEF-Q685-B-166"
+    },
+    {
+      "fichier": "livraison-02.json",
+      "blob_sha": "e706ef642f30715d88b7f0181b1e0f0a4b57fbde",
+      "nombre": 46,
+      "premier": "SEF-Q26-M6-007",
+      "dernier": "SEF-V484-010"
+    },
+    {
+      "fichier": "livraison-03.json",
+      "blob_sha": "e7204f3e41b70fbddf84c3340a2730d17042ff10",
+      "nombre": 50,
+      "premier": "SEF-L13-004",
+      "dernier": "SEF-Q26-M6-002"
+    },
+    {
+      "fichier": "livraison-04.json",
+      "blob_sha": "d7c7837cc95024555bcdd08701f1f75f53287e23",
+      "nombre": 48,
+      "premier": "SEF-V45-016",
+      "dernier": "SEF-Q400-D-006"
+    }
+  ],
+  "recomposition": "Lire les fragments dans l'ordre indiqué, vérifier lot et base_sha256 identiques, concaténer leurs tableaux results dans cet ordre. Former un objet {lot, base_sha256, results}. Vérifier les 188 IDs et les valeurs avant contre cartes.json avant application. Aucun patch pour reserve/valide.",
+  "ids_corriger": [
+    "SEF-V45-017",
+    "SEF-V45-020"
+  ],
+  "ids_reserve": [
+    "SEF-V476-005",
+    "SEF-V44-067",
+    "SEF-V44-068",
+    "SEF-V4-101-2",
+    "SEF-Q685-B-168",
+    "SEF-Q400-D-013",
+    "SEF-Q685-D-010",
+    "SEF-V480-010",
+    "SEF-V480-011",
+    "SEF-Q685-D-014"
+  ]
+}
