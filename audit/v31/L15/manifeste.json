@@ -1,0 +1,106 @@
+{
+  "lot": "L15",
+  "issue": 625,
+  "contrat": 610,
+  "base_branch": "audit/v31-coordination",
+  "branch": "audit/v31-l15",
+  "base_sha256": "50ef50f3c78e1f2376bac39f82b18e5b212e2f62c67348ce9075acd86a8207bf",
+  "source": {
+    "filename": "L15.zip",
+    "file_id": "file_000000001f248210b81575ce7b5dc038",
+    "zip_sha256": "0cf5dafc66d930c1eb6246db5306220290f9ee1d6c7bc12271ae1f1ba04f87ba",
+    "cartes_json_sha256": "5bb61fb25f00c4b19bc7d195383828adf4e002854a2f02f64268b9326e19bfb5"
+  },
+  "count": 188,
+  "status": {
+    "valide": 170,
+    "corriger": 1,
+    "reserve": 17,
+    "non_revu": 0
+  },
+  "fragments": [
+    {
+      "file": "livraison-01.json",
+      "blob_sha": "051eacd2e4ad5eda5267098809fe5e5c412a72db",
+      "count": 69,
+      "first_id": "SEF-Q400-B-091",
+      "last_id": "SEF-Q685-B-125",
+      "status": {
+        "valide": 58,
+        "corriger": 0,
+        "reserve": 11,
+        "non_revu": 0
+      }
+    },
+    {
+      "file": "livraison-02.json",
+      "blob_sha": "227f21593b2753adba3b85d6472e19de66a1b23f",
+      "count": 23,
+      "first_id": "SEF-L23-002",
+      "last_id": "SEF-V417-009",
+      "status": {
+        "valide": 20,
+        "corriger": 0,
+        "reserve": 3,
+        "non_revu": 0
+      }
+    },
+    {
+      "file": "livraison-03.json",
+      "blob_sha": "db89ff672f57fbec05e6f71987f4ce1fcc657454",
+      "count": 39,
+      "first_id": "SEF-052-1",
+      "last_id": "SEF-Q685-A-098",
+      "status": {
+        "valide": 39,
+        "corriger": 0,
+        "reserve": 0,
+        "non_revu": 0
+      }
+    },
+    {
+      "file": "livraison-04.json",
+      "blob_sha": "c8119d0a708a198fe7b75e595a89dd3b93540edc",
+      "count": 57,
+      "first_id": "V2-M3-025",
+      "last_id": "SEF-V421-005",
+      "status": {
+        "valide": 53,
+        "corriger": 1,
+        "reserve": 3,
+        "non_revu": 0
+      }
+    }
+  ],
+  "checks": {
+    "unique_ids": 188,
+    "ordered_ids_fnv1a32": "2c9ac2b3",
+    "ordered_id_and_distractor_keys_fnv1a32": "4e2ccddf",
+    "distractors_total": 564,
+    "structural_alerts": 0,
+    "patch_count": 1
+  },
+  "recomposition": "jq -s '{lot: .[0].lot, base_sha256: .[0].base_sha256, results: (map(.results) | add)}' livraison-01.json livraison-02.json livraison-03.json livraison-04.json > livraison.json",
+  "reserve_ids": [
+    "SEF-L41-004",
+    "SEF-Q26-M2-012",
+    "SEF-Q26-M2-013",
+    "V2-M2-015",
+    "V2-M2-016",
+    "SEF-PN26-M1-029",
+    "SEF-Q400-B-052",
+    "SEF-Q400-B-099",
+    "SEF-Q685-B-162",
+    "SEF-Q685-B-124",
+    "SEF-Q685-B-125",
+    "SEF-L23-002",
+    "SEF-Q26-M3-007",
+    "SEF-V417-007",
+    "SEF-V410-013",
+    "SEF-V411-009",
+    "SEF-V413-002"
+  ],
+  "correction_ids": [
+    "SEF-V418-008"
+  ]
+}
