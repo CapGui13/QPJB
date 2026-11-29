@@ -1,0 +1,786 @@
+{
+  "lot": "L09",
+  "base_sha256": "50ef50f3c78e1f2376bac39f82b18e5b212e2f62c67348ce9075acd86a8207bf",
+  "results": [
+    {
+      "id": "SEF-L14-001",
+      "statut": "valide",
+      "reponse": "13 cartes, 4 H, 4 HL, distribution 4–2–4–3. Enchère légale : 3♣. 4 H, 3 T et 4 K, 3♣ passe/corrige vers la mineure ; un fit T huitième n'est pas garanti.",
+      "distracteurs": {
+        "Passe": "deux C seulement",
+        "2SA": "force insuffisante",
+        "3♥": "fit absent"
+      },
+      "justification": "4 H, 3 T et 4 K, 3♣ passe/corrige vers la mineure ; un fit T huitième n'est pas garanti.",
+      "contexte": "Accord et projet de développement visibles.",
+      "pedagogie": "Réponse faible sur 2♥, complément 79.",
+      "source": "Olivier Chailley, Défense contre 1SA : le 2♦ Multi, p. 1 et développements : https://www.bridge-chailley.fr/wp-content/uploads/2019/10/E4051-MultiLandy-1.pdf ; Funbridge, Landy : https://funbridge.com/fr/lexique-bridge/landy ; accords QPJB visibles.",
+      "patch": {}
+    },
+    {
+      "id": "SEF-Q26-M2-023",
+      "statut": "valide",
+      "reponse": "13 cartes, 5 H, 5 HL, distribution 2–3–4–4. Enchère légale : 3♣. 5 H, deux mineures quatrièmes, fit mineur assuré ; 3♣ passe/corrige.",
+      "distracteurs": {
+        "Passe": "deux P seulement",
+        "2SA": "positif trop fort",
+        "3♠": "fit non garanti"
+      },
+      "justification": "5 H, deux mineures quatrièmes, fit mineur assuré ; 3♣ passe/corrige.",
+      "contexte": "Cadre QPJB visible.",
+      "pedagogie": "Bon contraste 78, intervention à P.",
+      "source": "Olivier Chailley, Défense contre 1SA : le 2♦ Multi, p. 1 et développements : https://www.bridge-chailley.fr/wp-content/uploads/2019/10/E4051-MultiLandy-1.pdf ; Funbridge, Landy : https://funbridge.com/fr/lexique-bridge/landy ; accords QPJB visibles.",
+      "patch": {}
+    },
+    {
+      "id": "SEF-Q400-D-048",
+      "statut": "valide",
+      "reponse": "13 cartes, 3 H, 3 HL, distribution 2–4–4–3. Enchère légale : 2♥. 3 H, quatre C dont D, deux P : huit atouts C au moins ; préférence économique.",
+      "distracteurs": {
+        "3♥": "saut inutile pour partielle",
+        "2♦": "préférence C nette",
+        "2♠": "deux P"
+      },
+      "justification": "3 H, quatre C dont D, deux P : huit atouts C au moins ; préférence économique.",
+      "contexte": "Landy visible.",
+      "pedagogie": "Exemple de choix de majeure.",
+      "source": "Olivier Chailley, Défense contre 1SA : le 2♦ Multi, p. 1 et développements : https://www.bridge-chailley.fr/wp-content/uploads/2019/10/E4051-MultiLandy-1.pdf ; Funbridge, Landy : https://funbridge.com/fr/lexique-bridge/landy ; accords QPJB visibles.",
+      "patch": {}
+    },
+    {
+      "id": "SEF-Q400-D-049",
+      "statut": "valide",
+      "reponse": "13 cartes, 1 H, 1 HL, distribution 3–3–4–3. Enchère légale : 2♦. Trois cartes dans chaque majeure, fit assuré avec la cinquième ; 2♦ artificiel, quatre K n'en font pas une enchère naturelle.",
+      "distracteurs": {
+        "2♥": "préférence arbitraire",
+        "2♠": "préférence arbitraire",
+        "3♦": "relais 2♦ suffit"
+      },
+      "justification": "Trois cartes dans chaque majeure, fit assuré avec la cinquième ; 2♦ artificiel, quatre K n'en font pas une enchère naturelle.",
+      "contexte": "Accord visible.",
+      "pedagogie": "Contraste 80.",
+      "source": "Olivier Chailley, Défense contre 1SA : le 2♦ Multi, p. 1 et développements : https://www.bridge-chailley.fr/wp-content/uploads/2019/10/E4051-MultiLandy-1.pdf ; Funbridge, Landy : https://funbridge.com/fr/lexique-bridge/landy ; accords QPJB visibles.",
+      "patch": {}
+    },
+    {
+      "id": "SEF-Q685-D-047",
+      "statut": "corriger",
+      "reponse": "13 cartes, 3 H, 4 HL, distribution 1–5–4–3. Enchère légale : 2♥. Cinq C face à quatre ou plus, préférence à 2♥ ; saut préventif possible selon circonstances.",
+      "distracteurs": {
+        "2♠": "singleton P",
+        "3♥": "saut tactique possible mais pas partielle minimale",
+        "2♦": "préférence C nette"
+      },
+      "justification": "Cinq C face à quatre ou plus, préférence à 2♥ ; saut préventif possible selon circonstances.",
+      "contexte": "Le displayAuction montre seulement 2♣ sans nom de convention ; le displayContext doit préciser Landy et l’objectif de partielle au moindre palier. À intégrer dans le displayContext réellement rendu, sans révéler la réponse.",
+      "pedagogie": "Évite ambiguïté tactique avec 3♥.",
+      "source": "Olivier Chailley, Défense contre 1SA : le 2♦ Multi, p. 1 et développements : https://www.bridge-chailley.fr/wp-content/uploads/2019/10/E4051-MultiLandy-1.pdf ; Funbridge, Landy : https://funbridge.com/fr/lexique-bridge/landy ; accords QPJB visibles.",
+      "patch": {
+        "displayContext": {
+          "avant": "",
+          "apres": "Votre partenaire intervient en Landy (accord QPJB). Vous cherchez la partielle au moindre palier."
+        }
+      }
+    },
+    {
+      "id": "SEF-Q685-D-049",
+      "statut": "corriger",
+      "reponse": "13 cartes, 3 H, 4 HL, distribution 3–3–5–2. Enchère légale : 2♦. 3 H, trois cartes dans chaque majeure, 5 K sans incidence sur le code 2♦.",
+      "distracteurs": {
+        "2♥": "pas de préférence",
+        "2♠": "pas de préférence",
+        "2SA": "force insuffisante"
+      },
+      "justification": "3 H, trois cartes dans chaque majeure, 5 K sans incidence sur le code 2♦.",
+      "contexte": "Le displayAuction ne nomme pas Landy ; rendre l’accord visible sans donner le code. À intégrer dans le displayContext réellement rendu, sans révéler la réponse.",
+      "pedagogie": "Contraste 82.",
+      "source": "Olivier Chailley, Défense contre 1SA : le 2♦ Multi, p. 1 et développements : https://www.bridge-chailley.fr/wp-content/uploads/2019/10/E4051-MultiLandy-1.pdf ; Funbridge, Landy : https://funbridge.com/fr/lexique-bridge/landy ; accords QPJB visibles.",
+      "patch": {
+        "displayContext": {
+          "avant": "",
+          "apres": "Vous jouez le Landy selon l’accord QPJB."
+        }
+      }
+    },
+    {
+      "id": "SEF-Q685-D-050",
+      "statut": "corriger",
+      "reponse": "13 cartes, 4 H, 5 HL, distribution 2–2–5–4. Enchère légale : 2♦. Deux cartes dans chaque majeure, pas de fit huitième assuré, 2♦ demande la plus longue ; cinq K non naturels dans ce code.",
+      "distracteurs": {
+        "2♥": "deux C",
+        "2♠": "deux P",
+        "2SA": "force insuffisante"
+      },
+      "justification": "Deux cartes dans chaque majeure, pas de fit huitième assuré, 2♦ demande la plus longue ; cinq K non naturels dans ce code.",
+      "contexte": "Le displayAuction ne nomme pas Landy ; rendre l’accord visible sans donner le code. À intégrer dans le displayContext réellement rendu, sans révéler la réponse.",
+      "pedagogie": "Contraste 83, fit non assuré.",
+      "source": "Olivier Chailley, Défense contre 1SA : le 2♦ Multi, p. 1 et développements : https://www.bridge-chailley.fr/wp-content/uploads/2019/10/E4051-MultiLandy-1.pdf ; Funbridge, Landy : https://funbridge.com/fr/lexique-bridge/landy ; accords QPJB visibles.",
+      "patch": {
+        "displayContext": {
+          "avant": "",
+          "apres": "Vous jouez le Landy selon l’accord QPJB."
+        }
+      }
+    },
+    {
+      "id": "SEF-Q685-D-048",
+      "statut": "corriger",
+      "reponse": "13 cartes, 3 H, 4 HL, distribution 5–1–4–3. Enchère légale : 2♠. Cinq P, singleton C ; préférence économique à 2♠, saut selon vulnérabilité.",
+      "distracteurs": {
+        "3♠": "saut tactique concurrent hors objectif",
+        "2♦": "préférence P nette",
+        "2♥": "singleton C"
+      },
+      "justification": "Cinq P, singleton C ; préférence économique à 2♠, saut selon vulnérabilité.",
+      "contexte": "Le displayAuction montre seulement 2♣ sans nom de convention ; préciser Landy et l’objectif de partielle au moindre palier. À intégrer dans le displayContext réellement rendu, sans révéler la réponse.",
+      "pedagogie": "Contraste 82 inversé.",
+      "source": "Olivier Chailley, Défense contre 1SA : le 2♦ Multi, p. 1 et développements : https://www.bridge-chailley.fr/wp-content/uploads/2019/10/E4051-MultiLandy-1.pdf ; Funbridge, Landy : https://funbridge.com/fr/lexique-bridge/landy ; accords QPJB visibles.",
+      "patch": {
+        "displayContext": {
+          "avant": "",
+          "apres": "Votre partenaire intervient en Landy (accord QPJB). Vous cherchez la partielle au moindre palier."
+        }
+      }
+    },
+    {
+      "id": "SEF-Q685-D-056",
+      "statut": "valide",
+      "reponse": "13 cartes, 3 H, 4 HL, distribution 4–1–5–3. Enchère légale : 2♠. Quatre P, cinq K mais fit P garanti ; 2♠ faible non forcing.",
+      "distracteurs": {
+        "3♠": "saut non requis",
+        "2♦": "préférence P nette",
+        "2♥": "singleton C"
+      },
+      "justification": "Quatre P, cinq K mais fit P garanti ; 2♠ faible non forcing.",
+      "contexte": "Objectif partielle explicite.",
+      "pedagogie": "Variante 85, quatre P au lieu de cinq.",
+      "source": "Olivier Chailley, Défense contre 1SA : le 2♦ Multi, p. 1 et développements : https://www.bridge-chailley.fr/wp-content/uploads/2019/10/E4051-MultiLandy-1.pdf ; Funbridge, Landy : https://funbridge.com/fr/lexique-bridge/landy ; accords QPJB visibles.",
+      "patch": {}
+    },
+    {
+      "id": "SEF-Q685-D-051",
+      "statut": "valide",
+      "reponse": "13 cartes, 3 H, 4 HL, distribution 4–0–4–5. Enchère légale : 3♣. Deux mineures avec au moins quatre cartes chacune, chicane C ; 3♣ passe/corrige, fit mineur garanti.",
+      "distracteurs": {
+        "3♥": "chicane C",
+        "Passe": "chicane C",
+        "2SA": "force insuffisante"
+      },
+      "justification": "Deux mineures avec au moins quatre cartes chacune, chicane C ; 3♣ passe/corrige, fit mineur garanti.",
+      "contexte": "Accord visible.",
+      "pedagogie": "Exemple très clair de sauvetage mineur.",
+      "source": "Olivier Chailley, Défense contre 1SA : le 2♦ Multi, p. 1 et développements : https://www.bridge-chailley.fr/wp-content/uploads/2019/10/E4051-MultiLandy-1.pdf ; Funbridge, Landy : https://funbridge.com/fr/lexique-bridge/landy ; accords QPJB visibles.",
+      "patch": {}
+    },
+    {
+      "id": "SEF-Q685-D-052",
+      "statut": "valide",
+      "reponse": "13 cartes, 5 H, 6 HL, distribution 1–4–5–3. Enchère légale : 3♣. Cinq K et trois T, singleton P ; chercher mineure par 3♣ même si fit T septième possible.",
+      "distracteurs": {
+        "3♠": "singleton P",
+        "Passe": "singleton P",
+        "2SA": "force insuffisante"
+      },
+      "justification": "Cinq K et trois T, singleton P ; chercher mineure par 3♣ même si fit T septième possible.",
+      "contexte": "Accord visible.",
+      "pedagogie": "Nuance par rapport à 87.",
+      "source": "Olivier Chailley, Défense contre 1SA : le 2♦ Multi, p. 1 et développements : https://www.bridge-chailley.fr/wp-content/uploads/2019/10/E4051-MultiLandy-1.pdf ; Funbridge, Landy : https://funbridge.com/fr/lexique-bridge/landy ; accords QPJB visibles.",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V479-001",
+      "statut": "valide",
+      "reponse": "13 cartes, 4 H, 4 HL, distribution 2–4–4–3. Enchère légale : 2♥. R quatrième C, V K ; huit atouts C garantis, préférence au palier 2.",
+      "distracteurs": {
+        "2♦": "préférence C nette",
+        "2♠": "deux P",
+        "3♥": "saut non indispensable"
+      },
+      "justification": "R quatrième C, V K ; huit atouts C garantis, préférence au palier 2.",
+      "contexte": "Accord Landy QPJB visible.",
+      "pedagogie": "Répète 80, espacer.",
+      "source": "Olivier Chailley, Défense contre 1SA : le 2♦ Multi, p. 1 et développements : https://www.bridge-chailley.fr/wp-content/uploads/2019/10/E4051-MultiLandy-1.pdf ; Funbridge, Landy : https://funbridge.com/fr/lexique-bridge/landy ; accords QPJB visibles.",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V479-002",
+      "statut": "valide",
+      "reponse": "13 cartes, 3 H, 3 HL, distribution 4–2–4–3. Enchère légale : 2♠. D quatrième P, deux C ; huit atouts P garantis.",
+      "distracteurs": {
+        "2♦": "préférence P nette",
+        "2♥": "deux C",
+        "3♠": "saut non requis"
+      },
+      "justification": "D quatrième P, deux C ; huit atouts P garantis.",
+      "contexte": "Accord visible.",
+      "pedagogie": "Miroir 89.",
+      "source": "Olivier Chailley, Défense contre 1SA : le 2♦ Multi, p. 1 et développements : https://www.bridge-chailley.fr/wp-content/uploads/2019/10/E4051-MultiLandy-1.pdf ; Funbridge, Landy : https://funbridge.com/fr/lexique-bridge/landy ; accords QPJB visibles.",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V479-003",
+      "statut": "valide",
+      "reponse": "13 cartes, 6 H, 6 HL, distribution 3–3–4–3. Enchère légale : 2♦. 6 H, trois cartes par majeure ; 2♦ demande la plus longue, C à égalité selon accord annoncé dans explication.",
+      "distracteurs": {
+        "2♥": "choix arbitraire",
+        "2♠": "choix arbitraire",
+        "2SA": "pas de force constructive"
+      },
+      "justification": "6 H, trois cartes par majeure ; 2♦ demande la plus longue, C à égalité selon accord annoncé dans explication.",
+      "contexte": "Landy QPJB visible.",
+      "pedagogie": "Contraste 89 et 90.",
+      "source": "Olivier Chailley, Défense contre 1SA : le 2♦ Multi, p. 1 et développements : https://www.bridge-chailley.fr/wp-content/uploads/2019/10/E4051-MultiLandy-1.pdf ; Funbridge, Landy : https://funbridge.com/fr/lexique-bridge/landy ; accords QPJB visibles.",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V479-004",
+      "statut": "valide",
+      "reponse": "13 cartes, 10 H, 10 HL, distribution 4–4–3–2. Enchère légale : 2SA. 10 H et double fit, 2SA constructif demande force et majeure longue dans ce développement.",
+      "distracteurs": {
+        "2♦": "relais faible ne précise pas force",
+        "2♥": "préférence faible",
+        "2♠": "préférence faible"
+      },
+      "justification": "10 H et double fit, 2SA constructif demande force et majeure longue dans ce développement.",
+      "contexte": "Objectif manche et accord précis explicites.",
+      "pedagogie": "Développement avancé distinct du Landy simple.",
+      "source": "Olivier Chailley, Défense contre 1SA : le 2♦ Multi, p. 1 et développements : https://www.bridge-chailley.fr/wp-content/uploads/2019/10/E4051-MultiLandy-1.pdf ; Funbridge, Landy : https://funbridge.com/fr/lexique-bridge/landy ; accords QPJB visibles.",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V479-007",
+      "statut": "valide",
+      "reponse": "13 cartes, 6 H, 6 HL, distribution 4–1–4–4. Enchère légale : 2♥. Quatre P et singleton C ; 2♥ passe/corrige au plus bas, même si P est préféré.",
+      "distracteurs": {
+        "2♠": "risque de 3♥ sur singleton",
+        "2SA": "force insuffisante",
+        "3♥": "singleton C"
+      },
+      "justification": "Quatre P et singleton C ; 2♥ passe/corrige au plus bas, même si P est préféré.",
+      "contexte": "Accord explicite.",
+      "pedagogie": "Cas contre-intuitif utile.",
+      "source": "Olivier Chailley, Défense contre 1SA : le 2♦ Multi, p. 1 et développements : https://www.bridge-chailley.fr/wp-content/uploads/2019/10/E4051-MultiLandy-1.pdf ; Funbridge, Landy : https://funbridge.com/fr/lexique-bridge/landy ; accords QPJB visibles.",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V479-008",
+      "statut": "valide",
+      "reponse": "13 cartes, 6 H, 6 HL, distribution 2–3–4–4. Enchère légale : 2♠. Trois C avec R, deux P ; 2♠ passe/corrige si tolérance 3♥, objectif donné.",
+      "distracteurs": {
+        "2♥": "ne réalise pas projet de 3♥",
+        "2SA": "pas d'invitation",
+        "3♥": "impose C avant identification"
+      },
+      "justification": "Trois C avec R, deux P ; 2♠ passe/corrige si tolérance 3♥, objectif donné.",
+      "contexte": "Projet tactique explicite.",
+      "pedagogie": "Contraste 93.",
+      "source": "Olivier Chailley, Défense contre 1SA : le 2♦ Multi, p. 1 et développements : https://www.bridge-chailley.fr/wp-content/uploads/2019/10/E4051-MultiLandy-1.pdf ; Funbridge, Landy : https://funbridge.com/fr/lexique-bridge/landy ; accords QPJB visibles.",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V479-009",
+      "statut": "valide",
+      "reponse": "13 cartes, 13 H, 13 HL, distribution 3–3–4–3. Enchère légale : 2SA. 13 H, trois cartes dans chaque majeure, au moins neuf atouts ; 2SA positif identifie couleur et force.",
+      "distracteurs": {
+        "2♥": "relais faible",
+        "2♠": "passe/corrige faible",
+        "3SA": "pas de tenue K et fit majeur garanti"
+      },
+      "justification": "13 H, trois cartes dans chaque majeure, au moins neuf atouts ; 2SA positif identifie couleur et force.",
+      "contexte": "Développements QPJB visibles.",
+      "pedagogie": "Relais positif, contraste 93.",
+      "source": "Olivier Chailley, Défense contre 1SA : le 2♦ Multi, p. 1 et développements : https://www.bridge-chailley.fr/wp-content/uploads/2019/10/E4051-MultiLandy-1.pdf ; Funbridge, Landy : https://funbridge.com/fr/lexique-bridge/landy ; accords QPJB visibles.",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V479-016",
+      "statut": "reserve",
+      "reponse": "13 cartes, 12 H, 12 HL, distribution 3–3–4–3. Enchère légale : 2SA. 12 H dont R P et A C ; huit P au moins. 2SA positif est conventionnellement correct ; 4♠ peut être préféré à la table selon style, force et vulnérabilité.",
+      "distracteurs": {
+        "3♣": "relais faible",
+        "3♠": "soutien limité",
+        "4♠": "manche directe défendable mais ne recherche pas mineure/force"
+      },
+      "justification": "12 H dont R P et A C ; huit P au moins. 2SA positif est conventionnellement correct ; 4♠ peut être préféré à la table selon style, force et vulnérabilité.",
+      "contexte": "Accord donné mais objectif de recherche non imposé.",
+      "pedagogie": "Réserve sur unicité stratégique, pas sur code.",
+      "source": "Olivier Chailley, Défense contre 1SA : le 2♦ Multi, p. 1 et développements : https://www.bridge-chailley.fr/wp-content/uploads/2019/10/E4051-MultiLandy-1.pdf ; Funbridge, Landy : https://funbridge.com/fr/lexique-bridge/landy ; accords QPJB visibles.",
+      "patch": {}
+    },
+    {
+      "id": "SEF-L14-002",
+      "statut": "valide",
+      "reponse": "13 cartes, 13 H, 14 HL, distribution 3–5–1–4. Enchère légale : 3♥. 13 H, cinq C et quatre T RV108, zone max, 3♥ code T maximum.",
+      "distracteurs": {
+        "3♣": "T minimum",
+        "3♦": "K minimum",
+        "3♠": "K maximum"
+      },
+      "justification": "13 H, cinq C et quatre T RV108, zone max, 3♥ code T maximum.",
+      "contexte": "Grille explicitement donnée.",
+      "pedagogie": "Distinguer code et couleur nommée.",
+      "source": "Olivier Chailley, Défense contre 1SA : le 2♦ Multi, p. 1 et développements : https://www.bridge-chailley.fr/wp-content/uploads/2019/10/E4051-MultiLandy-1.pdf ; Funbridge, Landy : https://funbridge.com/fr/lexique-bridge/landy ; accords QPJB visibles.",
+      "patch": {}
+    },
+    {
+      "id": "SEF-L14-003",
+      "statut": "valide",
+      "reponse": "13 cartes, 14 H, 16 HL, distribution 2–6–3–2. Enchère légale : 3♠. 14 H, six C ARD1086, maximum ; 3♠ code C maximum.",
+      "distracteurs": {
+        "3♣": "C minimum",
+        "3♦": "P minimum",
+        "3♥": "P maximum"
+      },
+      "justification": "14 H, six C ARD1086, maximum ; 3♠ code C maximum.",
+      "contexte": "Grille 2♦–2SA visible.",
+      "pedagogie": "Contraste 99.",
+      "source": "Olivier Chailley, Défense contre 1SA : le 2♦ Multi, p. 1 et développements : https://www.bridge-chailley.fr/wp-content/uploads/2019/10/E4051-MultiLandy-1.pdf ; Funbridge, Landy : https://funbridge.com/fr/lexique-bridge/landy ; accords QPJB visibles.",
+      "patch": {}
+    },
+    {
+      "id": "SEF-L14-004",
+      "statut": "valide",
+      "reponse": "13 cartes, 9 H, 11 HL, distribution 6–2–3–2. Enchère légale : 3♦. 9 H, six P RD10974, minimum ; 3♦ code P minimum.",
+      "distracteurs": {
+        "3♣": "C minimum",
+        "3♥": "P maximum",
+        "3♠": "C maximum"
+      },
+      "justification": "9 H, six P RD10974, minimum ; 3♦ code P minimum.",
+      "contexte": "Grille explicite.",
+      "pedagogie": "Complément 98.",
+      "source": "Olivier Chailley, Défense contre 1SA : le 2♦ Multi, p. 1 et développements : https://www.bridge-chailley.fr/wp-content/uploads/2019/10/E4051-MultiLandy-1.pdf ; Funbridge, Landy : https://funbridge.com/fr/lexique-bridge/landy ; accords QPJB visibles.",
+      "patch": {}
+    },
+    {
+      "id": "SEF-Q400-D-050",
+      "statut": "corriger",
+      "reponse": "13 cartes, 10 H, 11 HL, distribution 5–4–2–2. Enchère légale : 2♠. Cinq P ARV84, quatre C D976 : 2♠ longueur sur relais 2♦.",
+      "distracteurs": {
+        "2♥": "C moins longs",
+        "2SA": "pas réponse prévue",
+        "3♠": "saut inutile"
+      },
+      "justification": "Cinq P ARV84, quatre C D976 : 2♠ longueur sur relais 2♦.",
+      "contexte": "Le displayAuction ne nomme ni Landy ni le relais ; rendre le cadre conventionnel visible. À intégrer dans le displayContext réellement rendu, sans révéler la réponse.",
+      "pedagogie": "Contraste 101.",
+      "source": "Olivier Chailley, Défense contre 1SA : le 2♦ Multi, p. 1 et développements : https://www.bridge-chailley.fr/wp-content/uploads/2019/10/E4051-MultiLandy-1.pdf ; Funbridge, Landy : https://funbridge.com/fr/lexique-bridge/landy ; accords QPJB visibles.",
+      "patch": {
+        "displayContext": {
+          "avant": "",
+          "apres": "Vous jouez le Landy selon l’accord QPJB."
+        }
+      }
+    },
+    {
+      "id": "SEF-Q685-D-053",
+      "statut": "valide",
+      "reponse": "13 cartes, 13 H, 14 HL, distribution 4–5–1–3. Enchère légale : 2♥. Cinq C AV976, quatre P RD108 ; le relais demande longueur et non force.",
+      "distracteurs": {
+        "2♠": "P moins longs",
+        "2SA": "pas réponse prévue",
+        "3♥": "saut non prévu"
+      },
+      "justification": "Cinq C AV976, quatre P RD108 ; le relais demande longueur et non force.",
+      "contexte": "Landy visible.",
+      "pedagogie": "Variante plus forte, montre indépendance des H.",
+      "source": "Olivier Chailley, Défense contre 1SA : le 2♦ Multi, p. 1 et développements : https://www.bridge-chailley.fr/wp-content/uploads/2019/10/E4051-MultiLandy-1.pdf ; Funbridge, Landy : https://funbridge.com/fr/lexique-bridge/landy ; accords QPJB visibles.",
+      "patch": {}
+    },
+    {
+      "id": "SEF-Q685-D-055",
+      "statut": "valide",
+      "reponse": "13 cartes, 10 H, 13 HL, distribution 5–6–1–1. Enchère légale : 2♥. Six C RD10762 et cinq P AV984, deux singletons ; 2♥ montre la plus longue.",
+      "distracteurs": {
+        "2SA": "pas réponse au relais",
+        "3♥": "saut non prévu",
+        "2♠": "P moins longs"
+      },
+      "justification": "Six C RD10762 et cinq P AV984, deux singletons ; 2♥ montre la plus longue.",
+      "contexte": "Relais explicite.",
+      "pedagogie": "Cas 6–5 utile.",
+      "source": "Olivier Chailley, Défense contre 1SA : le 2♦ Multi, p. 1 et développements : https://www.bridge-chailley.fr/wp-content/uploads/2019/10/E4051-MultiLandy-1.pdf ; Funbridge, Landy : https://funbridge.com/fr/lexique-bridge/landy ; accords QPJB visibles.",
+      "patch": {}
+    },
+    {
+      "id": "SEF-Q685-D-054",
+      "statut": "corriger",
+      "reponse": "13 cartes, 10 H, 12 HL, distribution 6–4–1–2. Enchère légale : 2♠. Six P AV10973 et quatre C RD84 ; 2♠ au palier minimum.",
+      "distracteurs": {
+        "2SA": "pas réponse prévue",
+        "3♠": "saut inutile",
+        "2♥": "C moins longs"
+      },
+      "justification": "Six P AV10973 et quatre C RD84 ; 2♠ au palier minimum.",
+      "contexte": "Le displayAuction ne nomme ni Landy ni le relais ; rendre le cadre conventionnel visible. À intégrer dans le displayContext réellement rendu, sans révéler la réponse.",
+      "pedagogie": "Contraste 102.",
+      "source": "Olivier Chailley, Défense contre 1SA : le 2♦ Multi, p. 1 et développements : https://www.bridge-chailley.fr/wp-content/uploads/2019/10/E4051-MultiLandy-1.pdf ; Funbridge, Landy : https://funbridge.com/fr/lexique-bridge/landy ; accords QPJB visibles.",
+      "patch": {
+        "displayContext": {
+          "avant": "",
+          "apres": "Vous jouez le Landy selon l’accord QPJB."
+        }
+      }
+    },
+    {
+      "id": "SEF-V479-005",
+      "statut": "valide",
+      "reponse": "13 cartes, 9 H, 10 HL, distribution 4–5–2–2. Enchère légale : 2♥. Cinq C AR1096 contre quatre P D874 ; relais demande longueur.",
+      "distracteurs": {
+        "2♠": "P moins longs",
+        "2SA": "hors code",
+        "3♥": "saut inutile"
+      },
+      "justification": "Cinq C AR1096 contre quatre P D874 ; relais demande longueur.",
+      "contexte": "Contexte Landy complet.",
+      "pedagogie": "Proche 101, espacer.",
+      "source": "Olivier Chailley, Défense contre 1SA : le 2♦ Multi, p. 1 et développements : https://www.bridge-chailley.fr/wp-content/uploads/2019/10/E4051-MultiLandy-1.pdf ; Funbridge, Landy : https://funbridge.com/fr/lexique-bridge/landy ; accords QPJB visibles.",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V479-006",
+      "statut": "valide",
+      "reponse": "13 cartes, 9 H, 10 HL, distribution 5–4–2–2. Enchère légale : 2♠. Cinq P AR1096 contre quatre C D874 ; préférence sans invitation.",
+      "distracteurs": {
+        "2♥": "C moins longs",
+        "2SA": "hors code",
+        "3♠": "saut inutile"
+      },
+      "justification": "Cinq P AR1096 contre quatre C D874 ; préférence sans invitation.",
+      "contexte": "Contexte complet.",
+      "pedagogie": "Miroir 104.",
+      "source": "Olivier Chailley, Défense contre 1SA : le 2♦ Multi, p. 1 et développements : https://www.bridge-chailley.fr/wp-content/uploads/2019/10/E4051-MultiLandy-1.pdf ; Funbridge, Landy : https://funbridge.com/fr/lexique-bridge/landy ; accords QPJB visibles.",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V479-010",
+      "statut": "valide",
+      "reponse": "13 cartes, 10 H, 12 HL, distribution 2–6–3–2. Enchère légale : Passe. Six C ARV1096 ; sur 2♥ passe/corrige, Passe.",
+      "distracteurs": {
+        "2♠": "mauvaise majeure",
+        "2SA": "relais faible déjà répondu",
+        "3♥": "saut inutile"
+      },
+      "justification": "Six C ARV1096 ; sur 2♥ passe/corrige, Passe.",
+      "contexte": "Code et séquence visibles.",
+      "pedagogie": "Contraste 107.",
+      "source": "Olivier Chailley, Défense contre 1SA : le 2♦ Multi, p. 1 et développements : https://www.bridge-chailley.fr/wp-content/uploads/2019/10/E4051-MultiLandy-1.pdf ; Funbridge, Landy : https://funbridge.com/fr/lexique-bridge/landy ; accords QPJB visibles.",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V479-011",
+      "statut": "valide",
+      "reponse": "13 cartes, 10 H, 12 HL, distribution 6–2–3–2. Enchère légale : 2♠. Six P ARV1096, rectifier 2♥ en 2♠.",
+      "distracteurs": {
+        "Passe": "seulement deux C",
+        "2SA": "hors code",
+        "3♠": "saut inutile"
+      },
+      "justification": "Six P ARV1096, rectifier 2♥ en 2♠.",
+      "contexte": "Code explicite.",
+      "pedagogie": "Miroir 106.",
+      "source": "Olivier Chailley, Défense contre 1SA : le 2♦ Multi, p. 1 et développements : https://www.bridge-chailley.fr/wp-content/uploads/2019/10/E4051-MultiLandy-1.pdf ; Funbridge, Landy : https://funbridge.com/fr/lexique-bridge/landy ; accords QPJB visibles.",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V479-012",
+      "statut": "valide",
+      "reponse": "13 cartes, 10 H, 12 HL, distribution 2–6–3–2. Enchère légale : 3♥. Six C, sur 2♠ passe/corrige le partenaire accepte 3♥ ; rectification à 3♥.",
+      "distracteurs": {
+        "Passe": "seulement deux P",
+        "3♣": "hors code",
+        "3♦": "hors code"
+      },
+      "justification": "Six C, sur 2♠ passe/corrige le partenaire accepte 3♥ ; rectification à 3♥.",
+      "contexte": "Projet explicite.",
+      "pedagogie": "Même main que 106, séquence différente intentionnelle.",
+      "source": "Olivier Chailley, Défense contre 1SA : le 2♦ Multi, p. 1 et développements : https://www.bridge-chailley.fr/wp-content/uploads/2019/10/E4051-MultiLandy-1.pdf ; Funbridge, Landy : https://funbridge.com/fr/lexique-bridge/landy ; accords QPJB visibles.",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V479-013",
+      "statut": "valide",
+      "reponse": "13 cartes, 10 H, 12 HL, distribution 6–2–3–2. Enchère légale : Passe. Six P, sur 2♠ passe/corrige on passe.",
+      "distracteurs": {
+        "3♣": "hors code",
+        "3♠": "saut inutile",
+        "3♥": "deux C"
+      },
+      "justification": "Six P, sur 2♠ passe/corrige on passe.",
+      "contexte": "Projet visible.",
+      "pedagogie": "Même main que 107, situation différente.",
+      "source": "Olivier Chailley, Défense contre 1SA : le 2♦ Multi, p. 1 et développements : https://www.bridge-chailley.fr/wp-content/uploads/2019/10/E4051-MultiLandy-1.pdf ; Funbridge, Landy : https://funbridge.com/fr/lexique-bridge/landy ; accords QPJB visibles.",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V479-014",
+      "statut": "valide",
+      "reponse": "13 cartes, 10 H, 12 HL, distribution 2–5–1–5. Enchère légale : Passe. Cinq C et cinq T, 3♣ passe/corrige ; Passe avec T.",
+      "distracteurs": {
+        "3♦": "singleton K",
+        "3♥": "ignore demande mineure",
+        "3SA": "force et tenue insuffisantes"
+      },
+      "justification": "Cinq C et cinq T, 3♣ passe/corrige ; Passe avec T.",
+      "contexte": "Code visible.",
+      "pedagogie": "Contraste 111.",
+      "source": "Olivier Chailley, Défense contre 1SA : le 2♦ Multi, p. 1 et développements : https://www.bridge-chailley.fr/wp-content/uploads/2019/10/E4051-MultiLandy-1.pdf ; Funbridge, Landy : https://funbridge.com/fr/lexique-bridge/landy ; accords QPJB visibles.",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V479-015",
+      "statut": "valide",
+      "reponse": "13 cartes, 10 H, 12 HL, distribution 2–5–5–1. Enchère légale : 3♦. Cinq C et cinq K, 3♣ passe/corrige ; rectifier 3♦.",
+      "distracteurs": {
+        "Passe": "singleton T",
+        "3♥": "ignore demande mineure",
+        "3SA": "force et tenue insuffisantes"
+      },
+      "justification": "Cinq C et cinq K, 3♣ passe/corrige ; rectifier 3♦.",
+      "contexte": "Code visible.",
+      "pedagogie": "Miroir 110.",
+      "source": "Olivier Chailley, Défense contre 1SA : le 2♦ Multi, p. 1 et développements : https://www.bridge-chailley.fr/wp-content/uploads/2019/10/E4051-MultiLandy-1.pdf ; Funbridge, Landy : https://funbridge.com/fr/lexique-bridge/landy ; accords QPJB visibles.",
+      "patch": {}
+    },
+    {
+      "id": "SEF-Q400-D-021",
+      "statut": "valide",
+      "reponse": "13 cartes, 22 H, 22 HL, distribution 4–3–3–3. Enchère légale : 2♣. 22 H réguliers, 2♣ fort indéterminé puis 2SA 22–23 H dans QPJB.",
+      "distracteurs": {
+        "2♦": "FM non justifié",
+        "2SA": "zone dépassée",
+        "1♠": "quatre P seulement"
+      },
+      "justification": "22 H réguliers, 2♣ fort indéterminé puis 2SA 22–23 H dans QPJB.",
+      "contexte": "Donneur explicite.",
+      "pedagogie": "Seuil haut des régulières.",
+      "source": "Contrat QPJB V31 ; SEF intégral non consulté.",
+      "patch": {}
+    },
+    {
+      "id": "SEF-Q400-D-023",
+      "statut": "valide",
+      "reponse": "13 cartes, 21 H, 21 HL, distribution 3–3–4–3. Enchère légale : 2SA. 21 H réguliers, 2SA 20–21 H.",
+      "distracteurs": {
+        "2♦": "FM disproportionné",
+        "1♦": "sous-décrit",
+        "2♣": "zone non atteinte"
+      },
+      "justification": "21 H réguliers, 2SA 20–21 H.",
+      "contexte": "Donneur et zone demandée.",
+      "pedagogie": "Contraste 112.",
+      "source": "Contrat QPJB V31 ; SEF intégral non consulté.",
+      "patch": {}
+    },
+    {
+      "id": "SEF-Q685-D-158",
+      "statut": "valide",
+      "reponse": "13 cartes, 20 H, 20 HL, distribution 3–3–4–3. Enchère légale : 2SA. 20 H réguliers, aucune majeure cinquième, 2SA direct.",
+      "distracteurs": {
+        "1♦": "sous-décrit",
+        "2♣": "zone supérieure",
+        "2♦": "FM non justifié"
+      },
+      "justification": "20 H réguliers, aucune majeure cinquième, 2SA direct.",
+      "contexte": "Enchère vide indique ouverture.",
+      "pedagogie": "Borne basse 2SA.",
+      "source": "Contrat QPJB V31 ; SEF intégral non consulté.",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V44-002",
+      "statut": "valide",
+      "reponse": "13 cartes, 22 H, 22 HL, distribution 3–3–3–4. Enchère légale : 2♣. 22 H réguliers, 2♣ puis description régulière.",
+      "distracteurs": {
+        "2SA": "zone dépassée",
+        "1♣": "sous-décrit",
+        "3SA": "non adapté"
+      },
+      "justification": "22 H réguliers, 2♣ puis description régulière.",
+      "contexte": "Donneur explicite mais 22 H donné, aide excessive non bloquante.",
+      "pedagogie": "Répète 112, espacer.",
+      "source": "Contrat QPJB V31 ; SEF intégral non consulté.",
+      "patch": {}
+    },
+    {
+      "id": "SEF-L28-001",
+      "statut": "corriger",
+      "reponse": "13 cartes, 15 H, 17 HL, distribution 5–1–2–5. Enchère légale : 1♣. 17 HL, cinq perdantes (1/1/2/1), exception forte P-T 5–5 pour annoncer P ensuite en bicolore cher.",
+      "distracteurs": {
+        "1♠": "traitement naturel alternatif",
+        "2♣": "force insuffisante",
+        "1SA": "irrégulier"
+      },
+      "justification": "17 HL, cinq perdantes (1/1/2/1), exception forte P-T 5–5 pour annoncer P ensuite en bicolore cher.",
+      "contexte": "Traitement particulier absent du contexte visible ; le préciser sans donner seuil. À intégrer dans le displayContext réellement rendu, sans révéler la réponse.",
+      "pedagogie": "Contraste 118.",
+      "source": "Discussion secondaire SEF 2024 : https://amourdubridge.fr/forums/topic/revue-de-presse-sef-2024/page/3/ ; contrat QPJB, décompte des perdantes ; SEF intégral non consulté.",
+      "patch": {
+        "displayContext": {
+          "avant": "",
+          "apres": "Appliquez le traitement fort du bicolore Pique–Trèfle 5–5 retenu dans QPJB."
+        }
+      }
+    },
+    {
+      "id": "SEF-Q26-M1-006",
+      "statut": "reserve",
+      "reponse": "13 cartes, 15 H, 17 HL, distribution 5–1–2–5. Enchère légale : 1♣. 17 HL, cinq perdantes (1/1/2/1), exception 1♣ recommandée en SEF 2024, pas universelle.",
+      "distracteurs": {
+        "1♠": "traitement naturel possible hors exception",
+        "1SA": "irrégulier",
+        "2♣": "force insuffisante"
+      },
+      "justification": "17 HL, cinq perdantes (1/1/2/1), exception 1♣ recommandée en SEF 2024, pas universelle.",
+      "contexte": "SEF 2024 et 5–5 annoncés, mais 1♠ reste défendable hors traitement explicite.",
+      "pedagogie": "Réserve de formulation, comparer 118.",
+      "source": "Discussion secondaire SEF 2024 : https://amourdubridge.fr/forums/topic/revue-de-presse-sef-2024/page/3/ ; contrat QPJB, décompte des perdantes ; SEF intégral non consulté.",
+      "patch": {}
+    },
+    {
+      "id": "SEF-Q26-M1-007",
+      "statut": "valide",
+      "reponse": "13 cartes, 13 H, 15 HL, distribution 5–1–2–5. Enchère légale : 1♠. 15 HL, six perdantes (1/1/2/2), ouverture majeure normale.",
+      "distracteurs": {
+        "1♣": "six perdantes hors exception",
+        "1SA": "irrégulier et trop faible",
+        "Passe": "ouverture nette"
+      },
+      "justification": "15 HL, six perdantes (1/1/2/2), ouverture majeure normale.",
+      "contexte": "SEF 2024 et 5–5 visibles.",
+      "pedagogie": "Contraste 117.",
+      "source": "Discussion secondaire SEF 2024 : https://amourdubridge.fr/forums/topic/revue-de-presse-sef-2024/page/3/ ; contrat QPJB, décompte des perdantes ; SEF intégral non consulté.",
+      "patch": {}
+    },
+    {
+      "id": "SEF-PN26-M1-026",
+      "statut": "valide",
+      "reponse": "13 cartes, 15 H, 17 HL, distribution 5–2–1–5. Enchère légale : 1♠. 17 HL, six perdantes (2/1/1/2), qualité insuffisante pour exception malgré 15 H.",
+      "distracteurs": {
+        "1♣": "six perdantes",
+        "1SA": "irrégulier",
+        "2♣": "force insuffisante"
+      },
+      "justification": "17 HL, six perdantes (2/1/1/2), qualité insuffisante pour exception malgré 15 H.",
+      "contexte": "SEF 2024 explicite.",
+      "pedagogie": "Contre-exemple force H seule.",
+      "source": "Discussion secondaire SEF 2024 : https://amourdubridge.fr/forums/topic/revue-de-presse-sef-2024/page/3/ ; contrat QPJB, décompte des perdantes ; SEF intégral non consulté.",
+      "patch": {}
+    },
+    {
+      "id": "SEF-Q400-D-039",
+      "statut": "valide",
+      "reponse": "13 cartes, 12 H, 14 HL, distribution 5–1–2–5. Enchère légale : 1♠. 14 HL, six perdantes (1/1/2/2) ; 1♠ normal.",
+      "distracteurs": {
+        "2♣": "force insuffisante",
+        "1SA": "irrégulier",
+        "1♣": "six perdantes"
+      },
+      "justification": "14 HL, six perdantes (1/1/2/2) ; 1♠ normal.",
+      "contexte": "Donneur et 5–5 visibles.",
+      "pedagogie": "Borne faible, contraste 121.",
+      "source": "Discussion secondaire SEF 2024 : https://amourdubridge.fr/forums/topic/revue-de-presse-sef-2024/page/3/ ; contrat QPJB, décompte des perdantes ; SEF intégral non consulté.",
+      "patch": {}
+    },
+    {
+      "id": "SEF-Q400-D-040",
+      "statut": "corriger",
+      "reponse": "13 cartes, 17 H, 19 HL, distribution 5–1–2–5. Enchère légale : 1♣. 19 HL, quatre perdantes (0/1/2/1), exception forte 1♣ puis P.",
+      "distracteurs": {
+        "1SA": "irrégulier",
+        "1♠": "traitement naturel alternatif",
+        "2♣": "pas imposé à 17 H"
+      },
+      "justification": "19 HL, quatre perdantes (0/1/2/1), exception forte 1♣ puis P.",
+      "contexte": "Accord spécifique à expliciter, sans donner réponse. À intégrer dans le displayContext réellement rendu, sans révéler la réponse.",
+      "pedagogie": "Contraste 120.",
+      "source": "Discussion secondaire SEF 2024 : https://amourdubridge.fr/forums/topic/revue-de-presse-sef-2024/page/3/ ; contrat QPJB, décompte des perdantes ; SEF intégral non consulté.",
+      "patch": {
+        "displayContext": {
+          "avant": "",
+          "apres": "Appliquez le traitement fort du bicolore Pique–Trèfle 5–5 retenu dans QPJB."
+        }
+      }
+    },
+    {
+      "id": "SEF-Q685-D-171",
+      "statut": "valide",
+      "reponse": "13 cartes, 12 H, 14 HL, distribution 5–1–2–5. Enchère légale : 1♠. 14 HL, six perdantes (2/1/2/1), 1♠ naturel.",
+      "distracteurs": {
+        "1SA": "irrégulier et trop faible",
+        "Passe": "ouverture claire",
+        "1♣": "six perdantes"
+      },
+      "justification": "14 HL, six perdantes (2/1/2/1), 1♠ naturel.",
+      "contexte": "Règle P-T explicitée.",
+      "pedagogie": "Variante 120.",
+      "source": "Discussion secondaire SEF 2024 : https://amourdubridge.fr/forums/topic/revue-de-presse-sef-2024/page/3/ ; contrat QPJB, décompte des perdantes ; SEF intégral non consulté.",
+      "patch": {}
+    },
+    {
+      "id": "SEF-Q685-D-036",
+      "statut": "corriger",
+      "reponse": "13 cartes, 15 H, 17 HL, distribution 5–1–2–5. Enchère légale : 1♣. 17 HL, cinq perdantes (1/1/2/1), ouverture 1♣ du traitement fort.",
+      "distracteurs": {
+        "1SA": "irrégulier",
+        "1♠": "traitement naturel alternatif",
+        "2♣": "force insuffisante"
+      },
+      "justification": "17 HL, cinq perdantes (1/1/2/1), ouverture 1♣ du traitement fort.",
+      "contexte": "Accord spécifique masqué : l'expliciter. À intégrer dans le displayContext réellement rendu, sans révéler la réponse.",
+      "pedagogie": "Proche 116, espacer.",
+      "source": "Discussion secondaire SEF 2024 : https://amourdubridge.fr/forums/topic/revue-de-presse-sef-2024/page/3/ ; contrat QPJB, décompte des perdantes ; SEF intégral non consulté.",
+      "patch": {
+        "displayContext": {
+          "avant": "",
+          "apres": "Appliquez le traitement fort du bicolore Pique–Trèfle 5–5 retenu dans QPJB."
+        }
+      }
+    },
+    {
+      "id": "SEF-Q685-D-172",
+      "statut": "valide",
+      "reponse": "13 cartes, 16 H, 18 HL, distribution 5–2–1–5. Enchère légale : 1♣. 18 HL, quatre perdantes (1/1/1/1), exception P-T forte.",
+      "distracteurs": {
+        "1SA": "irrégulier",
+        "1♠": "traitement naturel hors exception",
+        "2♣": "force insuffisante"
+      },
+      "justification": "18 HL, quatre perdantes (1/1/1/1), exception P-T forte.",
+      "contexte": "Objectif selon perdantes explicite.",
+      "pedagogie": "Contraste 122.",
+      "source": "Discussion secondaire SEF 2024 : https://amourdubridge.fr/forums/topic/revue-de-presse-sef-2024/page/3/ ; contrat QPJB, décompte des perdantes ; SEF intégral non consulté.",
+      "patch": {}
+    },
+    {
+      "id": "V2-M1-013",
+      "statut": "valide",
+      "reponse": "13 cartes, 16 H, 18 HL, distribution 5–2–1–5. Enchère légale : 1♣. 18 HL, quatre perdantes (1/1/1/1), exception 1♣ puis P. Justification précédente distingue explicitement 1♠ alternatif.",
+      "distracteurs": {
+        "1♠": "traitement naturel hors exception",
+        "1SA": "irrégulier",
+        "2♣": "force insuffisante"
+      },
+      "justification": "18 HL, quatre perdantes (1/1/1/1), exception 1♣ puis P. Justification précédente distingue explicitement 1♠ alternatif.",
+      "contexte": "Accord visible déjà corrigé V30.",
+      "pedagogie": "Préserver correction, contraste 126.",
+      "source": "Discussion secondaire SEF 2024 : https://amourdubridge.fr/forums/topic/revue-de-presse-sef-2024/page/3/ ; contrat QPJB, décompte des perdantes ; SEF intégral non consulté.",
+      "patch": {}
+    },
+    {
+      "id": "V2-M1-014",
+      "statut": "valide",
+      "reponse": "13 cartes, 16 H, 17 HL, distribution 5–2–2–4. Enchère légale : 1♠. 17 HL, cinq P et quatre T, cinq perdantes mais exception 5–5 inapplicable.",
+      "distracteurs": {
+        "1SA": "pas retenu QPJB avec majeure cinquième",
+        "2♣": "force insuffisante",
+        "1♣": "seulement quatre T"
+      },
+      "justification": "17 HL, cinq P et quatre T, cinq perdantes mais exception 5–5 inapplicable.",
+      "contexte": "Ouverture non ambiguë dans règle QPJB.",
+      "pedagogie": "Excellent contraste 125.",
+      "source": "Discussion secondaire SEF 2024 : https://amourdubridge.fr/forums/topic/revue-de-presse-sef-2024/page/3/ ; contrat QPJB, décompte des perdantes ; SEF intégral non consulté.",
+      "patch": {}
+    }
+  ]
+}
