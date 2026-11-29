@@ -1,0 +1,127 @@
+{
+  "lot": "L02",
+  "issue": 612,
+  "contrat": 610,
+  "base_sha256": "50ef50f3c78e1f2376bac39f82b18e5b212e2f62c67348ce9075acd86a8207bf",
+  "archive": {
+    "name": "L02.zip",
+    "file_id": "file_00000000a0f482109b921dabfa868fa8",
+    "sha256": "24ab7d3931259679788411c8313b0e243127f0158996bbb8458509b6c01497a6",
+    "cartes_json_sha256": "3f8d742427c658ddc796ab23af04186869d974dbbe55198248e0f711127fa777"
+  },
+  "count": 188,
+  "statuts": {
+    "valide": 176,
+    "corriger": 4,
+    "reserve": 8,
+    "non_revu": 0
+  },
+  "fragments": [
+    {
+      "file": "livraison-001.json",
+      "git_blob_sha": "b96ca29c368a063c3c30bf843dc70ae34be0ea10",
+      "count": 32,
+      "first_id": "SEF-V420-011",
+      "last_id": "SEF-L42-002",
+      "status": {
+        "valide": 29,
+        "corriger": 1,
+        "reserve": 2
+      }
+    },
+    {
+      "file": "livraison-002.json",
+      "git_blob_sha": "28364362fa09852288a4f5a50f92d6d1e38d56b8",
+      "count": 26,
+      "first_id": "SEF-L13-009",
+      "last_id": "SEF-V473-005",
+      "status": {
+        "corriger": 1,
+        "valide": 25
+      }
+    },
+    {
+      "file": "livraison-003.json",
+      "git_blob_sha": "7839ef9faeb66c95644e6b442d45ebcfb87657de",
+      "count": 18,
+      "first_id": "SEF-L16-009",
+      "last_id": "SEF-Q26-M5-004",
+      "status": {
+        "valide": 18
+      }
+    },
+    {
+      "file": "livraison-004.json",
+      "git_blob_sha": "5b73d5bbdc1d16186f8059b397bce72401dc8d70",
+      "count": 26,
+      "first_id": "SEF-L16-007",
+      "last_id": "SEF-V412-018",
+      "status": {
+        "reserve": 2,
+        "valide": 24
+      }
+    },
+    {
+      "file": "livraison-005.json",
+      "git_blob_sha": "1aa55b11f3bdb601d19bc55671983f76cb8b306b",
+      "count": 23,
+      "first_id": "SEF-L13-007",
+      "last_id": "SEF-Q685-C-148",
+      "status": {
+        "valide": 21,
+        "reserve": 2
+      }
+    },
+    {
+      "file": "livraison-006.json",
+      "git_blob_sha": "46311f5d7efc1847a8d5c60163b260e44b8ce648",
+      "count": 23,
+      "first_id": "SEF-Q685-C-149",
+      "last_id": "SEF-V485-011",
+      "status": {
+        "valide": 22,
+        "corriger": 1
+      }
+    },
+    {
+      "file": "livraison-007.json",
+      "git_blob_sha": "eed344144225f5091e1c082e85d8b7cbdb93fbb0",
+      "count": 26,
+      "first_id": "SEF-L19-001",
+      "last_id": "SEF-V473-010",
+      "status": {
+        "valide": 25,
+        "reserve": 1
+      }
+    },
+    {
+      "file": "livraison-008.json",
+      "git_blob_sha": "12ec9cb18f8ad387f4531c0408a45f99b5abe7b1",
+      "count": 14,
+      "first_id": "V2-M5-013",
+      "last_id": "SEF-V3-096-2",
+      "status": {
+        "valide": 12,
+        "corriger": 1,
+        "reserve": 1
+      }
+    }
+  ],
+  "patch_ids": [
+    "SEF-V485-008",
+    "SEF-L13-009",
+    "SEF-V44-045",
+    "V2-M5-014"
+  ],
+  "reserve_ids": [
+    "SEF-L13-008",
+    "SEF-L22-006",
+    "SEF-L16-007",
+    "SEF-V412-018",
+    "SEF-Q685-C-143",
+    "SEF-Q685-C-167",
+    "SEF-L37-001",
+    "SEF-V3-095-1"
+  ],
+  "recomposition": "Concaténer les arrays results dans l'ordre des fragments ; conserver lot et base_sha256 ; vérifier IDs ordonnés et valeurs avant avec cartes.json du ZIP. Ne pas appliquer les réserves."
+}

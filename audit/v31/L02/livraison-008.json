@@ -1,0 +1,221 @@
+{
+  "lot": "L02",
+  "base_sha256": "50ef50f3c78e1f2376bac39f82b18e5b212e2f62c67348ce9075acd86a8207bf",
+  "results": [
+    {
+      "id": "V2-M5-013",
+      "statut": "valide",
+      "reponse": "6 H, 2-2-7-2, 9 HL : 3♦ barrage naturel, RDV10976.",
+      "distracteurs": {
+        "Passe": "prudent mais longue solide et vert contre rouge",
+        "1♦": "force insuffisante",
+        "2♦": "ouverture forte artificielle dans cet accord"
+      },
+      "justification": "Le palier est adapté à sept cartes, sans promesse de neuf levées.",
+      "contexte": "Première position et vulnérabilité favorable affichées.",
+      "pedagogie": "Contraste même main après trois Passes dans M5-014.",
+      "source": "non consultée",
+      "patch": {}
+    },
+    {
+      "id": "V2-M5-014",
+      "statut": "corriger",
+      "reponse": "6 H, 2-2-7-2, 9 HL : Passe en quatrième, main trop faible et deux Piques.",
+      "distracteurs": {
+        "1♦": "force insuffisante",
+        "2♦": "artificiel fort incompatible",
+        "3♦": "risque de rouvrir une donne qui serait passée"
+      },
+      "justification": "L'idée de ne pas barrer avec cette main est juste, mais la phrase « aucun adversaire à gêner » ne doit pas faire croire qu'un barrage en quatrième est toujours impossible.",
+      "contexte": "Les trois Passes et vulnérabilité sont visibles.",
+      "pedagogie": "Excellent contraste de position avec M5-013.",
+      "source": "https://dev.ibridge-club.fr/public/fichedetails/161 (L'ouverture en 4e position)",
+      "patch": {
+        "explain": {
+          "avant": "Après trois Passe, aucun adversaire à gêner. Avec 6 H et sans perspective constructive, 3♦ engagerait inutilement le camp au palier de trois : Passe, même à vulnérabilité favorable.",
+          "apres": "Après trois Passes, 6 H et deux Piques : Passe. Sans objectif constructif, 3♦ serait trop risqué, même à vulnérabilité favorable."
+        }
+      }
+    },
+    {
+      "id": "V2-M5-015",
+      "statut": "valide",
+      "reponse": "6 H, 6-2-3-2, 8 HL : 2♠ faible RDV986, vulnérabilité favorable.",
+      "distracteurs": {
+        "Passe": "moins obstructif avec belle couleur",
+        "1♠": "force insuffisante",
+        "3♠": "septième carte absente"
+      },
+      "justification": "6 H concentrés dans la majeure, seuil et qualité cohérents.",
+      "contexte": "Première position et vert contre rouge explicites.",
+      "pedagogie": "Contraste six/sept cartes avec M5-016.",
+      "source": "https://dev.ibridge-club.fr/public/fichedetails/16 (Barrage : le 2 majeur faible) ; https://bridge.com/fr/apprendre/bases-bridge/lexique/ (2 faible)",
+      "patch": {}
+    },
+    {
+      "id": "V2-M5-016",
+      "statut": "valide",
+      "reponse": "6 H, 7-2-2-2, 9 HL : 3♠ barrage.",
+      "distracteurs": {
+        "Passe": "plus prudent mais belle septième et vert contre rouge",
+        "1♠": "force insuffisante",
+        "2♠": "seulement six cartes attendues"
+      },
+      "justification": "Le texte distingue longueur et levées garanties.",
+      "contexte": "Première position et vulnérabilité favorable affichées.",
+      "pedagogie": "Contraste de longueur avec M5-015.",
+      "source": "non consultée",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V3-091-1",
+      "statut": "valide",
+      "reponse": "8 H, 2-6-3-2, 10 HL : 2♥ faible, ADV763.",
+      "distracteurs": {
+        "Passe": "moins descriptif d'une belle sixième dans la zone",
+        "3♥": "septième absente",
+        "1♥": "force insuffisante"
+      },
+      "justification": "Deux gros honneurs dans la majeure, seul V extérieur, pas d'autre majeure quatrième.",
+      "contexte": "Aucune enchère préalable ; position initiale interne, vulnérabilité absente mais 10 HL correspond aussi au seuil vulnérable de la source.",
+      "pedagogie": "S64-Q01, exemple classique du deux faible.",
+      "source": "https://dev.ibridge-club.fr/public/fichedetails/16 (Barrage : le 2 majeur faible) ; https://bridge.com/fr/apprendre/bases-bridge/lexique/ (2 faible)",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V3-091-2",
+      "statut": "valide",
+      "reponse": "10 H, 2-6-3-2, 12 HL : 2♥ faible maximum, ADV872 et R extérieur.",
+      "distracteurs": {
+        "3♥": "septième absente",
+        "Passe": "force et qualité de couleur",
+        "1♥": "12 HL sous ouverture ordinaire, possible choix agressif mais couleur non affranchie"
+      },
+      "justification": "Le maximum 10 H est cohérent, ne pas interdire tout jugement d'ouverture légère.",
+      "contexte": "Pas de contexte affiché, 12 HL et une seule levée externe rendent décision robuste.",
+      "pedagogie": "Variation maximum de 091-1.",
+      "source": "https://dev.ibridge-club.fr/public/fichedetails/16 (Barrage : le 2 majeur faible) ; https://bridge.com/fr/apprendre/bases-bridge/lexique/ (2 faible)",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V3-092-3",
+      "statut": "valide",
+      "reponse": "13 H, 2-6-3-2, 15 HL : 1♥ constructif.",
+      "distracteurs": {
+        "Passe": "force d'ouverture",
+        "3♥": "barrage trop faible en force et septième absente",
+        "2♥": "zone dépassée"
+      },
+      "justification": "Justification correcte sur distinction ouverture/barrage.",
+      "contexte": "Position initiale interne, absence d'enchères suffisante.",
+      "pedagogie": "S71-Q06, contre-exemple fort du deux faible.",
+      "source": "https://dev.ibridge-club.fr/public/fichedetails/16 (Barrage : le 2 majeur faible) ; https://bridge.com/fr/apprendre/bases-bridge/lexique/ (2 faible)",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V3-093-1",
+      "statut": "valide",
+      "reponse": "8 H, 3-6-2-2, 10 HL : 2♥ faible RD9743.",
+      "distracteurs": {
+        "1♥": "force insuffisante",
+        "Passe": "possible si prudence mais non vulnérable et couleur conforme",
+        "3♥": "septième absente"
+      },
+      "justification": "Deux gros honneurs Cœur, DV Pique pas deux gros honneurs extérieurs.",
+      "contexte": "Première position et tous non vulnérables affichés.",
+      "pedagogie": "S66-Q08, variété de qualité de couleur.",
+      "source": "https://dev.ibridge-club.fr/public/fichedetails/16 (Barrage : le 2 majeur faible) ; https://bridge.com/fr/apprendre/bases-bridge/lexique/ (2 faible)",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V3-093-3",
+      "statut": "valide",
+      "reponse": "10 H, 3-6-2-2, 12 HL : 2♥ faible maximum ARD754.",
+      "distracteurs": {
+        "3♥": "septième absente",
+        "Passe": "force et qualité suffisantes",
+        "1♥": "ouverture légère plausible en jugement, pas la réponse de seuil demandée"
+      },
+      "justification": "La couleur n'est pas affranchie ; le texte limite au seuil enseigné et à la vulnérabilité favorable.",
+      "contexte": "Première position, vert contre rouge, seuils demandés explicitement.",
+      "pedagogie": "Cas frontière haut de gamme, à comparer 1♥ à 13 H.",
+      "source": "https://dev.ibridge-club.fr/public/fichedetails/16 (Barrage : le 2 majeur faible) ; https://bridge.com/fr/apprendre/bases-bridge/lexique/ (2 faible)",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V3-094-1",
+      "statut": "valide",
+      "reponse": "14 H, 3-6-2-2, 16 HL : 1♥ constructif.",
+      "distracteurs": {
+        "Passe": "force d'ouverture",
+        "3♥": "force trop forte et septième absente",
+        "2♥": "zone 6–10 H dépassée"
+      },
+      "justification": "Justification correcte ; deux gros honneurs extérieurs renforcent l'ouverture constructive.",
+      "contexte": "Absence d'enchères suffisante, vulnérabilité non déterminante.",
+      "pedagogie": "S26-Q07, contre-exemple fort du deux faible.",
+      "source": "https://dev.ibridge-club.fr/public/fichedetails/16 (Barrage : le 2 majeur faible) ; https://bridge.com/fr/apprendre/bases-bridge/lexique/ (2 faible)",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V3-095-1",
+      "statut": "reserve",
+      "reponse": "7 H, 6-2-3-2, 9 HL : 2♠ faible RDV763 plausible non vulnérable.",
+      "distracteurs": {
+        "Passe": "concurrent vulnérable selon seuil 10 HL",
+        "3♠": "septième absente",
+        "1♠": "force insuffisante"
+      },
+      "justification": "Le seuil 6–10 H est bien enseigné mais les références distinguent le minimum selon vulnérabilité ; ne pas inventer la vulnérabilité.",
+      "contexte": "Position interne première, aucune vulnérabilité visible ou interne.",
+      "pedagogie": "Réserve sur contexte indispensable au seuil bas.",
+      "source": "https://dev.ibridge-club.fr/public/fichedetails/16 (Barrage : le 2 majeur faible) ; https://bridge.com/fr/apprendre/bases-bridge/lexique/ (2 faible)",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V3-095-2",
+      "statut": "valide",
+      "reponse": "10 H, 6-2-3-2, 12 HL : 2♠ faible ARD1064.",
+      "distracteurs": {
+        "Passe": "force et couleur",
+        "3♠": "septième absente",
+        "1♠": "possible jugement léger mais couleur non affranchie et seuil demandé"
+      },
+      "justification": "Maximum du deux faible, pas de gros honneur extérieur ; ne pas assimiler 12 HL à 13 HL.",
+      "contexte": "Première position, vert contre rouge et seuils demandés.",
+      "pedagogie": "Cas frontière haut de gamme, miroir 093-3.",
+      "source": "https://dev.ibridge-club.fr/public/fichedetails/16 (Barrage : le 2 majeur faible) ; https://bridge.com/fr/apprendre/bases-bridge/lexique/ (2 faible)",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V3-096-1",
+      "statut": "valide",
+      "reponse": "15 H, 6-2-3-2, 17 HL : 1♠ constructif.",
+      "distracteurs": {
+        "Passe": "force d'ouverture",
+        "2♠": "trop fort",
+        "3♠": "force trop forte et septième absente"
+      },
+      "justification": "Le choix 1♠ respecte majeure cinquième et forme non régulière ; 1SA hors choix moins adapté.",
+      "contexte": "Position initiale interne, vulnérabilité non déterminante.",
+      "pedagogie": "Contraste avec 095-2 maximum faible.",
+      "source": "https://dev.ibridge-club.fr/public/fichedetails/16 (Barrage : le 2 majeur faible) ; https://bridge.com/fr/apprendre/bases-bridge/lexique/ (2 faible)",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V3-096-2",
+      "statut": "valide",
+      "reponse": "13 H, 6-2-3-2, 15 HL : 1♠ constructif.",
+      "distracteurs": {
+        "3♠": "barrage trop fort et six cartes seulement",
+        "2♠": "au-delà de la zone",
+        "Passe": "force d'ouverture"
+      },
+      "justification": "Explication juste, six cartes et deux As ne sont pas un barrage faible.",
+      "contexte": "Pas de contexte nécessaire.",
+      "pedagogie": "Variation plus basse que 096-1, à espacer.",
+      "source": "https://dev.ibridge-club.fr/public/fichedetails/16 (Barrage : le 2 majeur faible) ; https://bridge.com/fr/apprendre/bases-bridge/lexique/ (2 faible)",
+      "patch": {}
+    }
+  ]
+}
