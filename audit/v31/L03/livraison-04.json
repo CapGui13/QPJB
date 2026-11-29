@@ -1,0 +1,616 @@
+{
+  "lot": "L03",
+  "base_sha256": "50ef50f3c78e1f2376bac39f82b18e5b212e2f62c67348ce9075acd86a8207bf",
+  "results": [
+    {
+      "id": "SEF-L02-E-08",
+      "statut": "valide",
+      "reponse": "19 H, trois ♥ AD, As ♠♦♣, quatre clés et D♥ : 4SA.",
+      "distracteurs": {
+        "Passe": "renonce à exploration avec force/contrôles",
+        "4♠": "contrôle ♠ déjà connu",
+        "5♦": "dépasse manche sans compter clés"
+      },
+      "justification": "Retour 4♥ nie ♦ du partenaire, mais A♦ couvre ; exact.",
+      "contexte": "Négation ♦ explicitée et atout visible.",
+      "pedagogie": "Cas où un arrêt du partenaire n'interdit pas la reprise.",
+      "source": "https://alenconbridge.club.ffbridge.fr/en-savoir-plus/le-blackwood-5-cles-112005, section contrôles et cinq clés",
+      "patch": {}
+    },
+    {
+      "id": "SEF-L01-A-03",
+      "statut": "corriger",
+      "reponse": "19 H, trois ♥ AD, A♦ A♣ et contrôle ♠ annoncé : 4SA.",
+      "distracteurs": {
+        "4♥": "renonce",
+        "4♠": "contrôle déjà connu",
+        "6♥": "conclusion sans vérifier clés"
+      },
+      "justification": "Ne pas déduire R♦ garanti d'un accord non établi dans le contexte ; contrôle suffit.",
+      "contexte": "Fit et objectif visibles, accord spécifique non documenté.",
+      "pedagogie": "Isoler le déclenchement Blackwood du détail d'accord.",
+      "source": "https://alenconbridge.club.ffbridge.fr/en-savoir-plus/le-blackwood-5-cles-112005, section contrôles et cinq clés",
+      "patch": {
+        "explain": {
+          "avant": "Fit Cœur et contrôles connus : Pique chez l’ouvreur, As de Trèfle et de Carreau en main. 4♦ dans la longue garantit ici ♦R selon l’accord retenu. 4SA interroge sur les cinq clés.",
+          "apres": "Fit Cœur et contrôles annexes établis : Pique annoncé par l’ouvreur, As de Trèfle et de Carreau en main. 4SA interroge sur les cinq clés."
+        }
+      }
+    },
+    {
+      "id": "SEF-L01-A-02",
+      "statut": "valide",
+      "reponse": "16 H, trois ♥ AD, singleton ♠, R♦ et A♣ : 4SA.",
+      "distracteurs": {
+        "4♥": "renonce",
+        "5♣": "contrôle déjà montré et dépasse manche",
+        "6♥": "conclut sans compter clés"
+      },
+      "justification": "Contrôles tous établis ; 30–41 exact.",
+      "contexte": "Atout agréé et objectif de chelem visibles.",
+      "pedagogie": "Variante avec contrôle de coupe.",
+      "source": "https://alenconbridge.club.ffbridge.fr/en-savoir-plus/le-blackwood-5-cles-112005, section contrôles et cinq clés ; https://bridgesef.fr/wp-content/uploads/2025/05/SEF-convention-2-drury-roudi-blackwood-splinter-bicolore-cher-3eme-4eme-couleur.pdf, section Blackwood BW 30/41–5SA",
+      "patch": {}
+    },
+    {
+      "id": "SEF-L01-A-01",
+      "statut": "valide",
+      "reponse": "17 H, quatre ♥ RD, A♠ A♣ et contrôle ♦ annoncé : 4SA.",
+      "distracteurs": {
+        "4♥": "renonce",
+        "4♠": "contrôle connu",
+        "5♣": "contrôle connu au-delà manche"
+      },
+      "justification": "Les trois contrôles annexes sont établis ; code exact.",
+      "contexte": "Objectif et enchères visibles.",
+      "pedagogie": "Variante à neuf atouts et trois clés.",
+      "source": "https://alenconbridge.club.ffbridge.fr/en-savoir-plus/le-blackwood-5-cles-112005, section contrôles et cinq clés ; https://bridgesef.fr/wp-content/uploads/2025/05/SEF-convention-2-drury-roudi-blackwood-splinter-bicolore-cher-3eme-4eme-couleur.pdf, section Blackwood BW 30/41–5SA",
+      "patch": {}
+    },
+    {
+      "id": "SEF-L01-A-05",
+      "statut": "valide",
+      "reponse": "18 H, trois ♥ A, RDV♠, A♣, contrôle ♦ annoncé : 4SA.",
+      "distracteurs": {
+        "4♥": "arrêt",
+        "4♠": "répète contrôle",
+        "5SA": "prématuré avant clés"
+      },
+      "justification": "Correction V29/V30 conservée : contrôle Pique n'est pas nécessairement As.",
+      "contexte": "Séquence et objectif visibles.",
+      "pedagogie": "S62-Q06, exemple important de non-équivalence As/contrôle.",
+      "source": "https://alenconbridge.club.ffbridge.fr/en-savoir-plus/le-blackwood-5-cles-112005, section contrôles et cinq clés",
+      "patch": {}
+    },
+    {
+      "id": "SEF-L01-A-06",
+      "statut": "valide",
+      "reponse": "16 H, quatre ♥ ARD, singleton ♦, R♣, contrôle ♠ annoncé : 4SA.",
+      "distracteurs": {
+        "4♥": "arrêt",
+        "5♣": "contrôle connu",
+        "6♥": "chelem sans compter clés"
+      },
+      "justification": "Tous contrôles connus et atout fixé ; exact.",
+      "contexte": "Contexte ne donne pas réponse.",
+      "pedagogie": "Déclenchement par ouvreur après soutien à saut.",
+      "source": "https://alenconbridge.club.ffbridge.fr/en-savoir-plus/le-blackwood-5-cles-112005, section contrôles et cinq clés",
+      "patch": {}
+    },
+    {
+      "id": "SEF-L01-B-01",
+      "statut": "valide",
+      "reponse": "19 H, trois ♠ AD, R♥ A♦ R♣ et contrôles annoncés : 4SA.",
+      "distracteurs": {
+        "4♠": "arrêt",
+        "5♣": "contrôle connu",
+        "6♠": "conclusion prématurée"
+      },
+      "justification": "Fit au moins huit cartes, trois contrôles exacts.",
+      "contexte": "Fit et objectif visibles.",
+      "pedagogie": "Transposition Pique du cas A.",
+      "source": "https://alenconbridge.club.ffbridge.fr/en-savoir-plus/le-blackwood-5-cles-112005, section contrôles et cinq clés",
+      "patch": {}
+    },
+    {
+      "id": "SEF-L01-B-02",
+      "statut": "valide",
+      "reponse": "18 H, trois ♠ RD, trois clés R♠ A♥ A♦, contrôle ♣ annoncé : 4SA.",
+      "distracteurs": {
+        "4♠": "arrêt",
+        "5♦": "contrôle connu",
+        "6♠": "ne vérifie pas clés"
+      },
+      "justification": "Trois clés exactes, tous contrôles établis.",
+      "contexte": "Fit et objectif affichés.",
+      "pedagogie": "Longue ♦ productive.",
+      "source": "https://alenconbridge.club.ffbridge.fr/en-savoir-plus/le-blackwood-5-cles-112005, section contrôles et cinq clés",
+      "patch": {}
+    },
+    {
+      "id": "SEF-L01-B-04",
+      "statut": "corriger",
+      "reponse": "16 H, quatre ♠ ARV, singleton ♦, A♥, contrôle ♣ annoncé : 4SA.",
+      "distracteurs": {
+        "4♠": "arrêt",
+        "5♣": "contrôle déjà annoncé",
+        "6♠": "prématuré sans clés"
+      },
+      "justification": "La nature d'honneur du contrôle ♣ n'est pas établie explicitement par l'accord affiché ; ne pas la supposer.",
+      "contexte": "Fit et objectif visibles.",
+      "pedagogie": "Contrôle de coupe et contrôle partenaire.",
+      "source": "https://alenconbridge.club.ffbridge.fr/en-savoir-plus/le-blackwood-5-cles-112005, section contrôles et cinq clés",
+      "patch": {
+        "explain": {
+          "avant": "16 H, ♠ARV6 et singleton Carreau : perspective de chelem. Contrôles Trèfle (honneur du partenaire), Carreau (singleton) et Cœur (4♥) connus : 4SA Blackwood cinq clés.",
+          "apres": "16 H, ♠ARV6 et singleton Carreau : perspective de chelem. Contrôles Trèfle annoncé par le partenaire, Carreau (singleton) et Cœur (4♥) établis : 4SA Blackwood cinq clés."
+        }
+      }
+    },
+    {
+      "id": "SEF-L01-B-03",
+      "statut": "valide",
+      "reponse": "18 H, ARD107 ♠, splinter 4♣ et contrôles ♦♥ : 4SA.",
+      "distracteurs": {
+        "4♠": "arrêt",
+        "5♣": "répète contrôle",
+        "6♠": "conclusion sans compter clés"
+      },
+      "justification": "Splinter fixe fit/contrôle de coupe, autres contrôles acquis.",
+      "contexte": "Séquence 1♠–4♣ visible.",
+      "pedagogie": "Déclenchement après splinter.",
+      "source": "https://alenconbridge.club.ffbridge.fr/en-savoir-plus/le-blackwood-5-cles-112005, section contrôles et cinq clés",
+      "patch": {}
+    },
+    {
+      "id": "SEF-L01-B-05",
+      "statut": "valide",
+      "reponse": "17 H/19 HL, ARV1084, A♦ R♣, contrôle ♥ partenaire : 4SA.",
+      "distracteurs": {
+        "4♠": "arrêt",
+        "5♣": "contrôle propre déjà détenu",
+        "6♠": "ne vérifie pas clés"
+      },
+      "justification": "4♥ agréant fit dans ce dialogue, contrôle ♥ connu ; exact.",
+      "contexte": "Fit implicite dans séquence et objectif.",
+      "pedagogie": "Contrôles sautés couverts par main forte.",
+      "source": "https://alenconbridge.club.ffbridge.fr/en-savoir-plus/le-blackwood-5-cles-112005, section contrôles et cinq clés",
+      "patch": {}
+    },
+    {
+      "id": "SEF-L01-B-06",
+      "statut": "valide",
+      "reponse": "16 H, quatre ♠ AR, cinq ♦ ARD, singleton ♣ : environ 19 HLD avant supplément neuvième atout si établi ; 4SA.",
+      "distracteurs": {
+        "4♠": "arrêt",
+        "5♦": "contrôle déjà connu",
+        "6♠": "prématuré"
+      },
+      "justification": "19 HLD correspond à 16+1L+2D avec fit huitième ; pas de neuvième certain.",
+      "contexte": "Fit via 3♠ et contrôles affichés.",
+      "pedagogie": "Bicolore mineure/majeure et fit 4–4.",
+      "source": "https://alenconbridge.club.ffbridge.fr/en-savoir-plus/le-blackwood-5-cles-112005, section contrôles et cinq clés",
+      "patch": {}
+    },
+    {
+      "id": "SEF-Q400-D-093",
+      "statut": "valide",
+      "reponse": "18 H, quatre ♥ RDV, A♠ A♣, contrôle ♦ partenaire : 4SA.",
+      "distracteurs": {
+        "4♥": "arrêt",
+        "4♠": "contrôle connu",
+        "5♣": "contrôle connu"
+      },
+      "justification": "Distinction Blackwood/quantitatif et deux clés manquantes exacte.",
+      "contexte": "Fit et intention visibles.",
+      "pedagogie": "S59-Q03, synthèse du principe.",
+      "source": "https://alenconbridge.club.ffbridge.fr/en-savoir-plus/le-blackwood-5-cles-112005, section contrôles et cinq clés",
+      "patch": {}
+    },
+    {
+      "id": "SEF-Q685-D-124",
+      "statut": "valide",
+      "reponse": "17 H, quatre ♥ AD, R♠ A♣, contrôle ♦ partenaire : 4SA.",
+      "distracteurs": {
+        "5♣": "contrôle connu",
+        "4♥": "arrêt",
+        "4♠": "contrôle déjà annoncé"
+      },
+      "justification": "Décompte cinq clés correctement formulé.",
+      "contexte": "Bilan favorable et contrôles explicités.",
+      "pedagogie": "Variante très proche D-093, espacer.",
+      "source": "https://alenconbridge.club.ffbridge.fr/en-savoir-plus/le-blackwood-5-cles-112005, section contrôles et cinq clés",
+      "patch": {}
+    },
+    {
+      "id": "SEF-L02-E-09",
+      "statut": "valide",
+      "reponse": "15 H, A♠ R♠ A♥ A♦ = quatre clés ; 5♦ = A♣ ; D♠ inconnue : 5♥.",
+      "distracteurs": {
+        "5♠": "arrêt sans vérifier Dame",
+        "5SA": "prématuré sans Dame",
+        "6♠": "conclut sans exploration"
+      },
+      "justification": "Collante hors atout et impossibilité de quatre clés en face exactes.",
+      "contexte": "Fit, 30–41, contrôles visibles.",
+      "pedagogie": "Inférence quatre + une, puis Dame.",
+      "source": "https://dev.ibridge-club.fr/public/fichedetails/531, question à la Dame et réponses ; https://bridgesef.fr/wp-content/uploads/2025/05/SEF-convention-2-drury-roudi-blackwood-splinter-bicolore-cher-3eme-4eme-couleur.pdf, section Blackwood BW 30/41–5SA",
+      "patch": {}
+    },
+    {
+      "id": "SEF-L02-E-10",
+      "statut": "valide",
+      "reponse": "14 H, A♠ A♦ = deux clés, 5♦ = une, total trois : 5♠.",
+      "distracteurs": {
+        "5♥": "Dame ne résout pas deux clés manquantes",
+        "5SA": "grand impossible",
+        "6♠": "deux clés manquent"
+      },
+      "justification": "Arrêt indépendant de la Dame, exact.",
+      "contexte": "Atout, contrôles, code visibles.",
+      "pedagogie": "Contraste avec E-09.",
+      "source": "https://bridgesef.fr/wp-content/uploads/2025/05/SEF-convention-2-drury-roudi-blackwood-splinter-bicolore-cher-3eme-4eme-couleur.pdf, section Blackwood BW 30/41–5SA",
+      "patch": {}
+    },
+    {
+      "id": "SEF-L02-E-17",
+      "statut": "valide",
+      "reponse": "21 H, quatre As et D♠, 5♦ = R♠ ; cinq clés : 5SA.",
+      "distracteurs": {
+        "5♠": "sous-évalue",
+        "6♠": "conclusion prématurée si grand recherché",
+        "7♠": "impose grand sans bilan"
+      },
+      "justification": "5SA demande Rois précis, pas garantie de grand.",
+      "contexte": "Objectif explicite.",
+      "pedagogie": "Cas grand chelem conditionnel.",
+      "source": "https://bridgesef.fr/wp-content/uploads/2025/05/SEF-convention-2-drury-roudi-blackwood-splinter-bicolore-cher-3eme-4eme-couleur.pdf, section Blackwood BW 30/41–5SA",
+      "patch": {}
+    },
+    {
+      "id": "SEF-L02-E-19",
+      "statut": "valide",
+      "reponse": "16 H, A♠ A♥ A♦, partenaire deux clés + D♥ : 6♥.",
+      "distracteurs": {
+        "5SA": "exploration grand exclue",
+        "6♣": "ne conclut pas dans atout",
+        "7♥": "grand exclu"
+      },
+      "justification": "Respecte bilan de levées fourni ; pas règle universelle.",
+      "contexte": "Fit huitième et objectif explicitement affichés.",
+      "pedagogie": "Distingue connaissance des clés et bilan de levées.",
+      "source": "https://bridgesef.fr/wp-content/uploads/2025/05/SEF-convention-2-drury-roudi-blackwood-splinter-bicolore-cher-3eme-4eme-couleur.pdf, section Blackwood BW 30/41–5SA",
+      "patch": {}
+    },
+    {
+      "id": "SEF-L02-E-18",
+      "statut": "valide",
+      "reponse": "14 H, trois As, partenaire deux clés sans D♥ : Passe selon bilan.",
+      "distracteurs": {
+        "5♠": "ne constitue pas arrêt à 5♥",
+        "5SA": "grand exclu et Dame absente",
+        "6♥": "contraire au plan"
+      },
+      "justification": "Absence Dame non universellement rédhibitoire, bonne nuance.",
+      "contexte": "Plan et fit huitième explicites.",
+      "pedagogie": "Apprend arrêt sur réponse dans atout.",
+      "source": "https://bridgesef.fr/wp-content/uploads/2025/05/SEF-convention-2-drury-roudi-blackwood-splinter-bicolore-cher-3eme-4eme-couleur.pdf, section Blackwood BW 30/41–5SA",
+      "patch": {}
+    },
+    {
+      "id": "SEF-L02-E-16",
+      "statut": "reserve",
+      "reponse": "13 H, A♠ A♥, 5♥ = deux sans Dame : quatre clés sans D♠. 5♠ prudent, mais 6♠ peut être défendable selon fit/levées non précisés.",
+      "distracteurs": {
+        "5SA": "grand exclu avec clé manquante",
+        "6♣": "ne fixe pas chelem à ♠",
+        "6♠": "concurrent de jugement"
+      },
+      "justification": "La phrase dans cette donne ne dispose pas d'un bilan visible ; demander au coordinateur d'expliciter fit/bilan.",
+      "contexte": "Atout et contrôles visibles, nombre d'atouts et bilan absents.",
+      "pedagogie": "Comparer E-18 dont la condition est explicite.",
+      "source": "https://bridgesef.fr/wp-content/uploads/2025/05/SEF-convention-2-drury-roudi-blackwood-splinter-bicolore-cher-3eme-4eme-couleur.pdf, section Blackwood BW 30/41–5SA",
+      "patch": {}
+    },
+    {
+      "id": "SEF-Q400-D-094",
+      "statut": "valide",
+      "reponse": "14 H, A♠ R♠ A♥ = trois clés, 5♦ = une ; 5♥ demande Dame.",
+      "distracteurs": {
+        "5♠": "arrêt sans interroger",
+        "5SA": "clé manquante et Dame inconnue",
+        "6♠": "impose chelem"
+      },
+      "justification": "Préserve possibilité de refus à 5♠.",
+      "contexte": "Objectif exact affiché.",
+      "pedagogie": "Cas une clé manque, Dame décisive.",
+      "source": "https://dev.ibridge-club.fr/public/fichedetails/531, question à la Dame et réponses ; https://bridgesef.fr/wp-content/uploads/2025/05/SEF-convention-2-drury-roudi-blackwood-splinter-bicolore-cher-3eme-4eme-couleur.pdf, section Blackwood BW 30/41–5SA",
+      "patch": {}
+    },
+    {
+      "id": "SEF-Q685-D-125",
+      "statut": "valide",
+      "reponse": "13 H, A♠ R♠ A♦ = trois clés, 5♦ = une : 5♥.",
+      "distracteurs": {
+        "5♠": "arrêt sans interrogation",
+        "5SA": "grand exclu",
+        "6♠": "impose chelem"
+      },
+      "justification": "Total quatre et collante exacts.",
+      "contexte": "Intention et atout affichés.",
+      "pedagogie": "Variante D-094, répétition à espacer.",
+      "source": "https://dev.ibridge-club.fr/public/fichedetails/531, question à la Dame et réponses ; https://bridgesef.fr/wp-content/uploads/2025/05/SEF-convention-2-drury-roudi-blackwood-splinter-bicolore-cher-3eme-4eme-couleur.pdf, section Blackwood BW 30/41–5SA",
+      "patch": {}
+    },
+    {
+      "id": "SEF-Q685-D-126",
+      "statut": "valide",
+      "reponse": "18 H, A♠ R♠ A♥ A♦, D♠ ; 5♦ = A♣ : 5SA.",
+      "distracteurs": {
+        "6♠": "arrêt alors que grand recherché",
+        "7♠": "impose grand",
+        "5♠": "sous-évalue"
+      },
+      "justification": "Cinq clés et Dame justifient interrogation, non conclusion.",
+      "contexte": "Objectif visible.",
+      "pedagogie": "Contraste D-125.",
+      "source": "https://bridgesef.fr/wp-content/uploads/2025/05/SEF-convention-2-drury-roudi-blackwood-splinter-bicolore-cher-3eme-4eme-couleur.pdf, section Blackwood BW 30/41–5SA",
+      "patch": {}
+    },
+    {
+      "id": "SEF-Q685-D-128",
+      "statut": "valide",
+      "reponse": "16 H, A♠ A♥ R♥ = trois clés ; partenaire deux avec D♥ : 6♥.",
+      "distracteurs": {
+        "7♥": "grand exclu",
+        "5SA": "grand exclu",
+        "6♣": "ne conclut pas dans atout"
+      },
+      "justification": "Bilan préalable distingue petit/grand.",
+      "contexte": "Fit huitième et bilan explicites.",
+      "pedagogie": "Variante E-19.",
+      "source": "https://bridgesef.fr/wp-content/uploads/2025/05/SEF-convention-2-drury-roudi-blackwood-splinter-bicolore-cher-3eme-4eme-couleur.pdf, section Blackwood BW 30/41–5SA",
+      "patch": {}
+    },
+    {
+      "id": "SEF-Q685-D-127",
+      "statut": "valide",
+      "reponse": "14 H, A♠ A♥ R♥ = trois clés, deux chez partenaire sans D♥ : Passe.",
+      "distracteurs": {
+        "5SA": "grand exclu",
+        "6♥": "contraire au bilan",
+        "5♠": "dépasse arrêt voulu"
+      },
+      "justification": "Bonne nuance liée au bilan de levées.",
+      "contexte": "Condition et fit affichés.",
+      "pedagogie": "Variante E-18.",
+      "source": "https://bridgesef.fr/wp-content/uploads/2025/05/SEF-convention-2-drury-roudi-blackwood-splinter-bicolore-cher-3eme-4eme-couleur.pdf, section Blackwood BW 30/41–5SA",
+      "patch": {}
+    },
+    {
+      "id": "V2-M6-039",
+      "statut": "valide",
+      "reponse": "18 H, quatre As et D♠, R♠ en face : 5SA.",
+      "distracteurs": {
+        "5♠": "arrêt injustifié",
+        "6♠": "ne poursuit pas recherche grand",
+        "7♠": "grand non démontré"
+      },
+      "justification": "Cinq clés + D♠ réunies.",
+      "contexte": "Bilan et nombre de clés exacts explicités.",
+      "pedagogie": "Contraste M6-040.",
+      "source": "https://bridgesef.fr/wp-content/uploads/2025/05/SEF-convention-2-drury-roudi-blackwood-splinter-bicolore-cher-3eme-4eme-couleur.pdf, section Blackwood BW 30/41–5SA",
+      "patch": {}
+    },
+    {
+      "id": "V2-M6-040",
+      "statut": "valide",
+      "reponse": "16 H, R♠ A♥ A♦, D♠, une clé partenaire : 6♠.",
+      "distracteurs": {
+        "5♠": "trop prudent selon bilan",
+        "5SA": "clé manquante",
+        "7♠": "grand exclu"
+      },
+      "justification": "Quatre clés et Dame correspondent au critère explicite.",
+      "contexte": "Contexte identique à M6-039, différenciation par main.",
+      "pedagogie": "Excellent couple de contraste.",
+      "source": "https://bridgesef.fr/wp-content/uploads/2025/05/SEF-convention-2-drury-roudi-blackwood-splinter-bicolore-cher-3eme-4eme-couleur.pdf, section Blackwood BW 30/41–5SA",
+      "patch": {}
+    },
+    {
+      "id": "V1-M6-005",
+      "statut": "valide",
+      "reponse": "20 H, A♠ A♥, 5♣ avec au moins une clé = trois ; D♠ inconnue : 5♦.",
+      "distracteurs": {
+        "5♥": "pas collante après 5♣",
+        "5♠": "arrêt",
+        "5SA": "Dame inconnue"
+      },
+      "justification": "Inférence 0/3 et collante correcte.",
+      "contexte": "Au moins une clé partenaire indispensable, affiché.",
+      "pedagogie": "S62-Q10, contraste 0/3.",
+      "source": "https://dev.ibridge-club.fr/public/fichedetails/531, question à la Dame et réponses ; https://bridgesef.fr/wp-content/uploads/2025/05/SEF-convention-2-drury-roudi-blackwood-splinter-bicolore-cher-3eme-4eme-couleur.pdf, section Blackwood BW 30/41–5SA",
+      "patch": {}
+    },
+    {
+      "id": "V1-M6-003",
+      "statut": "valide",
+      "reponse": "16 H, A♠ R♠ A♥ = trois, 5♣ ne peut être trois : zéro ; 5♠.",
+      "distracteurs": {
+        "5♦": "interroger Dame inutile",
+        "5♥": "ne revient pas à atout",
+        "6♠": "deux clés manquent"
+      },
+      "justification": "Calcul et arrêt exacts.",
+      "contexte": "Fit, contrôles et réponse visibles.",
+      "pedagogie": "S62-Q09/S76-Q02, contraste avec M6-005.",
+      "source": "https://bridgesef.fr/wp-content/uploads/2025/05/SEF-convention-2-drury-roudi-blackwood-splinter-bicolore-cher-3eme-4eme-couleur.pdf, section Blackwood BW 30/41–5SA",
+      "patch": {}
+    },
+    {
+      "id": "V1-M6-004",
+      "statut": "valide",
+      "reponse": "15 H, R♠ A♥ deux clés + deux partenaire, D♠ en main : 6♠.",
+      "distracteurs": {
+        "5♠": "trop prudent selon bilan",
+        "5SA": "grand exclu par clé manquante",
+        "7♠": "grand exclu"
+      },
+      "justification": "5♥ nie Dame chez partenaire seulement, pas dans camp ; excellent.",
+      "contexte": "Critère quatre clés et Dame explicite.",
+      "pedagogie": "S62-Q08, piège pédagogique utile.",
+      "source": "https://bridgesef.fr/wp-content/uploads/2025/05/SEF-convention-2-drury-roudi-blackwood-splinter-bicolore-cher-3eme-4eme-couleur.pdf, section Blackwood BW 30/41–5SA",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V474-002",
+      "statut": "valide",
+      "reponse": "12 H, A♠ A♥ R♥ trois clés, une en face ; arrêt 5♥.",
+      "distracteurs": {
+        "5♠": "question Dame mais dépasse manche",
+        "5SA": "grand exclu",
+        "6♥": "impose chelem non accepté"
+      },
+      "justification": "5♥ est arrêt, question impossible sans engager 6♥.",
+      "contexte": "Atout et volonté de s'arrêter affichés.",
+      "pedagogie": "Contraste géométrie Cœur/Pique.",
+      "source": "https://dev.ibridge-club.fr/public/fichedetails/531, question à la Dame et réponses ; https://bridgesef.fr/wp-content/uploads/2025/05/SEF-convention-2-drury-roudi-blackwood-splinter-bicolore-cher-3eme-4eme-couleur.pdf, section Blackwood BW 30/41–5SA",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V474-003",
+      "statut": "valide",
+      "reponse": "17 H, A♠ A♥ R♥ A♦ quatre, une partenaire ; 5♠ question Dame.",
+      "distracteurs": {
+        "5♥": "arrêt",
+        "5SA": "grand avant vérifier Dame",
+        "6♥": "conclut sans question"
+      },
+      "justification": "5♠ entraîne au moins 6♥ ; contexte accepte cela.",
+      "contexte": "Atout et objectif explicites.",
+      "pedagogie": "Contraste V474-002.",
+      "source": "https://dev.ibridge-club.fr/public/fichedetails/531, question à la Dame et réponses ; https://bridgesef.fr/wp-content/uploads/2025/05/SEF-convention-2-drury-roudi-blackwood-splinter-bicolore-cher-3eme-4eme-couleur.pdf, section Blackwood BW 30/41–5SA",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V474-001",
+      "statut": "valide",
+      "reponse": "14 H, A♠ R♠ A♥ trois, une en face ; 5♥ question Dame.",
+      "distracteurs": {
+        "5♠": "arrêt sans question",
+        "5SA": "grand exclu",
+        "6♠": "impose chelem"
+      },
+      "justification": "Collante et arrêt possible exacts.",
+      "contexte": "Intention explicite.",
+      "pedagogie": "Transposition de V474-002, contraste pertinent.",
+      "source": "https://dev.ibridge-club.fr/public/fichedetails/531, question à la Dame et réponses ; https://bridgesef.fr/wp-content/uploads/2025/05/SEF-convention-2-drury-roudi-blackwood-splinter-bicolore-cher-3eme-4eme-couleur.pdf, section Blackwood BW 30/41–5SA",
+      "patch": {}
+    },
+    {
+      "id": "SEF-L32-005",
+      "statut": "valide",
+      "reponse": "10 H, R♠ A♥ = deux clés, chicane ♦ déclarée utile : 5SA.",
+      "distracteurs": {
+        "5♣": "code 0/3",
+        "5♥": "deux sans Dame mais masque chicane utile",
+        "5♠": "D♠ absente"
+      },
+      "justification": "Réponse spéciale directe 5SA avec deux ou quatre clés et chicane, support consulté.",
+      "contexte": "Utilité chicane explicite et atout fixé.",
+      "pedagogie": "Distingue 5SA réponse et 5SA interrogation.",
+      "source": "https://bridgesef.fr/wp-content/uploads/2025/05/SEF-convention-2-drury-roudi-blackwood-splinter-bicolore-cher-3eme-4eme-couleur.pdf, section Blackwood BW 30/41–5SA",
+      "patch": {}
+    },
+    {
+      "id": "SEF-C2-009",
+      "statut": "valide",
+      "reponse": "9 H, A♠ R♥ deux clés, pas D♥ : 5♥.",
+      "distracteurs": {
+        "5♣": "0/3",
+        "5♦": "1/4",
+        "5♠": "deux avec D♥"
+      },
+      "justification": "D♦ non-clé, exact.",
+      "contexte": "Atout et 30–41 affichés.",
+      "pedagogie": "S66-Q03, cas deux sans Dame.",
+      "source": "https://bridgesef.fr/wp-content/uploads/2025/05/SEF-convention-2-drury-roudi-blackwood-splinter-bicolore-cher-3eme-4eme-couleur.pdf, section Blackwood BW 30/41–5SA",
+      "patch": {}
+    },
+    {
+      "id": "SEF-C2-010",
+      "statut": "valide",
+      "reponse": "10 H, A♠ R♥ deux clés et D♥ : 5♠.",
+      "distracteurs": {
+        "5♣": "0/3",
+        "5♦": "1/4",
+        "5♥": "nierait D♥"
+      },
+      "justification": "Exacte.",
+      "contexte": "Atout explicite ; contexte décrit distinction mais pas réponse.",
+      "pedagogie": "Contraste C2-009.",
+      "source": "https://bridgesef.fr/wp-content/uploads/2025/05/SEF-convention-2-drury-roudi-blackwood-splinter-bicolore-cher-3eme-4eme-couleur.pdf, section Blackwood BW 30/41–5SA",
+      "patch": {}
+    },
+    {
+      "id": "SEF-PN26-M1-036",
+      "statut": "valide",
+      "reponse": "16 H, A♠ A♦ A♣ R♥ = quatre clés : 5♦.",
+      "distracteurs": {
+        "5♣": "0/3",
+        "5♥": "deux sans Dame",
+        "5♠": "deux avec Dame"
+      },
+      "justification": "Décompte exact.",
+      "contexte": "Atout et 30–41 explicites.",
+      "pedagogie": "S60-Q09, quatre clés.",
+      "source": "https://bridgesef.fr/wp-content/uploads/2025/05/SEF-convention-2-drury-roudi-blackwood-splinter-bicolore-cher-3eme-4eme-couleur.pdf, section Blackwood BW 30/41–5SA",
+      "patch": {}
+    },
+    {
+      "id": "SEF-Q400-D-087",
+      "statut": "valide",
+      "reponse": "10 H, R♥ A♦ deux clés, pas D♥ : 5♥.",
+      "distracteurs": {
+        "5♦": "1/4",
+        "5♠": "D♥ absente",
+        "5♣": "0/3"
+      },
+      "justification": "D♠ ne compte pas comme Dame d'atout.",
+      "contexte": "Atout et code visibles.",
+      "pedagogie": "S62-Q02, honneur trompeur.",
+      "source": "https://bridgesef.fr/wp-content/uploads/2025/05/SEF-convention-2-drury-roudi-blackwood-splinter-bicolore-cher-3eme-4eme-couleur.pdf, section Blackwood BW 30/41–5SA",
+      "patch": {}
+    },
+    {
+      "id": "SEF-Q400-D-090",
+      "statut": "valide",
+      "reponse": "13 H, A♠ R♠ deux clés, pas D♠ : 5♥.",
+      "distracteurs": {
+        "5♣": "0/3",
+        "5♦": "1/4",
+        "5♠": "D♠ absente"
+      },
+      "justification": "Exacte.",
+      "contexte": "Atout et code visibles.",
+      "pedagogie": "As-Roi d'atout valent deux clés.",
+      "source": "https://bridgesef.fr/wp-content/uploads/2025/05/SEF-convention-2-drury-roudi-blackwood-splinter-bicolore-cher-3eme-4eme-couleur.pdf, section Blackwood BW 30/41–5SA",
+      "patch": {}
+    },
+    {
+      "id": "SEF-Q400-D-091",
+      "statut": "valide",
+      "reponse": "14 H, A♠ A♥ deux clés, D♠ : 5♠.",
+      "distracteurs": {
+        "5♦": "1/4",
+        "5♥": "nierait D♠",
+        "5♣": "0/3"
+      },
+      "justification": "Exacte.",
+      "contexte": "Atout et code visibles.",
+      "pedagogie": "Contraste D-090 : deux As plutôt que AR atout.",
+      "source": "https://bridgesef.fr/wp-content/uploads/2025/05/SEF-convention-2-drury-roudi-blackwood-splinter-bicolore-cher-3eme-4eme-couleur.pdf, section Blackwood BW 30/41–5SA",
+      "patch": {}
+    }
+  ]
+}

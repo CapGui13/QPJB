@@ -1,0 +1,53 @@
+{
+  "lot": "L03",
+  "issue": 613,
+  "contrat": 610,
+  "base_sha256": "50ef50f3c78e1f2376bac39f82b18e5b212e2f62c67348ce9075acd86a8207bf",
+  "source": {
+    "file": "L03.zip",
+    "file_id": "file_0000000049b08210a72a8988c1118cc5",
+    "zip_sha256": "bfb026711919684443204f50e7cb3f7d226789b84f8e39120b5433dbcbe8fe95",
+    "cartes_sha256": "d0d39b231621928156d0fe56dbf03c2af9d8b3e54e2cdc7054707eebd204b8de"
+  },
+  "counts": {
+    "total": 188,
+    "unique": 188,
+    "valide": 178,
+    "corriger": 3,
+    "reserve": 7,
+    "non_revu": 0
+  },
+  "fragments": [
+    {
+      "file": "livraison-01.json",
+      "count": 35,
+      "git_blob_sha": "80d81709a4b88cea9c5fe599720472d7ad2661b4"
+    },
+    {
+      "file": "livraison-02.json",
+      "count": 39,
+      "git_blob_sha": "fb73d250d5c38aa9e7edc75ef3d31440715cb154"
+    },
+    {
+      "file": "livraison-03.json",
+      "count": 37,
+      "git_blob_sha": "69fb83d7ba1082f32036cc1cbfcabdb59a3bdf6a"
+    },
+    {
+      "file": "livraison-04.json",
+      "count": 40,
+      "git_blob_sha": "499b44f40d532dd47d8e01df8260f3594b1c4d8a"
+    },
+    {
+      "file": "livraison-05.json",
+      "count": 37,
+      "git_blob_sha": "806a8206f8b4a18e6d4a2305a92715e8c3e01b84"
+    }
+  ],
+  "recomposition": "jq -s '{lot:.[0].lot,base_sha256:.[0].base_sha256,results:(map(.results)|add)}' livraison-0[1-5].json > livraison.json",
+  "verification": {
+    "ordered_id_and_sorted_distractors_fnv1a32": "b5283020",
+    "length": 4420,
+    "errors": 0
+  }
+}

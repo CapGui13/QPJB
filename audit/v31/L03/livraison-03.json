@@ -1,0 +1,566 @@
+{
+  "lot": "L03",
+  "base_sha256": "50ef50f3c78e1f2376bac39f82b18e5b212e2f62c67348ce9075acd86a8207bf",
+  "results": [
+    {
+      "id": "SEF-L13-014",
+      "statut": "valide",
+      "reponse": "10 H, ♣ ARDV1098 maîtres, 7222 : 4SA.",
+      "distracteurs": {
+        "4♥": "pas de courte ♥",
+        "4♠": "pas de courte ♠",
+        "5♣": "pas de courte ♦"
+      },
+      "justification": "Code sans courte exact, non Blackwood.",
+      "contexte": "4♦ après 3SA visible ; contexte supplémentaire inutile.",
+      "pedagogie": "Premier cas du tableau gambling.",
+      "source": "https://colybridge-enseignants.com/images/Autres/Modifications_du_SEF_2024.pdf, p. 5 (SEF p. 30–31)",
+      "patch": {}
+    },
+    {
+      "id": "SEF-L18-001",
+      "statut": "valide",
+      "reponse": "10 H, sept ♣ maîtres, singleton ♥ : 4♥.",
+      "distracteurs": {
+        "4♠": "trois ♠",
+        "4SA": "singleton présent",
+        "5♣": "deux ♦"
+      },
+      "justification": "Bonne correspondance des courtes.",
+      "contexte": "Séquence suffit.",
+      "pedagogie": "Contraste avec 7222.",
+      "source": "https://colybridge-enseignants.com/images/Autres/Modifications_du_SEF_2024.pdf, p. 5 (SEF p. 30–31)",
+      "patch": {}
+    },
+    {
+      "id": "SEF-L18-002",
+      "statut": "corriger",
+      "reponse": "10 H, sept ♣ maîtres, singleton ♠ : 4♠.",
+      "distracteurs": {
+        "4♥": "trois ♥",
+        "4SA": "singleton présent",
+        "5♣": "deux ♦"
+      },
+      "justification": "Mention de préférence pour Carreau hors sujet ; remplacer par contraste des codes.",
+      "contexte": "Séquence suffit.",
+      "pedagogie": "Variante symétrique de L18-001.",
+      "source": "https://colybridge-enseignants.com/images/Autres/Modifications_du_SEF_2024.pdf, p. 5 (SEF p. 30–31)",
+      "patch": {
+        "explain": {
+          "avant": "4♦ après 3SA gambling demande une courte : 4♠ montre celle à Pique, non une préférence pour Carreau.",
+          "apres": "Après 3SA gambling–4♦, singleton Pique : 4♠. 4SA nierait toute courte."
+        }
+      }
+    },
+    {
+      "id": "SEF-L18-003",
+      "statut": "valide",
+      "reponse": "10 H, sept ♣ maîtres, singleton ♦ : 5♣.",
+      "distracteurs": {
+        "4♥": "deux ♥",
+        "4♠": "trois ♠",
+        "4SA": "singleton présent"
+      },
+      "justification": "Code de l'autre mineure exact.",
+      "contexte": "Séquence suffit.",
+      "pedagogie": "Code non intuitif à retenir.",
+      "source": "https://colybridge-enseignants.com/images/Autres/Modifications_du_SEF_2024.pdf, p. 5 (SEF p. 30–31)",
+      "patch": {}
+    },
+    {
+      "id": "SEF-L28-005",
+      "statut": "reserve",
+      "reponse": "10 H, 13 HL, sept ♣ ARV et D♥ seconde : 4♥ avec fit supposé, mais ouverture 3♣ discutable face à 1♣ et contexte donne pratiquement la réponse.",
+      "distracteurs": {
+        "3SA": "pas d'arrêt ♠/♦",
+        "4♣": "répète longue au lieu du fit",
+        "4♦": "pas contrôle ♦"
+      },
+      "justification": "Fit huitième si six ♥ garantis par contexte ; vérifier convention de soutien doubleton et ouverture initiale.",
+      "contexte": "Contexte indique explicitement soutien prioritaire, très inductif.",
+      "pedagogie": "Réserve sur réalisme du scénario, pas sur calcul.",
+      "source": "https://colybridge-enseignants.com/images/Autres/Modifications_du_SEF_2024.pdf, p. 5 (SEF p. 30–31)",
+      "patch": {}
+    },
+    {
+      "id": "V2-M5-017",
+      "statut": "valide",
+      "reponse": "7 H, six ♥ RV, R♦ annexe : 3♥ minimum.",
+      "distracteurs": {
+        "3♣": "pas A/R ♣",
+        "3♦": "R♦ mais main minimale",
+        "3SA": "pas maximum sans honneur"
+      },
+      "justification": "Roi annexe ne suffit pas à rendre maximum.",
+      "contexte": "2SA explicite.",
+      "pedagogie": "À juxtaposer au maximum M5-018.",
+      "source": "https://bridgesef.fr/wp-content/uploads/2025/07/Ouverture-2C.pdf, p. 1, tableau SEF (support pédagogique)",
+      "patch": {}
+    },
+    {
+      "id": "V2-M5-018",
+      "statut": "valide",
+      "reponse": "10 H, six ♥ ADV, R♦ : 3♦ maximum.",
+      "distracteurs": {
+        "3♣": "pas A/R ♣",
+        "3♥": "nie maximum",
+        "3SA": "nie valeur annexe"
+      },
+      "justification": "Décrit R♦, contraste bien construit.",
+      "contexte": "Séquence visible.",
+      "pedagogie": "Paire minimale/maximale.",
+      "source": "https://bridgesef.fr/wp-content/uploads/2025/07/Ouverture-2C.pdf, p. 1, tableau SEF (support pédagogique)",
+      "patch": {}
+    },
+    {
+      "id": "SEF-Q400-C-078",
+      "statut": "valide",
+      "reponse": "7 H, RV10976 et R♦, singleton ♠ : 3♥ minimum.",
+      "distracteurs": {
+        "3♦": "R♦ mais force insuffisante",
+        "3SA": "pas maximum",
+        "4♣": "doubleton ♣ et minimum"
+      },
+      "justification": "Minimum cohérent malgré distribution.",
+      "contexte": "Relais précisé.",
+      "pedagogie": "S35-Q04, minimum distribué.",
+      "source": "https://bridgesef.fr/wp-content/uploads/2025/07/Ouverture-2C.pdf, p. 1, tableau SEF (support pédagogique)",
+      "patch": {}
+    },
+    {
+      "id": "SEF-Q400-C-079",
+      "statut": "valide",
+      "reponse": "10 H, ARV1097 ♥ et singleton ♦ sans A/R annexe : 4♦.",
+      "distracteurs": {
+        "3♥": "minimum",
+        "3♠": "D♠ seule, pas A/R",
+        "3SA": "nie courte"
+      },
+      "justification": "Courte prioritaire en absence de gros honneur.",
+      "contexte": "Relais explicite.",
+      "pedagogie": "Cas maximum court.",
+      "source": "https://bridgesef.fr/wp-content/uploads/2025/07/Ouverture-2C.pdf, p. 1, tableau SEF (support pédagogique)",
+      "patch": {}
+    },
+    {
+      "id": "SEF-Q685-C-110",
+      "statut": "valide",
+      "reponse": "10 H, ADV1098 ♥, DV♠ et singleton ♦ : 4♦.",
+      "distracteurs": {
+        "3♦": "pas A/R ♦",
+        "3SA": "masque courte",
+        "3♥": "minimum"
+      },
+      "justification": "D/V annexes ne sont pas A/R.",
+      "contexte": "Relais du cours et vulnérabilité visibles.",
+      "pedagogie": "Variante de C-079.",
+      "source": "https://bridgesef.fr/wp-content/uploads/2025/07/Ouverture-2C.pdf, p. 1, tableau SEF (support pédagogique)",
+      "patch": {}
+    },
+    {
+      "id": "SEF-Q685-C-109",
+      "statut": "valide",
+      "reponse": "10 H, ADV1098 ♠ et R♥ : 3♥.",
+      "distracteurs": {
+        "3SA": "nie valeur annexe",
+        "3♠": "minimum",
+        "3♦": "pas A/R ♦"
+      },
+      "justification": "Nommer le gros honneur annexe exact.",
+      "contexte": "Relais affiché.",
+      "pedagogie": "Maximum avec valeur annexe.",
+      "source": "https://bridgesef.fr/wp-content/uploads/2025/07/Ouverture-2C.pdf, p. 1, tableau SEF (support pédagogique)",
+      "patch": {}
+    },
+    {
+      "id": "SEF-Q685-C-108",
+      "statut": "valide",
+      "reponse": "6 H, RDV1098 ♠ : 3♠ minimum malgré bonne couleur.",
+      "distracteurs": {
+        "3♥": "pas A/R ♥",
+        "3♦": "pas A/R ♦",
+        "3SA": "pas maximum"
+      },
+      "justification": "Retour à l'atout informatif, non conclusion imposée.",
+      "contexte": "Relais affiché.",
+      "pedagogie": "S27-Q08, minimum canonique.",
+      "source": "https://bridgesef.fr/wp-content/uploads/2025/07/Ouverture-2C.pdf, p. 1, tableau SEF (support pédagogique)",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V426-006",
+      "statut": "valide",
+      "reponse": "5 H, trois ♠, neuf atouts, contre adverse et favorable : 3♠.",
+      "distracteurs": {
+        "Passe": "moins obstructif",
+        "4♠": "un palier trop haut",
+        "2SA": "pas force constructive et sens après contre à convenir"
+      },
+      "justification": "Barrage justifié sans ambition de manche.",
+      "contexte": "Contre et vulnérabilité visibles.",
+      "pedagogie": "Transfert de loi des atouts en compétition.",
+      "source": "non consultée (jugement de table)",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V486-001",
+      "statut": "valide",
+      "reponse": "7 H, RV10987 ♥ et R♦ : 3♥ minimum.",
+      "distracteurs": {
+        "3♦": "R♦ mais minimum",
+        "3SA": "pas maximum",
+        "4♣": "pas courte ni maximum"
+      },
+      "justification": "Exacte.",
+      "contexte": "Séquence et position explicites.",
+      "pedagogie": "Très proche de M5-017, espacer.",
+      "source": "https://bridgesef.fr/wp-content/uploads/2025/07/Ouverture-2C.pdf, p. 1, tableau SEF (support pédagogique)",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V486-002",
+      "statut": "valide",
+      "reponse": "9 H, RDV1097 ♠ et R♥ : 3♥ maximum.",
+      "distracteurs": {
+        "3♦": "pas A/R ♦",
+        "3♠": "minimum",
+        "3SA": "nie R♥"
+      },
+      "justification": "Valeur annexe non naturelle.",
+      "contexte": "Relais visible.",
+      "pedagogie": "Maximum avec 9 H plutôt que 10.",
+      "source": "https://bridgesef.fr/wp-content/uploads/2025/07/Ouverture-2C.pdf, p. 1, tableau SEF (support pédagogique)",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V486-003",
+      "statut": "valide",
+      "reponse": "9 H, AD10987 ♥, DV♠, singleton ♦ : 4♦.",
+      "distracteurs": {
+        "3♥": "minimum",
+        "3♠": "pas A/R ♠",
+        "3SA": "nie courte"
+      },
+      "justification": "Hiérarchie A/R puis courte cohérente.",
+      "contexte": "Relais visible.",
+      "pedagogie": "Variante 9 H de C-110.",
+      "source": "https://bridgesef.fr/wp-content/uploads/2025/07/Ouverture-2C.pdf, p. 1, tableau SEF (support pédagogique)",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V486-004",
+      "statut": "valide",
+      "reponse": "9 H, RDV1098 ♠, R♦ et singleton ♥ : 3♦.",
+      "distracteurs": {
+        "3♠": "minimum",
+        "3SA": "nie valeur annexe",
+        "4♥": "courte secondaire derrière R♦"
+      },
+      "justification": "Très bon cas de priorité entre informations.",
+      "contexte": "Relais explicite.",
+      "pedagogie": "Contraste direct avec V486-003.",
+      "source": "https://bridgesef.fr/wp-content/uploads/2025/07/Ouverture-2C.pdf, p. 1, tableau SEF (support pédagogique)",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V486-005",
+      "statut": "reserve",
+      "reponse": "8 H tous dans ARV1097 ♥ et singleton ♠ : 4♥ si jugée maximale, 3♥ possible selon évaluation de la main.",
+      "distracteurs": {
+        "3♥": "concurrent si minimum",
+        "3SA": "masque singleton",
+        "4♠": "dépasse manche, mauvais code"
+      },
+      "justification": "Code 4♥ confirmé, mais maximum 8 H jugement plutôt que règle.",
+      "contexte": "Relais explicite ; aucun critère de réévaluation imposé.",
+      "pedagogie": "Bon cas frontière, arbitrer zone 8 H.",
+      "source": "https://bridgesef.fr/wp-content/uploads/2025/07/Ouverture-2C.pdf, p. 1, tableau SEF (support pédagogique)",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V486-006",
+      "statut": "valide",
+      "reponse": "9 H tous dans ARD1098 ♠, 6322 sans courte : 3SA.",
+      "distracteurs": {
+        "3♥": "pas A/R ♥",
+        "3♠": "minimum",
+        "4♣": "trois ♣"
+      },
+      "justification": "Maximum sans courte ni valeur annexe exact.",
+      "contexte": "Relais explicite.",
+      "pedagogie": "Complète le tableau du relais.",
+      "source": "https://bridgesef.fr/wp-content/uploads/2025/07/Ouverture-2C.pdf, p. 1, tableau SEF (support pédagogique)",
+      "patch": {}
+    },
+    {
+      "id": "SEF-L27-004",
+      "statut": "valide",
+      "reponse": "4 H, 3♣/3♦, arrêts limités : 4♣ passe-corrige.",
+      "distracteurs": {
+        "Passe": "risque 3SA sans arrêts",
+        "4♦": "demande courte",
+        "4SA": "ne quitte pas 3SA par passe-corrige"
+      },
+      "justification": "Distinction 4♣/4♦ correcte.",
+      "contexte": "Question donne pratiquement la mécanique mais vise mémorisation du code.",
+      "pedagogie": "S64-Q03/S65-Q05 : proximité à arbitrer pour répétition.",
+      "source": "https://colybridge-enseignants.com/images/Autres/Modifications_du_SEF_2024.pdf, p. 5 (SEF p. 30–31)",
+      "patch": {}
+    },
+    {
+      "id": "SEF-L41-005",
+      "statut": "valide",
+      "reponse": "16 H, A♠ A♥, D♠ et seul R♣ annexe : 6♣.",
+      "distracteurs": {
+        "6♦": "pas R♦",
+        "6♥": "pas R♥",
+        "6♠": "nierait Roi annexe économique"
+      },
+      "justification": "Roi d'atout exclu du décompte des rois.",
+      "contexte": "Atout et 5SA visibles.",
+      "pedagogie": "Roi précis unique.",
+      "source": "https://bridgesef.fr/wp-content/uploads/2025/05/SEF-convention-2-drury-roudi-blackwood-splinter-bicolore-cher-3eme-4eme-couleur.pdf, section Blackwood BW 30/41–5SA",
+      "patch": {}
+    },
+    {
+      "id": "SEF-L42-005",
+      "statut": "valide",
+      "reponse": "16 H, A♠ A♣ et D♠, R♦ et R♥ : 6♦.",
+      "distracteurs": {
+        "6♣": "pas R♣",
+        "6♥": "saute R♦",
+        "6♠": "nie Roi annexe économique"
+      },
+      "justification": "Roi le plus économique correct.",
+      "contexte": "Atout et 5SA visibles.",
+      "pedagogie": "Deux Rois, ordre économique.",
+      "source": "https://bridgesef.fr/wp-content/uploads/2025/05/SEF-convention-2-drury-roudi-blackwood-splinter-bicolore-cher-3eme-4eme-couleur.pdf, section Blackwood BW 30/41–5SA",
+      "patch": {}
+    },
+    {
+      "id": "SEF-Q400-D-095",
+      "statut": "valide",
+      "reponse": "6 H, R♠ seul, sans D♠ : 5♠.",
+      "distracteurs": {
+        "6♣": "positif et R♣ absent",
+        "6♠": "positif sans Roi annexe",
+        "5SA": "autre code, pas refus"
+      },
+      "justification": "Refus au plus bas dans atout exact.",
+      "contexte": "Atout affiché dans séquence.",
+      "pedagogie": "Question Dame négative.",
+      "source": "https://dev.ibridge-club.fr/public/fichedetails/531, question à la Dame et réponses ; https://bridgesef.fr/wp-content/uploads/2025/05/SEF-convention-2-drury-roudi-blackwood-splinter-bicolore-cher-3eme-4eme-couleur.pdf, section Blackwood BW 30/41–5SA",
+      "patch": {}
+    },
+    {
+      "id": "SEF-Q400-D-096",
+      "statut": "valide",
+      "reponse": "8 H, R♠ D♠, aucun R annexe : 6♠.",
+      "distracteurs": {
+        "6♣": "pas R♣",
+        "5♠": "refus alors que Dame présente",
+        "5SA": "variante hors SEF du support"
+      },
+      "justification": "6♠ positif conforme au traitement documenté.",
+      "contexte": "Atout et séquence visibles.",
+      "pedagogie": "Contraste D-095.",
+      "source": "https://dev.ibridge-club.fr/public/fichedetails/531, question à la Dame et réponses ; https://bridgesef.fr/wp-content/uploads/2025/05/SEF-convention-2-drury-roudi-blackwood-splinter-bicolore-cher-3eme-4eme-couleur.pdf, section Blackwood BW 30/41–5SA",
+      "patch": {}
+    },
+    {
+      "id": "SEF-Q685-D-129",
+      "statut": "valide",
+      "reponse": "6 H, R♠ seul, pas D♠ : 5♠.",
+      "distracteurs": {
+        "5SA": "pas refus standard",
+        "6♥": "pas D♠ ni R♥",
+        "6♠": "positif"
+      },
+      "justification": "Exacte.",
+      "contexte": "Atout, réponse et question explicites.",
+      "pedagogie": "Très proche D-095.",
+      "source": "https://dev.ibridge-club.fr/public/fichedetails/531, question à la Dame et réponses ; https://bridgesef.fr/wp-content/uploads/2025/05/SEF-convention-2-drury-roudi-blackwood-splinter-bicolore-cher-3eme-4eme-couleur.pdf, section Blackwood BW 30/41–5SA",
+      "patch": {}
+    },
+    {
+      "id": "SEF-Q685-D-131",
+      "statut": "valide",
+      "reponse": "11 H, R♠ A♥ A♦, 3 clés sans D♠ : 5♠.",
+      "distracteurs": {
+        "5SA": "pas refus",
+        "6♠": "positif",
+        "5♥": "ne revient pas à l'atout"
+      },
+      "justification": "Retour au premier palier d'atout exact.",
+      "contexte": "Atout et 3 clés explicites.",
+      "pedagogie": "Refus après réponse 5♣.",
+      "source": "https://dev.ibridge-club.fr/public/fichedetails/531, question à la Dame et réponses ; https://bridgesef.fr/wp-content/uploads/2025/05/SEF-convention-2-drury-roudi-blackwood-splinter-bicolore-cher-3eme-4eme-couleur.pdf, section Blackwood BW 30/41–5SA",
+      "patch": {}
+    },
+    {
+      "id": "SEF-Q685-D-130",
+      "statut": "valide",
+      "reponse": "8 H, R♠ D♠, aucun R annexe : 6♠.",
+      "distracteurs": {
+        "5SA": "variante pas retenue",
+        "6♥": "R♥ absent",
+        "5♠": "refus"
+      },
+      "justification": "Réponse positive standard du support.",
+      "contexte": "Question et atout visibles.",
+      "pedagogie": "Variante D-096.",
+      "source": "https://dev.ibridge-club.fr/public/fichedetails/531, question à la Dame et réponses ; https://bridgesef.fr/wp-content/uploads/2025/05/SEF-convention-2-drury-roudi-blackwood-splinter-bicolore-cher-3eme-4eme-couleur.pdf, section Blackwood BW 30/41–5SA",
+      "patch": {}
+    },
+    {
+      "id": "SEF-Q685-D-132",
+      "statut": "valide",
+      "reponse": "14 H, A♠ A♥ A♦, D♠ sans Roi annexe : 6♠.",
+      "distracteurs": {
+        "5♥": "pas R♥ et code ambigu",
+        "5♠": "refus",
+        "5SA": "variante non retenue"
+      },
+      "justification": "3 clés et Dame, aucun Roi exacts.",
+      "contexte": "Question à 5♦ et atout explicites.",
+      "pedagogie": "Contraste D-131.",
+      "source": "https://dev.ibridge-club.fr/public/fichedetails/531, question à la Dame et réponses ; https://bridgesef.fr/wp-content/uploads/2025/05/SEF-convention-2-drury-roudi-blackwood-splinter-bicolore-cher-3eme-4eme-couleur.pdf, section Blackwood BW 30/41–5SA",
+      "patch": {}
+    },
+    {
+      "id": "SEF-Q685-D-133",
+      "statut": "valide",
+      "reponse": "13 H, A♠ A♦, D♠ et R♣ : 6♣.",
+      "distracteurs": {
+        "6♦": "pas R♦",
+        "6♥": "pas R♥",
+        "6♠": "ignore R♣"
+      },
+      "justification": "Roi annexe précis correctement identifié.",
+      "contexte": "Atout et 5SA explicités.",
+      "pedagogie": "Variante L41-005.",
+      "source": "https://bridgesef.fr/wp-content/uploads/2025/05/SEF-convention-2-drury-roudi-blackwood-splinter-bicolore-cher-3eme-4eme-couleur.pdf, section Blackwood BW 30/41–5SA",
+      "patch": {}
+    },
+    {
+      "id": "V1-M6-006",
+      "statut": "reserve",
+      "reponse": "16 H, R♠ A♦ A♣, D♠ et R♥. 5♥ est codé comme positif avec R♥ dans le dialogue QPJB, mais le support SEF consulté indique 6♥ comme réponse avec ce Roi.",
+      "distracteurs": {
+        "5♠": "refus",
+        "6♣": "R♣ absent",
+        "6♠": "positif sans Roi annexe"
+      },
+      "justification": "Ne pas assimiler 5♥ à SEF sans confirmation de l'accord spécifique ; 6♥ hors choix est concurrent standard.",
+      "contexte": "Contexte dit dialogue QPJB mais ne documente pas le code.",
+      "pedagogie": "S63-Q10/S71-Q10 : préserver tant que coordinateur n'a pas arbitré.",
+      "source": "https://dev.ibridge-club.fr/public/fichedetails/531, question à la Dame et réponses ; https://bridgesef.fr/wp-content/uploads/2025/05/SEF-convention-2-drury-roudi-blackwood-splinter-bicolore-cher-3eme-4eme-couleur.pdf, section Blackwood BW 30/41–5SA",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V474-008",
+      "statut": "valide",
+      "reponse": "11 H, R♥ A♠ A♦, sans D♥ : 5♥.",
+      "distracteurs": {
+        "5♠": "pas retour à atout",
+        "5SA": "pas refus",
+        "6♥": "positif quand 5♥ disponible"
+      },
+      "justification": "Refus au plus bas exact.",
+      "contexte": "Atout et 30–41 visibles.",
+      "pedagogie": "Transposition Cœur.",
+      "source": "https://dev.ibridge-club.fr/public/fichedetails/531, question à la Dame et réponses ; https://bridgesef.fr/wp-content/uploads/2025/05/SEF-convention-2-drury-roudi-blackwood-splinter-bicolore-cher-3eme-4eme-couleur.pdf, section Blackwood BW 30/41–5SA",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V474-009",
+      "statut": "valide",
+      "reponse": "13 H, R♥ D♥ A♠ A♦, pas Roi annexe : 6♥.",
+      "distracteurs": {
+        "5♥": "refus",
+        "5♠": "autre couleur sans R♠",
+        "5SA": "variante non établie"
+      },
+      "justification": "Distinction selon palier disponible très utile.",
+      "contexte": "Atout et question explicites.",
+      "pedagogie": "Contraste V474-008.",
+      "source": "https://dev.ibridge-club.fr/public/fichedetails/531, question à la Dame et réponses ; https://bridgesef.fr/wp-content/uploads/2025/05/SEF-convention-2-drury-roudi-blackwood-splinter-bicolore-cher-3eme-4eme-couleur.pdf, section Blackwood BW 30/41–5SA",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V474-010",
+      "statut": "valide",
+      "reponse": "5 H, R♥ seul, pas D♥ ; 5♠ question dépasse 5♥ : 6♥ négatif.",
+      "distracteurs": {
+        "5SA": "pas retour atout",
+        "6♣": "pas D♥ ni R♣",
+        "6♦": "pas D♥ ni R♦"
+      },
+      "justification": "Avertissement sur impossibilité d'arrêt à 5♥ essentiel.",
+      "contexte": "Atout et séquence visibles.",
+      "pedagogie": "Cas à fort intérêt contrastif.",
+      "source": "https://dev.ibridge-club.fr/public/fichedetails/531, question à la Dame et réponses ; https://bridgesef.fr/wp-content/uploads/2025/05/SEF-convention-2-drury-roudi-blackwood-splinter-bicolore-cher-3eme-4eme-couleur.pdf, section Blackwood BW 30/41–5SA",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V474-006",
+      "statut": "valide",
+      "reponse": "11 H, R♠ A♥ A♦, sans D♠ : 5♠.",
+      "distracteurs": {
+        "5♥": "pas retour atout",
+        "5SA": "pas refus",
+        "6♠": "positif"
+      },
+      "justification": "Exacte.",
+      "contexte": "30–41 et atout explicites.",
+      "pedagogie": "Variante D-131.",
+      "source": "https://dev.ibridge-club.fr/public/fichedetails/531, question à la Dame et réponses ; https://bridgesef.fr/wp-content/uploads/2025/05/SEF-convention-2-drury-roudi-blackwood-splinter-bicolore-cher-3eme-4eme-couleur.pdf, section Blackwood BW 30/41–5SA",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V474-007",
+      "statut": "valide",
+      "reponse": "13 H, R♠ D♠ A♥ A♦, sans R annexe : 6♠.",
+      "distracteurs": {
+        "5♥": "pas R♥",
+        "5♠": "refus",
+        "5SA": "variante non retenue"
+      },
+      "justification": "Exacte.",
+      "contexte": "Atout et question visibles.",
+      "pedagogie": "Contraste V474-006.",
+      "source": "https://dev.ibridge-club.fr/public/fichedetails/531, question à la Dame et réponses ; https://bridgesef.fr/wp-content/uploads/2025/05/SEF-convention-2-drury-roudi-blackwood-splinter-bicolore-cher-3eme-4eme-couleur.pdf, section Blackwood BW 30/41–5SA",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V474-004",
+      "statut": "valide",
+      "reponse": "6 H, R♠ seul, sans D♠ : 5♠.",
+      "distracteurs": {
+        "5SA": "pas refus",
+        "6♥": "pas D♠ ni R♥",
+        "6♠": "positif"
+      },
+      "justification": "Roi déjà clé, distinction correcte.",
+      "contexte": "Atout et séquence visibles.",
+      "pedagogie": "Quatrième variante négative à Pique : espacer.",
+      "source": "https://dev.ibridge-club.fr/public/fichedetails/531, question à la Dame et réponses ; https://bridgesef.fr/wp-content/uploads/2025/05/SEF-convention-2-drury-roudi-blackwood-splinter-bicolore-cher-3eme-4eme-couleur.pdf, section Blackwood BW 30/41–5SA",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V474-005",
+      "statut": "valide",
+      "reponse": "6 H, R♠ D♠, sans R annexe : 6♠.",
+      "distracteurs": {
+        "5♠": "refus",
+        "5SA": "variante non retenue",
+        "6♥": "pas R♥"
+      },
+      "justification": "Exacte.",
+      "contexte": "Atout et question visibles.",
+      "pedagogie": "S76-Q08, contraste V474-004.",
+      "source": "https://dev.ibridge-club.fr/public/fichedetails/531, question à la Dame et réponses ; https://bridgesef.fr/wp-content/uploads/2025/05/SEF-convention-2-drury-roudi-blackwood-splinter-bicolore-cher-3eme-4eme-couleur.pdf, section Blackwood BW 30/41–5SA",
+      "patch": {}
+    }
+  ]
+}
