@@ -1,0 +1,42 @@
+{
+  "lot": "L14",
+  "base_sha256": "50ef50f3c78e1f2376bac39f82b18e5b212e2f62c67348ce9075acd86a8207bf",
+  "archive": {
+    "nom": "L14.zip",
+    "file_id": "file_000000007fb481f4a7b304a98129035e",
+    "sha256": "dfb732232d6dc446fb0a29565baa0fc3fc5668a36291b84a87f86f92a4f0a093"
+  },
+  "mission_issue": 624,
+  "contrat_issue": 610,
+  "total": 188,
+  "statuts": {
+    "valide": 176,
+    "corriger": 2,
+    "reserve": 10,
+    "non_revu": 0
+  },
+  "fragments": [
+    {
+      "path": "livraison-01.json",
+      "nombre": 66,
+      "blob_sha": "dfa28c5b67a9180a188553386bf199f68a08083d"
+    },
+    {
+      "path": "livraison-02.json",
+      "nombre": 64,
+      "blob_sha": "9371d0a9e9d06e85dfa9c3fdc0e3fb44e75676a5"
+    },
+    {
+      "path": "livraison-03.json",
+      "nombre": 58,
+      "blob_sha": "a17660ca4a5508a4380355793c4a4d8a3923ae5f"
+    }
+  ],
+  "recomposition": "Dans l'ordre des fragments, concaténer leurs tableaux results dans un seul objet {lot,base_sha256,results}, sans dédupliquer ni trier; vérifier 188 IDs distincts et les valeurs avant contre cartes.json avant toute intégration.",
+  "controle": {
+    "ids_reponses_distracteurs_h_shape_hl": "FNV-1a UTF-8 32 bits de lignes ID|answer|distracteurs triés séparés par virgule|H|shape avec tirets|HL, jointes par LF, sans LF final; empreinte source et livraison identique",
+    "fnv1a32": "6de97758",
+    "patches_hors_statut_corriger": 0,
+    "observations_manquantes": 0
+  }
+}
