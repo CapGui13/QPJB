@@ -1,0 +1,819 @@
+{
+  "lot": "L11",
+  "base_sha256": "50ef50f3c78e1f2376bac39f82b18e5b212e2f62c67348ce9075acd86a8207bf",
+  "results": [
+    {
+      "id": "SEF-L13-020",
+      "statut": "corriger",
+      "reponse": "1♠, 18H 4432, quatre Piques disponibles.",
+      "distracteurs": {
+        "2♣": "quatre seulement",
+        "2SA": "nie majeure disponible",
+        "3SA": "soutien artificiel exige quatre Cœurs"
+      },
+      "justification": "Règle correcte, 2024 priorité majeure.",
+      "contexte": "Le contexte donne la majeure et la zone; neutraliser sans supprimer le cadre SEF. Intégration : masquer le contexte générique, conserver les enchères et la main affichées.",
+      "pedagogie": "S67-Q09; contraste fort régulier sans majeure.",
+      "source": "O. Chailley, Le SEF 2024 (suite et fin), redemande à 2SA : https://www.bridge-chailley.fr/le-sef-2024-suite-et-fin/",
+      "patch": {
+        "context": {
+          "avant": "Vous ouvrez de 1♣ avec 18 H et quatre Piques. Le partenaire répond 1♥, les adversaires passent. Dans le SEF 2024, quelle redemande est prioritaire même avec une main régulière de 18–19 H ?",
+          "apres": "Quelle est votre redemande selon le SEF 2024 ?"
+        },
+        "displayContext": {
+          "avant": "Vous ouvrez de 1♣ avec 18 H et quatre Piques. Le partenaire répond 1♥, les adversaires passent. Dans le SEF 2024, quelle redemande est prioritaire même avec une main régulière de 18–19 H ?",
+          "apres": ""
+        }
+      }
+    },
+    {
+      "id": "SEF-L31-002",
+      "statut": "corriger",
+      "reponse": "1♠, 19H, quatre Piques, trois Cœurs.",
+      "distracteurs": {
+        "1SA": "zone inférieure et masque ♠",
+        "2SA": "nie majeure disponible",
+        "3SA": "saut injustifié"
+      },
+      "justification": "Correct, mais la règle est déjà livrée dans l'énoncé.",
+      "contexte": "Enlever le texte qui élimine 2SA et nomme les quatre Piques. Intégration : masquer le contexte générique, conserver les enchères et la main affichées.",
+      "pedagogie": "Renforce priorité majeure sur 1♦, distinct de 1♥ précédent.",
+      "source": "O. Chailley, Le SEF 2024 (suite et fin), redemande à 2SA : https://www.bridge-chailley.fr/le-sef-2024-suite-et-fin/",
+      "patch": {
+        "context": {
+          "avant": "Vous avez ouvert 1♣ avec 19 H réguliers, puis le partenaire répond 1♦. Vous possédez quatre Piques et trois Cœurs. Le SEF 2024 précise que la redemande à 2SA sur 1♣–1♦ dénie toute majeure quatrième. Malgré vos 19 H, quelle redemande décrit d'abord les quatre Piques ?",
+          "apres": "Quelle est votre redemande selon le SEF 2024 ?"
+        },
+        "displayContext": {
+          "avant": "Vous avez ouvert 1♣ avec 19 H réguliers, puis le partenaire répond 1♦. Vous possédez quatre Piques et trois Cœurs. Le SEF 2024 précise que la redemande à 2SA sur 1♣–1♦ dénie toute majeure quatrième. Malgré vos 19 H, quelle redemande décrit d'abord les quatre Piques ?",
+          "apres": ""
+        }
+      }
+    },
+    {
+      "id": "SEF-Q26-M3-002",
+      "statut": "valide",
+      "reponse": "2♠, 19H/20HL, 5♣/4♠, saut forcing de manche.",
+      "distracteurs": {
+        "1♠": "zone économique sous-évaluée",
+        "2♣": "masque majeure et force",
+        "2SA": "irrégulier"
+      },
+      "justification": "Correct, distingue 20HL du palier économique.",
+      "contexte": "Question cible le choix du palier; pas de seuil donné.",
+      "pedagogie": "Contraste V2-M3-003/004, utile proche seuil.",
+      "source": "Bridge Saint-Cloud, Bicolore et redemande : https://www.bridgesaintcloud.fr/espoir2_18.html",
+      "patch": {}
+    },
+    {
+      "id": "SEF-L07-013",
+      "statut": "valide",
+      "reponse": "3♣, 19H+1L=20HL, 5♠/4♣.",
+      "distracteurs": {
+        "2♣": "économique sous-évalue",
+        "2♠": "cinq seulement",
+        "2SA": "5422 irrégulier"
+      },
+      "justification": "Correct, saut FM après 1SA NF.",
+      "contexte": "NF indiqué, silence visible.",
+      "pedagogie": "Saut dans une mineure après ouverture majeure, différent de 2♠ après 1♥.",
+      "source": "Bridge Saint-Cloud, Bicolore et redemande : https://www.bridgesaintcloud.fr/espoir2_18.html",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V417-003",
+      "statut": "valide",
+      "reponse": "2♥, 14H/15HL, 5♠/4♥.",
+      "distracteurs": {
+        "2♠": "cache quatre Cœurs",
+        "3♦": "deux",
+        "2SA": "5422 et trop faible"
+      },
+      "justification": "Correct, préférence au même palier.",
+      "contexte": "Auto-forcing visible.",
+      "pedagogie": "Cas économique après 2/1, à distinguer du 1SA NF.",
+      "source": "O. Chailley, Forcing ou non forcing (1) : https://www.bridge-chailley.fr/forcing-ou-non-forcing-1/",
+      "patch": {}
+    },
+    {
+      "id": "SEF-042-2",
+      "statut": "valide",
+      "reponse": "1♠, 13H 4333, 4♠/3♥.",
+      "distracteurs": {
+        "2SA": "trop fort et masque ♠",
+        "2♣": "trois seulement",
+        "1SA": "cache quatre Piques"
+      },
+      "justification": "Correct.",
+      "contexte": "Enchères suffisent.",
+      "pedagogie": "Famille cas-042, quasi-isomorphe N110-1; espacer.",
+      "source": "O. Chailley, Le SEF 2024 (suite et fin), redemande à 2SA : https://www.bridge-chailley.fr/le-sef-2024-suite-et-fin/",
+      "patch": {}
+    },
+    {
+      "id": "SEF-N110-1",
+      "statut": "valide",
+      "reponse": "1♠, 13H 4333, RDxx Pique, 3♥.",
+      "distracteurs": {
+        "2♣": "trois seulement",
+        "2SA": "trop fort",
+        "1SA": "masque majeure"
+      },
+      "justification": "Correct.",
+      "contexte": "Pas de contexte nécessaire.",
+      "pedagogie": "cas-042, variation d'honneurs sans changement de décision.",
+      "source": "O. Chailley, Le SEF 2024 (suite et fin), redemande à 2SA : https://www.bridge-chailley.fr/le-sef-2024-suite-et-fin/",
+      "patch": {}
+    },
+    {
+      "id": "SEF-043-1",
+      "statut": "valide",
+      "reponse": "1♠, 12H, quatre Piques et trois Cœurs.",
+      "distracteurs": {
+        "2♦": "quatre seulement",
+        "2SA": "force insuffisante",
+        "1SA": "masque ♠"
+      },
+      "justification": "Correct, ne pas inventer fit.",
+      "contexte": "Enchères seules.",
+      "pedagogie": "cas-043, minimum, variante V043-3/N111-1.",
+      "source": "O. Chailley, Le SEF 2024 (suite et fin), redemande à 2SA : https://www.bridge-chailley.fr/le-sef-2024-suite-et-fin/",
+      "patch": {}
+    },
+    {
+      "id": "SEF-043-3",
+      "statut": "valide",
+      "reponse": "1♠, 14H, quatre Piques et trois Cœurs.",
+      "distracteurs": {
+        "2SA": "trop fort",
+        "2♦": "quatre seulement",
+        "1SA": "masque ♠"
+      },
+      "justification": "Correct.",
+      "contexte": "Enchères seules.",
+      "pedagogie": "cas-043, haut de première zone; intérêt de seuil faible.",
+      "source": "O. Chailley, Le SEF 2024 (suite et fin), redemande à 2SA : https://www.bridge-chailley.fr/le-sef-2024-suite-et-fin/",
+      "patch": {}
+    },
+    {
+      "id": "SEF-N111-1",
+      "statut": "valide",
+      "reponse": "1♠, 14H, 4♠/4♦/3♥.",
+      "distracteurs": {
+        "2SA": "trop fort",
+        "2♦": "quatre seulement",
+        "1SA": "masque ♠"
+      },
+      "justification": "Correct.",
+      "contexte": "Enchères seules.",
+      "pedagogie": "cas-043, presque même distribution et force que 043-3.",
+      "source": "O. Chailley, Le SEF 2024 (suite et fin), redemande à 2SA : https://www.bridge-chailley.fr/le-sef-2024-suite-et-fin/",
+      "patch": {}
+    },
+    {
+      "id": "SEF-047-1",
+      "statut": "valide",
+      "reponse": "1♥, 12H 4333, quatre Cœurs.",
+      "distracteurs": {
+        "2SA": "force supérieure",
+        "2♣": "trois",
+        "1SA": "masque quatre Cœurs"
+      },
+      "justification": "Correct.",
+      "contexte": "Contexte rappelle SEF et zone, pas de réponse donnée.",
+      "pedagogie": "cas-047, variante N112-2.",
+      "source": "O. Chailley, Le SEF 2024 (suite et fin), redemande à 2SA : https://www.bridge-chailley.fr/le-sef-2024-suite-et-fin/",
+      "patch": {}
+    },
+    {
+      "id": "SEF-N112-2",
+      "statut": "valide",
+      "reponse": "1♥, 13H 4333, quatre Cœurs.",
+      "distracteurs": {
+        "2♣": "trois",
+        "2SA": "trop fort",
+        "1SA": "masque ♥"
+      },
+      "justification": "Correct.",
+      "contexte": "Contexte explicite cadre.",
+      "pedagogie": "cas-047, même décision et forme que 047-1, variation d'honneurs.",
+      "source": "O. Chailley, Le SEF 2024 (suite et fin), redemande à 2SA : https://www.bridge-chailley.fr/le-sef-2024-suite-et-fin/",
+      "patch": {}
+    },
+    {
+      "id": "SEF-049-1",
+      "statut": "valide",
+      "reponse": "2♥, 12H/13HL, cinq Piques quatre Cœurs, main 5422.",
+      "distracteurs": {
+        "2SA": "force insuffisante",
+        "2♠": "cinq et masque ♥",
+        "3♥": "saut trop fort"
+      },
+      "justification": "Correct; Passe légal sur 1SA NF mais 2♥ décrit mieux la distribution.",
+      "contexte": "NF contractuel sans texte additionnel.",
+      "pedagogie": "cas-049, minimum avec Piques modestes.",
+      "source": "Bridge Saint-Cloud, Bicolore et redemande : https://www.bridgesaintcloud.fr/espoir2_18.html",
+      "patch": {}
+    },
+    {
+      "id": "SEF-049-2",
+      "statut": "valide",
+      "reponse": "2♥, 14H/15HL, 5♠/4♥.",
+      "distracteurs": {
+        "2SA": "trop faible",
+        "2♠": "cinq",
+        "3♥": "trop fort"
+      },
+      "justification": "Correct, préférence au même palier; Passe NF moins descriptif.",
+      "contexte": "Enchères seules.",
+      "pedagogie": "cas-049, autre force et qualité, espacer.",
+      "source": "Bridge Saint-Cloud, Bicolore et redemande : https://www.bridgesaintcloud.fr/espoir2_18.html",
+      "patch": {}
+    },
+    {
+      "id": "SEF-051-1",
+      "statut": "valide",
+      "reponse": "2♦, 13H/14HL, cinq Cœurs quatre Carreaux.",
+      "distracteurs": {
+        "1SA": "5422 masque mineure",
+        "2SA": "trop fort",
+        "2♥": "cinq seulement"
+      },
+      "justification": "Correct.",
+      "contexte": "Séquence forcing au palier 1 suffisante.",
+      "pedagogie": "Économique 5♥/4♦, parallèle N125-1.",
+      "source": "Bridge Saint-Cloud, Bicolore et redemande : https://www.bridgesaintcloud.fr/espoir2_18.html",
+      "patch": {}
+    },
+    {
+      "id": "SEF-N113-1",
+      "statut": "valide",
+      "reponse": "1♠, 13H 4333, quatre Piques.",
+      "distracteurs": {
+        "1SA": "masque ♠",
+        "2SA": "trop fort",
+        "2♣": "trois"
+      },
+      "justification": "Correct.",
+      "contexte": "Contexte précise SEF, pas de nécessité d'expliciter 13H.",
+      "pedagogie": "cas-165, contraste 1♥ après 1♦.",
+      "source": "O. Chailley, Le SEF 2024 (suite et fin), redemande à 2SA : https://www.bridge-chailley.fr/le-sef-2024-suite-et-fin/",
+      "patch": {}
+    },
+    {
+      "id": "SEF-N125-1",
+      "statut": "valide",
+      "reponse": "2♦, 13H/14HL, 5♥/4♦.",
+      "distracteurs": {
+        "2SA": "trop fort",
+        "2♥": "cinq",
+        "1SA": "5422 et masque ♦"
+      },
+      "justification": "Correct.",
+      "contexte": "Enchères seules.",
+      "pedagogie": "cas-177, quasi-isomorphe 051-1, éviter proximité.",
+      "source": "Bridge Saint-Cloud, Bicolore et redemande : https://www.bridgesaintcloud.fr/espoir2_18.html",
+      "patch": {}
+    },
+    {
+      "id": "SEF-N126-1",
+      "statut": "valide",
+      "reponse": "2♣, 13H/14HL, 5♥/4♣.",
+      "distracteurs": {
+        "2SA": "trop fort",
+        "1SA": "5422 et masque ♣",
+        "2♥": "cinq"
+      },
+      "justification": "Correct.",
+      "contexte": "Enchères seules.",
+      "pedagogie": "cas-178, transposition de 2♦ vers ♣.",
+      "source": "Bridge Saint-Cloud, Bicolore et redemande : https://www.bridgesaintcloud.fr/espoir2_18.html",
+      "patch": {}
+    },
+    {
+      "id": "SEF-N127-2",
+      "statut": "valide",
+      "reponse": "2♥, 13H/14HL, 5♠/4♥.",
+      "distracteurs": {
+        "2SA": "trop fort",
+        "3♥": "saut excessif",
+        "2♠": "cinq seulement"
+      },
+      "justification": "Correct; Passe légal sur NF mais moins descriptif.",
+      "contexte": "NF contrat.",
+      "pedagogie": "cas-179, proche cas-049, répétition à doser.",
+      "source": "Bridge Saint-Cloud, Bicolore et redemande : https://www.bridgesaintcloud.fr/espoir2_18.html",
+      "patch": {}
+    },
+    {
+      "id": "SEF-N128-2",
+      "statut": "valide",
+      "reponse": "2♦, 12H/13HL, 5♠/4♦.",
+      "distracteurs": {
+        "2SA": "trop fort",
+        "2♠": "cinq",
+        "3♦": "saut excessif"
+      },
+      "justification": "Correct, préférence possible; Passe NF moins descriptif.",
+      "contexte": "NF implicite contractuel.",
+      "pedagogie": "cas-180, variante de N130-1.",
+      "source": "Bridge Saint-Cloud, Bicolore et redemande : https://www.bridgesaintcloud.fr/espoir2_18.html",
+      "patch": {}
+    },
+    {
+      "id": "SEF-N130-1",
+      "statut": "valide",
+      "reponse": "2♦, 12H/13HL, 5♠/4♦.",
+      "distracteurs": {
+        "2♠": "cinq",
+        "2SA": "trop fort",
+        "2♥": "deux"
+      },
+      "justification": "Correct, bicolore non forcing; Passe possible mais moins descriptif.",
+      "contexte": "NF explicite visible.",
+      "pedagogie": "cas-180, presque identique N128-2, variation distracteurs.",
+      "source": "Bridge Saint-Cloud, Bicolore et redemande : https://www.bridgesaintcloud.fr/espoir2_18.html",
+      "patch": {}
+    },
+    {
+      "id": "SEF-N129-2",
+      "statut": "valide",
+      "reponse": "2♣, 13H/14HL, 5♠/4♣.",
+      "distracteurs": {
+        "2SA": "trop fort",
+        "3♣": "trop fort",
+        "2♠": "cinq"
+      },
+      "justification": "Correct; Passe NF possible moins descriptif.",
+      "contexte": "Enchères seules.",
+      "pedagogie": "cas-181, transposition mineure de cas-180.",
+      "source": "Bridge Saint-Cloud, Bicolore et redemande : https://www.bridgesaintcloud.fr/espoir2_18.html",
+      "patch": {}
+    },
+    {
+      "id": "SEF-N131-1",
+      "statut": "valide",
+      "reponse": "2♣, 13H/14HL, 5♥/4♣.",
+      "distracteurs": {
+        "2SA": "force insuffisante",
+        "3♣": "saut fort",
+        "2♥": "cinq"
+      },
+      "justification": "Correct, 1SA NF et 2♣ NF; Passe légal moins descriptif.",
+      "contexte": "Enchères seules.",
+      "pedagogie": "cas-183, distingue autre majeure et autre réponse.",
+      "source": "Bridge Saint-Cloud, Bicolore et redemande : https://www.bridgesaintcloud.fr/espoir2_18.html",
+      "patch": {}
+    },
+    {
+      "id": "SEF-Q400-A-065",
+      "statut": "valide",
+      "reponse": "2♥, 13H/14HL, 5♠/4♥.",
+      "distracteurs": {
+        "2♠": "cinq",
+        "3♥": "saut excessif",
+        "2SA": "trop fort"
+      },
+      "justification": "Correct; Passe NF légal mais 2♥ plus descriptif.",
+      "contexte": "Silence et absence de Passe initial visibles.",
+      "pedagogie": "Famille q400-a-red-bicolore-eco, proche cas-049.",
+      "source": "Bridge Saint-Cloud, Bicolore et redemande : https://www.bridgesaintcloud.fr/espoir2_18.html",
+      "patch": {}
+    },
+    {
+      "id": "SEF-Q400-A-066",
+      "statut": "valide",
+      "reponse": "2♦, 13H/14HL, cinq Cœurs quatre Carreaux.",
+      "distracteurs": {
+        "2♥": "cinq",
+        "1SA": "5422 masque ♦",
+        "2SA": "trop fort"
+      },
+      "justification": "Correct.",
+      "contexte": "Silence indiqué.",
+      "pedagogie": "q400-a-red-bicolore-eco; contraste mineure et 1♠ forcing.",
+      "source": "Bridge Saint-Cloud, Bicolore et redemande : https://www.bridgesaintcloud.fr/espoir2_18.html",
+      "patch": {}
+    },
+    {
+      "id": "SEF-Q400-A-067",
+      "statut": "valide",
+      "reponse": "2♣, 14H/15HL, 5♥/4♣.",
+      "distracteurs": {
+        "2SA": "trop fort",
+        "1SA": "masque seconde couleur",
+        "2♥": "cinq"
+      },
+      "justification": "Correct.",
+      "contexte": "Silence et position visibles.",
+      "pedagogie": "q400-a-red-bicolore-eco, transposition de 066.",
+      "source": "Bridge Saint-Cloud, Bicolore et redemande : https://www.bridgesaintcloud.fr/espoir2_18.html",
+      "patch": {}
+    },
+    {
+      "id": "SEF-Q400-A-063",
+      "statut": "valide",
+      "reponse": "1♠, 13H 4333, quatre Piques.",
+      "distracteurs": {
+        "1SA": "masque ♠",
+        "2SA": "trop fort",
+        "2♣": "trois"
+      },
+      "justification": "Correct, 1♠ ne garantit pas cinq Trèfles.",
+      "contexte": "Silence/position indiqués.",
+      "pedagogie": "q400-a-red-maj-palier1, proche cas-042, répétition à espacer.",
+      "source": "O. Chailley, Le SEF 2024 (suite et fin), redemande à 2SA : https://www.bridge-chailley.fr/le-sef-2024-suite-et-fin/",
+      "patch": {}
+    },
+    {
+      "id": "SEF-Q400-A-064",
+      "statut": "valide",
+      "reponse": "1♥, 12H 4333, quatre Cœurs.",
+      "distracteurs": {
+        "2SA": "trop fort",
+        "2♣": "trois",
+        "1SA": "masque ♥"
+      },
+      "justification": "Correct.",
+      "contexte": "Silence indiqué.",
+      "pedagogie": "q400-a-red-maj-palier1, proche cas-047.",
+      "source": "O. Chailley, Le SEF 2024 (suite et fin), redemande à 2SA : https://www.bridge-chailley.fr/le-sef-2024-suite-et-fin/",
+      "patch": {}
+    },
+    {
+      "id": "SEF-Q685-A-124",
+      "statut": "valide",
+      "reponse": "2♣, 12H/13HL, 5♥/4♣, singleton Pique.",
+      "distracteurs": {
+        "2♥": "cinq",
+        "1SA": "singleton et masque ♣",
+        "2♦": "trois"
+      },
+      "justification": "Correct, économie malgré trèfles faibles.",
+      "contexte": "Enchères seules.",
+      "pedagogie": "q685-a-red-eco-coeur-trefle; singleton différencie 125/126.",
+      "source": "Bridge Saint-Cloud, Bicolore et redemande : https://www.bridgesaintcloud.fr/espoir2_18.html",
+      "patch": {}
+    },
+    {
+      "id": "SEF-Q685-A-125",
+      "statut": "valide",
+      "reponse": "2♣, 14H/15HL, 5♥/4♣, 3♠ singleton ♦.",
+      "distracteurs": {
+        "2♥": "cinq",
+        "2♦": "singleton",
+        "1SA": "singleton et masque ♣"
+      },
+      "justification": "Correct.",
+      "contexte": "Enchères seules.",
+      "pedagogie": "Même famille, autre singleton et force.",
+      "source": "Bridge Saint-Cloud, Bicolore et redemande : https://www.bridgesaintcloud.fr/espoir2_18.html",
+      "patch": {}
+    },
+    {
+      "id": "SEF-Q685-A-126",
+      "statut": "valide",
+      "reponse": "2♣, 12H/13HL, 5♥/4♣ deux Piques.",
+      "distracteurs": {
+        "2♥": "cinq",
+        "2♦": "deux",
+        "1SA": "5422 masque ♣"
+      },
+      "justification": "Correct.",
+      "contexte": "Enchères seules.",
+      "pedagogie": "Même famille, distribution 5422, distinction de 124/125.",
+      "source": "Bridge Saint-Cloud, Bicolore et redemande : https://www.bridgesaintcloud.fr/espoir2_18.html",
+      "patch": {}
+    },
+    {
+      "id": "SEF-Q685-A-120",
+      "statut": "valide",
+      "reponse": "2♦, 12H/13HL, cinq Piques quatre Carreaux.",
+      "distracteurs": {
+        "2♥": "trois Cœurs",
+        "2♣": "singleton",
+        "2♠": "cinq"
+      },
+      "justification": "Correct; Passe légal après NF mais bicolore descriptif.",
+      "contexte": "NF contrat.",
+      "pedagogie": "q685-a-red-eco-pique-carreau, singleton ♣.",
+      "source": "Bridge Saint-Cloud, Bicolore et redemande : https://www.bridgesaintcloud.fr/espoir2_18.html",
+      "patch": {}
+    },
+    {
+      "id": "SEF-Q685-A-121",
+      "statut": "valide",
+      "reponse": "2♦, 12H/13HL, 5♠/4♦, singleton ♥.",
+      "distracteurs": {
+        "2♠": "cinq et faibles",
+        "2♣": "trois",
+        "2♥": "singleton"
+      },
+      "justification": "Correct; 2♦ décrit mieux, Passe NF moins descriptif.",
+      "contexte": "NF contrat.",
+      "pedagogie": "Même famille, singleton différent, qualité Piques faible.",
+      "source": "Bridge Saint-Cloud, Bicolore et redemande : https://www.bridgesaintcloud.fr/espoir2_18.html",
+      "patch": {}
+    },
+    {
+      "id": "SEF-Q685-A-122",
+      "statut": "valide",
+      "reponse": "2♦, 14H/15HL, 5♠/4♦, singleton ♣.",
+      "distracteurs": {
+        "2♥": "trois",
+        "2♣": "singleton",
+        "2♠": "cinq"
+      },
+      "justification": "Correct; Passe NF moins descriptif.",
+      "contexte": "NF contrat.",
+      "pedagogie": "Même famille, haut de première zone.",
+      "source": "Bridge Saint-Cloud, Bicolore et redemande : https://www.bridgesaintcloud.fr/espoir2_18.html",
+      "patch": {}
+    },
+    {
+      "id": "SEF-Q685-A-112",
+      "statut": "valide",
+      "reponse": "1♥, 12H, 5♣/4♥.",
+      "distracteurs": {
+        "2♣": "cache ♥",
+        "1♠": "singleton",
+        "1SA": "singleton et cache majeure"
+      },
+      "justification": "Correct.",
+      "contexte": "Enchères seules.",
+      "pedagogie": "q685-a-red-palier-un-coeur, bicolore irrégulier.",
+      "source": "O. Chailley, Le SEF 2024 (suite et fin), redemande à 2SA : https://www.bridge-chailley.fr/le-sef-2024-suite-et-fin/",
+      "patch": {}
+    },
+    {
+      "id": "SEF-Q685-A-113",
+      "statut": "valide",
+      "reponse": "1♥, 13H, cinq Trèfles et quatre Cœurs, 4♦, chicane ♠.",
+      "distracteurs": {
+        "1♠": "chicane",
+        "2♣": "cache ♥",
+        "1SA": "chicane"
+      },
+      "justification": "Correct, priorité majeure sur soutien mineur éventuel.",
+      "contexte": "Enchères seules.",
+      "pedagogie": "Même famille, vrai contraste tricolore avec chicane.",
+      "source": "O. Chailley, Le SEF 2024 (suite et fin), redemande à 2SA : https://www.bridge-chailley.fr/le-sef-2024-suite-et-fin/",
+      "patch": {}
+    },
+    {
+      "id": "SEF-Q685-A-114",
+      "statut": "valide",
+      "reponse": "1♥, 14H, quatre Cœurs et quatre Trèfles.",
+      "distracteurs": {
+        "1♠": "deux",
+        "2♣": "quatre seulement",
+        "1SA": "masque ♥"
+      },
+      "justification": "Correct, pas besoin de cinq ♣.",
+      "contexte": "Enchères seules.",
+      "pedagogie": "Même famille, régulier contre irrégulier.",
+      "source": "O. Chailley, Le SEF 2024 (suite et fin), redemande à 2SA : https://www.bridge-chailley.fr/le-sef-2024-suite-et-fin/",
+      "patch": {}
+    },
+    {
+      "id": "SEF-Q685-A-116",
+      "statut": "valide",
+      "reponse": "1♠, 12H, 4♠/4♦/2♥.",
+      "distracteurs": {
+        "2♥": "deux",
+        "2♦": "quatre",
+        "1SA": "masque ♠"
+      },
+      "justification": "Correct.",
+      "contexte": "Enchères seules.",
+      "pedagogie": "q685-a-red-palier-un-pique, première zone minimale.",
+      "source": "O. Chailley, Le SEF 2024 (suite et fin), redemande à 2SA : https://www.bridge-chailley.fr/le-sef-2024-suite-et-fin/",
+      "patch": {}
+    },
+    {
+      "id": "SEF-Q685-A-117",
+      "statut": "valide",
+      "reponse": "1♠, 14H, 4♠/4♦/2♥.",
+      "distracteurs": {
+        "1SA": "masque ♠",
+        "2♥": "deux",
+        "2♦": "quatre"
+      },
+      "justification": "Correct.",
+      "contexte": "Enchères seules.",
+      "pedagogie": "Même famille, distribution identique à 116, qualité ♠ différente.",
+      "source": "O. Chailley, Le SEF 2024 (suite et fin), redemande à 2SA : https://www.bridge-chailley.fr/le-sef-2024-suite-et-fin/",
+      "patch": {}
+    },
+    {
+      "id": "SEF-Q685-A-118",
+      "statut": "valide",
+      "reponse": "1♠, 13H, 5♦/4♠, singleton ♣.",
+      "distracteurs": {
+        "2♦": "masque majeure",
+        "2♥": "trois",
+        "1SA": "singleton"
+      },
+      "justification": "Correct.",
+      "contexte": "Enchères seules.",
+      "pedagogie": "Même famille, irrégulier et cinq ♦ contrastent avec 116/117.",
+      "source": "O. Chailley, Le SEF 2024 (suite et fin), redemande à 2SA : https://www.bridge-chailley.fr/le-sef-2024-suite-et-fin/",
+      "patch": {}
+    },
+    {
+      "id": "V2-M3-003",
+      "statut": "valide",
+      "reponse": "1♠, 13H/15HL, six Trèfles quatre Piques.",
+      "distracteurs": {
+        "2♠": "20HL requis",
+        "2♣": "masque ♠",
+        "3♣": "saut excessif"
+      },
+      "justification": "Correct, palier économique.",
+      "contexte": "Contexte cible choix du palier, ne donne pas lequel.",
+      "pedagogie": "Contraste fort V2-M3-004.",
+      "source": "Bridge Saint-Cloud, Bicolore et redemande : https://www.bridgesaintcloud.fr/espoir2_18.html",
+      "patch": {}
+    },
+    {
+      "id": "V2-M3-004",
+      "statut": "valide",
+      "reponse": "2♠, 19H/21HL, six ♣ quatre ♠.",
+      "distracteurs": {
+        "1♠": "sous-évalue",
+        "2♣": "masque ♠",
+        "3♣": "masque ♠ et zone"
+      },
+      "justification": "Correct, FM à saut.",
+      "contexte": "Question sur force et seconde couleur.",
+      "pedagogie": "V2-M3-003/004 contraste net, préserver.",
+      "source": "Bridge Saint-Cloud, Bicolore et redemande : https://www.bridgesaintcloud.fr/espoir2_18.html",
+      "patch": {}
+    },
+    {
+      "id": "V2-M3-005",
+      "statut": "valide",
+      "reponse": "2♦, 13H/14HL, 5♠/4♦.",
+      "distracteurs": {
+        "2♠": "masque seconde couleur",
+        "3♠": "cinq et trop fort",
+        "2SA": "5422 et force"
+      },
+      "justification": "Correct, 2/1 auto-forcing, bicolore ne garantit pas manche.",
+      "contexte": "Auto-forcing visible.",
+      "pedagogie": "Contraste V2-M3-006, six ♠/trois ♦.",
+      "source": "O. Chailley, Forcing ou non forcing (1) : https://www.bridge-chailley.fr/forcing-ou-non-forcing-1/",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V410-001",
+      "statut": "valide",
+      "reponse": "2♣, 13H/14HL, 5♦/4♣.",
+      "distracteurs": {
+        "1SA": "5422 masque mineure",
+        "2♦": "masque ♣",
+        "2♥": "deux"
+      },
+      "justification": "Correct.",
+      "contexte": "Enchères seules.",
+      "pedagogie": "Bicolore mineur économique, distinct des majeurs.",
+      "source": "Bridge Saint-Cloud, Bicolore et redemande : https://www.bridgesaintcloud.fr/espoir2_18.html",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V410-002",
+      "statut": "valide",
+      "reponse": "2♣, 14H/15HL, 5♦/4♣.",
+      "distracteurs": {
+        "2♦": "cache ♣",
+        "2♠": "deux",
+        "2SA": "force insuffisante"
+      },
+      "justification": "Correct.",
+      "contexte": "Enchères seules.",
+      "pedagogie": "Variante V410-001 avec réponse ♠ et force différente.",
+      "source": "Bridge Saint-Cloud, Bicolore et redemande : https://www.bridgesaintcloud.fr/espoir2_18.html",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V410-005",
+      "statut": "valide",
+      "reponse": "2♦, 14H/15HL, 5♥/4♦.",
+      "distracteurs": {
+        "3♦": "saut trop fort",
+        "2♣": "deux",
+        "2♥": "cinq"
+      },
+      "justification": "Correct, Passe autorisé et alternative de jugement explicitée.",
+      "contexte": "NF du contrat.",
+      "pedagogie": "Bicolore économique après 1SA et non 1♠, bon contraste.",
+      "source": "Bridge Saint-Cloud, Bicolore et redemande : https://www.bridgesaintcloud.fr/espoir2_18.html",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V411-001",
+      "statut": "valide",
+      "reponse": "2♦, 14H/15HL, 5♥/4♦.",
+      "distracteurs": {
+        "3♦": "saut excessif",
+        "2♥": "masque ♦",
+        "2SA": "5422 et force"
+      },
+      "justification": "Correct, répondant auto-forcing.",
+      "contexte": "Auto-forcing visible.",
+      "pedagogie": "Bicolore économique après 2/1, contraste V410-005.",
+      "source": "O. Chailley, Forcing ou non forcing (1) : https://www.bridge-chailley.fr/forcing-ou-non-forcing-1/",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V413-007",
+      "statut": "valide",
+      "reponse": "2♥, 13H/14HL, 5♠/4♥.",
+      "distracteurs": {
+        "2♠": "masque ♥",
+        "2SA": "5422 et force",
+        "3♣": "deux"
+      },
+      "justification": "Correct, auto-forcing distinct de FM.",
+      "contexte": "Auto-forcing visible.",
+      "pedagogie": "Variante économique après 2♣.",
+      "source": "O. Chailley, Forcing ou non forcing (1) : https://www.bridge-chailley.fr/forcing-ou-non-forcing-1/",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V413-008",
+      "statut": "valide",
+      "reponse": "2♦, 13H/14HL, 5♠/4♦.",
+      "distracteurs": {
+        "2♠": "masque ♦",
+        "2SA": "5422 et force",
+        "3♣": "deux"
+      },
+      "justification": "Correct.",
+      "contexte": "Auto-forcing visible.",
+      "pedagogie": "Transposition V413-007, comparer V2-M3-005.",
+      "source": "O. Chailley, Forcing ou non forcing (1) : https://www.bridge-chailley.fr/forcing-ou-non-forcing-1/",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V419-002",
+      "statut": "valide",
+      "reponse": "1♥, 14H, 5♣/4♥.",
+      "distracteurs": {
+        "1SA": "5422 masque majeure",
+        "2♣": "cache ♥",
+        "2♥": "saut fort"
+      },
+      "justification": "Correct.",
+      "contexte": "Enchères seules.",
+      "pedagogie": "Contraste 1♥ avec 2♥ fort.",
+      "source": "O. Chailley, Le SEF 2024 (suite et fin), redemande à 2SA : https://www.bridge-chailley.fr/le-sef-2024-suite-et-fin/",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V424-001",
+      "statut": "valide",
+      "reponse": "1♠, 14H, 5♣/4♠.",
+      "distracteurs": {
+        "1SA": "5422 masque ♠",
+        "2♣": "masque ♠",
+        "2SA": "trop fort"
+      },
+      "justification": "Correct.",
+      "contexte": "Enchères seules.",
+      "pedagogie": "Transposition V419-002, même difficulté.",
+      "source": "O. Chailley, Le SEF 2024 (suite et fin), redemande à 2SA : https://www.bridge-chailley.fr/le-sef-2024-suite-et-fin/",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V424-003",
+      "statut": "valide",
+      "reponse": "3♣, 16H/18HL et 5♠/5♣ après 2♦.",
+      "distracteurs": {
+        "2♠": "cache cinq Trèfles",
+        "3♦": "deux",
+        "2SA": "irrégulier"
+      },
+      "justification": "Correct, cher selon palier de retour, seuil atténué possible après 2/1.",
+      "contexte": "Auto-forcing visible.",
+      "pedagogie": "Bicolore 5-5 et seconde couleur moins chère en rang mais coûteuse en palier.",
+      "source": "O. Chailley, 4ème série, bicolore cher atténué après 2/1 : https://www.bridge-chailley.fr/articles/encheres-2eme-annee/",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V49-019",
+      "statut": "valide",
+      "reponse": "2♣, 14H/15HL, 5♥/4♣.",
+      "distracteurs": {
+        "2♥": "cinq",
+        "2SA": "trop fort",
+        "3♣": "saut excessif"
+      },
+      "justification": "Correct; Passe NF possible mais moins descriptif.",
+      "contexte": "NF contrat.",
+      "pedagogie": "Cas très proche N131-1, espacer.",
+      "source": "Bridge Saint-Cloud, Bicolore et redemande : https://www.bridgesaintcloud.fr/espoir2_18.html",
+      "patch": {}
+    }
+  ]
+}

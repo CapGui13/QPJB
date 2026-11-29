@@ -1,0 +1,576 @@
+{
+  "lot": "L11",
+  "base_sha256": "50ef50f3c78e1f2376bac39f82b18e5b212e2f62c67348ce9075acd86a8207bf",
+  "results": [
+    {
+      "id": "V2-M3-006",
+      "statut": "valide",
+      "reponse": "2♠, 13H/15HL, six Piques et 3♦, 2/1 auto-forcing.",
+      "distracteurs": {
+        "2♦": "trois cartes seulement",
+        "3♠": "saut excessif",
+        "2SA": "6-3-2-2 irrégulier"
+      },
+      "justification": "Correct, distingue répétition et faux bicolore.",
+      "contexte": "Convention visible utile.",
+      "pedagogie": "Contraste direct avec V2-M3-005, longueur contre seconde couleur.",
+      "source": "O. Chailley, Forcing ou non forcing (1) : https://www.bridge-chailley.fr/forcing-ou-non-forcing-1/",
+      "patch": {}
+    },
+    {
+      "id": "V2-M3-007",
+      "statut": "valide",
+      "reponse": "2SA mini-maxi, 13H/4-3-3-3, deux arrêts majeurs.",
+      "distracteurs": {
+        "2♦": "quatre seulement",
+        "3♣": "trois Trèfles",
+        "3SA": "pas tricolore 4441"
+      },
+      "justification": "Correct, F manche selon traitement mini-maxi.",
+      "contexte": "Contexte précise SEF 2024, un peu guidant mais convention ciblée.",
+      "pedagogie": "Contraste V2-M3-008, main régulière contre fit quatrième.",
+      "source": "O. Chailley, Le SEF 2024 (1), redemandes à SA : https://www.bridge-chailley.fr/le-sef-2024-1/",
+      "patch": {}
+    },
+    {
+      "id": "V2-M3-008",
+      "statut": "valide",
+      "reponse": "3♣, 13H, 5♦/4♣, soutien quatrième.",
+      "distracteurs": {
+        "2SA": "5422",
+        "2♦": "masque quatre Trèfles",
+        "3SA": "pas singleton ♣"
+      },
+      "justification": "Correct, fit et distribution.",
+      "contexte": "Question cible soutien sans donner le palier.",
+      "pedagogie": "Contraste V2-M3-007, main bicolore.",
+      "source": "O. Chailley, Le SEF 2024 (1), redemandes à SA : https://www.bridge-chailley.fr/le-sef-2024-1/",
+      "patch": {}
+    },
+    {
+      "id": "V2-M3-011",
+      "statut": "valide",
+      "reponse": "3SA artificiel, 18H/4♥, au moins huit atouts.",
+      "distracteurs": {
+        "2♥": "trop faible",
+        "3♥": "zone inférieure",
+        "2SA": "nie soutien quatrième"
+      },
+      "justification": "Correct, distingue naturel et soutien artificiel hors compétition.",
+      "contexte": "Silence adverse explicite, nécessaire pour le sens de 3SA.",
+      "pedagogie": "Contraste V2-M3-012 et 3SA compétitif.",
+      "source": "O. Chailley, Le SEF 2024 (1), redemandes à SA : https://www.bridge-chailley.fr/le-sef-2024-1/",
+      "patch": {}
+    },
+    {
+      "id": "V2-M3-012",
+      "statut": "valide",
+      "reponse": "2SA, 18H, trois Cœurs, 4333.",
+      "distracteurs": {
+        "2♥": "pas quatre atouts",
+        "3♥": "idem",
+        "3SA": "soutien artificiel"
+      },
+      "justification": "Correct, pas de fit garanti.",
+      "contexte": "Silence adverse explicite.",
+      "pedagogie": "Contraste avec V2-M3-011.",
+      "source": "O. Chailley, Le SEF 2024 (1), redemandes à SA : https://www.bridge-chailley.fr/le-sef-2024-1/",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V410-003",
+      "statut": "valide",
+      "reponse": "2♣, 13H/15HL, six Trèfles.",
+      "distracteurs": {
+        "1SA": "distribution 6322",
+        "2♥": "trois Cœurs",
+        "3♣": "trop fort"
+      },
+      "justification": "Correct, répétition économique.",
+      "contexte": "Enchères suffisent.",
+      "pedagogie": "Exemple unicolore mineur, contrairement à V410-004 même logique autre couleur.",
+      "source": "FFB, manuel Séance 4 p. 25 (édition antérieure à 2024) : https://cdn.ffbridge.fr/cms/geds/0001/06/b203af67b05b104606507f79eeef5b19e552eacf.pdf",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V410-004",
+      "statut": "valide",
+      "reponse": "2♦, 13H/15HL, six Carreaux.",
+      "distracteurs": {
+        "1SA": "6322",
+        "2♥": "trois atouts",
+        "3♦": "trop fort"
+      },
+      "justification": "Correct, quatre Cœurs possibles chez répondant.",
+      "contexte": "Pas de contexte nécessaire.",
+      "pedagogie": "Répétition mineure, isomorphe V410-003, espacer.",
+      "source": "FFB, manuel Séance 4 p. 25 (édition antérieure à 2024) : https://cdn.ffbridge.fr/cms/geds/0001/06/b203af67b05b104606507f79eeef5b19e552eacf.pdf",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V410-008",
+      "statut": "reserve",
+      "reponse": "2SA avec 18H/19HL, cinq Cœurs et deux Piques, réponse raisonnable.",
+      "distracteurs": {
+        "1SA": "insuffisant",
+        "2♥": "cinq seulement",
+        "3♥": "six nécessaires"
+      },
+      "justification": "La zone 18–19 H annoncée est à arbitrer : le manuel FFB antérieur donne 17–18 H après ouverture majeure, distinction 3SA à 19–20 H.",
+      "contexte": "Séquence visible suffisante.",
+      "pedagogie": "Éviter de transposer automatiquement les zones mineures.",
+      "source": "FFB, manuel Séance 4 p. 25 (édition antérieure à 2024) : https://cdn.ffbridge.fr/cms/geds/0001/06/b203af67b05b104606507f79eeef5b19e552eacf.pdf",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V410-009",
+      "statut": "valide",
+      "reponse": "2SA, 18H 4333, aucune majeure quatrième.",
+      "distracteurs": {
+        "1SA": "trop faible",
+        "2♣": "quatre seulement",
+        "3SA": "soutien artificiel non applicable à une majeure, saut naturel excessif"
+      },
+      "justification": "Correct pour mineure.",
+      "contexte": "Aucun contexte utile.",
+      "pedagogie": "Fort régulier après 1♦, contraste avec majeures disponibles.",
+      "source": "non consultée",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V411-002",
+      "statut": "valide",
+      "reponse": "2♠, 13H/15HL, six Piques, aucun deuxième quatre.",
+      "distracteurs": {
+        "3♠": "trop fort",
+        "2♦": "deux",
+        "2SA": "6322"
+      },
+      "justification": "Correct, auto-forcing du répondant.",
+      "contexte": "Convention visible.",
+      "pedagogie": "Exemple proche V2-M3-006, couleur différente et longue moins dense.",
+      "source": "O. Chailley, Forcing ou non forcing (1) : https://www.bridge-chailley.fr/forcing-ou-non-forcing-1/",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V411-003",
+      "statut": "valide",
+      "reponse": "3♦, 16H/18HL et ARDV10x.",
+      "distracteurs": {
+        "1SA": "sous-évalue/irrégulier",
+        "2♦": "sous-évalue",
+        "2SA": "irrégulier"
+      },
+      "justification": "Correct, invitation et belle sixième.",
+      "contexte": "Enchères seules.",
+      "pedagogie": "Contraste répétition simple V410-004.",
+      "source": "FFB, manuel Séance 4 p. 25 (édition antérieure à 2024) : https://cdn.ffbridge.fr/cms/geds/0001/06/b203af67b05b104606507f79eeef5b19e552eacf.pdf",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V411-004",
+      "statut": "valide",
+      "reponse": "3♣, 16H/18HL et ARDxxx.",
+      "distracteurs": {
+        "1SA": "irrégulier",
+        "2♣": "trop faible",
+        "2♥": "deux Cœurs"
+      },
+      "justification": "Correct.",
+      "contexte": "Enchères seules.",
+      "pedagogie": "Même principe que V411-003, autre mineure, à espacer.",
+      "source": "FFB, manuel Séance 4 p. 25 (édition antérieure à 2024) : https://cdn.ffbridge.fr/cms/geds/0001/06/b203af67b05b104606507f79eeef5b19e552eacf.pdf",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V411-005",
+      "statut": "valide",
+      "reponse": "3♣, 17H/19HL et ARD10xx.",
+      "distracteurs": {
+        "1SA": "sous-évalue",
+        "2♣": "minimum",
+        "2♠": "deux atouts"
+      },
+      "justification": "Correct, haut de zone invitante.",
+      "contexte": "Enchères seules.",
+      "pedagogie": "Contraste 16H précédent faible, variante plutôt que nouveau cas.",
+      "source": "FFB, manuel Séance 4 p. 25 (édition antérieure à 2024) : https://cdn.ffbridge.fr/cms/geds/0001/06/b203af67b05b104606507f79eeef5b19e552eacf.pdf",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V411-006",
+      "statut": "valide",
+      "reponse": "3♥, 15H+1L+2D=18 HLD, quatre atouts.",
+      "distracteurs": {
+        "1SA": "ignore fit",
+        "2♥": "sous-évalue",
+        "3♦": "masque fit et cinq seulement"
+      },
+      "justification": "Correct, HLD bruts, jugement sur qualité honneurs.",
+      "contexte": "Enchères seules.",
+      "pedagogie": "Distingue soutien à saut et répétition à saut.",
+      "source": "non consultée",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V411-016",
+      "statut": "valide",
+      "reponse": "2♠, 13H/15HL six Piques, 3♦.",
+      "distracteurs": {
+        "3♠": "trop fort",
+        "2♥": "deux cartes",
+        "2SA": "irrégulier"
+      },
+      "justification": "Correct, 2/1 auto-forcing.",
+      "contexte": "Convention affichée.",
+      "pedagogie": "Variante V411-002, autre mineure du répondant.",
+      "source": "O. Chailley, Forcing ou non forcing (1) : https://www.bridge-chailley.fr/forcing-ou-non-forcing-1/",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V411-017",
+      "statut": "valide",
+      "reponse": "2♥, 13H/15HL six Cœurs.",
+      "distracteurs": {
+        "2♠": "deux et cher",
+        "2SA": "irrégulier",
+        "3♥": "trop fort"
+      },
+      "justification": "Correct.",
+      "contexte": "Auto-forcing visible.",
+      "pedagogie": "Variante transposée V411-016.",
+      "source": "O. Chailley, Forcing ou non forcing (1) : https://www.bridge-chailley.fr/forcing-ou-non-forcing-1/",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V411-018",
+      "statut": "valide",
+      "reponse": "3♠, 16H/18HL six Piques ARV.",
+      "distracteurs": {
+        "2♣": "deux cartes",
+        "2♠": "zone minimale",
+        "2SA": "irrégulier"
+      },
+      "justification": "Correct, invitation après 1SA NF; Passe légal mais sous-évalue.",
+      "contexte": "Règle NF du contrat, pas besoin de texte générique.",
+      "pedagogie": "Répétition à saut après 1SA, contraste 2/1.",
+      "source": "FFB, manuel Séance 4 p. 25 (édition antérieure à 2024) : https://cdn.ffbridge.fr/cms/geds/0001/06/b203af67b05b104606507f79eeef5b19e552eacf.pdf",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V412-001",
+      "statut": "valide",
+      "reponse": "3♠, 15H+1L+2D=18 HLD et quatre Piques.",
+      "distracteurs": {
+        "2♠": "sous-évalue",
+        "2♥": "ignore fit",
+        "1SA": "ignore fit et irrégulier"
+      },
+      "justification": "Calcul correct. Mention du Roi second dans question superflue ici : aucun Roi second.",
+      "contexte": "Grille HLD explicitée; formulation non déterminante.",
+      "pedagogie": "Fit à saut après ouverture majeure, parallèle V411-006.",
+      "source": "non consultée",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V412-002",
+      "statut": "valide",
+      "reponse": "2SA, 13H 4333, Rxx à Pique et Axx à Cœur.",
+      "distracteurs": {
+        "2♦": "quatre seulement",
+        "3♣": "trois",
+        "3SA": "pas 4441 singleton ♣"
+      },
+      "justification": "Correct, mini-maxi.",
+      "contexte": "Auto-forcing visible, accord 2024 à apprendre.",
+      "pedagogie": "Variante V2-M3-007, arrêts différents.",
+      "source": "O. Chailley, Le SEF 2024 (1), redemandes à SA : https://www.bridge-chailley.fr/le-sef-2024-1/",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V412-003",
+      "statut": "reserve",
+      "reponse": "2SA, 18H/19HL 5332 après 1SA NF.",
+      "distracteurs": {
+        "2♠": "cinq seulement",
+        "3♠": "six nécessaires",
+        "3SA": "zone supérieure"
+      },
+      "justification": "Réponse compatible manuel FFB; zone 18–19H dans justification à arbitrer vs 17–18H de la source antérieure.",
+      "contexte": "1SA NF dans contrat, visible sans autre texte.",
+      "pedagogie": "Comparer V410-008; ne pas propager une zone erronée.",
+      "source": "FFB, manuel Séance 4 p. 25 (édition antérieure à 2024) : https://cdn.ffbridge.fr/cms/geds/0001/06/b203af67b05b104606507f79eeef5b19e552eacf.pdf",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V412-004",
+      "statut": "valide",
+      "reponse": "3♣, 13H, cinq Piques quatre Trèfles.",
+      "distracteurs": {
+        "2♠": "cache fit",
+        "2♦": "deux",
+        "3SA": "irrégulier"
+      },
+      "justification": "Correct, soutien naturel sans saut.",
+      "contexte": "Auto-forcing visible.",
+      "pedagogie": "Fit mineur après ouverture majeure.",
+      "source": "O. Chailley, Forcing ou non forcing (1) : https://www.bridge-chailley.fr/forcing-ou-non-forcing-1/",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V416-002",
+      "statut": "valide",
+      "reponse": "2♦, 13H et quatre Carreaux, cinq Trèfles.",
+      "distracteurs": {
+        "1SA": "5422 et masque soutien",
+        "2♣": "masque fit",
+        "2SA": "irrégulier/trop faible"
+      },
+      "justification": "Correct, soutien simple mineur.",
+      "contexte": "1♦ naturel visible.",
+      "pedagogie": "Cas distinct du fit majeur et du bicolore cher 2♦ sur 1♠.",
+      "source": "non consultée",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V420-001",
+      "statut": "valide",
+      "reponse": "3♣, 15H, cinq Cœurs et quatre Trèfles.",
+      "distracteurs": {
+        "3♥": "cinq seulement",
+        "2SA": "5422",
+        "2♥": "masque fit"
+      },
+      "justification": "Correct, priorité au fit mineur disponible.",
+      "contexte": "Auto-forcing visible.",
+      "pedagogie": "Variante V412-004, force supérieure et autre majeure.",
+      "source": "O. Chailley, Forcing ou non forcing (1) : https://www.bridge-chailley.fr/forcing-ou-non-forcing-1/",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V420-002",
+      "statut": "valide",
+      "reponse": "2♠, 13H/14HL cinq Piques sans 4♦ ni seconde couleur.",
+      "distracteurs": {
+        "3♦": "deux",
+        "3SA": "trop faible",
+        "2SA": "première zone trop faible après 2/1 majeur"
+      },
+      "justification": "Correct, répétition 5+ après 2/1.",
+      "contexte": "Auto-forcing, première zone visible.",
+      "pedagogie": "Important contraste avec répétition après 1SA NF qui promet six.",
+      "source": "O. Chailley, Forcing ou non forcing (1) : https://www.bridge-chailley.fr/forcing-ou-non-forcing-1/",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V420-003",
+      "statut": "valide",
+      "reponse": "3♣, 15H 5422 et quatre beaux Trèfles.",
+      "distracteurs": {
+        "3SA": "pas singleton ♣",
+        "2♦": "masque fit",
+        "2SA": "pas régulier"
+      },
+      "justification": "Correct, mini-maxi exclu.",
+      "contexte": "Convention auto-forcing affichée.",
+      "pedagogie": "Variante V2-M3-008 plus forte, utile pour ne pas assimiler 3♣ à un saut.",
+      "source": "O. Chailley, Le SEF 2024 (1), redemandes à SA : https://www.bridge-chailley.fr/le-sef-2024-1/",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V420-004",
+      "statut": "valide",
+      "reponse": "3♦, 14H cinq Cœurs et quatre Carreaux.",
+      "distracteurs": {
+        "3♥": "cinq seulement",
+        "2SA": "5422",
+        "2♥": "masque fit"
+      },
+      "justification": "Correct, soutien mineur sans saut.",
+      "contexte": "Auto-forcing visible.",
+      "pedagogie": "Variante V420-001, autre mineure.",
+      "source": "O. Chailley, Forcing ou non forcing (1) : https://www.bridge-chailley.fr/forcing-ou-non-forcing-1/",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V420-005",
+      "statut": "valide",
+      "reponse": "3♣, 16H/18HL six Trèfles ARD.",
+      "distracteurs": {
+        "2SA": "irrégulier",
+        "2♣": "sous-évalue",
+        "1SA": "sous-évalue"
+      },
+      "justification": "Correct, qualité de la longue.",
+      "contexte": "Enchères seules.",
+      "pedagogie": "Très proche V411-004, autre réponse, espacer.",
+      "source": "FFB, manuel Séance 4 p. 25 (édition antérieure à 2024) : https://cdn.ffbridge.fr/cms/geds/0001/06/b203af67b05b104606507f79eeef5b19e552eacf.pdf",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V421-001",
+      "statut": "valide",
+      "reponse": "3♥, 17H/19HL six Cœurs ARDV.",
+      "distracteurs": {
+        "2♥": "sous-évalue",
+        "2SA": "irrégulier",
+        "3SA": "contrat prématuré, irrégulier"
+      },
+      "justification": "Correct, invitation après 1SA NF.",
+      "contexte": "NF contrat.",
+      "pedagogie": "Contraste V411-018, transposition majeure et haut de zone.",
+      "source": "FFB, manuel Séance 4 p. 25 (édition antérieure à 2024) : https://cdn.ffbridge.fr/cms/geds/0001/06/b203af67b05b104606507f79eeef5b19e552eacf.pdf",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V425-004",
+      "statut": "valide",
+      "reponse": "2♠, 13H/14HL cinq Piques, trois Trèfles.",
+      "distracteurs": {
+        "2SA": "force insuffisante après 2/1 majeur",
+        "3♣": "trois",
+        "3SA": "trop faible"
+      },
+      "justification": "Correct, cinq possibles.",
+      "contexte": "Auto-forcing visible.",
+      "pedagogie": "Proche V420-002, autre mineure, renforce règle.",
+      "source": "O. Chailley, Forcing ou non forcing (1) : https://www.bridge-chailley.fr/forcing-ou-non-forcing-1/",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V44-017",
+      "statut": "valide",
+      "reponse": "2♥, 13H+1L+2D=16 HLD, 4♥.",
+      "distracteurs": {
+        "3♥": "17–19 HLD",
+        "1SA": "masque fit/irrégulier",
+        "4♥": "trop fort"
+      },
+      "justification": "Correct, huit atouts minimum, non neuf garanti.",
+      "contexte": "Aucun contexte nécessaire.",
+      "pedagogie": "Seuil haut soutien simple, contraste V411-006.",
+      "source": "non consultée",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V44-018",
+      "statut": "valide",
+      "reponse": "2♠, 13H+1L+2D=16 HLD, 4♠.",
+      "distracteurs": {
+        "3♠": "force supérieure",
+        "2SA": "ignore fit et irrégulier",
+        "4♠": "trop fort"
+      },
+      "justification": "Correct, huit atouts garantis.",
+      "contexte": "Enchères seules.",
+      "pedagogie": "Transposition V44-017, variation faible.",
+      "source": "non consultée",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V44-019",
+      "statut": "valide",
+      "reponse": "3♥, 16H/18HL six beaux Cœurs.",
+      "distracteurs": {
+        "2♥": "zone inférieure",
+        "2SA": "irrégulier",
+        "3SA": "prématuré"
+      },
+      "justification": "Correct.",
+      "contexte": "Enchères seules.",
+      "pedagogie": "Répétition majeure à saut après changement de couleur, contraste 1SA.",
+      "source": "FFB, manuel Séance 4 p. 25 (édition antérieure à 2024) : https://cdn.ffbridge.fr/cms/geds/0001/06/b203af67b05b104606507f79eeef5b19e552eacf.pdf",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V49-018",
+      "statut": "valide",
+      "reponse": "1SA, 13H/5332, deux Piques, cinq Trèfles.",
+      "distracteurs": {
+        "2♣": "préférer régulier, généralement six",
+        "2SA": "force supérieure",
+        "3♣": "force et longueur insuffisantes"
+      },
+      "justification": "Correct.",
+      "contexte": "Enchères seules.",
+      "pedagogie": "Contraste mineure cinquième régulière et sixième irrégulière.",
+      "source": "non consultée",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V49-020",
+      "statut": "valide",
+      "reponse": "2SA, 18H 5332, cinq Carreaux.",
+      "distracteurs": {
+        "1SA": "zone inférieure",
+        "2♦": "masque force",
+        "3♦": "cinq et régulier"
+      },
+      "justification": "Correct.",
+      "contexte": "Enchères seules.",
+      "pedagogie": "Contraste V49-018, force forte en mineure.",
+      "source": "non consultée",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V49-021",
+      "statut": "valide",
+      "reponse": "2♥, 14H+1D=15 HLD, quatre Cœurs.",
+      "distracteurs": {
+        "1SA": "masque fit",
+        "2♣": "quatre seulement/masque fit",
+        "3♥": "trop fort"
+      },
+      "justification": "Correct.",
+      "contexte": "Enchères seules.",
+      "pedagogie": "Fit simple régulier 4432, contraste singleton V44-017.",
+      "source": "non consultée",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V49-036",
+      "statut": "valide",
+      "reponse": "2♣, 13H/15HL six Trèfles.",
+      "distracteurs": {
+        "1SA": "6322",
+        "2SA": "trop fort et irrégulier",
+        "3♣": "force insuffisante"
+      },
+      "justification": "Correct.",
+      "contexte": "Enchères seules.",
+      "pedagogie": "Variante V410-003, réponse mineure, éviter voisinage.",
+      "source": "FFB, manuel Séance 4 p. 25 (édition antérieure à 2024) : https://cdn.ffbridge.fr/cms/geds/0001/06/b203af67b05b104606507f79eeef5b19e552eacf.pdf",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V49-037",
+      "statut": "valide",
+      "reponse": "1SA, 13H 5332 sans majeure quatrième.",
+      "distracteurs": {
+        "1♥": "trois Cœurs",
+        "2♣": "cinq seulement et régulier",
+        "2SA": "force supérieure"
+      },
+      "justification": "Correct.",
+      "contexte": "Enchères seules.",
+      "pedagogie": "Variante V49-018, autre réponse, distinction majeure disponible.",
+      "source": "non consultée",
+      "patch": {}
+    },
+    {
+      "id": "SEF-V49-042",
+      "statut": "valide",
+      "reponse": "2♥, 13H+1L+2D=16HLD, quatre Cœurs.",
+      "distracteurs": {
+        "1SA": "ignore fit",
+        "2♦": "ignore fit",
+        "3♥": "force insuffisante"
+      },
+      "justification": "Correct.",
+      "contexte": "Enchères seules.",
+      "pedagogie": "Variante V44-017 avec deux doubletons et mineure ♦.",
+      "source": "non consultée",
+      "patch": {}
+    }
+  ]
+}

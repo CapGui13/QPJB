@@ -1,0 +1,54 @@
+{
+  "lot": "L11",
+  "base_sha256": "50ef50f3c78e1f2376bac39f82b18e5b212e2f62c67348ce9075acd86a8207bf",
+  "source": {
+    "filename": "L11.zip",
+    "file_id": "file_00000000413882438ad72b7ebf9ac74c",
+    "mission_issue": 621,
+    "contract_issue": 610
+  },
+  "format": "Fragments du modèle livraison.json, concaténer results dans l’ordre indiqué; conserver lot et base_sha256 une seule fois.",
+  "fragments": [
+    {
+      "file": "livraison-01.json",
+      "count": 38,
+      "git_blob_sha": "7026358095569e5dcec4a4cd94b23b4d8385dbed"
+    },
+    {
+      "file": "livraison-02.json",
+      "count": 53,
+      "git_blob_sha": "abbbbfee8a0fdc637e8f149fe0c93bc8f8a466f4"
+    },
+    {
+      "file": "livraison-03.json",
+      "count": 30,
+      "git_blob_sha": "618bc7d1fca795dac2187ba9b9a7e14275407034"
+    },
+    {
+      "file": "livraison-04.json",
+      "count": 38,
+      "git_blob_sha": "96422681409dcf6e0a30d3f86da85c14ee689ce9"
+    },
+    {
+      "file": "livraison-05.json",
+      "count": 29,
+      "git_blob_sha": "e2bdafec477a7be3f58a7fc6246d0dea71b03abb"
+    }
+  ],
+  "counts": {
+    "total": 188,
+    "valide": 166,
+    "corriger": 7,
+    "reserve": 15,
+    "non_revu": 0
+  },
+  "checks": {
+    "exact_id_order": true,
+    "unique_ids": 188,
+    "distractors_checked": 564,
+    "empty_required_fields": 0,
+    "patch_status_mismatch": 0,
+    "hand_count_H_shape_anomalies": 0
+  },
+  "integration": "Appliquer uniquement les patchs corriger après vérification des avant sur V30; respecter displayContext (vide = masquer; non vide = afficher) et ne pas régénérer un contexte supprimé à partir du contexte interne. Les réserves ne valent pas visa. Ne pas modifier le moteur dans cette livraison."
+}
