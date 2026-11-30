@@ -22,15 +22,16 @@ for(const [id,h,answer] of [['SEF-EDITORIAL-S1-V15-20H',20,'2SA'],['SEF-PN26-M1-
 // Compare the effective explanations to the accepted independent 16-lot delivery manifests, including reserves.
 const manifests=['L01-L04','L05-L08','L09-L12','L13-L16'].flatMap(n=>JSON.parse(read('audit/v35/consolidation/'+n+'.json')));
 assert.equal(manifests.length,16);
+const v36=JSON.parse(read('audit/v36/reserves.json'));assert.equal(v36.rows.length,34);const deltas=new Map(v36.rows.map(r=>[r.id,r]));assert.equal(deltas.size,34);
 const delivered=new Set();let rewritten=0,kept=0,reserved=0;
 for(const lot of manifests)for(const row of lot.results){
  assert(!delivered.has(row.id),'Duplicate delivery '+row.id);delivered.add(row.id);
  assert(byId.has(row.id),'Missing effective card '+row.id);
- assert.equal(byId.get(row.id).explain,row.apres,row.id+' V35 explanation');
+ const change=deltas.get(row.id);if(change){assert.equal(row.statut,'reserve');assert.equal(change.avant,row.apres);assert.equal(byId.get(row.id).explain,change.apres,row.id+' V36 explanation');if(change.context){assert.equal(byId.get(row.id).context,change.context);assert.equal(scope.QPJBAuctionNotesV17.displayContext(byId.get(row.id),ed.displayContext(byId.get(row.id))),change.context,row.id+' visible context');}}else assert.equal(byId.get(row.id).explain,row.apres,row.id+' V35 explanation');
  if(row.statut==='reformuler'){assert.notEqual(row.avant,row.apres,row.id);rewritten++;}
  else {assert.equal(row.avant,row.apres,row.id);if(row.statut==='conserver')kept++;else {assert.equal(row.statut,'reserve');reserved++;}}
 }
-assert.equal(delivered.size,3008);assert.deepEqual([rewritten,kept,reserved],[2839,135,34]);
+assert.equal(delivered.size,3008);assert.deepEqual([rewritten,kept,reserved],[2839,135,34]);assert.equal([...deltas.keys()].filter(id=>delivered.has(id)).length,34);
 function answer(state,deck,wrong=false){for(let i=0;i<deck.length;i++){const q=deck[i],bad=wrong&&i===0;const choice=bad?q.choices.find(c=>c!==q.answer):q.answer;assert(guided.record(state,q,bad?'wrong':'correct',i,choice,false,false,null));}assert(guided.finish(state));}
 const clean=guided.empty();
 for(let s=0;s<5;s++){
@@ -48,7 +49,7 @@ assert.equal(json(ids(guided.start(guided.load(JSON.stringify(clean))))),json(id
 answer(clean,review);assert.equal(clean.course.completed,5);assert(!guided.reviewDue(clean));
 const next=guided.start(clean);assert.equal(json(ids(next)),json(expected[5]),'S6');assert(next.some(q=>['2♦','2♥'].includes(q.answer)&&q.auction[0]==='Partenaire : 1SA'&&q.h<8&&(q.shape[0]>=5||q.shape[1]>=5)),'S6 Texas');
 for(let s=0;s<4;s++){const weak=guided.empty();for(let i=0;i<=s;i++){const d=guided.start(weak);answer(weak,d,i===s);}const rem=guided.start(weak);assert.equal(rem.length,10);assert.notEqual(json(ids(rem)),json(expected[s+1]),'adaptive after error in S'+(s+1));}
-console.log('PASS V35 catalogue, historical cards, S1–S6, scheduled review, clean resume and adaptive errors');
+console.log('PASS V36 catalogue, historical cards, S1–S6, scheduled review, clean resume and adaptive errors');
 // Actual UI writes difficulty feedback to the native course inside the guided envelope.
 let neutral=guided.empty();
 for(let s=0;s<5;s++){const d=guided.start(neutral);assert.equal(json(ids(d)),json(expected[s]),'neutral UI feedback S'+(s+1));answer(neutral,d);assert(api.adjustDifficulty(neutral.course,'same'));neutral=guided.load(JSON.stringify(neutral));}
