@@ -41,6 +41,7 @@ def answer(page, wrong=False):
     i = a["index"]
     q = page.evaluate("id => QPJBPilotV17.getCard(id)", a["ids"][i])
     assert q and q["id"] == a["ids"][i]
+    expect(page.locator("#step")).to_contain_text(f"{i + 1} / {len(a['ids'])}")
     free = page.locator("#free-answer")
     expect(free).to_be_visible()
     expect(free).to_be_editable()
@@ -63,7 +64,10 @@ def answer(page, wrong=False):
     expect(page.locator("#next")).to_be_enabled()
     saved = active(page)["answers"]
     actual = saved[i] if isinstance(saved, list) else saved[str(i)]
-    assert actual["id"] == q["id"], (q["id"], actual)
+    # Normal course records identify the card by index; review records also store id.
+    assert active(page)["ids"][i] == q["id"], (q["id"], actual)
+    if "id" in actual:
+        assert actual["id"] == q["id"], (q["id"], actual)
     assert actual["result"] == ("wrong" if wrong else "correct"), actual
     assert actual["choice"] == (bad if wrong else q["answer"]), actual
     assert bool(actual["assisted"]) == wrong, actual
