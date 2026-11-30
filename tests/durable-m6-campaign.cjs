@@ -170,6 +170,14 @@ if(require.main===module){
  else if(cmd==='audit-reference-pair')result=pair(gitSources,auditSources(),name,seed,h);
  else if(cmd==='baseline')result=run(gitSources,name,seed,h);
  else if(cmd==='pair')result=pair(gitSources,local(),name,seed,h,auditOptions());
+ else if(cmd==='published-pair'){
+  // Published V36 (main immediately before PR #680), immutable and separate
+  // from BASE. No audit exemptions: compare the raw catalogue and metadata
+  // with the normal historical guards and run the very same simulation.
+  const published='d7eb4ddfe3dfeef84d263fb04567bbc26321654e';
+  const publishedSources=Object.fromEntries([...new Set([...paths,...readGitTree(published)])].map(p=>[p,readGit(published,p)]));
+  result={...pair(publishedSources,local(),name,seed,h),publishedReference:published};
+ }
  else if(cmd==='fixed')result=run(gitSources,name,seed,h,{model:'fixed'});
  else if(cmd==='sensitivity'||cmd==='sensitivity-pair'){
  const p=LAB.PROFILES[name],cases=[['reference',{}],['half-x0.5',{overrides:{half:p.half*.5}}],['half-x2',{overrides:{half:p.half*2}}],['fixed-control',{model:'fixed'}],['slow-learning',{overrides:{learn:p.learn*.5}}],['fast-learning',{overrides:{learn:p.learn*2}}]];
@@ -185,8 +193,8 @@ if(require.main===module){
  else if(cmd==='size'){
  const files=[...paths,'quizz-apprentissage-concepts.js','quizz-diagnostic-erreurs.js','quizz-remediation.js','quizz-professeur.js','service-worker.js','parcours-recommandations.js',...['quizz-durable-m1-adaptation.js','quizz-durable-m1-guard.js','quizz-durable-m2-data.js','quizz-durable-m2-remediation.js','quizz-durable-m3-maitrise.js','quizz-durable-m4-transfert.js','quizz-durable-m5-lecons.js','quizz-durable-integration.js'].filter(p=>fs.existsSync(path.join(root,p)))];
  result=files.map(p=>{const b=fs.readFileSync(path.join(root,p));return {file:p,bytes:b.length,gzipBytes:zlib.gzipSync(b).length,sha256:crypto.createHash('sha256').update(b).digest('hex')}});
- }else throw Error('Command: baseline|pair|audit-pair|audit-reference-pair|fixed|sensitivity|sensitivity-pair|semantic|semantic-pair|legacy|size');
+ }else throw Error('Command: baseline|pair|published-pair|audit-pair|audit-reference-pair|fixed|sensitivity|sensitivity-pair|semantic|semantic-pair|legacy|size');
  console.log(JSON.stringify({result,environment:{node:process.version,memory:process.memoryUsage(),cpu:process.cpuUsage()}},null,2));
- const trajectories=Array.isArray(result)?result.flatMap(x=>x.result?.before?[x.result.before,x.result.after]:[x.result]):['pair','audit-pair','audit-reference-pair'].includes(cmd)?[result.before,result.after]:cmd==='semantic'?[result.result]:cmd==='semantic-pair'?[result.result.before,result.result.after]:[result];
+ const trajectories=Array.isArray(result)?result.flatMap(x=>x.result?.before?[x.result.before,x.result.after]:[x.result]):['pair','published-pair','audit-pair','audit-reference-pair'].includes(cmd)?[result.before,result.after]:cmd==='semantic'?[result.result]:cmd==='semantic-pair'?[result.result.before,result.result.after]:[result];
  if(trajectories.some(x=>x?.violations?.length)||result.comparison?.some(x=>x.review.length)||result.result?.comparison?.some(x=>x.review.length)||(Array.isArray(result)&&result.some(x=>x.result?.comparison?.some(y=>y.review.length))))process.exitCode=2;
 }

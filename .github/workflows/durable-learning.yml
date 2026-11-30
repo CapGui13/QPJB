@@ -70,10 +70,27 @@ jobs:
         with:
           name: durable-historical-reference
           path: quick-pair.json
+  published-reference:
+    # Separate regression check against the published V36; the old historical
+    # comparison remains an independent, failing check when alerts occur.
+    needs: quick
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tests/durable-m6-campaign.cjs published-pair intermediaire 47 153 > published-pair.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: durable-published-reference
+          path: published-pair.json
   longitudinal:
-    needs: [quick, historical-reference]
-    # M7-F diagnostic: keep historical-reference red, but collect independent evidence.
-    if: ${{ !cancelled() && needs.quick.result == 'success' && (needs.historical-reference.result == 'success' || (github.event_name == 'pull_request' && github.head_ref == 'editorial/20261128-integration' && needs.historical-reference.result == 'failure')) }}
+    # Independent evidence must run even when the historical comparison flags a real alert (#604).
+    needs: quick
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -95,9 +112,8 @@ jobs:
           name: durable-${{ matrix.profile }}-${{ matrix.seed }}
           path: paired.json
   sensitivity:
-    needs: [quick, historical-reference]
-    # M7-F diagnostic: keep historical-reference red, but collect independent evidence.
-    if: ${{ !cancelled() && needs.quick.result == 'success' && (needs.historical-reference.result == 'success' || (github.event_name == 'pull_request' && github.head_ref == 'editorial/20261128-integration' && needs.historical-reference.result == 'failure')) }}
+    # Independent evidence must run even when the historical comparison flags a real alert (#604).
+    needs: quick
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -113,9 +129,8 @@ jobs:
           name: durable-sensitivity
           path: sensitivity.json
   semantic:
-    needs: [quick, historical-reference]
-    # M7-F diagnostic: keep historical-reference red, but collect independent evidence.
-    if: ${{ !cancelled() && needs.quick.result == 'success' && (needs.historical-reference.result == 'success' || (github.event_name == 'pull_request' && github.head_ref == 'editorial/20261128-integration' && needs.historical-reference.result == 'failure')) }}
+    # Independent evidence must run even when the historical comparison flags a real alert (#604).
+    needs: quick
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
