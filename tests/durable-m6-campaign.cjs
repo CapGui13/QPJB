@@ -146,9 +146,14 @@ if(require.main===module){
   const editorialPath=path.join(root,'tests/editorial-m7-integration.cjs');
   let editorialView;
   if(fs.existsSync(editorialPath)){
-   assert(['d8bf41c35a9307ffa2525c4671474bacb116a654','7eebf16bd19bfcdf1afcc36df7a6084b8bfccd36','fda857a675a042c1f25d26207dab7b8fda473315'].includes(cp.execFileSync('git',['hash-object','quizz.html'],{cwd:root,encoding:'utf8'}).trim()),'Unapproved M7 catalogue blob');
+   // The M7 verifier compares the entire embedded catalogue against its
+   // immutable approved object, plus the single explicitly listed V23 relabel.
+   // Do not whitelist a candidate HTML hash (UI changes are irrelevant).
    cp.execFileSync(process.execPath,[editorialPath],{cwd:root,encoding:'utf8',maxBuffer:24*1024*1024});
-   editorialView=require('../quizz-editorial-s1.js').diagnosticView;
+   const ed=require('../quizz-editorial-s1.js');
+   editorialView=q=>ed.diagnosticView(q.id==='SEF-L05-014'&&q.caseFamily==='V23-1m-contre-punitif-sur-intervention-1SA-10H'?{...q,caseFamily:'V22-1m-contre-punitif-sur-intervention-1SA-10H'}:q);
+   // This projection is for historical comparison only; the candidate simulation
+   // still runs with the actual V23 family and the untouched candidate data.
   }
   return {auditRevision:{
    editorialView,
@@ -160,28 +165,39 @@ if(require.main===module){
  };
  const auditSources=()=>Object.fromEntries([...new Set([...paths,...readGitTree(AUDIT_BASE)])].map(p=>[p,readGit(AUDIT_BASE,p)]));
  function readGitTree(ref){return cp.execFileSync('git',['ls-tree','--name-only',ref],{cwd:root,encoding:'utf8'}).trim().split('\n').filter(p=>/^quizz-.*\.js$/.test(p)||p==='parcours-recommandations.js')}
+ // Published V36 (main immediately before PR #680), immutable and separate
+ // from BASE. No audit exemptions; identical raw catalogue/metadata required.
+ const published='d7eb4ddfe3dfeef84d263fb04567bbc26321654e';
+ let publishedSourceCache,localSourceCache;
+ function publishedPair(opts={}){
+  publishedSourceCache??=Object.fromEntries([...new Set([...paths,...readGitTree(published)])].map(p=>[p,readGit(published,p)]));
+  localSourceCache??=local();
+  const r=pair(publishedSourceCache,localSourceCache,name,seed,h,opts);
+  return {...r,publishedReference:published,identicalEvents:JSON.stringify(r.before.events)===JSON.stringify(r.after.events)};
+ }
  let result;
  if(cmd==='audit-pair')result=pair(auditSources(),local(),name,seed,h,auditOptions());
  else if(cmd==='audit-reference-pair')result=pair(gitSources,auditSources(),name,seed,h);
  else if(cmd==='baseline')result=run(gitSources,name,seed,h);
  else if(cmd==='pair')result=pair(gitSources,local(),name,seed,h,auditOptions());
+ else if(cmd==='published-pair')result=publishedPair();
  else if(cmd==='fixed')result=run(gitSources,name,seed,h,{model:'fixed'});
- else if(cmd==='sensitivity'||cmd==='sensitivity-pair'){
+ else if(cmd==='sensitivity'||cmd==='sensitivity-pair'||cmd==='published-sensitivity-pair'){
  const p=LAB.PROFILES[name],cases=[['reference',{}],['half-x0.5',{overrides:{half:p.half*.5}}],['half-x2',{overrides:{half:p.half*2}}],['fixed-control',{model:'fixed'}],['slow-learning',{overrides:{learn:p.learn*.5}}],['fast-learning',{overrides:{learn:p.learn*2}}]];
- result=cases.map(([label,opts])=>({label,result:cmd==='sensitivity-pair'?pair(gitSources,local(),name,seed,h,{...opts,...auditOptions()}):run(gitSources,name,seed,h,opts)}));
+ result=cases.map(([label,opts])=>({label,result:cmd==='published-sensitivity-pair'?publishedPair(opts):cmd==='sensitivity-pair'?pair(gitSources,local(),name,seed,h,{...opts,...auditOptions()}):run(gitSources,name,seed,h,opts)}));
  }
- else if(cmd==='semantic'||cmd==='semantic-pair'){
+ else if(cmd==='semantic'||cmd==='semantic-pair'||cmd==='published-semantic-pair'){
  const diagnosticSources=Object.fromEntries(diagnosticPaths.map(p=>[p,cp.execFileSync('git',['show',BASE+':'+p],{cwd:root,encoding:'utf8',maxBuffer:16*1024*1024})]));
  const ruleMap=referenceRules(gitSources,diagnosticSources);
  const opts={ruleMap,overrides:{pauseDays:5}};
- result={tally:ruleMap.tally,categories:ruleMap.categories,result:cmd==='semantic-pair'?pair(gitSources,local(),name,seed,h,{...opts,...auditOptions()}):run(gitSources,name,seed,h,opts)};
+ result={tally:ruleMap.tally,categories:ruleMap.categories,result:cmd==='published-semantic-pair'?publishedPair(opts):cmd==='semantic-pair'?pair(gitSources,local(),name,seed,h,{...opts,...auditOptions()}):run(gitSources,name,seed,h,opts)};
  }
  else if(cmd==='legacy')result=legacy(gitSources);
  else if(cmd==='size'){
  const files=[...paths,'quizz-apprentissage-concepts.js','quizz-diagnostic-erreurs.js','quizz-remediation.js','quizz-professeur.js','service-worker.js','parcours-recommandations.js',...['quizz-durable-m1-adaptation.js','quizz-durable-m1-guard.js','quizz-durable-m2-data.js','quizz-durable-m2-remediation.js','quizz-durable-m3-maitrise.js','quizz-durable-m4-transfert.js','quizz-durable-m5-lecons.js','quizz-durable-integration.js'].filter(p=>fs.existsSync(path.join(root,p)))];
  result=files.map(p=>{const b=fs.readFileSync(path.join(root,p));return {file:p,bytes:b.length,gzipBytes:zlib.gzipSync(b).length,sha256:crypto.createHash('sha256').update(b).digest('hex')}});
- }else throw Error('Command: baseline|pair|audit-pair|audit-reference-pair|fixed|sensitivity|sensitivity-pair|semantic|semantic-pair|legacy|size');
+ }else throw Error('Command: baseline|pair|published-pair|audit-pair|audit-reference-pair|fixed|sensitivity|sensitivity-pair|published-sensitivity-pair|semantic|semantic-pair|published-semantic-pair|legacy|size');
  console.log(JSON.stringify({result,environment:{node:process.version,memory:process.memoryUsage(),cpu:process.cpuUsage()}},null,2));
- const trajectories=Array.isArray(result)?result.flatMap(x=>x.result?.before?[x.result.before,x.result.after]:[x.result]):['pair','audit-pair','audit-reference-pair'].includes(cmd)?[result.before,result.after]:cmd==='semantic'?[result.result]:cmd==='semantic-pair'?[result.result.before,result.result.after]:[result];
+ const trajectories=Array.isArray(result)?result.flatMap(x=>x.result?.before?[x.result.before,x.result.after]:[x.result]):['pair','published-pair','audit-pair','audit-reference-pair'].includes(cmd)?[result.before,result.after]:cmd==='semantic'?[result.result]:['semantic-pair','published-semantic-pair'].includes(cmd)?[result.result.before,result.result.after]:[result];
  if(trajectories.some(x=>x?.violations?.length)||result.comparison?.some(x=>x.review.length)||result.result?.comparison?.some(x=>x.review.length)||(Array.isArray(result)&&result.some(x=>x.result?.comparison?.some(y=>y.review.length))))process.exitCode=2;
 }

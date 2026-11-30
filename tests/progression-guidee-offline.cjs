@@ -37,12 +37,15 @@ const server=http.createServer((req,res)=>{
    navigator.serviceWorker.controller.postMessage({type:'QPJB_PREFETCH_OFFLINE'},[channel.port2]);
   }));
   assert.deepEqual(warm,{type:'QPJB_OFFLINE_READY',ok:true});
-  const cached=await page.evaluate(async()=>{
+  // Derive exact versioned dependencies from the built Quiz, not the worker's own list.
+  const quiz=fs.readFileSync(path.join(root,'quizz.html'),'utf8');
+  const required=[...new Set(['/QPJB/quizz.html',...Array.from(quiz.matchAll(/<(?:script|link)\b[^>]*\b(?:src|href)="\.\/([^"]+)"/g),m=>'/QPJB/'+m[1]).filter(x=>/\.(?:js|css)(?:\?|$)/.test(x))])];
+  for(const name of ['quizz-prerequis.js','quizz-parcours.js','quizz-editorial-s1.js','quizz-revisions-v17.js','quizz-auction-notes-v17.js','qpjb-bridge-ui.css'])assert(required.some(x=>x.split('?')[0]==='/QPJB/'+name),'Required asset missing from HTML: '+name);
+  const missing=await page.evaluate(async required=>{
    const keys=(await Promise.all((await caches.keys()).map(async k=>(await (await caches.open(k)).keys()).map(r=>r.url)))).flat();
-   return ['/QPJB/quizz-prerequis.js?v=5','/QPJB/quizz-pedagogie-initiation.js?v=1','/QPJB/quizz-pedagogie-intermediaire.js?v=1','/QPJB/quizz-pedagogie-avancee.js?v=1','/QPJB/quizz-session-plan.js?v=2','/QPJB/quizz-parcours.js?v=29','/QPJB/quizz-editorial-s1.js?v=3','/QPJB/quizz-coherence-m3-prerequis.js?v=1','/QPJB/quizz-coherence-m2-ordre.js?v=2','/QPJB/quizz-coherence-m5-study.js?v=1','/QPJB/quizz-coherence-study-ui.js?v=1','/QPJB/quizz-apprentissage-concepts.js?v=1','/QPJB/quizz-diagnostic-erreurs.js?v=1','/QPJB/quizz-remediation.js?v=1','/QPJB/quizz-professeur.js?v=1','/QPJB/qpjb-bridge-ui.css?v=20261113e',...["quizz-durable-m1-adaptation.js","quizz-durable-m1-guard.js","quizz-durable-m2-data.js","quizz-durable-m2-remediation.js","quizz-durable-m3-maitrise.js","quizz-durable-m4-transfert.js","quizz-durable-m5-lecons.js","quizz-durable-integration.js"].map(n=>'/QPJB/'+n+'?v=2')]
-    .every(required=>keys.some(x=>new URL(x).pathname+new URL(x).search===required));
-  });
-  assert(cached,'Prerequisite module or Quiz CSS was not warmed by the service worker');
+   return required.filter(x=>!keys.some(k=>new URL(k).pathname+new URL(k).search===x));
+  },required);
+  assert.deepEqual(missing,[],'Quiz dependencies not warmed by the service worker');
   // Server is also forced to refuse network, for browsers whose offline
   // emulation is incomplete. Cached worker responses must be sufficient.
   offline=true;await context.setOffline(true);
@@ -60,10 +63,10 @@ const server=http.createServer((req,res)=>{
   assert.equal(await page.locator('#coherence-study [data-study-rule]').textContent(),'');
   await page.locator('#pass').click();
   await page.waitForFunction(()=>document.querySelector('#step')?.textContent.includes('2 / 10'));
-  const before=await page.evaluate(()=>JSON.parse(localStorage.getItem('qpjb-sef-parcours-01')));
+  const before=await page.evaluate(()=>JSON.parse(localStorage.getItem('qpjb-sef-parcours-v22')).course);
   await page.reload({waitUntil:'domcontentloaded'});await page.locator('#parcours-start').click();
   await page.waitForFunction(()=>document.querySelector('#step')?.textContent.includes('2 / 10'));
-  const after=await page.evaluate(()=>JSON.parse(localStorage.getItem('qpjb-sef-parcours-01')));
+  const after=await page.evaluate(()=>JSON.parse(localStorage.getItem('qpjb-sef-parcours-v22')).course);
   assert.deepEqual(after.active,before.active);assert.deepEqual(errors,[]);
   console.log('PASS M3 offline '+engine+': public builder, first-ever offline Quiz, prerequisite module cached, exact resume; refused network='+networkRequests);
   await context.close();
@@ -82,10 +85,12 @@ const server=http.createServer((req,res)=>{
    assert.match(await live.locator('#answer-verdict').textContent(),/Bonne réponse sans aide/);
    await live.locator('#next').click();
   }
-  for(const answer of ['Passe','1SA','1♣','1SA','1♣','1♥','Passe','1♦','1♣','1♠'])await answerCurrent(answer);
+  const first=await live.evaluate(()=>QPJBPilotV17.getState().course.active.ids);
+  assert.deepEqual(first,["SEF-N023-1","SEF-Q685-B-004","SEF-Q400-A-018","SEF-N012-1","SEF-EDITORIAL-S1-V15-20H","SEF-PN26-M1-001","SEF-EDITORIAL-S1-V5-07","SEF-Q400-A-010","SEF-EDITORIAL-S1-V5-09","SEF-006-1"]);
+  for(const id of first)await answerCurrent(await live.evaluate(id=>QPJBPilotV17.getCard(id).answer,id));
   await live.locator('[data-difficulty-feedback="same"]').click();
   await live.locator('#free-answer').waitFor({state:'visible'});
-  const s2=await live.evaluate(()=>JSON.parse(localStorage.getItem('qpjb-sef-parcours-01')));
+  const s2=await live.evaluate(()=>JSON.parse(localStorage.getItem('qpjb-sef-parcours-v22')).course);
   assert.equal(s2.completed,1);assert.equal(s2.difficultyFeedback.at(-1).choice,'same');
   assert.deepEqual(s2.active.ids,['SEF-PN26-M1-002','SEF-PN26-M1-004','SEF-Q400-A-026','SEF-EDITORIAL-S2-V2-04','SEF-022-1','SEF-028-1','SEF-016-1','SEF-EDITORIAL-S2-V2-08','SEF-V410-022','SEF-PN26-M1-005']);
   for(const answer of ['1♣','1♦','1♥'])await answerCurrent(answer);

@@ -36,7 +36,7 @@ const server=http.createServer((req,res)=>{
    page.on('pageerror',e=>errors.push(e.message));
    await page.goto('http://127.0.0.1:8801/QPJB/quizz.html',{waitUntil:'domcontentloaded'});
    await page.locator('#parcours-start').waitFor({state:'visible'});
-   assert.match(await page.locator('#parcours-status').textContent(),/Séances terminées : 0/);
+   assert.match(await page.locator('#parcours-status').textContent(),useHistorical?/Séances terminées : 0/:/0\/65 apprentissages/);
    const dash=page.locator('#parcours-dashboard');
    assert.equal(await dash.getAttribute('open'),null,'Progress dashboard starts collapsed');
    await page.locator('#parcours-dashboard > summary').click();
@@ -50,17 +50,17 @@ const server=http.createServer((req,res)=>{
    await page.locator('#parcours-dashboard > summary').click();
    await page.locator('#parcours-start').click();
    await page.waitForFunction(()=>document.body.classList.contains('parcours-session'));
-   let state=await page.evaluate(()=>JSON.parse(localStorage.getItem('qpjb-sef-parcours-01')));
+   let state=await page.evaluate(legacy=>legacy?JSON.parse(localStorage.getItem('qpjb-sef-parcours-01')):JSON.parse(localStorage.getItem('qpjb-sef-parcours-v22')).course,useHistorical);
    assert.equal(state.active.ids.length,10);
    const themeMap=await page.evaluate(()=>{
      const raw=JSON.parse(document.querySelector('#training-data').textContent).exercises;
-     const all=window.QPJBEditorialS1?window.QPJBEditorialS1.prepare(raw,{byId:{...window.QPJBPrerequis.byId}}):raw;
+     const all=window.QPJBPilotV17?QPJBRevisionsV17.prepare(QPJBEditorialS1.prepare(raw,{byId:structuredClone(QPJBPrerequis.byId)}),structuredClone(QPJBPrerequis.byId)):window.QPJBEditorialS1?window.QPJBEditorialS1.prepare(raw,{byId:{...window.QPJBPrerequis.byId}}):raw;
      return Object.fromEntries(all.map(x=>[x.id,x.theme]));
    });
    assert.ok(state.active.ids.every(id=>themeMap[id]==='ouv'),'First session opens only');
    const openingBids=await page.evaluate(ids=>{
      const raw=JSON.parse(document.querySelector('#training-data').textContent).exercises;
-     const all=window.QPJBEditorialS1?window.QPJBEditorialS1.prepare(raw,{byId:{...window.QPJBPrerequis.byId}}):raw;
+     const all=window.QPJBPilotV17?QPJBRevisionsV17.prepare(QPJBEditorialS1.prepare(raw,{byId:structuredClone(QPJBPrerequis.byId)}),structuredClone(QPJBPrerequis.byId)):window.QPJBEditorialS1?window.QPJBEditorialS1.prepare(raw,{byId:{...window.QPJBPrerequis.byId}}):raw;
      const byId=new Map(all.map(x=>[x.id,x.answer]));
      return ids.map(id=>byId.get(id));
    },state.active.ids);
@@ -69,8 +69,8 @@ const server=http.createServer((req,res)=>{
      assert.ok((bidCount['1♣']||0)>=2&&(bidCount['1♦']||0)>=2,'Historical minor balance');
      assert.ok(Object.entries(bidCount).every(([bid,n])=>n<=2),'Historical repeated openings');
    }else{
-     assert.deepEqual(openingBids,['Passe','1SA','1♣','1SA','1♣','1♥','Passe','1♦','1♣','1♠']);
-     assert.deepEqual(state.active.ids,["SEF-N023-1","SEF-Q685-B-004","SEF-N012-1","SEF-EDITORIAL-S1-V5-04","SEF-PN26-M1-001","SEF-Q400-A-018","SEF-EDITORIAL-S1-V5-07","SEF-Q400-A-010","SEF-EDITORIAL-S1-V5-09","SEF-006-1"]);
+     assert.deepEqual(openingBids,['Passe','1SA','1♥','1♣','2SA','1♣','Passe','1♦','1♣','1♠']);
+     assert.deepEqual(state.active.ids,["SEF-N023-1","SEF-Q685-B-004","SEF-Q400-A-018","SEF-N012-1","SEF-EDITORIAL-S1-V15-20H","SEF-PN26-M1-001","SEF-EDITORIAL-S1-V5-07","SEF-Q400-A-010","SEF-EDITORIAL-S1-V5-09","SEF-006-1"]);
      assert.ok(await page.evaluate(()=>window.QPJBPrerequis?.schema==='QPJB_PREREQUIS_V1'));
      assert.equal(await page.locator('#body .context-note').count(),0,'S1 V5: no redundant context');
    }
@@ -81,7 +81,7 @@ const server=http.createServer((req,res)=>{
      if(i<9)await page.waitForFunction(index=>document.querySelector('#step')?.textContent.includes((index+2)+' / 10'),i);
      else await page.locator('[data-difficulty-feedback="same"]').waitFor({state:'visible'});
    }
-   state=await page.evaluate(()=>JSON.parse(localStorage.getItem('qpjb-sef-parcours-01')));
+   state=await page.evaluate(legacy=>legacy?JSON.parse(localStorage.getItem('qpjb-sef-parcours-01')):JSON.parse(localStorage.getItem('qpjb-sef-parcours-v22')).course,useHistorical);
    assert.equal(state.completed,1);
    assert.equal(state.active,null);
    assert.equal(state.skills.ouv.level,1,'Skipped exercises cannot raise opening mastery');
@@ -92,11 +92,11 @@ const server=http.createServer((req,res)=>{
    await page.locator('[data-difficulty-feedback="same"]').click();
    await page.waitForFunction(()=>document.body.classList.contains('parcours-session')&&
      document.querySelector('#step')?.textContent.includes('1 / 10'));
-   state=await page.evaluate(()=>JSON.parse(localStorage.getItem('qpjb-sef-parcours-01')));
+   state=await page.evaluate(legacy=>legacy?JSON.parse(localStorage.getItem('qpjb-sef-parcours-01')):JSON.parse(localStorage.getItem('qpjb-sef-parcours-v22')).course,useHistorical);
    if(!useHistorical){
      const passes=await page.evaluate(ids=>{
        const raw=JSON.parse(document.querySelector('#training-data').textContent).exercises;
-     const all=window.QPJBEditorialS1?window.QPJBEditorialS1.prepare(raw,{byId:{...window.QPJBPrerequis.byId}}):raw;
+     const all=window.QPJBPilotV17?QPJBRevisionsV17.prepare(QPJBEditorialS1.prepare(raw,{byId:structuredClone(QPJBPrerequis.byId)}),structuredClone(QPJBPrerequis.byId)):window.QPJBEditorialS1?window.QPJBEditorialS1.prepare(raw,{byId:{...window.QPJBPrerequis.byId}}):raw;
        const byId=new Map(all.map(x=>[x.id,x]));
        return ids.flatMap((id,i)=>byId.get(id).theme==='ouv'&&byId.get(id).answer==='Passe'?[i+1]:[]);
      },state.active.ids);
@@ -107,7 +107,7 @@ const server=http.createServer((req,res)=>{
      'Second session mixes opening responses: '+secondTopics.join(','));
    const responseOpeners=await page.evaluate(ids=>{
      const raw=JSON.parse(document.querySelector('#training-data').textContent).exercises;
-     const all=window.QPJBEditorialS1?window.QPJBEditorialS1.prepare(raw,{byId:{...window.QPJBPrerequis.byId}}):raw;
+     const all=window.QPJBPilotV17?QPJBRevisionsV17.prepare(QPJBEditorialS1.prepare(raw,{byId:structuredClone(QPJBPrerequis.byId)}),structuredClone(QPJBPrerequis.byId)):window.QPJBEditorialS1?window.QPJBEditorialS1.prepare(raw,{byId:{...window.QPJBPrerequis.byId}}):raw;
      const byId=new Map(all.map(x=>[x.id,x]));
      return ids.map(id=>byId.get(id))
        .filter(x=>x.theme==='mineur'||x.theme==='majeur')
@@ -119,32 +119,32 @@ const server=http.createServer((req,res)=>{
    }
    await page.locator('#pass').click();
    await page.waitForFunction(()=>document.querySelector('#step')?.textContent.includes('2 / 10'));
-   const pending=await page.evaluate(()=>JSON.parse(localStorage.getItem('qpjb-sef-parcours-01')));
+   const pending=await page.evaluate(legacy=>legacy?JSON.parse(localStorage.getItem('qpjb-sef-parcours-01')):JSON.parse(localStorage.getItem('qpjb-sef-parcours-v22')).course,useHistorical);
    assert.equal(pending.active.index,1);
    await page.reload({waitUntil:'domcontentloaded'});
    await page.locator('#parcours-start').waitFor({state:'visible'});
    assert.match(await page.locator('#parcours-start').textContent(),/Reprendre/);
    await page.locator('#parcours-start').click();
    await page.waitForFunction(()=>document.querySelector('#step')?.textContent.includes('2 / 10'));
-   state=await page.evaluate(()=>JSON.parse(localStorage.getItem('qpjb-sef-parcours-01')));
+   state=await page.evaluate(legacy=>legacy?JSON.parse(localStorage.getItem('qpjb-sef-parcours-01')):JSON.parse(localStorage.getItem('qpjb-sef-parcours-v22')).course,useHistorical);
    assert.deepEqual(state.active.ids,pending.active.ids,'Resume same guided session and deck');
    await page.locator('#back-home').click();
    await page.locator('#new').waitFor({state:'visible'});
    await page.locator('#new').click();
    await page.waitForFunction(()=>document.body.classList.contains('session-mode')&&
       !document.body.classList.contains('parcours-session'));
-   state=await page.evaluate(()=>JSON.parse(localStorage.getItem('qpjb-sef-parcours-01')));
+   state=await page.evaluate(legacy=>legacy?JSON.parse(localStorage.getItem('qpjb-sef-parcours-01')):JSON.parse(localStorage.getItem('qpjb-sef-parcours-v22')).course,useHistorical);
    assert.deepEqual(state.active.ids,pending.active.ids,'Classic Quiz does not erase guided progress');
    if(!useHistorical){
      // Resume an actually generated pre-change save, not a fabricated selection.
      const old=historical.engine(),all=historical.catalogue().exercises,legacy=old.empty();
      const deck=old.start(legacy,all);
      old.record(legacy,deck[0],'wrong',0,null,false,false);legacy.active.index=1;
-     await page.evaluate(s=>localStorage.setItem('qpjb-sef-parcours-01',JSON.stringify(s)),legacy);
+     await page.evaluate(s=>{localStorage.removeItem('qpjb-sef-parcours-v22');localStorage.setItem('qpjb-sef-parcours-01',JSON.stringify(s))},legacy);
      await page.reload({waitUntil:'domcontentloaded'});
      await page.locator('#parcours-start').click();
      await page.waitForFunction(()=>document.querySelector('#step')?.textContent.includes('2 / 10'));
-     const resumed=await page.evaluate(()=>JSON.parse(localStorage.getItem('qpjb-sef-parcours-01')));
+     const resumed=await page.evaluate(legacy=>legacy?JSON.parse(localStorage.getItem('qpjb-sef-parcours-01')):JSON.parse(localStorage.getItem('qpjb-sef-parcours-v22')).course,useHistorical);
      for(const key of ['ids','index','answers','selection'])assert.deepEqual(resumed.active[key],legacy.active[key],'Legacy active '+key);
      assert.deepEqual(errors,[],'No browser JS errors');
      console.log('PROGRESSION CANDIDATE BROWSER '+engine+' PASS: opening distribution, resume, classic quiz, exact legacy deck');

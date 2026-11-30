@@ -85,11 +85,11 @@ const server=http.createServer((req,res)=>{
     }));
   });
   await page.reload({waitUntil:'domcontentloaded'});
-  const migrated=await page.evaluate(()=>JSON.parse(localStorage.getItem('qpjb-sef-entrainement-01'))['SEF-V49-016']);
+  const migrated=await page.evaluate(()=>JSON.parse(localStorage.getItem('qpjb-sef-entrainement-v22'))['SEF-V49-016']);
   assert.equal(migrated.seen,false,'The corrected Stayman exercise is available again');
   assert.equal(migrated.lastResult,null,'An outdated success is no longer counted as mastered');
   assert.equal(migrated.archivedPreRevision?.history?.[0]?.choice,'2♣','Earlier answers are archived, not lost');
-  const newRules=await page.evaluate(()=>JSON.parse(localStorage.getItem('qpjb-sef-entrainement-01')));
+  const newRules=await page.evaluate(()=>JSON.parse(localStorage.getItem('qpjb-sef-entrainement-v22')));
   for(const id of ['SEF-V4-097-1','SEF-V4-103-1','SEF-V44-067','SEF-V44-068','SEF-V421-004','SEF-V410-025','SEF-V418-005','SEF-V420-009']){
     assert.equal(newRules[id].seen,false,'Revised SEF exercise is available for reattempt: '+id);
     assert.equal(newRules[id].lastResult,null,'Old assessment no longer counts: '+id);
@@ -126,10 +126,10 @@ const server=http.createServer((req,res)=>{
   }
   assert.equal(newRules['SEF-001-1'].ok,true,'Unchanged exercise progress must remain mastered');
   await page.reload({waitUntil:'domcontentloaded'});
-  const migratedAgain=await page.evaluate(()=>JSON.parse(localStorage.getItem('qpjb-sef-entrainement-01'))['SEF-V49-016']);
+  const migratedAgain=await page.evaluate(()=>JSON.parse(localStorage.getItem('qpjb-sef-entrainement-v22'))['SEF-V49-016']);
   assert.ok(migratedAgain.archivedPreRevision&&!migratedAgain.archivedPreRevision.archivedPreRevision,
     'Migration happens once rather than recursively archiving itself');
-  const newRulesAgain=await page.evaluate(()=>JSON.parse(localStorage.getItem('qpjb-sef-entrainement-01')));
+  const newRulesAgain=await page.evaluate(()=>JSON.parse(localStorage.getItem('qpjb-sef-entrainement-v22')));
   assert.ok(!newRulesAgain['SEF-V44-067'].archivedPreRevision.archivedPreRevision,
     'Drury migration also runs only once');
   assert.ok(!newRulesAgain['SEF-V410-025'].archivedPreRevision.archivedPreRevision,
@@ -144,7 +144,7 @@ const server=http.createServer((req,res)=>{
     assert.ok(newRulesAgain[id].archivedPreRevision&&!newRulesAgain[id].archivedPreRevision.archivedPreRevision,
       'Corrected response migration is applied exactly once: '+id);
   }
-  await page.evaluate(()=>localStorage.removeItem('qpjb-sef-entrainement-01'));
+  await page.evaluate(()=>localStorage.removeItem('qpjb-sef-entrainement-v22'));
   await page.reload({waitUntil:'domcontentloaded'});
    assert.equal(await page.locator('.stage').count(),0,'Requested removal of the introductory panel (#365)');
    assert.ok(!(await page.locator('main').innerText()).includes('accord de paire'),'No pair settings are advertised');
@@ -161,14 +161,23 @@ const server=http.createServer((req,res)=>{
   await page.locator('#new').click();
   // Attendre le montage de la séance, pas seulement le clic pendant le fondu.
   await page.locator('body.session-mode').waitFor({state:'visible',timeout:12000});
-  let hasMaxNote=false;
+  // V17+ deliberately hides standard convention definitions before answering.
+  // Ensure the maximum-fit case is still in the pool and its auction is visible,
+  // but no redundant answer hint is displayed before the learner answers.
+  const maxCase=await page.evaluate(()=>QPJBPilotV17.getCard('SEF-V44-065'));
+  assert.equal(maxCase.theme,'roudi');assert.equal(maxCase.difficulty,4);
+  assert(maxCase.auction.some(a=>/fit, maximum/i.test(a)));
   const totalRoudi=Number(await page.locator('#total').textContent());
   assert.ok(totalRoudi>=5,'Roudi level-four pool exists after recalibration');
+  let seenMaxAuction=false;
   for(let i=0;i<totalRoudi;i++){
-   hasMaxNote=hasMaxNote||(await page.locator('#body .context-note').allTextContents()).some(t=>t.includes('fit, maximum'));
+   const notes=(await page.locator('#body .context-note').allTextContents()).join(' ');
+   assert(!notes.includes('fit, maximum'),'Standard Roudi meaning is not disclosed before answering');
+   const auction=await page.locator('#body .auc').textContent();
+   if(auction.includes('2♠')&&auction.includes('2♣'))seenMaxAuction=true;
    await page.locator('#pass').click();
   }
-  assert.ok(hasMaxNote,'Roudi maximum fit is visible without hover');
+  assert(seenMaxAuction,'Roudi maximum-response auction remains visible');
   await page.locator('#done-home').click();
   await page.locator('#topic').selectOption('ouv');
   await page.locator('#difficulty').selectOption('1');
@@ -242,14 +251,14 @@ const server=http.createServer((req,res)=>{
     'Feedback start must be visible after assisted answer: '+feedbackPosition);
   assert.equal(await page.locator('#done').textContent(),'1','Answered card counts as completed');
   assert.equal(await page.locator('#next').isEnabled(),true,'Next becomes available');
-  const before=await page.evaluate(()=>Object.values(JSON.parse(localStorage.getItem('qpjb-sef-entrainement-01')||'{}')).reduce((s,x)=>s+(x.history?.length||0),0));
+  const before=await page.evaluate(()=>Object.values(JSON.parse(localStorage.getItem('qpjb-sef-entrainement-v22')||'{}')).reduce((s,x)=>s+(x.history?.length||0),0));
   await page.locator('#next').click();
   assert.equal(await page.locator('#next').isDisabled(),true,'New card needs its own response');
   await page.locator('#previous').click();
   assert.deepEqual(await page.locator('#answers button').allTextContents(),initialOrder,'Choices are stable when returning');
   assert.equal(await page.locator('.feedback').count(),1,'Previous answer is preserved');
   await page.locator('#next').click();
-  const after=await page.evaluate(()=>Object.values(JSON.parse(localStorage.getItem('qpjb-sef-entrainement-01')||'{}')).reduce((s,x)=>s+(x.history?.length||0),0));
+  const after=await page.evaluate(()=>Object.values(JSON.parse(localStorage.getItem('qpjb-sef-entrainement-v22')||'{}')).reduce((s,x)=>s+(x.history?.length||0),0));
   assert.equal(after,before,'Navigating backward does not add an attempt');
   await page.locator('#pass').click();
   assert.equal(await page.locator('#done').textContent(),'2','Skipped question counts as processed');
@@ -309,7 +318,7 @@ const server=http.createServer((req,res)=>{
   await tapBid(chosen.answer);
   await page.locator('#free-form button[type=submit]').click();
   assert.equal(await page.locator('#answers button').count(),0,'Successful free response never reveals QCM');
-  let record=await page.evaluate(id=>JSON.parse(localStorage.getItem('qpjb-sef-entrainement-01'))[id],chosen.id);
+  let record=await page.evaluate(id=>JSON.parse(localStorage.getItem('qpjb-sef-entrainement-v22'))[id],chosen.id);
   assert.equal(record.lastResult,'correct','First successful attempt is retained');
   assert.equal(record.ok,true,'Independent mastery is current after an unassisted success');
   assert.equal(record.assisted,false,'A free correct answer is not assisted');
@@ -334,7 +343,7 @@ const server=http.createServer((req,res)=>{
   const wrongIndex=revisionChoices.findIndex(s=>s!==chosen.answer);
   assert.ok(wrongIndex>=0,'Revision QCM must offer at least one incorrect choice');
   await page.locator('#answers button').nth(wrongIndex).click();
-  record=await page.evaluate(id=>JSON.parse(localStorage.getItem('qpjb-sef-entrainement-01'))[id],chosen.id);
+  record=await page.evaluate(id=>JSON.parse(localStorage.getItem('qpjb-sef-entrainement-v22'))[id],chosen.id);
   assert.equal(record.lastResult,'wrong','Later mistake updates last result');
   assert.equal(record.ok,false,'Incorrect new attempt cancels current mastery');
   assert.equal(record.attempts,2,'Exactly two attempts were recorded');
@@ -436,7 +445,7 @@ const server=http.createServer((req,res)=>{
   const fourOptions=(await page.locator('#answers button').allTextContents()).map(s=>s.trim());
   assert.ok(fourOptions.includes(case2.answer),'Correct bid is among plausible suggestions');
   await page.locator('#answers button').nth(fourOptions.indexOf(case2.answer)).click();
-  let assistedRecord=await page.evaluate(id=>JSON.parse(localStorage.getItem('qpjb-sef-entrainement-01'))[id],case2.id);
+  let assistedRecord=await page.evaluate(id=>JSON.parse(localStorage.getItem('qpjb-sef-entrainement-v22'))[id],case2.id);
   assert.equal(assistedRecord.lastResult,'correct','Correct assisted answer is tracked');
   assert.equal(assistedRecord.assisted,true,'Four-choice success is assisted');
   assert.equal(assistedRecord.ok,false,'Assisted success is not considered independent mastery');
@@ -452,7 +461,7 @@ const server=http.createServer((req,res)=>{
   const case3=blackwoodData.exercises.find(x=>x.theme==='ouv'&&x.auction.length===0&&x.hand.map(s=>s.join('')).join('|')===hand3.join('|'));
   assert.ok(case3,'Second independent opening question is identifiable');
   await page.locator('#answers button').nth(directOptions.indexOf(case3.answer)).click();
-  const directRecord=await page.evaluate(id=>JSON.parse(localStorage.getItem('qpjb-sef-entrainement-01'))[id],case3.id);
+  const directRecord=await page.evaluate(id=>JSON.parse(localStorage.getItem('qpjb-sef-entrainement-v22'))[id],case3.id);
   assert.equal(directRecord.assisted,true,'Direct choice mode also records assistance');
   assert.equal(directRecord.ok,false,'Direct assisted answers remain reviewable');
 
@@ -611,7 +620,7 @@ const server=http.createServer((req,res)=>{
     assert.equal(await motion.locator('.feedback').count(),0,'No corrected answer before the keyboard folds');
     await motion.locator('.feedback').waitFor({state:'visible',timeout:2000});
     assert.equal(await motion.locator('#bid-keypad').count(),0,'Keyboard removed only after the folding transition');
-    const motionRecord=await motion.evaluate(id=>JSON.parse(localStorage.getItem('qpjb-sef-entrainement-01'))[id],motionExercise.id);
+    const motionRecord=await motion.evaluate(id=>JSON.parse(localStorage.getItem('qpjb-sef-entrainement-v22'))[id],motionExercise.id);
     assert.equal(motionRecord.lastResult,'correct','Answer remains recorded after animated folding');
     await motion.close();
   }finally{await motionContext.close()}

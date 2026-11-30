@@ -9,7 +9,7 @@ const server=http.createServer((req,res)=>{const u=new URL(req.url,'http://local
  try{for(const width of [390,1280]){
   const page=await browser.newPage({viewport:{width,height:800},reducedMotion:'reduce'}),errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto(url,{waitUntil:'domcontentloaded'});
   assert.equal(await page.evaluate(()=>window.QPJBProfesseur?.schema),'QPJB_PROFESSEUR_V1');
-  const seed=async(id,legacyChoice=null)=>{const expected=await page.evaluate(({id,legacyChoice})=>{const data=JSON.parse(document.querySelector('#training-data').textContent).exercises,q=data.find(q=>q.id===id);const s=QPJBParcours.empty(),deck=QPJBParcours.start(s,data);let i=deck.findIndex(v=>v.id===q.id);if(i<0){i=deck.findIndex(v=>v.answer===q.answer&&v.theme===q.theme);if(i<0)i=0;s.active.ids[i]=id;s.active.selection[i].id=id} s.active.index=i;if(legacyChoice)QPJBParcours.record(s,q,'wrong',i,legacyChoice,true,false);localStorage.setItem('qpjb-sef-parcours-01',JSON.stringify(s));return {canonical:q.explain,id,index:i}},{id,legacyChoice});
+  const seed=async(id,legacyChoice=null)=>{const expected=await page.evaluate(({id,legacyChoice})=>{const raw=JSON.parse(document.querySelector('#training-data').textContent).exercises,meta=QPJBPrerequis.byId,data=QPJBRevisionsV17.prepare(QPJBEditorialS1.prepare(raw,QPJBPrerequis),meta),q=QPJBPilotV17.getCard(id);const s=QPJBParcours.empty(),deck=QPJBParcours.start(s,data);let i=deck.findIndex(v=>v.id===q.id);if(i<0){i=deck.findIndex(v=>v.answer===q.answer&&v.theme===q.theme);if(i<0)i=0;s.active.ids[i]=id;s.active.selection[i].id=id} s.active.index=i;if(legacyChoice)QPJBParcours.record(s,q,'wrong',i,legacyChoice,true,false);localStorage.removeItem('qpjb-sef-parcours-v22');localStorage.setItem('qpjb-sef-parcours-01',JSON.stringify(s));return {canonical:q.explain,id,index:i}},{id,legacyChoice});
    await page.reload({waitUntil:'domcontentloaded'});await page.locator('#parcours-start').click();return expected};
   const expect=await seed('SEF-001-1');
   assert.equal(await page.locator('#answer-feedback').count(),0);assert.equal(await page.locator('.professeur-feedback').count(),0);
@@ -20,7 +20,7 @@ const server=http.createServer((req,res)=>{const u=new URL(req.url,'http://local
   assert.equal(await page.locator('[aria-labelledby="feedback-explanation-heading"]').textContent(),expect.canonical);
   assert.match(await page.locator('.professeur-feedback').textContent(),/20–21 H/);
   assert.ok(await page.locator('#next').isEnabled());assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),true);
-  const state=await page.evaluate(()=>JSON.parse(localStorage.getItem('qpjb-sef-parcours-01')));assert.equal(state.active.answers[expect.index].choice,'2SA');assert.equal(state.active.answers[expect.index].result,'wrong');
+  const state=await page.evaluate(()=>JSON.parse(localStorage.getItem('qpjb-sef-parcours-v22')).course);assert.equal(state.active.answers[expect.index].choice,'2SA');assert.equal(state.active.answers[expect.index].result,'wrong');
   const again=await seed('SEF-001-1');
   await page.locator('#free-answer').fill('1SA');await page.locator('#free-form button[type=submit]').click();
   await page.locator('#answer-feedback').waitFor();assert.equal(await page.locator('.professeur-feedback').count(),0);assert.equal(await page.locator('[aria-labelledby="feedback-explanation-heading"]').textContent(),again.canonical);

@@ -5,7 +5,15 @@ const root=path.resolve(__dirname,'..'),base='792e0e31c26b291649e5e45f065bb828a9
 const read=p=>fs.readFileSync(path.join(root,p),'utf8');
 const parse=h=>JSON.parse(h.match(/<script id="training-data" type="application\/json">([\s\S]*?)<\/script>/)[1]);
 const before=parse(cp.execFileSync('git',['show',base+':quizz.html'],{cwd:root,encoding:'utf8',maxBuffer:24*1024*1024}));
-const after=parse(read('quizz.html')),ed=require('../quizz-editorial-s1.js');
+// The approved M7 catalogue is an immutable Git object. Later HTML/UI releases
+// need not retain its byte-identical shell. Compare the entire embedded object,
+// permitting only the one observed V22 -> V23 family relabel in published V36.
+const after=parse(cp.execFileSync('git',['cat-file','blob','d8bf41c35a9307ffa2525c4671474bacb116a654'],{cwd:root,encoding:'utf8',maxBuffer:24*1024*1024})),ed=require('../quizz-editorial-s1.js');
+const current=parse(read('quizz.html')),expectedCurrent=structuredClone(after);
+const relabel=expectedCurrent.exercises.find(q=>q.id==='SEF-L05-014');
+assert.equal(relabel.caseFamily,'V22-1m-contre-punitif-sur-intervention-1SA-10H');
+relabel.caseFamily='V23-1m-contre-punitif-sur-intervention-1SA-10H';
+assert.deepEqual(current,expectedCurrent,'Current embedded catalogue differs from M7 beyond the explicit published family relabel');
 assert.equal(before.exercises.length,3000);assert.equal(after.exercises.length,3000);
 const sorted=before.exercises.map(q=>q.id).sort(),expected=new Map(before.exercises.map(q=>[q.id,q.explain])),seen=new Set();
 assert.equal(new Set(sorted).size,3000);

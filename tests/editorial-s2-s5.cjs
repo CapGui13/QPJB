@@ -55,3 +55,21 @@ let neutral=guided.empty();
 for(let s=0;s<5;s++){const d=guided.start(neutral);assert.equal(json(ids(d)),json(expected[s]),'neutral UI feedback S'+(s+1));answer(neutral,d);assert(api.adjustDifficulty(neutral.course,'same'));neutral=guided.load(JSON.stringify(neutral));}
 for(const choice of ['increase','decrease']){const changed=guided.empty();answer(changed,guided.start(changed));assert(api.adjustDifficulty(changed.course,choice));const d=guided.start(changed);assert.equal(d.length,10);assert.notEqual(json(ids(d)),json(expected[1]),'real difficulty change '+choice);}
 console.log('PASS real UI neutral feedback, persisted sessions S1–S5, explicit difficulty changes remain adaptive');
+
+// #679: signed diagnostics can survive approved text-only V35 changes, but never
+// another change of hand, context, bid, choices or explanation. Check every alias.
+const rawById=new Map(raw.map(q=>[q.id,q]));let aliasCount=0;
+for(const q of ex){
+ if(!rev.diagnosticAlias(q.id))continue;
+ aliasCount++;const original=rawById.get(q.id),row=manifests.flatMap(l=>l.results).find(x=>x.id===q.id);
+ assert(original&&row?.statut==='reformuler'&&!deltas.has(q.id),q.id+' alias eligibility');
+ assert.equal(original.explain,row.avant);assert.equal(q.explain,row.apres);
+ const {explain:a,...restA}=original,{explain:b,...restB}=q;assert.equal(json(restA),json(restB),q.id+' text-only');
+ const prior=ed.diagnosticView(original);assert.notEqual(prior,original,q.id+' original signed');
+ assert.equal(json(ed.diagnosticView(q)),json(prior),q.id+' same signed evidence');
+ for(const altered of [{...q,explain:q.explain+' !'},{...q,answer:'9SA'},{...q,context:q.context+' !'},{...q,choices:[...q.choices,'9SA']},{...q,hand:[]}])assert.equal(ed.diagnosticView(altered),altered,q.id+' fail closed');
+}
+assert.equal(aliasCount,2604,'Approved text-only aliases');
+const opening=byId.get('SEF-001-1');const feedback=scope.QPJBProfesseur.feedback({exercise:opening,answer:{result:'wrong',choice:'2SA',assisted:true},history:guided.empty().course});
+assert.equal(feedback.canonical,opening.explain);assert.match(feedback.feedback||feedback.reminder||'',/20–21 H/);
+console.log('PASS 2604 exact signed diagnostic aliases, mutation rejection, current canonical feedback');
