@@ -2865,7 +2865,7 @@ const editorialV36={
  },
  "SEF-L22-006": {
   "explain": "Quatre Piques et singleton Carreau : 4♦, Splinter selon l’accord annoncé. Le cue-bid simple à 3♦ montre le fit fort sans localiser la courte.",
-  "context": "Accord QPJB : rencontres à saut et cue-bid sauté Splinter, sans plafond de force imposé pour ce dernier."
+  "context": "Accord QPJB : rencontres à saut et cue-bid sauté Splinter. Avec un fit de manche, la courte est prioritaire même si la main permet d’envisager le chelem."
  },
  "SEF-L16-007": {
   "explain": "17 H et trois Cœurs, au-delà de la zone du 2SA fitté (11–15 HLD). Selon l’accord annoncé, Contre puis soutien fort différé permettent de rechercher le chelem."
@@ -2882,7 +2882,7 @@ const editorialV36={
  },
  "V2-M6-043": {
   "explain": "Quatre Piques et singleton Carreau : 4♦, Splinter dans l’accord annoncé ; 3♦ montrerait le fit fort sans préciser la courte.",
-  "context": "Accord QPJB : rencontres à saut et cue-bid sauté Splinter, sans plafond de force imposé pour ce dernier."
+  "context": "Accord QPJB : rencontres à saut et cue-bid sauté Splinter. Avec un fit de manche, la courte est prioritaire même si la main permet d’envisager le chelem."
  },
  "V2-M6-044": {
   "explain": "13 H, quatre Piques et doubleton Carreau. 3♦ : cue-bid fitté forcing de manche ; 4♦ Splinter exigerait une courte (singleton ou chicane).",
@@ -2904,16 +2904,16 @@ const editorialV36={
   "explain": "16 H réguliers et arrêt Cœur (AR9) : 2SA naturel, 16–18 H avec arrêt, en intervention directe sur le deux faible. À distinguer du 2SA conventionnel en réponse à un Contre."
  },
  "V1-M4-006": {
-  "explain": "Deux majeures cinquièmes : 3♦, cue-bid bicolore selon l’accord QPJB après soutien mineur adverse.",
-  "context": "Accord proposé QPJB après 1♦–Passe–2♦ naturel : cue-bid = les deux majeures ; 2SA = les deux couleurs libres les moins chères. Vulnérabilité favorable."
+  "explain": "Deux majeures cinquièmes : 3♦, cue-bid bicolore majeur dans l’accord QPJB après soutien mineur adverse.",
+  "context": "Accord QPJB : les bicolores précisés s’appliquent après un soutien mineur adverse. Vulnérabilité favorable."
  },
  "V1-M4-007": {
-  "explain": "Cinq Trèfles et cinq Cœurs : 2SA, bicolore des deux couleurs libres les moins chères selon l’accord QPJB après soutien mineur adverse.",
-  "context": "Accord proposé QPJB après 1♦–Passe–2♦ naturel : cue-bid = les deux majeures ; 2SA = les deux couleurs libres les moins chères. Vulnérabilité favorable."
+  "explain": "Cinq Trèfles et cinq Cœurs : 2SA, bicolore des deux couleurs libres les moins chères, dans l’accord QPJB après soutien mineur adverse.",
+  "context": "Accord QPJB : les bicolores précisés s’appliquent après un soutien mineur adverse. Vulnérabilité favorable."
  },
  "SEF-L36-002": {
-  "explain": "15 H et distribution 4–4–4–1 : 4♣, cue-bid conventionnel décrivant les deux majeures quatrièmes et la courte Trèfle, selon l’accord annoncé.",
-  "context": "Accord proposé QPJB après 1♦–(2♣)–Contre–Passe : cue-bid à saut = tricolore 4–4–4–1, singleton Trèfle, à partir de 15 H."
+  "explain": "15 H et tricolore 4–4–4–1 : 4♣, cue-bid à saut montrant les deux majeures quatrièmes et la courte Trèfle, selon l’accord QPJB.",
+  "context": "Accord QPJB : sur le Spoutnik généralisé, le cue-bid à saut de l’ouvreur décrit le tricolore fort et la courte dans l’intervention."
  },
  "SEF-Q685-C-068": {
   "explain": "13 H, trois Cœurs et pas d’arrêt Pique. La redemande est libre après l’intervention du n°4 ; sans Contre de soutien codé, Passe."
@@ -2934,24 +2934,24 @@ const editorialV36={
   "explain": "14 H réguliers, trois Cœurs et arrêt Pique (A94) : 1SA libre, première zone avec tenue adverse, sans Contre de soutien codé."
  },
  "SEF-V486-014": {
-  "explain": "8 H et cinq Piques : 1♠ naturel, non forcing dans le traitement QPJB aligné sur la règle générale SEF 2024 après enchère du n°3. Contre décrit quatre Piques.",
-  "context": "Accord proposé QPJB : après (1♣)–1♦–(1♥), Contre avec quatre Piques ; réponse naturelle à 1♠ avec cinq cartes au moins, non forcing."
+  "explain": "8 H et cinq Piques : 1♠ naturel. Dans l’accord QPJB de cette séquence, Contre montre quatre Piques et 1♠ au moins cinq.",
+  "context": "Accord QPJB : le Contre permet de distinguer une majeure quatrième d’une majeure plus longue après l’enchère du n°3."
  },
  "V2-M4-035": {
-  "explain": "8 H et quatre Piques : Contre, selon l’accord annoncé. 1♠ naturel demande au moins cinq Piques et n’est pas forcing dans ce traitement.",
-  "context": "Accord proposé QPJB : après (1♣)–1♦–(1♥), Contre avec quatre Piques ; réponse naturelle à 1♠ avec cinq cartes au moins, non forcing."
+  "explain": "8 H et quatre Piques : Contre, selon l’accord annoncé. L’enchère naturelle à 1♠ demanderait au moins cinq cartes.",
+  "context": "Accord QPJB : le Contre permet de distinguer une majeure quatrième d’une majeure plus longue après l’enchère du n°3."
  },
  "V2-M4-036": {
-  "explain": "8 H et cinq Piques : 1♠ naturel, non forcing dans le traitement QPJB. Contre montrerait quatre Piques.",
-  "context": "Accord proposé QPJB : après (1♣)–1♦–(1♥), Contre avec quatre Piques ; réponse naturelle à 1♠ avec cinq cartes au moins, non forcing."
+  "explain": "8 H et cinq Piques : 1♠ naturel. Contre montrerait seulement quatre Piques dans l’accord annoncé.",
+  "context": "Accord QPJB : le Contre permet de distinguer une majeure quatrième d’une majeure plus longue après l’enchère du n°3."
  },
  "V2-M4-039": {
-  "explain": "12 H et cinq beaux Trèfles, sans fit Pique : 3♣ naturel non forcing selon l’accord annoncé (au moins 11 H et cinq cartes).",
-  "context": "Accord proposé QPJB : après une intervention naturelle sur deux faible, le changement de couleur au palier de trois est naturel et non forcing (11 H minimum)."
+  "explain": "12 H et cinq beaux Trèfles, sans fit Pique ni arrêt Cœur : 3♣ naturel pour annoncer la longue.",
+  "context": "Vous cherchez à annoncer naturellement votre meilleure couleur, sans inventer un fit."
  },
  "V2-M4-040": {
-  "explain": "6 H et cinq Trèfles, sans fit Pique ni arrêt Cœur : Passe, faute des 11 H requis pour 3♣ dans le traitement annoncé.",
-  "context": "Accord proposé QPJB : après une intervention naturelle sur deux faible, le changement de couleur au palier de trois est naturel et non forcing (11 H minimum)."
+  "explain": "6 H et cinq Trèfles, sans fit Pique ni arrêt Cœur : Passe, main trop faible pour annoncer librement 3♣.",
+  "context": ""
  },
  "SEF-Q685-D-170": {
   "explain": "Huit Trèfles maîtres : Passe sur 4♣ passe-ou-corrige. L’accord QPJB autorise une mineure maîtresse de sept cartes ou plus."
@@ -2967,7 +2967,7 @@ const editorialV36={
  },
  "SEF-V411-009": {
   "explain": "10 H + 1 D (doubleton) = 11 HLD, fit Pique 4–4. 2SA : essai généralisé demandant à l’ouvreur de préciser sa force ; une proposition directe à 3♠ existe dans d’autres traitements.",
-  "context": "Vous souhaitez demander à l’ouvreur de préciser sa force par une enchère d’essai généralisé à Sans-Atout."
+  "context": "Vous souhaitez demander à l’ouvreur de préciser sa force par un relais conventionnel, sans fixer le contrat."
  },
  "SEF-V44-023": {
   "explain": "10 H + 1 D = 11 HLD, fit Pique 4–4. 2SA : essai généralisé forcing un tour, pour connaître la force de l’ouvreur. Ne pas confondre avec l’essai de l’ouvreur après 1M–2M.",
