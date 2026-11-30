@@ -29,7 +29,7 @@ async function main(){
    const page=await context.newPage(),errors=[];
    await page.route('**/*',route=>new URL(route.request().url()).origin===origin?route.continue():route.abort());
    page.on('pageerror',e=>errors.push(e.message));
-   const snapshot=()=>page.evaluate(()=>localStorage.getItem('qpjb-sef-parcours-01'));
+   const snapshot=()=>page.evaluate(()=>localStorage.getItem('qpjb-sef-parcours-v22'));
    await page.goto(url,{waitUntil:'load',timeout:45000});
    await page.locator('#durable-study').waitFor({state:'visible'});
    assert(await page.evaluate(()=>window.QPJBDurableIntegration?.schema==='QPJB_DURABLE_INTEGRATION_V1'));
@@ -49,9 +49,8 @@ async function main(){
    assert(await page.locator('#durable-study').isHidden());
    assert.equal(await page.locator('#durable-lesson-output').textContent(),'');
    const q=await page.evaluate(()=>{
-    const state=JSON.parse(localStorage.getItem('qpjb-sef-parcours-01')),raw=JSON.parse(document.querySelector('#training-data').textContent).exercises;
-    const all=window.QPJBEditorialS1.prepare(raw,{byId:{...window.QPJBPrerequis.byId}});
-    const exercise=all.find(x=>x.id===state.active.ids[0]);
+    const state=window.QPJBPilotV17.getState();
+    const exercise=window.QPJBPilotV17.getCard(state.course.active.ids[0]);
     return {answer:exercise.answer,wrong:exercise.choices.find(c=>c!==exercise.answer),explain:exercise.explain};
    });
    await page.locator('#free-answer').fill(q.wrong);
@@ -62,7 +61,7 @@ async function main(){
    await page.locator('#answers button').nth(index).click();
    await page.locator('#answer-feedback').waitFor({state:'visible'});
    assert((await page.locator('#answer-feedback').textContent()).includes(q.explain));
-   const activeBefore=JSON.parse(await snapshot()).active;
+   const activeBefore=JSON.parse(await snapshot()).course.active;
    assert.equal(activeBefore.answers[0].firstGuess,q.wrong);
    assert.equal(activeBefore.answers[0].hadFreeError,true);
    assert.equal(activeBefore.answers[0].assisted,true);
@@ -71,14 +70,14 @@ async function main(){
    assert(await page.locator('#durable-study').isHidden(),'Resumable session blocks lesson access');
    await page.locator('#parcours-start').click();
    await page.locator('#answer-feedback').waitFor({state:'visible'});
-   assert.deepEqual(JSON.parse(await snapshot()).active,activeBefore,'Exact resumed evidence');
+   assert.deepEqual(JSON.parse(await snapshot()).course.active,activeBefore,'Exact resumed evidence');
    await page.locator('#next').click();
    for(let i=2;i<=10;i++){
     await page.waitForFunction(n=>document.querySelector('#step')?.textContent.includes(n+' / 10'),i);
     await page.locator('#pass').click();
    }
    await page.locator('#done-home').waitFor({state:'visible'});
-   const finished=JSON.parse(await snapshot());
+   const finished=JSON.parse(await snapshot()).course;
    assert.equal(finished.completed,1);assert.equal(finished.journal[0].answers[0].firstGuess,q.wrong);
    assert.equal(finished.journal[0].answers[0].hadFreeError,true);
    await page.locator('#done-home').click();
