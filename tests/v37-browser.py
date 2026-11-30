@@ -30,7 +30,7 @@ def fresh(browser, url=URL, migrated=None):
         ctx.add_init_script(script="if(location.origin === "+json.dumps(url.split("/QPJB/")[0])+" && !localStorage.getItem("+json.dumps(KEY)+")) localStorage.setItem("+json.dumps(KEY)+","+json.dumps(migrated)+");")
     p = ctx.new_page()
     errors=[]
-    p.on("pageerror", lambda e: errors.append(str(e)))
+    p.on("pageerror", lambda e: errors.append(e.stack or str(e)))
     p.on("dialog", lambda d: (errors.append(d.message), d.dismiss()))
     p.goto(url, wait_until="domcontentloaded")
     ready(p)

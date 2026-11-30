@@ -1047,7 +1047,7 @@ return Object.freeze({schema,mode:'T',choose});
     return pairs;
   }
   function learningOrderOK(deck,state){const pos=new Map(deck.map((q,i)=>[q.id,i]));return learningPairs(deck,state).every(([a,b])=>pos.get(a)<pos.get(b));}
-  function logicalOrder(items,state,exerciseOf=x=>x.exercise){
+  function logicalOrder(items,state,exerciseOf=x=>x.exercise,options={}){
     if(items.length<2)return items.slice();
     const s=state.completed;
     const prerequisites=learningPairs(items.map(exerciseOf),state);
@@ -1055,7 +1055,7 @@ return Object.freeze({schema,mode:'T',choose});
       (state.journal||[]).slice(-2).map(ev=>referenceAnswers(ev).map(a=>a.result+Number(!!a.assisted)).join('')).join('|');
     const earlyOrder=s===1&&items.length===10&&items.filter(x=>openBid(exerciseOf(x))).length>=2;
     const totalPass=items.filter(x=>openingPass(exerciseOf(x))).length;
-    const deadlines=passDeadlines(s,totalPass,items.length);
+    const deadlines=options.targetedPassConsolidation?[]:passDeadlines(s,totalPass,items.length);
     const features=items.map(x=>{
       const q=exerciseOf(x);
       return {q,pattern:decisionPattern(q),concept:metadata(q)?.concept||'',
@@ -1099,7 +1099,7 @@ return Object.freeze({schema,mode:'T',choose});
             const remainingFeasible=deadlines.slice(used).every((deadline,k)=>
               pos+2+Number(pass)+2*k<=deadline);
             if(!remainingFeasible||used<deadlines.filter(d=>d<=pos+1).length)continue;
-          }else if(s===0&&totalPass&&items.length>=totalPass*2-1){
+          }else if(!options.targetedPassConsolidation&&s===0&&totalPass&&items.length>=totalPass*2-1){
             if(pos===2&&!usedPass&&!pass)continue;
             if(pass&&last&&openingPass(last))continue;
             if(totalPass-usedPass-Number(pass)>Math.ceil((items.length-pos-1-Number(pass))/2))continue;
@@ -2131,9 +2131,24 @@ return Object.freeze({schema,mode:'T',choose});
       if(!focus.some(t=>t!==primary&&choose(t)))break;
     }
     const available=items.length>=minFamilies;
+    let ordered=[];
+    if(available){
+      const exerciseOf=x=>pool.find(q=>q.id===x.id);
+      // The standard course still obeys its strict opening-Pass deadlines.
+      // An explicitly targeted optional remediation is a different exercise:
+      // its selected cards may legitimately contain more Passes than can fit
+      // the ordinary lesson's quotas. Preserve the existing order whenever
+      // feasible; only retry this specific impossibility, without changing
+      // any IDs, prerequisites, learning-order pairs or assessment evidence.
+      try{ordered=logicalOrder(items,state,exerciseOf);}
+      catch(error){
+        if(error?.message!=='QPJB: ordre des Passes impossible'||!focus.some(t=>t.kind==='micro'&&t.key==='ouv:passe'))throw error;
+        ordered=logicalOrder(items,state,exerciseOf,{targetedPassConsolidation:true});
+      }
+    }
     return {available,reason:available?null:'pool-insufficient',
       focus:focus.map(t=>({kind:t.kind,key:t.key,label:t.label,score:t.score})),
-      items:available?logicalOrder(items,state,x=>pool.find(q=>q.id===x.id)):[]};
+      items:ordered};
   }
 
   // Bilan borné : un résultat de séance, pas une déclaration de maîtrise.

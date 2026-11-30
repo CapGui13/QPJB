@@ -1,0 +1,7 @@
+# M4 — Réserve navigateur, profil fragile
+
+Run 46519192699 : les deux recettes standard (800 réponses par moteur) passent. Les recettes boutons passent pour same/decrease/increase, les choix cumulés, la reprise, l'export, et 9/8/7 bonnes réponses autonomes ; elles échouent sur le profil 6/10, avec erreur globale « QPJB: ordre des Passes impossible ». Migration native non atteinte. Run 46519193011 : 7/7 vert ; laboratoire 46519192703 : 25 verts, 23 comparaisons historiques rouges déjà documentées ; intégrité et training smoke verts.
+
+Cause probable, à confirmer en CI : consolidation facultative de faiblesse ouv:passe pouvant sélectionner plus de Passes que les bornes d'ordre des premières séances normales ne le permettent. Correction circonscrite à cette consolidation : conserver l'algorithme d'ordre original si possible ; si et seulement si l'erreur exacte survient et que la cible micro ouv:passe est présente, réordonner les mêmes cartes sans les échéances de Passe de la séance ordinaire. Les contraintes d'éligibilité, les dépendances, les preuves, la sélection ordinaire et les autres consolidations restent inchangées. Pas de suppression du test 6/10. Capture de la pile d'erreur native pour faciliter le diagnostic si la réserve persiste.
+
+Aucune modification de la production. Validation à obtenir sur le nouveau commit.
