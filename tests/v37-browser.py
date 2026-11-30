@@ -166,7 +166,10 @@ with sync_playwright() as pw:
             verdict=p.evaluate("""()=>{
               const s=QPJBPilotV17.getState().course;
               const seen=new Set(s.journal.filter(e=>e.mode==='parcours').flatMap(e=>e.answers.filter(a=>a.result!=='skipped').map(a=>a.id)));
-              return s.active.ids.every(id=>seen.has(id)||QPJBParcours.eligibility(QPJBPilotV17.getCard(id),s,DATA.exercises).eligible);
+              const raw=JSON.parse(document.getElementById('training-data').textContent).exercises;
+              const exercises=QPJBRevisionsV17.prepare(QPJBEditorialS1.prepare(raw,QPJBPrerequis),QPJBPrerequis.byId);
+              if(exercises.length!==3008)throw Error('Effective catalogue mismatch');
+              return s.active.ids.every(id=>seen.has(id)||QPJBParcours.eligibility(QPJBPilotV17.getCard(id),s,exercises).eligible);
             }""")
             assert verdict,"new early card immediately after review error"
             for n in range(6,11):
