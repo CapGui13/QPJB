@@ -75,6 +75,11 @@ jobs:
     # comparison remains an independent, failing check when alerts occur.
     needs: quick
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [autonome, intermediaire, faible, cible, aide, passe]
+        seed: [11, 47, 103]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -82,12 +87,53 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node tests/durable-m6-campaign.cjs published-pair intermediaire 47 153 > published-pair.json
+      - run: node tests/durable-m6-campaign.cjs published-pair ${{ matrix.profile }} ${{ matrix.seed }} 180 > published-pair.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: durable-published-reference
+          name: durable-published-${{ matrix.profile }}-${{ matrix.seed }}
           path: published-pair.json
+  published-sensitivity:
+    # Same six parameter variants, against the published V36.
+    needs: quick
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tests/durable-m6-campaign.cjs published-sensitivity-pair intermediaire 47 65 > sensitivity.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: durable-published-sensitivity
+          path: sensitivity.json
+  published-semantic:
+    # Same historical confusion model and seeds, against the published V36.
+    needs: quick
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {profile: cible, seed: 47}
+          - {profile: faible, seed: 103}
+          - {profile: aide, seed: 11}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tests/durable-m6-campaign.cjs published-semantic-pair ${{ matrix.profile }} ${{ matrix.seed }} 65 > semantic.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: durable-published-semantic-${{ matrix.profile }}-${{ matrix.seed }}
+          path: semantic.json
   longitudinal:
     # Independent evidence must run even when the historical comparison flags a real alert (#604).
     needs: quick

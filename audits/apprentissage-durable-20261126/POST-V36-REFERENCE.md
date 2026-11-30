@@ -22,3 +22,9 @@ Ces alertes sont documentées dans [#604](https://github.com/CapGui13/QPJB/issue
 - Ne pas avancer artificiellement les notions, modifier les QCM ou les acquis, relâcher les seuils ou modifier le moteur pour obtenir du vert. Le suivi pédagogique longitudinal demeure dans #604.
 
 Les résultats du nouveau comparatif et des simulations longues restent à confirmer en CI.
+
+## Résultats du run 46445898434 (commit 87ede5644c2b7e8ada88deb2897bf2c15b48500d)
+
+Comparatif V36 publié, intermédiaire/graine 47 : **PASS** à S20, S65, S153 ; tous les deltas nuls, mêmes événements, aucune violation. Le contrôle historique demeure rouge. Les 18 rapports longitudinaux, 3 rapports sémantiques et 6 variantes de sensibilité ont été lus : zéro violation structurelle dans les 27 scénarios. Comptages des alertes longitudinales : S20 concepts et thèmes 18/18 ; S65 preuve 4/18, transfert 16/18, transfert inter-séances 13/18, dette fondamentale 4/18 ; S153 transfert 2/18, transfert inter-séances 3/18, preuve 1/18 ; S180 dette fondamentale 4/18, transfert 1/18, transfert inter-séances 1/18, preuve 1/18. Certains écarts diffèrent du bilan antérieur #604. Ils ne doivent pas être imputés à cette PR ou déclarés antérieurs sans comparaison complète.
+
+La référence publiée est donc étendue à la même matrice de 18 profils/graines (S180), aux 6 variantes de sensibilité et aux 3 scénarios sémantiques. Les seuils, le modèle de confusion historique et le contrôle de reprise sont inchangés ; les comparaisons publiées enregistrent également l'identité des événements. Le moteur, le catalogue, les diagnostics et le site ne sont pas modifiés dans ce commit de recette. Les nouvelles validations restent à exécuter.
