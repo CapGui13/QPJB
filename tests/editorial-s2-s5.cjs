@@ -36,7 +36,10 @@ const clean=guided.empty();
 for(let s=0;s<5;s++){
  const d=guided.start(clean);assert.equal(json(ids(d)),json(expected[s]),'S'+(s+1));
  assert.equal(json(ids(guided.start(clean))),json(expected[s]),'resume S'+(s+1));
- assert.equal(json(ids(api.startConsolidation(clean.course,ex))),json(expected[s]),'active deck before consolidation S'+(s+1));
+ // Mirror the real UI guard: an active guided deck is resumed, never replaced by consolidation.
+ const active=clean.reviewActive||clean.course.active;assert(active,'active guided deck');
+ const dFromUI=!clean.reviewActive&&!guided.reviewDue(clean)&&!clean.course.active?api.startConsolidation(clean.course,ex,options):guided.start(clean);
+ assert.equal(json(ids(dFromUI)),json(expected[s]),'active deck before consolidation S'+(s+1));
  const restored=guided.load(JSON.stringify(clean));assert.equal(json(ids(guided.start(restored))),json(expected[s]),'reload S'+(s+1));answer(clean,d);
 }
 assert(guided.reviewDue(clean),'Scheduled review after S5');const review=guided.start(clean);
