@@ -3,6 +3,7 @@ Run with: python tests/v36-browser.py http://127.0.0.1:8765/QPJB/quizz.html
 No application state injection; read-only diagnostics select the correct/incorrect bids.
 """
 import json
+import re
 import sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
@@ -36,23 +37,36 @@ def start(page):
     assert active(page), "Guided session not initialized"
 
 def answer(page, wrong=False):
-    q = page.evaluate("deck[position]")
+    a = active(page)
+    i = a["index"]
+    q = page.evaluate("id => QPJBPilotV17.getCard(id)", a["ids"][i])
+    assert q and q["id"] == a["ids"][i]
     free = page.locator("#free-answer")
     expect(free).to_be_visible()
+    expect(free).to_be_editable()
     if wrong:
         bad = next(c for c in q["choices"] if c != q["answer"])
         free.fill(bad)
         free.press("Enter")
         expect(page.locator("#answers")).to_be_visible()
-        idx = page.evaluate("(bid) => sessionChoices[deck[position].id].indexOf(bid)", bad)
-        assert idx >= 0
-        page.locator(f'[data-choice="{idx}"]').click()
+        # The real rendered buttons expose their bids via accessible labels.
+        choice = page.locator("#answers button").and_(
+            page.get_by_role("button", name=re.compile(r"^Proposition \d+ : " + re.escape(bad) + r"$"))
+        )
+        expect(choice).to_have_count(1)
+        choice.click()
     else:
         free.fill(q["answer"])
         free.press("Enter")
     expect(page.locator("#answer-feedback")).to_be_visible()
-    expect(page.locator(".feedback-explanation")).to_contain_text(q["explain"])
+    expect(page.locator('[aria-labelledby="feedback-explanation-heading"]')).to_contain_text(q["explain"])
     expect(page.locator("#next")).to_be_enabled()
+    saved = active(page)["answers"]
+    actual = saved[i] if isinstance(saved, list) else saved[str(i)]
+    assert actual["id"] == q["id"], (q["id"], actual)
+    assert actual["result"] == ("wrong" if wrong else "correct"), actual
+    assert actual["choice"] == (bad if wrong else q["answer"]), actual
+    assert bool(actual["assisted"]) == wrong, actual
     return q
 
 def next_question(page, keyboard=False):
@@ -109,6 +123,7 @@ with sync_playwright() as pw:
         total += 10
         reviews += int(was_review)
         s = state(page)
+        print(f'PASS block {session + 1}/78: questions={total}, reviews={reviews}', flush=True)
         if session % 6 == 5:
             assert s["course"]["completed"] == (session + 1) // 6 * 5
             assert len(s["reviews"]) == (session + 1) // 6
