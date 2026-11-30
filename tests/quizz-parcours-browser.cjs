@@ -54,13 +54,13 @@ const server=http.createServer((req,res)=>{
    assert.equal(state.active.ids.length,10);
    const themeMap=await page.evaluate(()=>{
      const raw=JSON.parse(document.querySelector('#training-data').textContent).exercises;
-     const all=window.QPJBPilotV17?raw.map(x=>QPJBPilotV17.getCard(x.id)).filter(Boolean).concat(['SEF-EDITORIAL-S1-V15-20H','SEF-EDITORIAL-S1-V5-07','SEF-EDITORIAL-S1-V5-09'].map(id=>QPJBPilotV17.getCard(id)).filter(Boolean)):window.QPJBEditorialS1?window.QPJBEditorialS1.prepare(raw,{byId:{...window.QPJBPrerequis.byId}}):raw;
+     const all=window.QPJBPilotV17?QPJBRevisionsV17.prepare(QPJBEditorialS1.prepare(raw,{byId:structuredClone(QPJBPrerequis.byId)}),structuredClone(QPJBPrerequis.byId)):window.QPJBEditorialS1?window.QPJBEditorialS1.prepare(raw,{byId:{...window.QPJBPrerequis.byId}}):raw;
      return Object.fromEntries(all.map(x=>[x.id,x.theme]));
    });
    assert.ok(state.active.ids.every(id=>themeMap[id]==='ouv'),'First session opens only');
    const openingBids=await page.evaluate(ids=>{
      const raw=JSON.parse(document.querySelector('#training-data').textContent).exercises;
-     const all=window.QPJBPilotV17?raw.map(x=>QPJBPilotV17.getCard(x.id)).filter(Boolean).concat(['SEF-EDITORIAL-S1-V15-20H','SEF-EDITORIAL-S1-V5-07','SEF-EDITORIAL-S1-V5-09'].map(id=>QPJBPilotV17.getCard(id)).filter(Boolean)):window.QPJBEditorialS1?window.QPJBEditorialS1.prepare(raw,{byId:{...window.QPJBPrerequis.byId}}):raw;
+     const all=window.QPJBPilotV17?QPJBRevisionsV17.prepare(QPJBEditorialS1.prepare(raw,{byId:structuredClone(QPJBPrerequis.byId)}),structuredClone(QPJBPrerequis.byId)):window.QPJBEditorialS1?window.QPJBEditorialS1.prepare(raw,{byId:{...window.QPJBPrerequis.byId}}):raw;
      const byId=new Map(all.map(x=>[x.id,x.answer]));
      return ids.map(id=>byId.get(id));
    },state.active.ids);
@@ -96,7 +96,7 @@ const server=http.createServer((req,res)=>{
    if(!useHistorical){
      const passes=await page.evaluate(ids=>{
        const raw=JSON.parse(document.querySelector('#training-data').textContent).exercises;
-     const all=window.QPJBPilotV17?raw.map(x=>QPJBPilotV17.getCard(x.id)).filter(Boolean).concat(['SEF-EDITORIAL-S1-V15-20H','SEF-EDITORIAL-S1-V5-07','SEF-EDITORIAL-S1-V5-09'].map(id=>QPJBPilotV17.getCard(id)).filter(Boolean)):window.QPJBEditorialS1?window.QPJBEditorialS1.prepare(raw,{byId:{...window.QPJBPrerequis.byId}}):raw;
+     const all=window.QPJBPilotV17?QPJBRevisionsV17.prepare(QPJBEditorialS1.prepare(raw,{byId:structuredClone(QPJBPrerequis.byId)}),structuredClone(QPJBPrerequis.byId)):window.QPJBEditorialS1?window.QPJBEditorialS1.prepare(raw,{byId:{...window.QPJBPrerequis.byId}}):raw;
        const byId=new Map(all.map(x=>[x.id,x]));
        return ids.flatMap((id,i)=>byId.get(id).theme==='ouv'&&byId.get(id).answer==='Passe'?[i+1]:[]);
      },state.active.ids);
@@ -107,7 +107,7 @@ const server=http.createServer((req,res)=>{
      'Second session mixes opening responses: '+secondTopics.join(','));
    const responseOpeners=await page.evaluate(ids=>{
      const raw=JSON.parse(document.querySelector('#training-data').textContent).exercises;
-     const all=window.QPJBPilotV17?raw.map(x=>QPJBPilotV17.getCard(x.id)).filter(Boolean).concat(['SEF-EDITORIAL-S1-V15-20H','SEF-EDITORIAL-S1-V5-07','SEF-EDITORIAL-S1-V5-09'].map(id=>QPJBPilotV17.getCard(id)).filter(Boolean)):window.QPJBEditorialS1?window.QPJBEditorialS1.prepare(raw,{byId:{...window.QPJBPrerequis.byId}}):raw;
+     const all=window.QPJBPilotV17?QPJBRevisionsV17.prepare(QPJBEditorialS1.prepare(raw,{byId:structuredClone(QPJBPrerequis.byId)}),structuredClone(QPJBPrerequis.byId)):window.QPJBEditorialS1?window.QPJBEditorialS1.prepare(raw,{byId:{...window.QPJBPrerequis.byId}}):raw;
      const byId=new Map(all.map(x=>[x.id,x]));
      return ids.map(id=>byId.get(id))
        .filter(x=>x.theme==='mineur'||x.theme==='majeur')
