@@ -43,19 +43,19 @@ const editorialV31Contexts=Object.freeze({"SEF-V44-053":"Vous souhaitez vérifie
 const editorialV32Contexts=Object.freeze({"SEF-020-1":"","SEF-N031-2":"","SEF-N031-1":"","SEF-L15-003":"","SEF-L22-005":"Accord QPJB : rencontres à saut, cue-bid sauté Splinter.","SEF-L22-006":"Accord QPJB : rencontres à saut, cue-bid sauté Splinter.","V2-M6-043":"Accord QPJB : rencontres à saut, cue-bid sauté Splinter.","SEF-L23-002":"Accord QPJB : doubles sauts du répondant = Splinters sur la seconde couleur de l’ouvreur.","SEF-Q26-M3-007":"Accord QPJB : doubles sauts du répondant = Splinters sur la seconde couleur de l’ouvreur.","SEF-Q685-C-068":"Tous non vulnérables. Sans Contre de soutien codé à trois cartes.","SEF-Q685-C-070":"Tous non vulnérables. Sans Contre de soutien codé à trois cartes.","SEF-Q685-C-094":"Tous non vulnérables. Sans Contre de soutien codé à trois cartes.","SEF-Q685-C-072":"Tous non vulnérables. Sans Contre de soutien codé à trois cartes.","SEF-V471-001":"Sans Contre de soutien codé à trois cartes.","SEF-V471-002":"Sans Contre de soutien codé à trois cartes.","SEF-L28-005":"3♥ naturel forcing, au moins sixième.","SEF-V3-036-2":"Quelle intervention naturelle privilégier ?","SEF-Q26-M5-002":"Non vulnérable contre vulnérables. Quelle intervention naturelle privilégier ?","SEF-V478-001":"Si vous décidez de surenchérir, appliquez le repère des atouts connus.","SEF-V478-005":"Si vous décidez de surenchérir, appliquez le repère des atouts connus.","SEF-Q685-D-175":"Gambling QPJB : mineure maîtresse d’au moins sept cartes. Vulnérabilité favorable.","SEF-Q685-D-170":"Gambling QPJB : mineure maîtresse d’au moins sept cartes."});
 const editorialV33Contexts=Object.freeze({"SEF-L08-026":"Quelle réponse naturelle à la couleur privilégiez-vous ?","SEF-L16-007":"Accord de travail : le Spoutnik peut cacher un fit fort.","SEF-L37-001":"Michaël précisé : les deux majeures.","V1-M4-007":"Accord de travail QPJB : bicolores après soutien mineur adverse. Vulnérabilité favorable.","V1-M4-006":"Accord de travail QPJB : bicolores après soutien mineur adverse. Vulnérabilité favorable."});
 const editorialV36Contexts={
- "SEF-L22-006": "Accord QPJB : rencontres à saut et cue-bid sauté Splinter, sans plafond de force imposé pour ce dernier.",
+ "SEF-L22-006": "Accord QPJB : rencontres à saut et cue-bid sauté Splinter. Avec un fit de manche, la courte est prioritaire même si la main permet d’envisager le chelem.",
  "SEF-L01-B-05": "Hypothèse de la séquence : 4♥ agrée les Piques et montre un contrôle Cœur. Les contrôles mineurs sont détenus par la main.",
- "V2-M6-043": "Accord QPJB : rencontres à saut et cue-bid sauté Splinter, sans plafond de force imposé pour ce dernier.",
+ "V2-M6-043": "Accord QPJB : rencontres à saut et cue-bid sauté Splinter. Avec un fit de manche, la courte est prioritaire même si la main permet d’envisager le chelem.",
  "V2-M6-044": "Accord QPJB : cue-bid sauté dans la couleur adverse = Splinter.",
- "V1-M4-006": "Accord proposé QPJB après 1♦–Passe–2♦ naturel : cue-bid = les deux majeures ; 2SA = les deux couleurs libres les moins chères. Vulnérabilité favorable.",
- "V1-M4-007": "Accord proposé QPJB après 1♦–Passe–2♦ naturel : cue-bid = les deux majeures ; 2SA = les deux couleurs libres les moins chères. Vulnérabilité favorable.",
- "SEF-L36-002": "Accord proposé QPJB après 1♦–(2♣)–Contre–Passe : cue-bid à saut = tricolore 4–4–4–1, singleton Trèfle, à partir de 15 H.",
- "SEF-V486-014": "Accord proposé QPJB : après (1♣)–1♦–(1♥), Contre avec quatre Piques ; réponse naturelle à 1♠ avec cinq cartes au moins, non forcing.",
- "V2-M4-035": "Accord proposé QPJB : après (1♣)–1♦–(1♥), Contre avec quatre Piques ; réponse naturelle à 1♠ avec cinq cartes au moins, non forcing.",
- "V2-M4-036": "Accord proposé QPJB : après (1♣)–1♦–(1♥), Contre avec quatre Piques ; réponse naturelle à 1♠ avec cinq cartes au moins, non forcing.",
- "V2-M4-039": "Accord proposé QPJB : après une intervention naturelle sur deux faible, le changement de couleur au palier de trois est naturel et non forcing (11 H minimum).",
- "V2-M4-040": "Accord proposé QPJB : après une intervention naturelle sur deux faible, le changement de couleur au palier de trois est naturel et non forcing (11 H minimum).",
- "SEF-V411-009": "Vous souhaitez demander à l’ouvreur de préciser sa force par une enchère d’essai généralisé à Sans-Atout.",
+ "V1-M4-006": "Accord QPJB : les bicolores précisés s’appliquent après un soutien mineur adverse. Vulnérabilité favorable.",
+ "V1-M4-007": "Accord QPJB : les bicolores précisés s’appliquent après un soutien mineur adverse. Vulnérabilité favorable.",
+ "SEF-L36-002": "Accord QPJB : sur le Spoutnik généralisé, le cue-bid à saut de l’ouvreur décrit le tricolore fort et la courte dans l’intervention.",
+ "SEF-V486-014": "Accord QPJB : le Contre permet de distinguer une majeure quatrième d’une majeure plus longue après l’enchère du n°3.",
+ "V2-M4-035": "Accord QPJB : le Contre permet de distinguer une majeure quatrième d’une majeure plus longue après l’enchère du n°3.",
+ "V2-M4-036": "Accord QPJB : le Contre permet de distinguer une majeure quatrième d’une majeure plus longue après l’enchère du n°3.",
+ "V2-M4-039": "Vous cherchez à annoncer naturellement votre meilleure couleur, sans inventer un fit.",
+ "V2-M4-040": "",
+ "SEF-V411-009": "Vous souhaitez demander à l’ouvreur de préciser sa force par un relais conventionnel, sans fixer le contrat.",
  "SEF-V44-023": "Vous souhaitez demander à l’ouvreur de préciser sa force par un relais conventionnel, sans fixer le contrat.",
  "SEF-V49-041": "Vous souhaitez demander à l’ouvreur de préciser sa force par un relais conventionnel, sans fixer le contrat."
 };
