@@ -92,12 +92,13 @@ with sync_playwright() as pw:
     audit = page.evaluate("""rows => rows.map(row => {
       const q = QPJBPilotV17.getCard(row.id);
       if (!q) return {id: row.id, error: "missing"};
-      return {id: row.id, explain: q.explain, context: pilotContext(q)};
+      return {id: row.id, explain: q.explain, context: QPJBAuctionNotesV17.displayContext(q, QPJBEditorialS1.displayContext(q)), rawContext: q.context ?? ''};
     })""", MANIFEST["rows"])
     for row, actual in zip(MANIFEST["rows"], audit):
         assert actual.get("explain") == row["apres"], row["id"]
         if "context" in row:
-            assert actual["context"] == row["context"], row["id"] + " context"
+            assert actual["rawContext"] == row["context"], row["id"] + " raw context"
+            assert actual["context"] == row["context"], row["id"] + " displayed context"
     start(page)
     assert active(page)["ids"] == EXPECTED_FIRST
     total = 0
