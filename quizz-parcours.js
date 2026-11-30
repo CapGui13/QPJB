@@ -1315,7 +1315,11 @@ return Object.freeze({schema,mode:'T',choose});
       const m=mOf(q),t=q.theme,age=s-INTRO[t],r=previous[q.id];
       // An old saved theme level is preserved; absence of local journal
       // does not magically confer mastery of an unobserved concept.
-      const preference=options.difficultyV37===true?(category==='weakness'||bad(q)&&due(q)?Math.min(0,pace.effective):pace.effective):(state.difficultyAdjustment||0);
+      // If the new acceleration is unsafe, preserve the native V36 adaptive
+      // selection for this lesson. No new calendar exception or increased weight.
+      // This keeps the legacy (bounded) complexity preference, not the new pace.
+      const nativeFallback=options.difficultyV37===true&&pace.requested>0&&pace.independent<=7;
+      const preference=options.difficultyV37===true&&!nativeFallback?(category==='weakness'||bad(q)&&due(q)?Math.min(0,pace.effective):pace.effective):(state.difficultyAdjustment||0);
       const target=clamp((e.localTargets.get(m.concept)||targetByTheme[t]||1)+preference,1,5);
       let value= -(pace.effective&&category!=='weakness'?110:48)*Math.abs(q.difficulty-target)-32*(themes[t]||0)
         -24*(answers[bid(q)]||0)-22*(contexts[context(q)]||0)-25*(concepts[m.concept]||0)

@@ -1,0 +1,63 @@
+name: QPJB V37 - comparaison longue difficulté
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'quizz-parcours.js'
+      - 'quizz-revisions-v17.js'
+      - 'quizz.html'
+      - 'tests/v37-difficulty-*.cjs'
+      - 'audit/v37/**'
+      - '.github/workflows/v37-difficulty.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  paired:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [same, increase, decrease, fragile, alternating, reviewerror]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build exact reference and candidate
+        run: |
+          git worktree add --detach "$RUNNER_TEMP/v36" 805310d854d4c9e283f8bb0e58a4447d42bd746b
+          (cd "$RUNNER_TEMP/v36" && python3 scripts/build_catalogue.py && python3 scripts/build_public_site.py --output "$RUNNER_TEMP/v36-public")
+          python3 scripts/build_catalogue.py
+          python3 scripts/build_public_site.py --output "$RUNNER_TEMP/v37-public"
+      - name: Compare both trajectories
+        run: |
+          mkdir -p v37-report
+          node tests/v37-difficulty-long.cjs "$RUNNER_TEMP/v36-public" ${{ matrix.profile }} off 65 > v37-report/off.json
+          node tests/v37-difficulty-long.cjs "$RUNNER_TEMP/v37-public" ${{ matrix.profile }} B 65 > v37-report/B.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v37-${{ matrix.profile }}
+          path: v37-report/
+  aggregate:
+    needs: paired
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: v37-*
+          path: reports
+      - run: node tests/v37-difficulty-gate.cjs reports > verdict.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v37-verdict
+          path: verdict.json
