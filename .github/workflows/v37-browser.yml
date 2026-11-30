@@ -50,4 +50,4 @@ jobs:
         run: python tests/v37-browser.py http://127.0.0.1:8765/QPJB/quizz.html http://127.0.0.1:8766/QPJB/quizz.html ${{ matrix.engine }}
       - name: Full native standard and error recovery (800 questions)
         if: matrix.receipt == 'standard'
-        run: python tests/v36-browser.py http://127.0.0.1:8765/QPJB/quizz.html ${{ matrix.engine }}
+        run: python tests/v36-browser.py http://127.0.0.1:8765/QPJB/quizz.html ${{ matrix.engine }} V37
