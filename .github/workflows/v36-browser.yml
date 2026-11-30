@@ -8,7 +8,11 @@ on:
       - '.github/workflows/v36-browser.yml'
   workflow_dispatch:
 jobs:
-  chromium:
+  browser:
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -16,10 +20,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Install Chromium
+      - name: Install browser
         run: |
           python -m pip install playwright==1.51.0
-          python -m playwright install --with-deps chromium
+          python -m playwright install --with-deps ${{ matrix.engine }}
       - name: Editorial contract
         run: node tests/editorial-s2-s5.cjs
       - name: Native browser full guided course
@@ -28,4 +32,4 @@ jobs:
           ln -s "$GITHUB_WORKSPACE" "$RUNNER_TEMP/serve/QPJB"
           python -m http.server 8765 --bind 127.0.0.1 --directory "$RUNNER_TEMP/serve" > "$RUNNER_TEMP/v36-http.log" 2>&1 &
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8765/QPJB/quizz.html -o /dev/null && break; sleep 1; done
-          python tests/v36-browser.py http://127.0.0.1:8765/QPJB/quizz.html
+          python tests/v36-browser.py http://127.0.0.1:8765/QPJB/quizz.html ${{ matrix.engine }}
