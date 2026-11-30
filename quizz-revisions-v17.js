@@ -2858,6 +2858,126 @@ const editorialV35={
  "SEF-V416-012": "6 H et cinq ♥ face à 20–21 H → 4♥, la rectification du Texas sur 2SA garantissant au moins trois ♥ et donc le fit huitième.",
  "SEF-V416-013": "6 H et cinq ♠ face à 20–21 H → 4♠, la rectification du Texas sur 2SA garantissant au moins trois ♠ et donc le fit huitième."
 };
+// V36 candidate: reviewed V35 reserves; agreement proposals are not SEF certification.
+const editorialV36={
+ "SEF-L22-005": {
+  "explain": "10 H + 1 L + 2 D (singleton) + 2 D (neuvième atout) = 15 HLD. 4♣ : rencontre, cinq beaux Trèfles et quatre Piques (13–15 HLD)."
+ },
+ "SEF-L22-006": {
+  "explain": "Quatre Piques et singleton Carreau : 4♦, Splinter selon l’accord annoncé. Le cue-bid simple à 3♦ montre le fit fort sans localiser la courte.",
+  "context": "Accord QPJB : rencontres à saut et cue-bid sauté Splinter. Avec un fit de manche, la courte est prioritaire même si la main permet d’envisager le chelem."
+ },
+ "SEF-L16-007": {
+  "explain": "17 H et trois Cœurs, au-delà de la zone du 2SA fitté (11–15 HLD). Selon l’accord annoncé, Contre puis soutien fort différé permettent de rechercher le chelem."
+ },
+ "SEF-L40-003": {
+  "explain": "14 H + 2 D pour le neuvième atout = 16 HLD. 2SA, relais fitté sur le deux faible (en principe 15 HLD et plus), demande des renseignements sur l’ouverture."
+ },
+ "SEF-V426-004": {
+  "explain": "13 H, deux Cœurs face à six et aucune courte annexe : 13 HLD, fit huitième. Passe, en deçà de la zone habituelle du relais à 2SA (15 HLD et plus)."
+ },
+ "SEF-L01-B-05": {
+  "explain": "17 H + 2 L = 19 HL. Le fit Pique et le contrôle Cœur sont explicitement acquis par 4♥ ; As de Carreau et Roi de Trèfle contrôlent les mineures. 4SA : Blackwood cinq clés.",
+  "context": "Hypothèse de la séquence : 4♥ agrée les Piques et montre un contrôle Cœur. Les contrôles mineurs sont détenus par la main."
+ },
+ "V2-M6-043": {
+  "explain": "Quatre Piques et singleton Carreau : 4♦, Splinter dans l’accord annoncé ; 3♦ montrerait le fit fort sans préciser la courte.",
+  "context": "Accord QPJB : rencontres à saut et cue-bid sauté Splinter. Avec un fit de manche, la courte est prioritaire même si la main permet d’envisager le chelem."
+ },
+ "V2-M6-044": {
+  "explain": "13 H, quatre Piques et doubleton Carreau. 3♦ : cue-bid fitté forcing de manche ; 4♦ Splinter exigerait une courte (singleton ou chicane).",
+  "context": "Accord QPJB : cue-bid sauté dans la couleur adverse = Splinter."
+ },
+ "SEF-L08-023": {
+  "explain": "9 H et cinq Cœurs : 3♥, double saut naturel non forcing (8–10 H, cinq cartes). 2♥ montrerait quatre Cœurs."
+ },
+ "SEF-Q685-C-159": {
+  "explain": "10 H et cinq Cœurs : 3♥, double saut naturel non forcing (8–10 H, cinq cartes) en réponse au contre d’appel d’1♦."
+ },
+ "V2-M4-025": {
+  "explain": "10 H et quatre Cœurs : 2♥, saut simple naturel non forcing (8–10 H). Le double saut à 3♥ promet cinq Cœurs."
+ },
+ "V2-M4-026": {
+  "explain": "10 H et cinq Cœurs : 3♥, double saut naturel non forcing (8–10 H). 2♥ décrirait quatre cartes."
+ },
+ "SEF-V470-009": {
+  "explain": "16 H réguliers et arrêt Cœur (AR9) : 2SA naturel, 16–18 H avec arrêt, en intervention directe sur le deux faible. À distinguer du 2SA conventionnel en réponse à un Contre."
+ },
+ "V1-M4-006": {
+  "explain": "Deux majeures cinquièmes : 3♦, cue-bid bicolore majeur dans l’accord QPJB après soutien mineur adverse.",
+  "context": "Accord QPJB : les bicolores précisés s’appliquent après un soutien mineur adverse. Vulnérabilité favorable."
+ },
+ "V1-M4-007": {
+  "explain": "Cinq Trèfles et cinq Cœurs : 2SA, bicolore des deux couleurs libres les moins chères, dans l’accord QPJB après soutien mineur adverse.",
+  "context": "Accord QPJB : les bicolores précisés s’appliquent après un soutien mineur adverse. Vulnérabilité favorable."
+ },
+ "SEF-L36-002": {
+  "explain": "15 H et tricolore 4–4–4–1 : 4♣, cue-bid à saut montrant les deux majeures quatrièmes et la courte Trèfle, selon l’accord QPJB.",
+  "context": "Accord QPJB : sur le Spoutnik généralisé, le cue-bid à saut de l’ouvreur décrit le tricolore fort et la courte dans l’intervention."
+ },
+ "SEF-Q685-C-068": {
+  "explain": "13 H, trois Cœurs et pas d’arrêt Pique. La redemande est libre après l’intervention du n°4 ; sans Contre de soutien codé, Passe."
+ },
+ "SEF-Q685-C-070": {
+  "explain": "13 H réguliers, trois Cœurs et pas d’arrêt Pique. Sans Contre de soutien codé, Passe : l’intervention du n°4 libère la redemande."
+ },
+ "SEF-Q685-C-072": {
+  "explain": "13 H réguliers, trois Cœurs et arrêt Pique AR8 : 1SA libre décrit la première zone avec tenue adverse, dans le régime naturel annoncé."
+ },
+ "SEF-Q685-C-094": {
+  "explain": "13 H + 2 L = 15 HL, six beaux Carreaux et trois Piques. Sans Contre de soutien codé, 2♦ : répétition naturelle ; 2♠ demanderait quatre atouts."
+ },
+ "SEF-V471-001": {
+  "explain": "14 H réguliers, trois Cœurs et pas d’arrêt Pique : Passe, redemande libre après l’intervention du n°4, sans Contre de soutien codé."
+ },
+ "SEF-V471-002": {
+  "explain": "14 H réguliers, trois Cœurs et arrêt Pique (A94) : 1SA libre, première zone avec tenue adverse, sans Contre de soutien codé."
+ },
+ "SEF-V486-014": {
+  "explain": "8 H et cinq Piques : 1♠ naturel. Dans l’accord QPJB de cette séquence, Contre montre quatre Piques et 1♠ au moins cinq.",
+  "context": "Accord QPJB : le Contre permet de distinguer une majeure quatrième d’une majeure plus longue après l’enchère du n°3."
+ },
+ "V2-M4-035": {
+  "explain": "8 H et quatre Piques : Contre, selon l’accord annoncé. L’enchère naturelle à 1♠ demanderait au moins cinq cartes.",
+  "context": "Accord QPJB : le Contre permet de distinguer une majeure quatrième d’une majeure plus longue après l’enchère du n°3."
+ },
+ "V2-M4-036": {
+  "explain": "8 H et cinq Piques : 1♠ naturel. Contre montrerait seulement quatre Piques dans l’accord annoncé.",
+  "context": "Accord QPJB : le Contre permet de distinguer une majeure quatrième d’une majeure plus longue après l’enchère du n°3."
+ },
+ "V2-M4-039": {
+  "explain": "12 H et cinq beaux Trèfles, sans fit Pique ni arrêt Cœur : 3♣ naturel pour annoncer la longue.",
+  "context": "Vous cherchez à annoncer naturellement votre meilleure couleur, sans inventer un fit."
+ },
+ "V2-M4-040": {
+  "explain": "6 H et cinq Trèfles, sans fit Pique ni arrêt Cœur : Passe, main trop faible pour annoncer librement 3♣.",
+  "context": ""
+ },
+ "SEF-Q685-D-170": {
+  "explain": "Huit Trèfles maîtres : Passe sur 4♣ passe-ou-corrige. L’accord QPJB autorise une mineure maîtresse de sept cartes ou plus."
+ },
+ "SEF-Q685-D-175": {
+  "explain": "Huit Carreaux maîtres et aucun As ni Roi annexe : 3SA Gambling, selon l’accord QPJB (mineure maîtresse d’au moins sept cartes)."
+ },
+ "SEF-L23-002": {
+  "explain": "Quatre Piques et singleton Carreau : 4♦, Splinter différé selon l’accord annoncé ; 4♣ localiserait une courte Trèfle."
+ },
+ "SEF-Q26-M3-007": {
+  "explain": "14 H, quatre Piques et singleton Trèfle : 4♣, Splinter différé selon l’accord annoncé, y compris dans la mineure d’ouverture."
+ },
+ "SEF-V411-009": {
+  "explain": "10 H + 1 D (doubleton) = 11 HLD, fit Pique 4–4. 2SA : essai généralisé demandant à l’ouvreur de préciser sa force ; une proposition directe à 3♠ existe dans d’autres traitements.",
+  "context": "Vous souhaitez demander à l’ouvreur de préciser sa force par un relais conventionnel, sans fixer le contrat."
+ },
+ "SEF-V44-023": {
+  "explain": "10 H + 1 D = 11 HLD, fit Pique 4–4. 2SA : essai généralisé forcing un tour, pour connaître la force de l’ouvreur. Ne pas confondre avec l’essai de l’ouvreur après 1M–2M.",
+  "context": "Vous souhaitez demander à l’ouvreur de préciser sa force par un relais conventionnel, sans fixer le contrat."
+ },
+ "SEF-V49-041": {
+  "explain": "11 HLD, quatre Cœurs et distribution 4–3–3–3. 2SA : essai généralisé demandant à l’ouvreur de préciser sa force. Le retour direct à 3♥ dépend du traitement convenu.",
+  "context": "Vous souhaitez demander à l’ouvreur de préciser sa force par un relais conventionnel, sans fixer le contrat."
+ }
+};
 function prepare(ex,meta){
  const prev=ex.find(q=>q.id==='SEF-EDITORIAL-S1-V5-04');if(!prev)throw Error('Missing V14 source');
  const variant={...prev,id:KEY,caseFamily:'editorial-s1-v15-20h',hand:[['A','D','4'],...prev.hand.slice(1).map(a=>a.slice())],h:20,answer:'2SA',choices:['1♦','1♥','1SA','2SA'],explain:'20 H réguliers, sans majeure cinquième : ouverture de 2SA (20–21 H).'};
@@ -2875,7 +2995,7 @@ function prepare(ex,meta){
  const edits={"SEF-V44-052":{"hand":[["A","D","7","6","5"],["A","9"],["R","2"],["D","V","8","6"]],"h":16,"choices":["3♣","3♦","3♠","4♠"],"explain":"16 H, cinq Piques et quatre Trèfles DV86. Sur le soutien à 2♠, 3♣ est un essai ciblé à Trèfle : recherche de compléments utiles."},"SEF-V44-023":{"answer":"2SA","explain":"10 H + 1 D = 11 HLD, fit Pique 4–4. 2SA est l’essai généralisé de manche, forcing un tour ; 3♠ direct n’est pas une invitation."},"SEF-V49-041":{"answer":"2SA","explain":"11 H, quatre Cœurs et main 4-3-3-3 : 11 HLD. 2SA est l’essai généralisé de manche après le soutien de l’ouvreur ; 3♥ direct n’est pas propositionnel."},"SEF-V411-009":{"answer":"2SA","explain":"10 H + 1 D = 11 HLD, fit Pique 4–4. 2SA est l’essai généralisé de manche ; 3♠ direct n’est pas une invitation."},"SEF-V412-001":{"hand":[["R","D","3","2"],["R","D","V","8","6"],["A","6"],["10","3"]],"h":15,"explain":"15 H + 1 L + 2 D = 18 HLD, quatre Piques. Soutien à saut à 3♠ (17–19 HLD)."},"SEF-N023-1":{"explain":"6 H + 1 L = 7 HL : force insuffisante pour une ouverture au palier de un. Passe."},"SEF-V44-050":{"answer":"2SA","choices":["Passe","2SA","3♥","4♥"],"explain":"15 H et fit Cœur établi. 2SA : essai généralisé de manche ; 3♥ direct est préventif. Les deux gros honneurs à Trèfle rendent un essai ciblé dans cette couleur moins informatif."},"SEF-V44-051":{"answer":"2SA","choices":["Passe","2SA","3♥","4♥"],"explain":"15 H et fit Cœur établi. 2SA : essai généralisé de manche ; 3♥ direct est préventif. Les deux gros honneurs à Carreau rendent un essai ciblé dans cette couleur moins informatif."},"SEF-Q400-A-089":{"answer":"2SA","choices":["Passe","2SA","3♠","4♠"],"explain":"15 H et fit Pique établi. 2SA : essai généralisé de manche ; 3♠ direct est préventif. Les deux gros honneurs à Trèfle rendent un essai ciblé dans cette couleur moins informatif."},"SEF-Q685-D-010":{"hand":[["A","V","8","6"],["8","4"],["A","D","9","7","5"],["V","7"]],"h":12,"explain":"12 H, cinq Carreaux, deux Cœurs et pas d’arrêt Trèfle. 2♦ décrit la longueur Carreau après la quatrième couleur forcing ; répéter les quatre Piques serait moins descriptif."},"V2-M3-034":{"hand":[["V","8","3"],["R","D","4"],["9","8","3"],["9","7","5","4"]],"h":6,"explain":"6 HLD, soutien minimum et trois petits Carreaux dans la couleur de l’essai. 3♠ refuse la manche."}};
  const additions=[{"id":"SEF-EDITORIAL-S4-V16-MIN","theme":"sa","hand":[["R","D","7"],["A","8","3"],["D","9","2"],["R","V","8","4"]],"shape":[3,3,3,4],"h":15,"answer":"Passe","choices":["Passe","3♣","3♦","3SA"],"auction":["Vous : 1SA","Partenaire : 2SA"],"context":"Les adversaires passent. Quelle est votre enchère ?","explain":"15 H, minimum de l’ouverture de 1SA. Sur 2SA naturel, Passe refuse la proposition de manche.","difficulty":1,"caseFamily":"sef-editorial-s4-v16-min"},{"id":"SEF-EDITORIAL-S4-V16-MAX","theme":"sa","hand":[["10","7","5"],["A","R","5"],["A","5","4"],["A","D","6","2"]],"shape":[3,3,3,4],"h":17,"answer":"3SA","choices":["Passe","3♣","3♦","3SA"],"auction":["Vous : 1SA","Partenaire : 2SA"],"context":"Les adversaires passent. Quelle est votre enchère ?","explain":"17 H, maximum de l’ouverture de 1SA. Sur 2SA naturel, 3SA accepte la proposition de manche.","difficulty":1,"caseFamily":"sef-editorial-s4-v16-max"}];
  for(const q of additions)meta[q.id]={concept:"sa1.seuil",stage:0,minSession:3,requires:[{concept:"ouv.sa1",minExposure:1}]};
- return [...ex,variant,...additions].map(q=>edits[q.id]?{...q,...edits[q.id]}:q).map(q=>q.id==='SEF-Q400-B-033'?{...q,auction:q.auction.map(normCall)}:q).map(q=>Object.prototype.hasOwnProperty.call(editorialV29,q.id)?{...q,explain:editorialV29[q.id]}:q).map(q=>Object.prototype.hasOwnProperty.call(editorialV30,q.id)?{...q,...editorialV30[q.id]}:q).map(q=>Object.prototype.hasOwnProperty.call(editorialV31,q.id)?{...q,...editorialV31[q.id]}:q).map(q=>Object.prototype.hasOwnProperty.call(editorialV32,q.id)?{...q,...editorialV32[q.id]}:q).map(q=>Object.prototype.hasOwnProperty.call(editorialV33,q.id)?{...q,...editorialV33[q.id]}:q).map(q=>Object.prototype.hasOwnProperty.call(editorialV35,q.id)?{...q,explain:editorialV35[q.id]}:q);
+ return [...ex,variant,...additions].map(q=>edits[q.id]?{...q,...edits[q.id]}:q).map(q=>q.id==='SEF-Q400-B-033'?{...q,auction:q.auction.map(normCall)}:q).map(q=>Object.prototype.hasOwnProperty.call(editorialV29,q.id)?{...q,explain:editorialV29[q.id]}:q).map(q=>Object.prototype.hasOwnProperty.call(editorialV30,q.id)?{...q,...editorialV30[q.id]}:q).map(q=>Object.prototype.hasOwnProperty.call(editorialV31,q.id)?{...q,...editorialV31[q.id]}:q).map(q=>Object.prototype.hasOwnProperty.call(editorialV32,q.id)?{...q,...editorialV32[q.id]}:q).map(q=>Object.prototype.hasOwnProperty.call(editorialV33,q.id)?{...q,...editorialV33[q.id]}:q).map(q=>Object.prototype.hasOwnProperty.call(editorialV35,q.id)?{...q,explain:editorialV35[q.id]}:q).map(q=>Object.prototype.hasOwnProperty.call(editorialV36,q.id)?{...q,...editorialV36[q.id]}:q);
 }
 function create(P,ex,meta,opts={}){
  const byId=new Map(ex.map(q=>[q.id,q]));const byConcept=new Map();for(const q of ex){const c=meta[q.id]?.concept;if(!c)continue;if(!byConcept.has(c))byConcept.set(c,[]);byConcept.get(c).push(q)}
