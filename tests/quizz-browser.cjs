@@ -161,14 +161,23 @@ const server=http.createServer((req,res)=>{
   await page.locator('#new').click();
   // Attendre le montage de la séance, pas seulement le clic pendant le fondu.
   await page.locator('body.session-mode').waitFor({state:'visible',timeout:12000});
-  let hasMaxNote=false;
+  // V17+ deliberately hides standard convention definitions before answering.
+  // Ensure the maximum-fit case is still in the pool and its auction is visible,
+  // but no redundant answer hint is displayed before the learner answers.
+  const maxCase=await page.evaluate(()=>QPJBPilotV17.getCard('SEF-V44-065'));
+  assert.equal(maxCase.theme,'roudi');assert.equal(maxCase.difficulty,4);
+  assert(maxCase.auction.some(a=>/fit, maximum/i.test(a)));
   const totalRoudi=Number(await page.locator('#total').textContent());
   assert.ok(totalRoudi>=5,'Roudi level-four pool exists after recalibration');
+  let seenMaxAuction=false;
   for(let i=0;i<totalRoudi;i++){
-   hasMaxNote=hasMaxNote||(await page.locator('#body .context-note').allTextContents()).some(t=>t.includes('fit, maximum'));
+   const notes=(await page.locator('#body .context-note').allTextContents()).join(' ');
+   assert(!notes.includes('fit, maximum'),'Standard Roudi meaning is not disclosed before answering');
+   const auction=await page.locator('#body .auc').textContent();
+   if(auction.includes('2♠')&&auction.includes('2♣'))seenMaxAuction=true;
    await page.locator('#pass').click();
   }
-  assert.ok(hasMaxNote,'Roudi maximum fit is visible without hover');
+  assert(seenMaxAuction,'Roudi maximum-response auction remains visible');
   await page.locator('#done-home').click();
   await page.locator('#topic').selectOption('ouv');
   await page.locator('#difficulty').selectOption('1');
