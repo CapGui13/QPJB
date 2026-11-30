@@ -61,19 +61,20 @@ async function main(){
    if(mode==='old-metadata')await page.route('**/quizz-prerequis.js?v=5',r=>r.fulfill({contentType:'application/javascript',body:git('quizz-prerequis.js')}));
    page.on('pageerror',e=>errors.push(e.message));
    const snapshot=()=>page.evaluate(k=>localStorage.getItem(k),key);
+   const currentSnapshot=()=>page.evaluate(()=>localStorage.getItem('qpjb-sef-parcours-v22'));
    await page.goto(url,{waitUntil:'domcontentloaded'});
    if(mode!=='compatible'){
     await page.getByText('Mise à jour QPJB incomplète.',{exact:false}).first().waitFor({state:'visible'});
-    assert.equal(await snapshot(),oldRaw,'Version mismatch must not write guided progress');
+    assert.equal(await snapshot(),oldRaw,'Version mismatch must not write guided progress');assert.equal(await currentSnapshot(),null,'Version mismatch must not create new save');
     assert(errors.some(e=>/Incompatible QPJB/.test(e)),'Expected version guard');
     rows.push({mode,storageUnchanged:true});continue;
    }
    await page.locator('#progress-audit3000-notice').waitFor({state:'attached'});
-   assert.match(await page.locator('#parcours-status').textContent(),/Séances terminées : 1/);
-   assert.equal(await snapshot(),oldRaw,'Merely visiting does not rewrite guided history');
+   assert.match(await page.locator('#parcours-status').textContent(),/1\/65 apprentissages/);
+   assert.equal(await snapshot(),oldRaw,'Merely visiting does not rewrite guided history');assert.equal(await currentSnapshot(),null,'Merely visiting does not create new save');
    await page.locator('#parcours-start').click();
    await page.waitForFunction(()=>document.querySelector('#step')?.textContent.includes('2 / 10'));
-   const state=JSON.parse(await snapshot());
+   const state=JSON.parse(await currentSnapshot()).course;
    assert.equal(state.completed,1);assert.deepEqual(state.active.ids,ids);
    assert.equal(state.active.answers[0].choice,deck[0].answer);
    assert(!Object.hasOwn(state.active.answers,1));
@@ -83,13 +84,13 @@ async function main(){
    assert(!state.entries[changed.id]);
    await page.locator('#pass').click();
    await page.waitForFunction(()=>document.querySelector('#step')?.textContent.includes('3 / 10'));
-   const after=JSON.parse(await snapshot());
+   const after=JSON.parse(await currentSnapshot()).course;
    assert.equal(after.active.answers[1].result,'skipped');
    assert.deepEqual(after.audit3000Archive,state.audit3000Archive);
    await page.reload({waitUntil:'domcontentloaded'});
    await page.locator('#parcours-start').click();
    await page.waitForFunction(()=>document.querySelector('#step')?.textContent.includes('3 / 10'));
-   const resumed=JSON.parse(await snapshot());
+   const resumed=JSON.parse(await currentSnapshot()).course;
    assert.deepEqual(resumed.active,after.active);assert.deepEqual(resumed.audit3000Archive,after.audit3000Archive);
    assert.deepEqual(errors,[]);
    rows.push({mode,completed:resumed.completed,deckPreserved:true,archivePreserved:true,revisedQuestionReattempted:true});
