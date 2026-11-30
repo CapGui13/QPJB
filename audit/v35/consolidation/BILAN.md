@@ -1,0 +1,16 @@
+# Consolidation V35 — candidat éditorial
+
+Base production : 6381713f8c2bc59e844c02cb2384ef03bca1cd03 ; module V33 blob 393143f0efd10ea4c62ac135934aca4fd99ed3ff. Catalogue effectif V33 SHA-256 8a7a4fd3dd6888c6cec71523c36708756a40f926cb8ff456bf052fca8c0ac3fe.
+
+16 lots, 3 008 identifiants uniques. 2 839 reformulations, 135 conservations, 34 réserves à texte inchangé. 68 945 mots avant, 61 950 après (comptage par séparation d'espaces).
+Les 16 empreintes FNV-1a 64 bits des couples ordonnés ID/avant des fichiers consolidés correspondent au catalogue V33 local exact ; puis exécution indépendante de prepare sur le JSON brut de production, prérequis, éditorial S1 et chacun des deux modules V33 et V35 : 3 008 cartes dans chaque catalogue, 3 008 comparaisons avant/après conformes aux livraisons, 2 839 champs explain modifiés, tous les autres champs et métadonnées identiques, aucune divergence. Blob candidat 210295740a216d28cfc8a80789e4a5486704fd07.
+Les trois alertes du filtre de longueur / maintien du terme non forcing ont été examinées : SEF-N069-1, SEF-N069-2 (précision de la majeure quatrième insuffisante), SEF-Q685-A-123 (synonyme pas forcing de manche). Ce filtre n'est pas une certification de la justesse du bridge des 2 839 nouvelles formulations ; réserves et motifs conservés dans les quatre JSON de consolidation. Les 34 réserves ne sont pas déclarées résolues.
+Recette intégrale des profils V35 à terminer : limite du nombre d'appels de récupération des scripts puis erreur de transport HTTP/2 lors de leur regroupement. Aucune simulation V35 complète déclarée réussie. Le moteur, les séquences, les réponses, les choix et les clés de stockage ne sont pas modifiés. Avant publication, valider les parcours et actualiser les références de cache du module. Pas de fusion ni publication.
+
+## Recette complémentaire — 30 novembre 2026
+Les trois simulations du candidat exécutées à partir des scripts GitHub du moteur guidé, de ses prérequis, de ses trois modules pédagogiques et du catalogue réellement préparé ont terminé 78 séances chacune. Comparaison avec les résultats V34 de référence (mêmes graines et profils), empreintes FNV-1a 32 bits des tuples séance/objectif/révision/ID/réponse/résultat :
+- Parfait, graine 47 : 780 questions, 99 concepts, 0 erreur, 5dced2b0, identique.
+- Moyen, graine 83 : 780 questions, 99 concepts, 216 erreurs, 5cd6b95d, identique.
+- Fragile, graine 83 : 780 questions, 99 concepts, 469 erreurs, 432b1125, identique.
+Reprise exacte de chaque séance, réhydratation à mi-séance, 65 apprentissages et 13 révisions : assertions réussies. Le harnais réduit n'inclut pas tous les modules facultatifs du site ; il reproduit les empreintes des trois simulations complètes V34, mais ne constitue pas un nouveau test navigateur natif. Aucun nouveau contrôle exhaustif du SEF.
+Cache : quizz.html affiche V35 et appelle quizz-revisions-v17.js?v=35-20261130. Service worker qpjb-v119, référence du module synchronisée. Autres versions de scripts, JSON brut et clés de stockage inchangés. Blob page 6b0bb51bdde74cfc2272b44ecd61818ce7d1fc9a, worker ef9fa02eec3acdcc283014da21e90e7bea3e1585. Le bloc ci-dessus mentionnant une recette à terminer décrit l'état initial, remplacé par ces résultats. Aucun merge ni déploiement.
