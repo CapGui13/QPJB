@@ -2137,6 +2137,27 @@ return Object.freeze({schema,mode:'T',choose});
           }
         }
       }
+      // M3-B: before ordinary thematic filler, select one (or at most two
+      // at +3) genuinely new, more demanding families on already evidenced
+      // concepts. Keep this after explicit M2 reservations and due errors.
+      // The slot cannot widen the native eligibility or remove any selected
+      // question; it competes only for still vacant places.
+      if(v38Enrich&&selected.length<limit){
+        const budget=pace.effective>=3?2:1;
+        for(let i=0;i<budget&&selected.length<limit;i++){
+          const variants=v38Variants.filter(q=>pool.includes(q)&&!families.has(family(q))&&!ids.has(q.id)&&
+            !weak(q)&&!due(q)&&!selected.some(v=>v.exercise.difficulty>=q.difficulty&&mOf(v.exercise).concept===mOf(q).concept));
+          if(!variants.length)break;
+          const before=selected.length;
+          v38Reserving=true;
+          const added=choose(variants,'transfer',null,true);
+          v38Reserving=false;
+          if(!added)break;
+          reportDecision({session:s+1,v38Enrichment:true,id:selected[before].exercise.id,
+            concept:mOf(selected[before].exercise).concept,difficulty:selected[before].exercise.difficulty,
+            previousMaximum:v38Proofs.get(mOf(selected[before].exercise).concept)});
+        }
+      }
       const priorities=sessionPlan.priorityThemes({roadmap:ROADMAP,completed:s,lastTheme:e.lastTheme,eligibleThemes:pool.map(q=>q.theme)});
       for(const [t] of priorities){
         if(selected.length>=limit||themes[t])continue;
@@ -2149,27 +2170,6 @@ return Object.freeze({schema,mode:'T',choose});
         }else choose(options,'discovery',null,true);
       }
 
-    }
-    // M3-B: before ordinary thematic filler, select one (or at most two
-    // at +3) genuinely new, more demanding families on already evidenced
-    // concepts. Keep this after explicit M2 reservations and due errors.
-    // The slot cannot widen the native eligibility or remove any selected
-    // question; it competes only for still vacant places.
-    if(v38Enrich&&selected.length<limit){
-      const budget=pace.effective>=3?2:1;
-      for(let i=0;i<budget&&selected.length<limit;i++){
-        const variants=v38Variants.filter(q=>pool.includes(q)&&!families.has(family(q))&&!ids.has(q.id)&&
-          !weak(q)&&!due(q)&&!selected.some(v=>v.exercise.difficulty>=q.difficulty&&mOf(v.exercise).concept===mOf(q).concept));
-        if(!variants.length)break;
-        const before=selected.length;
-        v38Reserving=true;
-        const added=choose(variants,'transfer',null,true);
-        v38Reserving=false;
-        if(!added)break;
-        reportDecision({session:s+1,v38Enrichment:true,id:selected[before].exercise.id,
-          concept:mOf(selected[before].exercise).concept,difficulty:selected[before].exercise.difficulty,
-          previousMaximum:v38Proofs.get(mOf(selected[before].exercise).concept)});
-      }
     }
     if(accelerated&&program&&s>=2){
       const budget=Math.min(2,pace.lookahead);
