@@ -31,8 +31,31 @@ for(const q of before){
  assert.equal(JSON.stringify(immutable(p)),JSON.stringify(immutable(q)),q.id+' non-presentation content changed');
  if(q.displayContext!==p.displayContext||JSON.stringify(q.displayAuction)!==JSON.stringify(p.displayAuction))changes.push({id:q.id,before:q.displayContext,after:p.displayContext,beforeAuction:q.displayAuction,afterAuction:p.displayAuction});
 }
-assert.deepEqual(changes.map(r=>r.id).sort(),['SEF-Q400-A-027','SEF-V44-008']);
-assert(changes.every(r=>r.before&&r.after===''&&JSON.stringify(r.beforeAuction)===JSON.stringify(r.afterAuction)));
+// V38 M4-A: pin the editorial policy independently of implementation.
+const approvedGroups=new Map([
+ ['Les adversaires passent et vous n’avez pas passé avant cette séquence.',57],
+ ["Vous n'avez pas passé et les adversaires passent.",46],
+ ["Vous n'avez pas passé et les adversaires sont silencieux.",20],
+ ['Le changement de couleur au palier de 2 est auto-forcing (le répondant s’engage aussi à reparler sur une redemande économique non fittée).',20],
+ ['Votre partenaire a ouvert en mineure, vous avez répondu en majeure et il a redemandé 1SA (12–14 H). Les adversaires passent.',8],
+ ["Après votre Roudi, l'ouvreur a répondu 2♥ : trois Cœurs et une ouverture minimum.",4],
+ ['Les adversaires passent. Votre partenaire a décrit un bicolore cher fort, forcing.',3],
+ ['Vous avez ouvert de 1♦ et redemandé 1SA. Votre partenaire annonce 2♣ (Roudi à trois réponses).',2],
+ ['Barème SEF des As. Les enchères adverses non indiquées sont des Passes.',9],
+ ['Réponses conventionnelles aux As.',4],
+ ['Les enchères adverses non indiquées sont des Passes.',7],
+ ['Drury fitté.',4],
+ ['Les adversaires passent. Appliquez le traitement QPJB après Passe initial et ouverture majeure en troisième ou quatrième position.',8]
+]);
+const explicit=new Set(['SEF-Q400-A-027','SEF-V44-008']);
+const expected=before.filter(q=>explicit.has(q.id)||approvedGroups.has(q.displayContext));
+for(const [t,count] of approvedGroups){
+ assert.equal(before.filter(q=>!explicit.has(q.id)&&q.displayContext===t).length,count,'reference group count '+t);
+}
+assert.equal(expected.length,194);
+assert.deepEqual(changes.map(r=>r.id).sort(),expected.map(r=>r.id).sort());
+assert(changes.every(r=>r.before&&r.after===''&&JSON.stringify(r.beforeAuction)===JSON.stringify(r.afterAuction)),
+ 'unexpected auction annotation change: '+JSON.stringify(changes.filter(r=>JSON.stringify(r.beforeAuction)!==JSON.stringify(r.afterAuction)).map(r=>r.id)));
 const summary={count:after.length,nonemptyBefore:before.filter(q=>q.displayContext).length,nonemptyAfter:after.filter(q=>q.displayContext).length,visibleNotes:after.filter(q=>q.displayAuction.some(a=>/\([^)]*\)/.test(a))).length,flags:Object.fromEntries([...new Set(after.flatMap(q=>q.flags))].map(f=>[f,after.filter(q=>q.flags.includes(f)).length])),changes,warning:'Flags are review candidates, never editorial verdicts.'};
 fs.mkdirSync(outDir,{recursive:true});
 fs.writeFileSync(path.join(outDir,'catalogue-before.json'),JSON.stringify(before,null,2));
