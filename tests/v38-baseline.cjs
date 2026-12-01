@@ -7,7 +7,7 @@
 const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),assert=require('node:assert/strict');
 const [dir,profile,variant='B',rawLimit='65',rawSeed='11']=process.argv.slice(2),limit=Number(rawLimit),seed=Number(rawSeed);
 assert(Number.isInteger(seed));
-assert(dir&&['same','increase','decrease','fragile','alternating','reviewerror','good80','good85','good90','good85assisted','good85same'].includes(profile)&&['off','B'].includes(variant));
+assert(dir&&['same','increase','decrease','fragile','alternating','reviewerror','good80','good85','good90','good85assisted','good85same'].includes(profile)&&['off','B','C'].includes(variant));
 assert(Number.isInteger(limit)&&limit>=1&&limit<=65);
 const html=fs.readFileSync(path.join(dir,'quizz.html'),'utf8');
 const ctx=vm.createContext({console,window:null,structuredClone});ctx.window=ctx;
@@ -28,7 +28,7 @@ const cards=ctx.QPJBRevisionsV17.prepare(ctx.QPJBEditorialS1.prepare(raw.exercis
 assert.equal(cards.length,3008);assert.equal(program.length,65);
 const observations=[];
 const m3=ctx.QPJB_COHERENCE_M3,opts={observe:r=>{if(r&&('v38Slot' in r||'v38Recovery' in r))observations.push(r);},editorialS1V5:ctx.QPJBEditorialS1.ids,coherenceAtomic:ctx.QPJBReprise6D,coherenceM2:ctx.QPJBCoherenceM2,coherenceFullOrder:!!m3,transitionGroups:m3?[{simple:m3.TEXAS_ELEMENTARY,complex:m3.TEXAS},{simple:m3.STAYMAN_SIMPLE,complex:m3.STAYMAN_FOURTH}]:[]};
-const P=ctx.QPJBParcours,flags=variant==='off'?{}:{difficultyV37:true,difficultyV37Calendar:true};
+const P=ctx.QPJBParcours,flags=variant==='off'?{}:{difficultyV37:true,difficultyV37Calendar:true,...(variant==='C'?{difficultyV38:true}:{})};
 const api=ctx.QPJBRevisionsV17.create(P,cards,meta,{...opts,...flags});
 let s=api.empty(),seen=new Set(),presented=new Set(),attempted=new Set(),proof=new Map(),rows=[],events=[],rev=0,early=0,transfer=0,checks=0,objectiveDelay=0,objectiveExact=0,objectiveCount=0,recovered=0,unresolved=new Set();
 const checkpoints=[2,3,5,10,20,65],weak=a=>a.result!=='correct'||a.assisted||a.hadFreeError;
@@ -58,7 +58,7 @@ while(s.course.completed<limit||api.reviewDue(s)){
  const allScheduled=new Set(scheduled.g.flatMap(g=>g[1]));
  const previousAnswers=new Map([...successHistory].map(([c,a])=>[c,a.slice()]));
  const priorSeen=new Map(lastSeen);
- const trace={review,n,after:review?s.course.completed:null,objective:review?'Révision du bloc précédent':scheduled.o,groups:review?[]:scheduled.g.map(g=>({kind:g[0],label:g[2],concepts:[...new Set(g[1].filter(id=>meta[id]).map(id=>meta[id].concept))]})),pace:typeof P.difficultyPace==='function'?P.difficultyPace(s.course):null,questions:[]};
+ const trace={review,n,after:review?s.course.completed:null,objective:review?'Révision du bloc précédent':scheduled.o,groups:review?[]:scheduled.g.map(g=>({kind:g[0],label:g[2],concepts:[...new Set(g[1].filter(id=>meta[id]).map(id=>meta[id].concept))]})),pace:typeof P.difficultyPace==='function'?P.difficultyPace(s.course,flags):null,questions:[]};
  let correct=0,autonomous=0;
  for(let i=0;i<10;i++){
   const q=deck[i],wrong=wrongAt(n,i,review),bid=wrong?q.choices.find(x=>x!==q.answer):q.answer,c=meta[q.id].concept;
@@ -101,8 +101,12 @@ while(s.course.completed<limit||api.reviewDue(s)){
   }
   rows.push({n,correct,autonomous,avg:deck.reduce((a,q)=>a+q.difficulty,0)/10,seen:seen.size,basic:deck.filter(q=>q.theme==='ouv'&&q.difficulty<=2).length,early:oldEarly,transfer,proofConcepts:proof.size,proofFamilies:new Set([...proof.values()].flatMap(x=>x.map(y=>y.f))).size});
   assert(P.adjustDifficulty(s.course,choice(n)));
-  rows.at(-1).paceAfter=typeof P.difficultyPace==='function'?P.difficultyPace(s.course):null;
-  if(P.difficultyPace&&profile==='fragile')assert(P.difficultyPace(s.course).effective<=0);
+  rows.at(-1).paceAfter=typeof P.difficultyPace==='function'?P.difficultyPace(s.course,flags):null;
+  if(P.difficultyPace&&profile==='fragile')assert(P.difficultyPace(s.course,flags).effective<=0);
+  if(variant==='C'&&n>=4&&['good80','good85','good90','good85assisted'].includes(profile)){
+    assert(rows.at(-1).paceAfter.effective>=2,'stable nonperfect profile must not remain capped at +1');
+    assert(rows.at(-1).paceAfter.effective<=(profile==='good90'?3:2),'bounded nonperfect acceleration');
+  }
   if(checkpoints.includes(n)){
    const backup=P.exportProgress(s.course,cards,{});backup.guidedV17=s;
    const imported=P.importProgress(json(backup)),guided=api.load(json(backup.guidedV17));
