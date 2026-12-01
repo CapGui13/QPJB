@@ -56,7 +56,21 @@ for(const n of [3,4,7,8,25]){
  }
 }
 assert.equal(candidate.missingObjectiveConcepts.length,0,'Missing objective concepts');
+// Family siblings cannot occur in the same lesson. Measure the complete
+// intended contrast across its explicit recovery window instead.
+const windows=r=>{
+ const deck=courses(r);
+ const between=(from,to,p)=>deck.slice(from-1,to).some(t=>has(t,p));
+ return {
+   reverseModerator:between(21,22,ans('second.bicolore_cher',/^2SA$/)),
+   reverseGame:between(21,22,ans('second.bicolore_cher',/^3SA$/)),
+   druryLow:between(32,35,q=>drury(q)&&/^2[♥♠]$/.test(q.answer)),
+   druryHigh:between(32,35,q=>drury(q)&&/^[34][♥♠]$/.test(q.answer)),
+   queenNegative:between(53,57,key('SEF-V474-004','SEF-Q400-D-095','SEF-Q685-D-129','SEF-Q685-D-131')),
+   queenWithoutKing:between(53,57,key('SEF-V474-005','SEF-Q400-D-096','SEF-Q685-D-130','SEF-Q685-D-132'))
+ };
+};
 const observations=candidate.observations||[];
 const blocked=observations.filter(o=>o.covered===false);
-console.log(JSON.stringify({profile:base.profile,seed:base.seed,baseline:measure(base),candidate:measure(candidate),contrasts,
+console.log(JSON.stringify({profile:base.profile,seed:base.seed,baseline:measure(base),candidate:measure(candidate),contrasts,windows:{before:windows(base),after:windows(candidate)},
  selectionDiagnostics:{observed:observations.length,blocked:blocked.map(o=>({session:o.session,slot:o.v38Slot,nativeCount:o.nativeCount,eligible:o.eligible,blocked:o.blocked})),recoveries:observations.filter(o=>o.v38Recovery)}},null,2));
