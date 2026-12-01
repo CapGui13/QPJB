@@ -52,14 +52,18 @@ const m4cRemoved=new Set(["SEF-N098-1","SEF-N098-2","SEF-V44-007","SEF-V49-033",
 const m4cSpades=new Set(["SEF-V45-050","SEF-V45-051","SEF-V45-052","SEF-V45-053","SEF-V45-054","SEF-Q400-D-085","SEF-Q400-D-088","SEF-Q400-D-089","SEF-Q400-D-090","SEF-Q400-D-091","SEF-Q685-D-098","SEF-Q685-D-099","SEF-Q685-D-100","SEF-Q685-D-102","SEF-Q685-D-103","SEF-Q685-D-139"]);
 const m4cHearts=new Set(["SEF-V45-055","SEF-C2-009","SEF-C2-010","SEF-PN26-M1-036","SEF-Q400-D-087","SEF-Q400-D-092","SEF-Q685-D-101","SEF-Q685-D-104","SEF-Q685-D-105"]);
 assert.equal(m4cRemoved.size,102);assert.equal(m4cSpades.size+m4cHearts.size,25);
-const expected=before.filter(q=>explicit.has(q.id)||approvedGroups.has(q.displayContext)||m4cRemoved.has(q.id)||m4cSpades.has(q.id)||m4cHearts.has(q.id));
+const m4dGroups=new Map([["Rubensohl.",20],["Rubensohl QPJB.",9],["Vous jouez Rubensohl.",4],["Rubensohl convenu. Les enchères adverses non indiquées sont des Passes.",4],["Vous jouez le Landy selon l’accord QPJB.",4],["Michaëls précisés. Quelle préférence simple ?",8],["Réponse selon le traitement Multi-Landy QPJB.",3],["Vous avez contré l’ouverture adverse de 2♥ faible. Votre partenaire répond 2SA mini-cue-bid et les adversaires passent.",3]]);
+for(const [t,count] of m4dGroups){
+ assert.equal(before.filter(q=>q.displayContext===t&&!explicit.has(q.id)&&!approvedGroups.has(q.displayContext)&&!m4cRemoved.has(q.id)&&!m4cSpades.has(q.id)&&!m4cHearts.has(q.id)).length,count,'M4-D group '+t);
+}
+const expected=before.filter(q=>explicit.has(q.id)||approvedGroups.has(q.displayContext)||m4cRemoved.has(q.id)||m4cSpades.has(q.id)||m4cHearts.has(q.id)||m4dGroups.has(q.displayContext));
 for(const [t,count] of approvedGroups){
  assert.equal(before.filter(q=>!explicit.has(q.id)&&q.displayContext===t).length,count,'reference group count '+t);
 }
-assert.equal(expected.length,352);
+assert.equal(expected.length,407);
 assert.deepEqual(changes.map(r=>r.id).sort(),Array.from(expected,r=>r.id).sort());
-assert.equal(changes.filter(r=>r.after==='').length,327);
-assert.equal(after.filter(q=>q.displayContext).length,1230);
+assert.equal(changes.filter(r=>r.after==='').length,382);
+assert.equal(after.filter(q=>q.displayContext).length,1175);
 assert(changes.every(r=>r.before&&r.after===(m4cSpades.has(r.id)?'Atout Pique agréé. 4SA Blackwood.':m4cHearts.has(r.id)?'Atout Cœur agréé. 4SA Blackwood.':'')&&JSON.stringify(r.beforeAuction)===JSON.stringify(r.afterAuction)),
  'unexpected auction annotation change: '+JSON.stringify(changes.filter(r=>JSON.stringify(r.beforeAuction)!==JSON.stringify(r.afterAuction)).map(r=>r.id)));
 const summary={count:after.length,nonemptyBefore:before.filter(q=>q.displayContext).length,nonemptyAfter:after.filter(q=>q.displayContext).length,visibleNotes:after.filter(q=>q.displayAuction.some(a=>/\([^)]*\)/.test(a))).length,flags:Object.fromEntries([...new Set(after.flatMap(q=>q.flags))].map(f=>[f,after.filter(q=>q.flags.includes(f)).length])),changes,warning:'Flags are review candidates, never editorial verdicts.'};
