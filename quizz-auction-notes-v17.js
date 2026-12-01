@@ -325,11 +325,103 @@ const v38M4C=Object.freeze({
 });
 // M4-D: local convention reminders are tested, not displayed as cues.
 const v38M4DExact=new Set(["Rubensohl.","Rubensohl QPJB.","Vous jouez Rubensohl.","Rubensohl convenu. Les enchères adverses non indiquées sont des Passes.","Vous jouez le Landy selon l’accord QPJB.","Michaëls précisés. Quelle préférence simple ?","Réponse selon le traitement Multi-Landy QPJB.","Vous avez contré l’ouverture adverse de 2♥ faible. Votre partenaire répond 2SA mini-cue-bid et les adversaires passent."]);
+// M4-E: preserve vulnerability and opponent methods, remove course reminders.
+// Exact display strings checked against M4-D effective auctions.
+const v38M4E=new Map([
+  [
+    "Tous non vulnérables. Vous jouez le mini-cue-bid du cours.",
+    "Tous non vulnérables."
+  ],
+  [
+    "Tous non vulnérables. Réponses à 1SA d'intervention selon le cours.",
+    "Tous non vulnérables."
+  ],
+  [
+    "Rappel : Michaels précisés, avec bicolore au moins 5-5. Vulnérabilité favorable.",
+    "Vulnérabilité favorable."
+  ],
+  [
+    "Vulnérabilité favorable, Michaels précisés.",
+    "Vulnérabilité favorable."
+  ],
+  [
+    "Multi-Landy, situation non vulnérable.",
+    "Vous êtes non vulnérable."
+  ],
+  [
+    "Multi-Landy QPJB. Vous êtes non vulnérable.",
+    "Vous êtes non vulnérable."
+  ],
+  [
+    "Personne n'est vulnérable. Traitement SEF 2024 retenu.",
+    "Tous non vulnérables."
+  ],
+  [
+    "Tous non vulnérables. Intervention naturelle du partenaire.",
+    "Tous non vulnérables."
+  ],
+  [
+    "Tous non vulnérables. Accord : 2SA mini-cue-bid 8–11 H, forcing un tour, cue-bid de manche au palier de trois.",
+    "Tous non vulnérables."
+  ],
+  [
+    "Michaëls précisés, vulnérabilité favorable.",
+    "Vulnérabilité favorable."
+  ],
+  [
+    "Vous jouez Rubensohl. Personne n'est vulnérable.",
+    "Tous non vulnérables."
+  ],
+  [
+    "Tous non vulnérables. Relais fitté 2SA selon le cours.",
+    "Tous non vulnérables."
+  ],
+  [
+    "Multi-Landy QPJB ; vulnérabilité favorable. Les enchères adverses non indiquées sont des Passes.",
+    "Vulnérabilité favorable."
+  ],
+  [
+    "Michaëls précisés. Vulnérabilité favorable.",
+    "Vulnérabilité favorable."
+  ],
+  [
+    "Appliquez l’accord QPJB après le contre d’entame du Texas majeur.",
+    ""
+  ],
+  [
+    "Appliquez l’accord QPJB après le contre d’entame du Stayman.",
+    ""
+  ],
+  [
+    "Accord QPJB après Contre d'entame du Texas majeur.",
+    ""
+  ],
+  [
+    "Vous n'avez pas passé et les adversaires sont silencieux. Réponses à SA naturelles dans le traitement QPJB ; 2SA invitant.",
+    ""
+  ],
+  [
+    "Accord QPJB : le Contre permet de distinguer une majeure quatrième d’une majeure plus longue après l’enchère du n°3.",
+    ""
+  ],
+  [
+    "Votre partenaire ouvre de 1♥. L'adversaire intervient par 2♥ Michaël précisé (Piques et Trèfles au moins cinquièmes).",
+    ""
+  ],
+  [
+    "Votre partenaire ouvre de 1♠ ; l'adversaire intervient par 2♠ Michaël précisé (Cœurs et Trèfles).",
+    ""
+  ],
+  [
+    "Votre partenaire ouvre de 1SA et l'adversaire intervient naturellement à 2♦. Vous jouez Rubensohl.",
+    ""
+  ]
+]);
 function displayContext(q,original){
  if(Object.hasOwn(v38M4C,q.id))return v38M4C[q.id];
  if(v38M4HintIds.has(q.id))return '';
  const t=legacyDisplayContext(q,original);
- return v38M4Exact.has(t)||v38M4DExact.has(t)?'':t;
+ return v38M4Exact.has(t)||v38M4DExact.has(t)?'':(v38M4E.get(t)??t);
 }
 function displayAuction(q){return q.auction.map((a,i)=>{const m=String(a).match(/^(.*?)\s*\(([^()]*)\)\s*$/);if(!m)return a;const n=q.id==='SEF-L35-001'&&i===0&&m[1].trim()==='Vous : Passe'?'':visibleNote(a,q.auction,i,q.displayContext||'');return m[1].trim()+(n?' ('+n+')':'');});}
 return {visibleNote,displayAuction,displayContext};
