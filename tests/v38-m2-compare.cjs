@@ -29,6 +29,34 @@ const slots={
  25:{truscott:q=>q.concept==='competitif.truscott'&&q.answer==='2SA'&&/^Partenaire : 1[♥♠]/.test(q.auction[0]||''),fit:ans('competitif.2sa_fitte',/^2SA$/)},
  32:{trois:q=>drury(q)&&/^2[♥♠]$/.test(q.answer),quatre:q=>drury(q)&&/^3[♥♠]$/.test(q.answer)}
 };
+// M2-B: preserve the first corrected contrasts, measure newly targeted
+// decisions and report blocked native candidates explicitly. Historical
+// numeric snapshots remain separate from this semantic recipe.
+Object.assign(slots,{
+ 21:{cher: key('V2-M3-002','SEF-V44-020','SEF-V410-006','SEF-V410-007','SEF-Q400-A-068','SEF-Q400-A-069','SEF-Q400-A-070'),moderateur:ans('second.bicolore_cher',/^2SA$/),manche:ans('second.bicolore_cher',/^3SA$/)},
+ 33:{fort2C:ans('fortes.ouverture',/^2♣$/),fort2K:ans('fortes.ouverture',/^2♦$/),naturel:ans('fortes.ouverture',/^2SA$/)},
+ 35:{regulier:ans('fortes.redemande',/^2SA$/),unicolore:ans('fortes.redemande',/^[23][♣♦♥♠]$/)},
+ 48:{invite:ans('chelem.quantitatif',/^4SA$/),manche:key('SEF-Q400-D-073'),sur2SA:key('SEF-L40-002')},
+ 53:{dameAvecRoi:key('V1-M6-006'),dameAbsente:key('SEF-V474-004','SEF-Q400-D-095','SEF-Q685-D-129','SEF-Q685-D-131'),dameSansRoi:key('SEF-V474-005','SEF-Q400-D-096','SEF-Q685-D-130','SEF-Q685-D-132')},
+ 56:{economique:ans('red.bicolore',/^2[♣♦♥]$/),cher:ans('red.bicolore_cher',/^2[♦♥♠]$/),suite:ans('second.bicolore_cher',/^(2SA|2♠|3♠|3SA)$/)},
+ 57:{stayman:ans('sa1.stayman.suite',/^(2SA|3SA|4[♥♠])$/),texas:ans('sa1.texas.suite',/^(Passe|2SA|3SA|4[♥♠])$/)},
+ 58:{invitant:ans('majeur.soutien',/^3[♥♠]$/),fit2SA:ans('fit.2sa',/^2SA$/),refus:ans('apres_fit.essai.suite',/^3[♥♠]$/),acceptation:ans('apres_fit.essai.suite',/^4[♥♠]$/)},
+ 60:{reveil:ans('reveil.base',/^(Contre|1SA|1[♥♠])$/),surDeuxFaible:ans('contre.deux_faible',/^(Contre|2SA|[23][♣♦♥♠])$/)},
+ 61:{troisieme:ans('forcing.troisieme',/^[12][♣♦♥♠]$/),quatrieme:ans('forcing.quatrieme',/^[12][♣♦♥♠]$/)},
+ 62:{controles:ans('chelem.controles',/^4[♣♦♥♠]$/),cles:ans('chelem.cles',/^5[♣♦♥♠]$/)},
+ 63:{cueBid1:key('SEF-V473-009'),cueBid2:key('SEF-V473-010')}
+});
 const contrasts=Object.fromEntries(Object.entries(slots).map(([n,group])=>[n,Object.fromEntries(Object.entries(group).map(([label,p])=>[label,{before:has(b[n-1],p),after:has(c[n-1],p)}]))]));
 const measure=r=>({average:r.rows.reduce((a,x)=>a+x.avg,0)/r.rows.length,transfer:r.transfer,objectiveDelay:r.objectiveDelay,proofConcepts:r.proofConcepts.length,missingObjectiveConcepts:r.missingObjectiveConcepts,recovered:r.recovered,unresolved:r.unresolved,s5Redemandes:courses(r)[4].questions.filter(q=>q.concept==='red.base').length,s5Target:courses(r)[4].questions.find(q=>q.id==='SEF-Q400-A-027')||null});
-console.log(JSON.stringify({profile:base.profile,seed:base.seed,baseline:measure(base),candidate:measure(candidate),contrasts},null,2));
+// These slots were attained by every M2-A simulated profile. Guard them
+// against the new reservations; do not require a fixed card or difficulty.
+for(const n of [3,4,7,8,25]){
+ for(const [label,result] of Object.entries(contrasts[n])){
+  assert(result.after,'M2-A semantic regression S'+n+' '+label+' '+candidate.profile);
+ }
+}
+assert.equal(candidate.missingObjectiveConcepts.length,0,'Missing objective concepts');
+const observations=candidate.observations||[];
+const blocked=observations.filter(o=>o.covered===false);
+console.log(JSON.stringify({profile:base.profile,seed:base.seed,baseline:measure(base),candidate:measure(candidate),contrasts,
+ selectionDiagnostics:{observed:observations.length,blocked:blocked.map(o=>({session:o.session,slot:o.v38Slot,nativeCount:o.nativeCount,eligible:o.eligible,blocked:o.blocked})),recoveries:observations.filter(o=>o.v38Recovery)}},null,2));
