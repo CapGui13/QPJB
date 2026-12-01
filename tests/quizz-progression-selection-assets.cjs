@@ -25,7 +25,7 @@ for(const name of ['quizz-coherence-m3-prerequis.js','quizz-coherence-m2-ordre.j
 assert.ok(html.includes(engine)&&html.indexOf(plan)<html.indexOf(engine));
 for(const module of ["quizz-pedagogie-initiation.js","quizz-pedagogie-intermediaire.js","quizz-pedagogie-avancee.js"])assert.ok(read('scripts/build_public_site.py').includes('"'+module+'"'));
 for(const name of ["quizz-revisions-v17.js","quizz-auction-notes-v17.js"]){
- const version=name==='quizz-revisions-v17.js'?'37-20261130':'36-20261130';
+ const version=name==='quizz-revisions-v17.js'?'37-20261130':'38-20261201';
  const tag='<script src="./'+name+'?v='+version+'"></script>';
  assert.ok(html.includes(tag)&&html.indexOf(engine)<html.indexOf(tag),'Versioned module after engine: '+name);
  assert.ok(read('scripts/build_public_site.py').includes('"'+name+'"'),'Public versioned dependency '+name);
@@ -57,7 +57,7 @@ async function warm(){
  assert.equal(await warm(),false,'Missing prerequisites must not report offline ready');
  fail=false;
  assert.equal(await warm(),true);
- for(const url of ['/QPJB/quizz.html','/QPJB/qpjb-bridge-ui.css?v=20261113e','/QPJB/quizz-prerequis.js?v=5','/QPJB/quizz-pedagogie-initiation.js?v=1','/QPJB/quizz-pedagogie-intermediaire.js?v=1','/QPJB/quizz-pedagogie-avancee.js?v=1','/QPJB/quizz-session-plan.js?v=2','/QPJB/quizz-parcours.js?v=37-20261130','/QPJB/quizz-editorial-s1.js?v=33-20261130','/QPJB/quizz-revisions-v17.js?v=37-20261130','/QPJB/quizz-auction-notes-v17.js?v=36-20261130','/QPJB/quizz-coherence-m3-prerequis.js?v=1','/QPJB/quizz-coherence-m2-ordre.js?v=2','/QPJB/quizz-coherence-m5-study.js?v=1','/QPJB/quizz-coherence-study-ui.js?v=1','/QPJB/parcours-recommandations.js?v=1','/QPJB/quizz-apprentissage-concepts.js?v=1','/QPJB/quizz-diagnostic-erreurs.js?v=1','/QPJB/quizz-remediation.js?v=1','/QPJB/quizz-professeur.js?v=1',...durable.map(n=>'/QPJB/'+n+'?v=2')])
+ for(const url of ['/QPJB/quizz.html','/QPJB/qpjb-bridge-ui.css?v=20261113e','/QPJB/quizz-prerequis.js?v=5','/QPJB/quizz-pedagogie-initiation.js?v=1','/QPJB/quizz-pedagogie-intermediaire.js?v=1','/QPJB/quizz-pedagogie-avancee.js?v=1','/QPJB/quizz-session-plan.js?v=2','/QPJB/quizz-parcours.js?v=37-20261130','/QPJB/quizz-editorial-s1.js?v=33-20261130','/QPJB/quizz-revisions-v17.js?v=37-20261130','/QPJB/quizz-auction-notes-v17.js?v=38-20261201','/QPJB/quizz-coherence-m3-prerequis.js?v=1','/QPJB/quizz-coherence-m2-ordre.js?v=2','/QPJB/quizz-coherence-m5-study.js?v=1','/QPJB/quizz-coherence-study-ui.js?v=1','/QPJB/parcours-recommandations.js?v=1','/QPJB/quizz-apprentissage-concepts.js?v=1','/QPJB/quizz-diagnostic-erreurs.js?v=1','/QPJB/quizz-remediation.js?v=1','/QPJB/quizz-professeur.js?v=1',...durable.map(n=>'/QPJB/'+n+'?v=2')])
   assert.ok(cached.has(url),'Offline resource '+url);
  const before=requests.length;
  assert.equal(await warm(),true);

@@ -1,0 +1,69 @@
+name: QPJB V38 - référence pédagogique et contextes
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'audit/v38/**'
+      - 'tests/v38-*.cjs'
+      - 'quizz-auction-notes-v17.js'
+      - 'quizz-parcours.js'
+      - 'quizz-revisions-v17.js'
+      - 'quizz.html'
+      - '.github/workflows/v38-baseline.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  context-inventory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          git worktree add --detach "$RUNNER_TEMP/v37" 9a192ed2c9f9171f8028d18e9feacbc656403d4d
+          node tests/v38-context-inventory.cjs "$RUNNER_TEMP/v37" "$GITHUB_WORKSPACE" v38-contexts
+          node tests/quizz-progression-selection-assets.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v38-context-inventory
+          path: v38-contexts/
+  baseline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {profile: same, seed: 11}
+          - {profile: increase, seed: 11}
+          - {profile: decrease, seed: 11}
+          - {profile: good80, seed: 11}
+          - {profile: good85, seed: 11}
+          - {profile: good85, seed: 47}
+          - {profile: good85, seed: 103}
+          - {profile: good90, seed: 11}
+          - {profile: good85same, seed: 11}
+          - {profile: good85assisted, seed: 11}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Replay immutable V37 reference
+        run: |
+          git worktree add --detach "$RUNNER_TEMP/v37" 9a192ed2c9f9171f8028d18e9feacbc656403d4d
+          mkdir -p v38-baseline
+          node tests/v38-baseline.cjs "$RUNNER_TEMP/v37" ${{ matrix.profile }} B 65 ${{ matrix.seed }} > v38-baseline/report.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v38-${{ matrix.profile }}-${{ matrix.seed }}
+          path: v38-baseline/

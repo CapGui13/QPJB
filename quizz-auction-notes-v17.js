@@ -59,7 +59,10 @@ const editorialV36Contexts={
  "SEF-V44-023": "Vous souhaitez demander à l’ouvreur de préciser sa force par un relais conventionnel, sans fixer le contrat.",
  "SEF-V49-041": "Vous souhaitez demander à l’ouvreur de préciser sa force par un relais conventionnel, sans fixer le contrat."
 };
+// V38: verified examples from real use; presentation only, no answer or raw data change.
+const editorialV38Contexts=Object.freeze({"SEF-Q400-A-027":"","SEF-V44-008":""});
 function displayContext(q,original){
+ if(Object.hasOwn(editorialV38Contexts,q.id))return editorialV38Contexts[q.id];
  if(Object.prototype.hasOwnProperty.call(editorialV36Contexts,q.id))return editorialV36Contexts[q.id];
  if(Object.prototype.hasOwnProperty.call(editorialV33Contexts,q.id))return editorialV33Contexts[q.id];
  if(Object.prototype.hasOwnProperty.call(editorialV32Contexts,q.id))return editorialV32Contexts[q.id];
