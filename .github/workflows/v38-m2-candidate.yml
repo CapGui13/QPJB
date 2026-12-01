@@ -45,7 +45,8 @@ jobs:
           mkdir -p v38-comparison
           node tests/v38-baseline.cjs "$RUNNER_TEMP/v37" ${{ matrix.profile }} B 65 ${{ matrix.seed }} > v38-comparison/baseline.json
           node tests/v38-baseline.cjs "$GITHUB_WORKSPACE" ${{ matrix.profile }} B 65 ${{ matrix.seed }} > v38-comparison/candidate.json
-          node tests/v38-m2-compare.cjs v38-comparison | tee v38-comparison/comparison.json
+          node tests/v38-m2-compare.cjs v38-comparison > v38-comparison/comparison.json
+          cat v38-comparison/comparison.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
