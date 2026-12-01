@@ -323,13 +323,15 @@ const v38M4C=Object.freeze({
   "SEF-Q685-D-104": "Atout Cœur agréé. 4SA Blackwood.",
   "SEF-Q685-D-105": "Atout Cœur agréé. 4SA Blackwood."
 });
+// M4-D: local convention reminders are tested, not displayed as cues.
+const v38M4DExact=new Set(["Rubensohl.","Rubensohl QPJB.","Vous jouez Rubensohl.","Rubensohl convenu. Les enchères adverses non indiquées sont des Passes.","Vous jouez le Landy selon l’accord QPJB.","Michaëls précisés. Quelle préférence simple ?","Réponse selon le traitement Multi-Landy QPJB.","Vous avez contré l’ouverture adverse de 2♥ faible. Votre partenaire répond 2SA mini-cue-bid et les adversaires passent."]);
 function displayContext(q,original){
  if(Object.hasOwn(v38M4C,q.id))return v38M4C[q.id];
  if(v38M4HintIds.has(q.id))return '';
  const t=legacyDisplayContext(q,original);
- return v38M4Exact.has(t)?'':t;
+ return v38M4Exact.has(t)||v38M4DExact.has(t)?'':t;
 }
-function displayAuction(q){return q.auction.map((a,i)=>{const m=String(a).match(/^(.*?)\s*\(([^()]*)\)\s*$/);if(!m)return a;const n=visibleNote(a,q.auction,i,q.displayContext||'');return m[1].trim()+(n?' ('+n+')':'');});}
+function displayAuction(q){return q.auction.map((a,i)=>{const m=String(a).match(/^(.*?)\s*\(([^()]*)\)\s*$/);if(!m)return a;const n=q.id==='SEF-L35-001'&&i===0&&m[1].trim()==='Vous : Passe'?'':visibleNote(a,q.auction,i,q.displayContext||'');return m[1].trim()+(n?' ('+n+')':'');});}
 return {visibleNote,displayAuction,displayContext};
 
 });
