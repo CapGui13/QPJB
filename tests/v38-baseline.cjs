@@ -26,7 +26,8 @@ const raw=JSON.parse(html.match(/<script id="training-data" type="application\/j
 const meta=ctx.QPJBPrerequis.byId;
 const cards=ctx.QPJBRevisionsV17.prepare(ctx.QPJBEditorialS1.prepare(raw.exercises,ctx.QPJBPrerequis),meta);
 assert.equal(cards.length,3008);assert.equal(program.length,65);
-const m3=ctx.QPJB_COHERENCE_M3,opts={editorialS1V5:ctx.QPJBEditorialS1.ids,coherenceAtomic:ctx.QPJBReprise6D,coherenceM2:ctx.QPJBCoherenceM2,coherenceFullOrder:!!m3,transitionGroups:m3?[{simple:m3.TEXAS_ELEMENTARY,complex:m3.TEXAS},{simple:m3.STAYMAN_SIMPLE,complex:m3.STAYMAN_FOURTH}]:[]};
+const observations=[];
+const m3=ctx.QPJB_COHERENCE_M3,opts={observe:r=>{if(r&&('v38Slot' in r||'v38Recovery' in r))observations.push(r);},editorialS1V5:ctx.QPJBEditorialS1.ids,coherenceAtomic:ctx.QPJBReprise6D,coherenceM2:ctx.QPJBCoherenceM2,coherenceFullOrder:!!m3,transitionGroups:m3?[{simple:m3.TEXAS_ELEMENTARY,complex:m3.TEXAS},{simple:m3.STAYMAN_SIMPLE,complex:m3.STAYMAN_FOURTH}]:[]};
 const P=ctx.QPJBParcours,flags=variant==='off'?{}:{difficultyV37:true,difficultyV37Calendar:true};
 const api=ctx.QPJBRevisionsV17.create(P,cards,meta,{...opts,...flags});
 let s=api.empty(),seen=new Set(),presented=new Set(),attempted=new Set(),proof=new Map(),rows=[],events=[],rev=0,early=0,transfer=0,checks=0,objectiveDelay=0,objectiveExact=0,objectiveCount=0,recovered=0,unresolved=new Set();
@@ -114,4 +115,4 @@ while(s.course.completed<limit||api.reviewDue(s)){
 }
 assert.equal(s.course.completed,limit);assert.equal(rev,Math.floor(limit/5));
 const required=new Set(program.slice(0,limit).flatMap(p=>p.g.filter(g=>['objectif','transition'].includes(g[0])).flatMap(g=>g[1]).filter(id=>meta[id]).map(id=>meta[id].concept)));
-console.log(json({profile,variant,seed,rows,events,timeline,rev,early,transfer,checks,proofConcepts:[...proof.keys()],seenConcepts:[...seen],presented:[...presented],objectiveCount,objectiveExact,objectiveDelay,missingObjectiveConcepts:[...required].filter(c=>!presented.has(c)),recovered,unresolved:unresolved.size},null,2));
+console.log(json({profile,variant,seed,rows,events,timeline,rev,early,transfer,checks,proofConcepts:[...proof.keys()],seenConcepts:[...seen],presented:[...presented],objectiveCount,objectiveExact,objectiveDelay,observations,missingObjectiveConcepts:[...required].filter(c=>!presented.has(c)),recovered,unresolved:unresolved.size},null,2));
