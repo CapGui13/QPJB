@@ -1,0 +1,53 @@
+name: QPJB V38 - M3-A rythme adaptatif isolé
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'quizz-parcours.js'
+      - 'quizz-revisions-v17.js'
+      - 'tests/v38-*.cjs'
+      - '.github/workflows/v38-m3-candidate.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {profile: same, seed: 11}
+          - {profile: increase, seed: 11}
+          - {profile: decrease, seed: 11}
+          - {profile: good80, seed: 11}
+          - {profile: good85, seed: 11}
+          - {profile: good85, seed: 47}
+          - {profile: good85, seed: 103}
+          - {profile: good90, seed: 11}
+          - {profile: good85same, seed: 11}
+          - {profile: good85assisted, seed: 11}
+          - {profile: fragile, seed: 11}
+          - {profile: alternating, seed: 11}
+          - {profile: reviewerror, seed: 11}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Replay baseline and candidate
+        run: |
+          node --check quizz-parcours.js
+          mkdir -p v38-comparison
+          node tests/v38-baseline.cjs "$GITHUB_WORKSPACE" ${{ matrix.profile }} B 65 ${{ matrix.seed }} > v38-comparison/baseline.json
+          node tests/v38-baseline.cjs "$GITHUB_WORKSPACE" ${{ matrix.profile }} C 65 ${{ matrix.seed }} > v38-comparison/candidate.json
+          node tests/v38-m2-compare.cjs v38-comparison > v38-comparison/comparison.json
+          cat v38-comparison/comparison.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v38-m3-${{ matrix.profile }}-${{ matrix.seed }}
+          path: v38-comparison/
