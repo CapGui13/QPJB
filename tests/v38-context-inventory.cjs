@@ -48,13 +48,19 @@ const approvedGroups=new Map([
  ['Les adversaires passent. Appliquez le traitement QPJB après Passe initial et ouverture majeure en troisième ou quatrième position.',8]
 ]);
 const explicit=new Set(["SEF-Q400-A-027","SEF-V44-008","SEF-047-1","SEF-N112-2","SEF-N113-1","SEF-V416-004","SEF-V417-009","V2-M3-030","SEF-V44-023","SEF-V49-041","SEF-V411-009","SEF-V44-052","SEF-V44-053","SEF-V423-001","V2-M3-037","V2-M3-038","V2-M3-039","SEF-L14-013","SEF-L01-A-01","SEF-L01-A-02","SEF-L01-A-03","SEF-L01-A-05","SEF-L01-A-06","SEF-L01-B-01","SEF-L01-B-02","SEF-L01-B-03","SEF-L01-B-04","SEF-L01-B-06","V2-M5-029","V2-M5-030","SEF-Q685-D-075","SEF-Q685-D-118","SEF-Q685-D-119"]);
-const expected=before.filter(q=>explicit.has(q.id)||approvedGroups.has(q.displayContext));
+const m4cRemoved=new Set(["SEF-N098-1","SEF-N098-2","SEF-V44-007","SEF-V49-033","SEF-V45-005","SEF-V45-006","SEF-V45-013","SEF-V45-014","SEF-V45-015","SEF-V45-020","SEF-V45-021","SEF-V45-056","SEF-V45-057","SEF-V475-001","SEF-V475-002","SEF-V475-003","SEF-V475-004","SEF-V475-005","SEF-V477-011","SEF-V477-012","SEF-V477-013","SEF-V477-014","SEF-V484-005","SEF-V484-006","SEF-V484-007","SEF-V484-008","SEF-V484-009","SEF-V484-010","SEF-V473-009","SEF-V473-010","SEF-V475-009","SEF-V475-010","SEF-V479-005","SEF-V479-006","SEF-V479-010","SEF-V479-011","SEF-V479-012","SEF-V479-013","SEF-V479-014","SEF-V479-015","SEF-V484-001","SEF-V484-002","SEF-V484-003","SEF-V484-004","SEF-V484-011","SEF-V484-012","SEF-V484-013","SEF-V484-014","SEF-V486-028","SEF-V486-030","SEF-L01-F-01","SEF-L01-F-02","SEF-L14-007","SEF-L21-003","SEF-L18-005","SEF-L35-001","SEF-L19-001","SEF-L19-002","SEF-L21-005","SEF-L21-006","SEF-L22-001","SEF-L22-002","SEF-L22-003","SEF-L34-003","SEF-L22-007","SEF-L27-005","SEF-L30-004","SEF-L37-002","SEF-L31-003","SEF-L33-001","SEF-L41-005","SEF-L42-005","V2-M3-005","V2-M3-006","V2-M3-017","V2-M3-018","V2-M6-001","V2-M6-002","V2-M6-003","V2-M6-004","V2-M6-007","V2-M6-008","V2-M6-009","V2-M6-010","V2-M6-011","V2-M6-012","V2-M6-015","V2-M6-016","V2-M6-017","V2-M6-018","V2-M6-019","V2-M6-020","V2-M6-021","V2-M6-022","V2-M6-031","V2-M6-032","V2-M6-033","V2-M6-034","V2-M6-035","V2-M6-036","SEF-PN26-M1-020","SEF-PN26-M1-031"]);
+const m4cSpades=new Set(["SEF-V45-050","SEF-V45-051","SEF-V45-052","SEF-V45-053","SEF-V45-054","SEF-Q400-D-085","SEF-Q400-D-088","SEF-Q400-D-089","SEF-Q400-D-090","SEF-Q400-D-091","SEF-Q685-D-098","SEF-Q685-D-099","SEF-Q685-D-100","SEF-Q685-D-102","SEF-Q685-D-103","SEF-Q685-D-139"]);
+const m4cHearts=new Set(["SEF-V45-055","SEF-C2-009","SEF-C2-010","SEF-PN26-M1-036","SEF-Q400-D-087","SEF-Q400-D-092","SEF-Q685-D-101","SEF-Q685-D-104","SEF-Q685-D-105"]);
+assert.equal(m4cRemoved.size,102);assert.equal(m4cSpades.size+m4cHearts.size,25);
+const expected=before.filter(q=>explicit.has(q.id)||approvedGroups.has(q.displayContext)||m4cRemoved.has(q.id)||m4cSpades.has(q.id)||m4cHearts.has(q.id));
 for(const [t,count] of approvedGroups){
  assert.equal(before.filter(q=>!explicit.has(q.id)&&q.displayContext===t).length,count,'reference group count '+t);
 }
-assert.equal(expected.length,225);
+assert.equal(expected.length,352);
 assert.deepEqual(changes.map(r=>r.id).sort(),Array.from(expected,r=>r.id).sort());
-assert(changes.every(r=>r.before&&r.after===''&&JSON.stringify(r.beforeAuction)===JSON.stringify(r.afterAuction)),
+assert.equal(changes.filter(r=>r.after==='').length,327);
+assert.equal(after.filter(q=>q.displayContext).length,1230);
+assert(changes.every(r=>r.before&&r.after===(m4cSpades.has(r.id)?'Atout Pique agréé. 4SA Blackwood.':m4cHearts.has(r.id)?'Atout Cœur agréé. 4SA Blackwood.':'')&&JSON.stringify(r.beforeAuction)===JSON.stringify(r.afterAuction)),
  'unexpected auction annotation change: '+JSON.stringify(changes.filter(r=>JSON.stringify(r.beforeAuction)!==JSON.stringify(r.afterAuction)).map(r=>r.id)));
 const summary={count:after.length,nonemptyBefore:before.filter(q=>q.displayContext).length,nonemptyAfter:after.filter(q=>q.displayContext).length,visibleNotes:after.filter(q=>q.displayAuction.some(a=>/\([^)]*\)/.test(a))).length,flags:Object.fromEntries([...new Set(after.flatMap(q=>q.flags))].map(f=>[f,after.filter(q=>q.flags.includes(f)).length])),changes,warning:'Flags are review candidates, never editorial verdicts.'};
 fs.mkdirSync(outDir,{recursive:true});
