@@ -417,11 +417,91 @@ const v38M4E=new Map([
     ""
   ]
 ]);
+// M4-F: 51 exact occurrences from validated M4-E inventory.
+// Retain the opponent's specified NT range and opening seat if omitted.
+const v38M4F=new Map([
+  [
+    "Appliquez le traitement QPJB des mains régulières avec une majeure cinquième.",
+    ""
+  ],
+  [
+    "Michaëls précisés. Votre camp est non vulnérable. Quelle préférence compétitive privilégiez-vous ?",
+    "Vous êtes non vulnérable."
+  ],
+  [
+    "Les adversaires passent sauf indication contraire. Appliquez l’accord QPJB de défense contre le Contre d’entame.",
+    ""
+  ],
+  [
+    "Accord QPJB sur le Contre d’entame.",
+    ""
+  ],
+  [
+    "Michaëls précisés. Quelle décision prenez-vous ?",
+    ""
+  ],
+  [
+    "L'adversaire ouvre de 1SA (15–17 H). Votre partenaire intervient par 2♣ Landy selon l'accord Multi-Landy QPJB ; l'adversaire suivant passe.",
+    "1SA adverse : 15–17 H."
+  ],
+  [
+    "Vous êtes Sud, donneur en première position. Vous avez ouvert de 2♥ faible ; Nord répond 2SA, relais fitté interrogatif. Les adversaires passent.",
+    "Vous avez ouvert en première position."
+  ],
+  [
+    "Vous êtes Sud, donneur en première position. Vous avez ouvert de 2♠ faible ; Nord répond 2SA, relais fitté interrogatif. Les adversaires passent.",
+    "Vous avez ouvert en première position."
+  ],
+  [
+    "Appliquez le traitement fort du bicolore Pique–Trèfle 5–5 retenu dans QPJB.",
+    ""
+  ],
+  [
+    "Vous êtes donneur. Quelle ouverture choisissez-vous avec ce bicolore cinq Piques/cinq Trèfles selon le SEF 2024 ?",
+    ""
+  ],
+  [
+    "L'adversaire ouvre de 1SA (15–17 H). Vous jouez le Multi-Landy retenu dans le parcours QPJB. Personne n'est vulnérable.",
+    "Tous non vulnérables. 1SA adverse : 15–17 H."
+  ],
+  [
+    "Vulnérabilité favorable. La séquence indique votre position.",
+    "Vulnérabilité favorable."
+  ],
+  [
+    "Vous avez ouvert de 2SA (20–21 H). Le partenaire annonce 3♠, Texas Trèfle. Dans le traitement QPJB où la rectification est fittée, quelle redemande décrit votre main ?",
+    ""
+  ],
+  [
+    "Les adversaires passent sauf indication contraire. Appliquez le traitement QPJB du Texas mineur.",
+    ""
+  ],
+  [
+    "Multi-Landy QPJB. Non vulnérable contre vulnérable.",
+    "Vulnérabilité favorable."
+  ],
+  [
+    "Multi-Landy QPJB. Non vulnérable.",
+    "Vous êtes non vulnérable."
+  ],
+  [
+    "Non vulnérable contre vulnérables. Michaël précisés.",
+    "Vulnérabilité favorable."
+  ],
+  [
+    "Votre partenaire ouvre de 1♥ ; l'adversaire intervient à 2♥ Michaël précisé (Piques et Trèfles).",
+    ""
+  ],
+  [
+    "Michaël précisé : les deux majeures.",
+    ""
+  ]
+]);
 function displayContext(q,original){
  if(Object.hasOwn(v38M4C,q.id))return v38M4C[q.id];
  if(v38M4HintIds.has(q.id))return '';
  const t=legacyDisplayContext(q,original);
- return v38M4Exact.has(t)||v38M4DExact.has(t)?'':(v38M4E.get(t)??t);
+ return v38M4Exact.has(t)||v38M4DExact.has(t)?'':(v38M4F.get(t)??v38M4E.get(t)??t);
 }
 function displayAuction(q){return q.auction.map((a,i)=>{const m=String(a).match(/^(.*?)\s*\(([^()]*)\)\s*$/);if(!m)return a;const n=q.id==='SEF-L35-001'&&i===0&&m[1].trim()==='Vous : Passe'?'':visibleNote(a,q.auction,i,q.displayContext||'');return m[1].trim()+(n?' ('+n+')':'');});}
 return {visibleNote,displayAuction,displayContext};
