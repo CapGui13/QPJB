@@ -72,14 +72,17 @@ for(const [id,value] of m4gMap){
  const q=before.find(q=>q.id===id);
  assert(q&&q.displayContext&&!m4fExpected(q),'M4-G unique prior-visible ID '+id);
 }
-const expected=before.filter(q=>m4fExpected(q)||m4gMap.has(q.id));
+const m4gExpected=q=>m4fExpected(q)||m4gMap.has(q.id);
+const m4hIds=new Set(["SEF-N140-1","SEF-V3-103-3","SEF-V3-105-3","SEF-V3-108-1","SEF-V4-085-3","SEF-V4-086-2","SEF-V4-086-1","SEF-V4-087-1","SEF-V4-091-3","SEF-V4-093-1","SEF-V44-013","SEF-V45-001","SEF-V45-002","SEF-V45-007","SEF-V45-008","SEF-V45-016","SEF-V45-019","SEF-V45-058","SEF-V411-007","SEF-V412-005","SEF-V412-016","SEF-V413-002","SEF-V413-006","SEF-V417-007","SEF-V417-008","SEF-V418-003","SEF-V421-003","SEF-V421-005","SEF-V426-003","SEF-V426-004","SEF-C2-012","SEF-V483-009","SEF-V486-009","SEF-V483-012","SEF-V483-013","SEF-V483-014","SEF-V483-015","SEF-Q685-D-108","SEF-Q685-D-109","SEF-Q685-D-135","SEF-Q685-D-137","SEF-Q685-D-138","SEF-Q685-D-140","SEF-Q685-D-141","SEF-Q685-D-142","SEF-Q685-D-143","SEF-Q685-D-144","SEF-Q685-D-145","SEF-Q685-D-146","SEF-Q685-D-147","SEF-Q685-D-148","SEF-Q685-D-149","SEF-Q685-D-150","SEF-Q685-D-151","SEF-Q685-D-152","SEF-Q685-D-154","SEF-Q685-D-155","SEF-Q685-D-156","SEF-Q685-D-159","SEF-Q685-D-161","SEF-Q685-D-162","SEF-Q685-D-163","SEF-Q685-D-164","SEF-Q685-D-165","SEF-Q685-D-167","SEF-Q685-D-168","SEF-Q685-D-170","SEF-Q685-D-171","SEF-Q685-D-172","SEF-Q685-D-173","SEF-Q685-D-174","SEF-Q685-C-108","SEF-Q685-C-109","SEF-Q685-C-110"]);
+for(const id of m4hIds){const q=before.find(q=>q.id===id);assert(q&&q.displayContext&&!m4gExpected(q),'M4-H unique prior-visible ID '+id);}
+const expected=before.filter(q=>m4gExpected(q)||m4hIds.has(q.id));
 for(const [t,count] of approvedGroups){
  assert.equal(before.filter(q=>!explicit.has(q.id)&&q.displayContext===t).length,count,'reference group count '+t);
 }
-assert.equal(expected.length,641);
+assert.equal(expected.length,715);
 assert.deepEqual(changes.map(r=>r.id).sort(),Array.from(expected,r=>r.id).sort());
-assert.equal(changes.filter(r=>r.after==='').length,497);
-assert.equal(after.filter(q=>q.displayContext).length,1060);
+assert.equal(changes.filter(r=>r.after==='').length,571);
+assert.equal(after.filter(q=>q.displayContext).length,986);
 assert(changes.every(r=>r.before&&r.after===(m4gMap.has(r.id)?m4gMap.get(r.id):m4cSpades.has(r.id)?'Atout Pique agréé. 4SA Blackwood.':m4cHearts.has(r.id)?'Atout Cœur agréé. 4SA Blackwood.':(m4fMap.get(r.before)??m4eMap.get(r.before)??''))&&JSON.stringify(r.beforeAuction)===JSON.stringify(r.afterAuction)),
  'unexpected auction annotation change: '+JSON.stringify(changes.filter(r=>JSON.stringify(r.beforeAuction)!==JSON.stringify(r.afterAuction)).map(r=>r.id)));
 const summary={count:after.length,nonemptyBefore:before.filter(q=>q.displayContext).length,nonemptyAfter:after.filter(q=>q.displayContext).length,visibleNotes:after.filter(q=>q.displayAuction.some(a=>/\([^)]*\)/.test(a))).length,flags:Object.fromEntries([...new Set(after.flatMap(q=>q.flags))].map(f=>[f,after.filter(q=>q.flags.includes(f)).length])),changes,warning:'Flags are review candidates, never editorial verdicts.'};
