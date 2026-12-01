@@ -56,15 +56,21 @@ const m4dGroups=new Map([["Rubensohl.",20],["Rubensohl QPJB.",9],["Vous jouez Ru
 for(const [t,count] of m4dGroups){
  assert.equal(before.filter(q=>q.displayContext===t&&!explicit.has(q.id)&&!approvedGroups.has(q.displayContext)&&!m4cRemoved.has(q.id)&&!m4cSpades.has(q.id)&&!m4cHearts.has(q.id)).length,count,'M4-D group '+t);
 }
-const expected=before.filter(q=>explicit.has(q.id)||approvedGroups.has(q.displayContext)||m4cRemoved.has(q.id)||m4cSpades.has(q.id)||m4cHearts.has(q.id)||m4dGroups.has(q.displayContext));
+const m4dExpected=q=>explicit.has(q.id)||approvedGroups.has(q.displayContext)||m4cRemoved.has(q.id)||m4cSpades.has(q.id)||m4cHearts.has(q.id)||m4dGroups.has(q.displayContext);
+const m4eGroups=[["Tous non vulnérables. Vous jouez le mini-cue-bid du cours.","Tous non vulnérables.",12],["Tous non vulnérables. Réponses à 1SA d'intervention selon le cours.","Tous non vulnérables.",10],["Rappel : Michaels précisés, avec bicolore au moins 5-5. Vulnérabilité favorable.","Vulnérabilité favorable.",8],["Vulnérabilité favorable, Michaels précisés.","Vulnérabilité favorable.",6],["Multi-Landy, situation non vulnérable.","Vous êtes non vulnérable.",5],["Multi-Landy QPJB. Vous êtes non vulnérable.","Vous êtes non vulnérable.",5],["Personne n'est vulnérable. Traitement SEF 2024 retenu.","Tous non vulnérables.",5],["Tous non vulnérables. Intervention naturelle du partenaire.","Tous non vulnérables.",4],["Tous non vulnérables. Accord : 2SA mini-cue-bid 8–11 H, forcing un tour, cue-bid de manche au palier de trois.","Tous non vulnérables.",4],["Michaëls précisés, vulnérabilité favorable.","Vulnérabilité favorable.",4],["Vous jouez Rubensohl. Personne n'est vulnérable.","Tous non vulnérables.",3],["Tous non vulnérables. Relais fitté 2SA selon le cours.","Tous non vulnérables.",3],["Multi-Landy QPJB ; vulnérabilité favorable. Les enchères adverses non indiquées sont des Passes.","Vulnérabilité favorable.",3],["Michaëls précisés. Vulnérabilité favorable.","Vulnérabilité favorable.",2],["Appliquez l’accord QPJB après le contre d’entame du Texas majeur.","",5],["Appliquez l’accord QPJB après le contre d’entame du Stayman.","",3],["Accord QPJB après Contre d'entame du Texas majeur.","",3],["Vous n'avez pas passé et les adversaires sont silencieux. Réponses à SA naturelles dans le traitement QPJB ; 2SA invitant.","",3],["Accord QPJB : le Contre permet de distinguer une majeure quatrième d’une majeure plus longue après l’enchère du n°3.","",3],["Votre partenaire ouvre de 1♥. L'adversaire intervient par 2♥ Michaël précisé (Piques et Trèfles au moins cinquièmes).","",3],["Votre partenaire ouvre de 1♠ ; l'adversaire intervient par 2♠ Michaël précisé (Cœurs et Trèfles).","",3],["Votre partenaire ouvre de 1SA et l'adversaire intervient naturellement à 2♦. Vous jouez Rubensohl.","",2]];
+const m4eMap=new Map(m4eGroups.map(([t,v])=>[t,v]));
+for(const [t,v,count] of m4eGroups){
+ assert.equal(before.filter(q=>!m4dExpected(q)&&q.displayContext===t).length,count,'M4-E group '+t);
+}
+const expected=before.filter(q=>m4dExpected(q)||m4eMap.has(q.displayContext));
 for(const [t,count] of approvedGroups){
  assert.equal(before.filter(q=>!explicit.has(q.id)&&q.displayContext===t).length,count,'reference group count '+t);
 }
-assert.equal(expected.length,407);
+assert.equal(expected.length,506);
 assert.deepEqual(changes.map(r=>r.id).sort(),Array.from(expected,r=>r.id).sort());
-assert.equal(changes.filter(r=>r.after==='').length,382);
-assert.equal(after.filter(q=>q.displayContext).length,1175);
-assert(changes.every(r=>r.before&&r.after===(m4cSpades.has(r.id)?'Atout Pique agréé. 4SA Blackwood.':m4cHearts.has(r.id)?'Atout Cœur agréé. 4SA Blackwood.':'')&&JSON.stringify(r.beforeAuction)===JSON.stringify(r.afterAuction)),
+assert.equal(changes.filter(r=>r.after==='').length,407);
+assert.equal(after.filter(q=>q.displayContext).length,1150);
+assert(changes.every(r=>r.before&&r.after===(m4cSpades.has(r.id)?'Atout Pique agréé. 4SA Blackwood.':m4cHearts.has(r.id)?'Atout Cœur agréé. 4SA Blackwood.':(m4eMap.get(r.before)??''))&&JSON.stringify(r.beforeAuction)===JSON.stringify(r.afterAuction)),
  'unexpected auction annotation change: '+JSON.stringify(changes.filter(r=>JSON.stringify(r.beforeAuction)!==JSON.stringify(r.afterAuction)).map(r=>r.id)));
 const summary={count:after.length,nonemptyBefore:before.filter(q=>q.displayContext).length,nonemptyAfter:after.filter(q=>q.displayContext).length,visibleNotes:after.filter(q=>q.displayAuction.some(a=>/\([^)]*\)/.test(a))).length,flags:Object.fromEntries([...new Set(after.flatMap(q=>q.flags))].map(f=>[f,after.filter(q=>q.flags.includes(f)).length])),changes,warning:'Flags are review candidates, never editorial verdicts.'};
 fs.mkdirSync(outDir,{recursive:true});
