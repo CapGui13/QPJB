@@ -586,7 +586,12 @@ const v38M4G=Object.freeze({
   "SEF-V470-006": "Contre d'appel adverse.",
   "SEF-L13-008": "Contre d'appel adverse."
 });
+// M4-H: 74 prior-visible cards reviewed against the effective M4-G
+// inventory (auction, choices, H/shape and explanation). Standard system
+// and unopposed descriptive sequences require no pre-answer reminder.
+const v38M4H=new Set(["SEF-N140-1","SEF-V3-103-3","SEF-V3-105-3","SEF-V3-108-1","SEF-V4-085-3","SEF-V4-086-2","SEF-V4-086-1","SEF-V4-087-1","SEF-V4-091-3","SEF-V4-093-1","SEF-V44-013","SEF-V45-001","SEF-V45-002","SEF-V45-007","SEF-V45-008","SEF-V45-016","SEF-V45-019","SEF-V45-058","SEF-V411-007","SEF-V412-005","SEF-V412-016","SEF-V413-002","SEF-V413-006","SEF-V417-007","SEF-V417-008","SEF-V418-003","SEF-V421-003","SEF-V421-005","SEF-V426-003","SEF-V426-004","SEF-C2-012","SEF-V483-009","SEF-V486-009","SEF-V483-012","SEF-V483-013","SEF-V483-014","SEF-V483-015","SEF-Q685-D-108","SEF-Q685-D-109","SEF-Q685-D-135","SEF-Q685-D-137","SEF-Q685-D-138","SEF-Q685-D-140","SEF-Q685-D-141","SEF-Q685-D-142","SEF-Q685-D-143","SEF-Q685-D-144","SEF-Q685-D-145","SEF-Q685-D-146","SEF-Q685-D-147","SEF-Q685-D-148","SEF-Q685-D-149","SEF-Q685-D-150","SEF-Q685-D-151","SEF-Q685-D-152","SEF-Q685-D-154","SEF-Q685-D-155","SEF-Q685-D-156","SEF-Q685-D-159","SEF-Q685-D-161","SEF-Q685-D-162","SEF-Q685-D-163","SEF-Q685-D-164","SEF-Q685-D-165","SEF-Q685-D-167","SEF-Q685-D-168","SEF-Q685-D-170","SEF-Q685-D-171","SEF-Q685-D-172","SEF-Q685-D-173","SEF-Q685-D-174","SEF-Q685-C-108","SEF-Q685-C-109","SEF-Q685-C-110"]);
 function displayContext(q,original){
+ if(v38M4H.has(q.id))return '';
  if(Object.hasOwn(v38M4G,q.id))return v38M4G[q.id];
  if(Object.hasOwn(v38M4C,q.id))return v38M4C[q.id];
  if(v38M4HintIds.has(q.id))return '';
