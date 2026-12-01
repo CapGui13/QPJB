@@ -74,7 +74,7 @@ const actualDifficulty=r=>{
  const deck=courses(r),qs=deck.flatMap(t=>t.questions),early=deck.slice(4,20).flatMap(t=>t.questions);
  return {levels:[1,2,3,4,5].map(d=>qs.filter(q=>q.difficulty===d).length),
   earlyAverage:early.reduce((n,q)=>n+q.difficulty,0)/early.length,
-  enrichment:(r.observations||[]).filter(o=>o.v38Enrichment).length};
+  enrichment:(r.observations||[]).filter(o=>o.v38Enrichment).length,upgrades:(r.observations||[]).filter(o=>o.v38Upgrade).length};
 };
 const observations=candidate.observations||[];
 const enrichment=observations.filter(o=>o.v38Enrichment);
@@ -84,6 +84,16 @@ for(const o of enrichment){
  assert(lesson.questions.some(q=>q.id===o.id),'reserved enrichment not actually presented');
 }
 for(const t of c)assert(enrichment.filter(o=>o.session===t.n).length<=2,'enrichment budget exceeded');
+const upgrades=observations.filter(o=>o.v38Upgrade);
+for(const o of upgrades){
+ assert.equal(o.difficulty,o.oldDifficulty+1,'invalid upgrade increment');
+ assert(o.previousMaximum>=o.oldDifficulty,'upgrade without lower-level proof');
+ const lesson=c[o.session-1];
+ assert(lesson.questions.some(q=>q.id===o.id&&q.concept===o.concept&&q.difficulty===o.difficulty),'upgrade not presented');
+ assert(!lesson.questions.some(q=>q.id===o.oldId),'replaced card still present');
+}
+for(const t of c)assert(upgrades.filter(o=>o.session===t.n).length<=2,'upgrade budget exceeded');
+
 const blocked=observations.filter(o=>o.covered===false);
 console.log(JSON.stringify({profile:base.profile,seed:base.seed,baseline:measure(base),candidate:measure(candidate),contrasts,actualDifficulty:{before:actualDifficulty(base),after:actualDifficulty(candidate)},windows:{before:windows(base),after:windows(candidate)},
  selectionDiagnostics:{observed:observations.length,blocked:blocked.map(o=>({session:o.session,slot:o.v38Slot,nativeCount:o.nativeCount,eligible:o.eligible,blocked:o.blocked})),recoveries:observations.filter(o=>o.v38Recovery)}},null,2));
