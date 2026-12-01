@@ -1,4 +1,4 @@
-name: QPJB V38 - M3-B approfondissement contrôlé
+name: QPJB V38 - M3-C variantes équivalentes
 on:
   pull_request:
     branches: [main]
@@ -43,7 +43,7 @@ jobs:
           node --check quizz-parcours.js
           mkdir -p v38-comparison
           node tests/v38-baseline.cjs "$GITHUB_WORKSPACE" ${{ matrix.profile }} C 65 ${{ matrix.seed }} > v38-comparison/baseline.json
-          node tests/v38-baseline.cjs "$GITHUB_WORKSPACE" ${{ matrix.profile }} D 65 ${{ matrix.seed }} > v38-comparison/candidate.json
+          node tests/v38-baseline.cjs "$GITHUB_WORKSPACE" ${{ matrix.profile }} E 65 ${{ matrix.seed }} > v38-comparison/candidate.json
           node tests/v38-m2-compare.cjs v38-comparison > v38-comparison/comparison.json
           cat v38-comparison/comparison.json
       - uses: actions/upload-artifact@v4
