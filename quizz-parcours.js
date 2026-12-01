@@ -1361,6 +1361,18 @@ return Object.freeze({schema,mode:'T',choose});
       const lastFailure=h.findLastIndex(r=>r.weak),clean=h.slice(lastFailure+1).filter(r=>!r.weak);
       return new Set(clean.map(r=>r.session)).size>=2&&new Set(clean.map(r=>r.family)).size>=2;
     }
+    // V38 M2-A: a recent, independently demonstrated basic decision is not
+    // a lesson objective merely because a different hand is available.
+    // Scope deliberately restricted to the early lessons under audit.
+    function redundantEarlyBasic(q){
+      if(!program||s<2||s>4||q.difficulty>2||lessonGoals.has(q.id)||weak(q)||due(q))return false;
+      const c=mOf(q).concept;
+      if(!['ouv.passe','ouv.mineure','ouv.majeure','ouv.sa1','ouv.sa2','mineur.base','majeur.base','majeur.soutien'].includes(c))return false;
+      const h=e.localHistory.get(c)||[];
+      const clean=h.slice(h.findLastIndex(a=>a.weak)+1).filter(a=>!a.weak&&!a.skipped);
+      return oldConcept(q)<=3&&new Set(clean.map(a=>a.family)).size>=3&&new Set(clean.map(a=>a.session)).size>=2;
+    }
+    let v38Reserving=false;
     function choose(list,category,forcedReason,priority=false){
       const moreHard=profile!=='weak'||hardChosen<2||
         !pool.some(v=>v.difficulty<=3&&!ids.has(v.id)&&(!openingPass(v)||passCount()<passCap));
@@ -1389,6 +1401,12 @@ return Object.freeze({schema,mode:'T',choose});
         !lessonGoals.has(q.id)&&consolidatedOpening(q)&&!weak(q)&&
         (oldConcept(q)<12||selected.some(v=>consolidatedOpening(v.exercise)&&!lessonGoals.has(v.exercise.id)));
       let candidates=list.filter(available);
+      // A genuine due error always wins. The final catalogue fallback
+      // remains intact; this rule must never prevent completing a deck.
+      if(forcedReason!=='rappel_erreur_aide'&&forcedReason!=='complement_catalogue'&&
+         candidates.some(redundantEarlyBasic)&&pool.some(q=>distinct(q)&&lessonGoals.has(q.id)&&!redundantEarlyBasic(q))){
+        candidates=candidates.filter(q=>!redundantEarlyBasic(q));
+      }
       if(candidates.some(redundantOpening)&&pool.some(q=>distinct(q)&&!redundantOpening(q)&&!limited(q)))candidates=candidates.filter(q=>!redundantOpening(q));
       if(candidates.some(limited)&&pool.some(q=>distinct(q)&&!limited(q)))candidates=candidates.filter(q=>!limited(q));
       if(!candidates.length)return false;
@@ -1476,7 +1494,7 @@ return Object.freeze({schema,mode:'T',choose});
         ?durable.chooseWithinStratum(ranked,stratum,eligible=>durableSelection.rank({candidates:eligible,selected,category,priority,forcedReason}))
         :ranked[0].q;
       if(m1Choice||m4Choice)reportDecision({session:s+1,actualId:q.id,m1Choice,m4Choice});
-      if(atomic&&s>=2&&s<65&&!forcedReason&&['discovery','maintenance'].includes(category)&&
+      if(atomic&&!v38Reserving&&s>=2&&s<65&&!forcedReason&&['discovery','maintenance'].includes(category)&&
          fresh(q)&&novelFamily(q)&&!due(q)&&!bad(q)){
         const key=v=>JSON.stringify([v.theme,mOf(v).concept,mOf(v).stage,mOf(v).minSession,mOf(v).requires,
          v.difficulty,context(v),bid(v),microKey(v),axisKey(v),classify(v),fresh(v),novelFamily(v),oldFamily(v),!!due(v),!!bad(v)]);
@@ -1547,6 +1565,63 @@ return Object.freeze({schema,mode:'T',choose});
           if(!choose(pool.filter(q=>due(q)&&bad(q)),'weakness','rappel_erreur_aide'))break;
       }
 
+      // V38 M2-A — protect audited sub-decisions, not a global difficulty
+      // quota. Only already eligible cards in the native pool; no unlock,
+      // no same-session proofs. Reserve after the native error recall.
+      // These ID groups are semantically reviewed alternatives, not fixed decks.
+      if(program){
+        const c=q=>mOf(q).concept;
+        const key=(...ids)=>q=>ids.includes(q.id);
+        const ans=(concept,re)=>q=>c(q)===concept&&re.test(bid(q));
+        const firstSA=q=>c(q)==='sa1.seuil'&&q.auction[0]?.startsWith('Partenaire : 1SA')&&q.shape[0]<4&&q.shape[1]<4;
+        const redSupport=q=>c(q)==='red.base'&&q.auction[1]?.startsWith('Partenaire : 1'+bid(q).slice(-1))&&/^[23][♥♠]$/.test(bid(q));
+        const drury=q=>c(q)==='drury.suite'&&q.auction.some(a=>a.startsWith('Vous : 2♣'))&&q.auction.some(a=>a.startsWith('Partenaire : 2♦'));
+        const texasMinor=(answer,strong)=>q=>c(q)==='sa1.texas_mineur'&&bid(q)===answer&&(strong?q.h>=12:q.h<=7);
+        const slots={
+          2:[
+            ans('majeur.soutien',/^Passe$/),ans('majeur.soutien',/^2[♥♠]$/),
+            ans('majeur.soutien',/^3[♥♠]$/),ans('fit.2sa',/^2SA$/)
+          ],
+          3:[
+            q=>firstSA(q)&&bid(q)==='Passe',q=>firstSA(q)&&bid(q)==='2SA',
+            q=>firstSA(q)&&bid(q)==='3SA',key('SEF-EDITORIAL-S4-V16-MIN'),
+            key('SEF-EDITORIAL-S4-V16-MAX')
+          ],
+          4:[
+            ans('red.base',/^1SA$/),
+            q=>c(q)==='red.base'&&/^2[♣♦♥♠]$/.test(bid(q))&&q.auction[0]?.startsWith('Vous : 1'+bid(q).slice(-1)),
+            q=>redSupport(q)&&bid(q).startsWith('2'),
+            key('SEF-V411-006','SEF-V412-001')
+          ],
+          6:[ans('sa1.stayman.reponse',/^2♦$/),ans('sa1.stayman.reponse',/^2[♥♠]$/)],
+          7:[ans('sa1.stayman.suite',/^4[♥♠]$/),ans('sa1.stayman.suite',/^(2SA|3SA)$/)],
+          13:[texasMinor('2♠',false),texasMinor('3♣',false),texasMinor('2♠',true),texasMinor('3♣',true)],
+          19:[key('V1-M1-001','V2-M3-001'),key('V2-M3-002','SEF-V44-020','SEF-V410-006','SEF-V410-007')],
+          24:[q=>c(q)==='competitif.truscott'&&bid(q)==='2SA'&&['1♥','1♠'].includes(opener(q)),
+              ans('competitif.2sa_fitte',/^2SA$/)],
+          31:[q=>drury(q)&&/^2[♥♠]$/.test(bid(q)),q=>drury(q)&&/^3[♥♠]$/.test(bid(q))]
+        }[s]||[];
+        v38Reserving=true;
+        for(const [index,match] of slots.entries()){
+          if(selected.length>=limit-3)break;
+          if(selected.some(v=>match(v.exercise)))continue;
+          const ready=pool.filter(q=>match(q)&&!ids.has(q.id)&&!families.has(family(q)));
+          const chosen=choose(ready,null,null,true);
+          reportDecision({session:s+1,v38Slot:index,eligible:ready.length,covered:chosen});
+        }
+        // S5: keep the current lesson primary even with a partial mastery
+        // profile, instead of filling the rest with elementary S2 variants.
+        if(s===4){
+          const goal=q=>lessonGoals.has(q.id)&&c(q)==='red.base';
+          const target=profile==='weak'?5:7;
+          while(selected.filter(v=>goal(v.exercise)).length<target&&selected.length<limit-2){
+            const available=pool.filter(q=>goal(q)&&!ids.has(q.id)&&!families.has(family(q)));
+            const contrast=available.filter(q=>!selected.some(v=>decision(q)&&decision(v.exercise)===decision(q)));
+            if(!choose(contrast.length?contrast:available,null,null,true))break;
+          }
+        }
+        v38Reserving=false;
+      }
       // One early introduction after real error recalls, before generic objectives.
       // A new concept may be introduced only once per lesson by this reservation.
       if(accelerated&&s<20&&selected.length<limit-2){
