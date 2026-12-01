@@ -62,15 +62,19 @@ const m4eMap=new Map(m4eGroups.map(([t,v])=>[t,v]));
 for(const [t,v,count] of m4eGroups){
  assert.equal(before.filter(q=>!m4dExpected(q)&&q.displayContext===t).length,count,'M4-E group '+t);
 }
-const expected=before.filter(q=>m4dExpected(q)||m4eMap.has(q.displayContext));
+const m4eExpected=q=>m4dExpected(q)||m4eMap.has(q.displayContext);
+const m4fGroups=[["Appliquez le traitement QPJB des mains régulières avec une majeure cinquième.","",4],["Michaëls précisés. Votre camp est non vulnérable. Quelle préférence compétitive privilégiez-vous ?","Vous êtes non vulnérable.",4],["Les adversaires passent sauf indication contraire. Appliquez l’accord QPJB de défense contre le Contre d’entame.","",4],["Accord QPJB sur le Contre d’entame.","",4],["Michaëls précisés. Quelle décision prenez-vous ?","",3],["L'adversaire ouvre de 1SA (15–17 H). Votre partenaire intervient par 2♣ Landy selon l'accord Multi-Landy QPJB ; l'adversaire suivant passe.","1SA adverse : 15–17 H.",3],["Vous êtes Sud, donneur en première position. Vous avez ouvert de 2♥ faible ; Nord répond 2SA, relais fitté interrogatif. Les adversaires passent.","Vous avez ouvert en première position.",3],["Vous êtes Sud, donneur en première position. Vous avez ouvert de 2♠ faible ; Nord répond 2SA, relais fitté interrogatif. Les adversaires passent.","Vous avez ouvert en première position.",3],["Appliquez le traitement fort du bicolore Pique–Trèfle 5–5 retenu dans QPJB.","",3],["Vous êtes donneur. Quelle ouverture choisissez-vous avec ce bicolore cinq Piques/cinq Trèfles selon le SEF 2024 ?","",3],["L'adversaire ouvre de 1SA (15–17 H). Vous jouez le Multi-Landy retenu dans le parcours QPJB. Personne n'est vulnérable.","Tous non vulnérables. 1SA adverse : 15–17 H.",2],["Vulnérabilité favorable. La séquence indique votre position.","Vulnérabilité favorable.",2],["Vous avez ouvert de 2SA (20–21 H). Le partenaire annonce 3♠, Texas Trèfle. Dans le traitement QPJB où la rectification est fittée, quelle redemande décrit votre main ?","",2],["Les adversaires passent sauf indication contraire. Appliquez le traitement QPJB du Texas mineur.","",2],["Multi-Landy QPJB. Non vulnérable contre vulnérable.","Vulnérabilité favorable.",2],["Multi-Landy QPJB. Non vulnérable.","Vous êtes non vulnérable.",2],["Non vulnérable contre vulnérables. Michaël précisés.","Vulnérabilité favorable.",2],["Votre partenaire ouvre de 1♥ ; l'adversaire intervient à 2♥ Michaël précisé (Piques et Trèfles).","",2],["Michaël précisé : les deux majeures.","",1]];
+const m4fMap=new Map(m4fGroups.map(([t,v])=>[t,v]));
+for(const [t,v,count] of m4fGroups)assert.equal(before.filter(q=>!m4eExpected(q)&&q.displayContext===t).length,count,'M4-F group '+t);
+const expected=before.filter(q=>m4eExpected(q)||m4fMap.has(q.displayContext));
 for(const [t,count] of approvedGroups){
  assert.equal(before.filter(q=>!explicit.has(q.id)&&q.displayContext===t).length,count,'reference group count '+t);
 }
-assert.equal(expected.length,506);
+assert.equal(expected.length,557);
 assert.deepEqual(changes.map(r=>r.id).sort(),Array.from(expected,r=>r.id).sort());
-assert.equal(changes.filter(r=>r.after==='').length,407);
-assert.equal(after.filter(q=>q.displayContext).length,1150);
-assert(changes.every(r=>r.before&&r.after===(m4cSpades.has(r.id)?'Atout Pique agréé. 4SA Blackwood.':m4cHearts.has(r.id)?'Atout Cœur agréé. 4SA Blackwood.':(m4eMap.get(r.before)??''))&&JSON.stringify(r.beforeAuction)===JSON.stringify(r.afterAuction)),
+assert.equal(changes.filter(r=>r.after==='').length,435);
+assert.equal(after.filter(q=>q.displayContext).length,1122);
+assert(changes.every(r=>r.before&&r.after===(m4cSpades.has(r.id)?'Atout Pique agréé. 4SA Blackwood.':m4cHearts.has(r.id)?'Atout Cœur agréé. 4SA Blackwood.':(m4fMap.get(r.before)??m4eMap.get(r.before)??''))&&JSON.stringify(r.beforeAuction)===JSON.stringify(r.afterAuction)),
  'unexpected auction annotation change: '+JSON.stringify(changes.filter(r=>JSON.stringify(r.beforeAuction)!==JSON.stringify(r.afterAuction)).map(r=>r.id)));
 const summary={count:after.length,nonemptyBefore:before.filter(q=>q.displayContext).length,nonemptyAfter:after.filter(q=>q.displayContext).length,visibleNotes:after.filter(q=>q.displayAuction.some(a=>/\([^)]*\)/.test(a))).length,flags:Object.fromEntries([...new Set(after.flatMap(q=>q.flags))].map(f=>[f,after.filter(q=>q.flags.includes(f)).length])),changes,warning:'Flags are review candidates, never editorial verdicts.'};
 fs.mkdirSync(outDir,{recursive:true});
