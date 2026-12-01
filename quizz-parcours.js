@@ -1225,7 +1225,19 @@ return Object.freeze({schema,mode:'T',choose});
     const v27Ids=pool.filter(q=>v27Focus.includes(metadata(q).concept)).map(q=>q.id);
     // V28: order introductory proofs before the lesson on continuations; never bypass eligibility.
     const v28Groups=solidRecent?({30:[['SEF-V45-001']],31:[['SEF-V45-005']],32:[['SEF-V45-007']],33:[['SEF-Q400-D-032','V1-M5-003','SEF-Q685-D-162']],34:[['V2-M6-019','SEF-V45-008'],['V1-M5-004','V2-M6-020'],['SEF-V475-007','SEF-Q685-D-165']],42:[['SEF-V45-041']],43:[['SEF-V45-047']],44:[['V1-M4-004']],46:[['V1-M4-005'],['V1-M4-003'],['V2-M5-038']],47:[['V2-M5-038','SEF-L09-029']]}[s]||[]):[];
-    const currentIds=new Set([...v28Groups.flat(),...(program?.g.flatMap(g=>g[1])||[]),...v25Extra,...v26Ids,...v27Ids]);
+    // V38 M2-B: explicit editorial additions to the planned pool, never to
+    // eligibility. V2-M3-002 is the elementary positive reverse (D3), not
+    // interchangeable with a D4 reverse. Allow it in S20 only if native gates
+    // permit, otherwise retry in S21. Strong minor transfers have two variants.
+    const v38PlanExtras=program?({
+      13:['SEF-PN26-M1-012','SEF-Q26-M2-006','SEF-Q400-B-095','SEF-Q400-B-046'],
+      19:['V2-M3-002','V2-M3-001','SEF-Q400-A-071'],
+      31:['SEF-V484-002','SEF-V484-004','SEF-L01-F-01'],
+      47:['SEF-Q400-D-073','SEF-L40-002','SEF-Q685-D-134'],
+      55:['V2-M3-002','V2-M3-019','V2-M3-021','V2-M3-022'],
+      57:['SEF-V44-010','SEF-V4-009-1','SEF-V4-010-1']
+    }[s]||[]):[];
+    const currentIds=new Set([...v38PlanExtras,...v28Groups.flat(),...(program?.g.flatMap(g=>g[1])||[]),...v25Extra,...v26Ids,...v27Ids]);
     const priorIds=new Set(pastProgram.flatMap(p=>p.g.flatMap(g=>g[1])));
     const permitted=new Set([...currentIds,...priorIds,...v23Bridge]);
     // The existing first two lessons retain their specific hard constraints.
@@ -1354,7 +1366,7 @@ return Object.freeze({schema,mode:'T',choose});
     // S6–20: distinguish a mastered opening rule from a merely unseen hand.
     // Keep lesson objectives, unresolved errors, and genuinely spaced retrieval.
     const openingCore=new Set(['ouv.passe','ouv.mineure','ouv.majeure','ouv.sa1','ouv.sa2']);
-    const lessonGoals=new Set(program?.g.filter(g=>['objectif','transition','transfert','réinvestissement'].includes(g[0])&&!/^report_S/.test(g[2])).flatMap(g=>g[1])||[]);
+    const lessonGoals=new Set([...(program?.g.filter(g=>['objectif','transition','transfert','réinvestissement'].includes(g[0])&&!/^report_S/.test(g[2])).flatMap(g=>g[1])||[]),...v38PlanExtras]);
     function consolidatedOpening(q){
       const c=mOf(q).concept,h=e.localHistory.get(c)||[];
       if(!openingCore.has(c)||q.difficulty>2||!h.length||h.at(-1).weak||e.localFragility.has(c)||e.weakConcept[c])return false;
@@ -1576,6 +1588,13 @@ return Object.freeze({schema,mode:'T',choose});
         const firstSA=q=>c(q)==='sa1.seuil'&&q.auction[0]?.startsWith('Partenaire : 1SA')&&q.shape[0]<4&&q.shape[1]<4;
         const redSupport=q=>c(q)==='red.base'&&q.auction[1]?.startsWith('Partenaire : 1'+bid(q).slice(-1))&&/^[23][♥♠]$/.test(bid(q));
         const drury=q=>c(q)==='drury.suite'&&q.auction.some(a=>a.startsWith('Vous : 2♣'))&&q.auction.some(a=>a.startsWith('Partenaire : 2♦'));
+        const reverseYes=key('V2-M3-002','SEF-V44-020','SEF-V410-006','SEF-V410-007','SEF-V416-003','SEF-V421-002','SEF-V424-002','SEF-V424-004','SEF-V425-005','SEF-Q400-A-068','SEF-Q400-A-069','SEF-Q400-A-070','SEF-Q685-A-081','SEF-Q685-A-082','SEF-Q685-A-083','SEF-Q685-A-084','SEF-Q685-A-086','SEF-Q685-A-087','SEF-Q685-A-088','SEF-Q685-A-089','SEF-Q685-A-095','SEF-Q685-A-096','SEF-Q685-A-097');
+        const reverseNo=key('V1-M1-001','V2-M3-001','SEF-Q400-A-071','SEF-Q685-A-091','SEF-Q685-A-092','SEF-Q685-A-093');
+        const seenBefore=match=>exercises.some(q=>match(q)&&e.seen.get(c(q))?.has(q.id));
+        const firstDruryResponse=ans('drury.reponse',/^2♦$/);
+        const druryWeak=ans('drury.reponse',/^2[♥♠]$/);
+        const druryLow=q=>drury(q)&&/^2[♥♠]$/.test(bid(q));
+        const druryHigh=q=>drury(q)&&/^[34][♥♠]$/.test(bid(q));
         const texasMinor=(answer,strong)=>q=>c(q)==='sa1.texas_mineur'&&bid(q)===answer&&(strong?q.h>=12:q.h<=7);
         const slots={
           2:[
@@ -1596,18 +1615,53 @@ return Object.freeze({schema,mode:'T',choose});
           6:[ans('sa1.stayman.reponse',/^2♦$/),ans('sa1.stayman.reponse',/^2[♥♠]$/)],
           7:[ans('sa1.stayman.suite',/^4[♥♠]$/),ans('sa1.stayman.suite',/^(2SA|3SA)$/)],
           13:[texasMinor('2♠',false),texasMinor('3♣',false),texasMinor('2♠',true),texasMinor('3♣',true)],
-          19:[key('V1-M1-001','V2-M3-001'),key('V2-M3-002','SEF-V44-020','SEF-V410-006','SEF-V410-007')],
+          10:[ans('red.bicolore',/^2[♣♦♥]$/),ans('second.base',/^(Passe|2[♥♠]|3SA)$/)],
+          18:[ans('competitif.spoutnik',/^Contre$/)],
+          19:[reverseNo,reverseYes],
+          20:[reverseYes,ans('second.bicolore_cher',/^2SA$/),ans('second.bicolore_cher',/^3SA$/)],
           24:[q=>c(q)==='competitif.truscott'&&bid(q)==='2SA'&&['1♥','1♠'].includes(opener(q)),
               ans('competitif.2sa_fitte',/^2SA$/)],
-          31:[q=>drury(q)&&/^2[♥♠]$/.test(bid(q)),q=>drury(q)&&/^3[♥♠]$/.test(bid(q))]
+          31:[firstDruryResponse,druryWeak,druryLow,druryHigh],
+          32:[ans('fortes.ouverture',/^2♣$/),ans('fortes.ouverture',/^2♦$/),ans('fortes.ouverture',/^2SA$/)],
+          34:[ans('fortes.redemande',/^2SA$/),ans('fortes.redemande',/^[23][♣♦♥♠]$/)],
+          47:[ans('chelem.quantitatif',/^4SA$/),key('SEF-Q400-D-073'),key('SEF-L40-002')],
+          52:[key('V1-M6-006'),key('SEF-V474-004','SEF-Q400-D-095','SEF-Q685-D-129','SEF-Q685-D-131'),key('SEF-V474-005','SEF-Q400-D-096','SEF-Q685-D-130','SEF-Q685-D-132')],
+          55:[ans('red.bicolore',/^2[♣♦♥]$/),reverseYes,ans('second.bicolore_cher',/^2SA$/),ans('second.bicolore_cher',/^(2♠|3♠|3SA)$/)],
+          56:[ans('sa1.stayman.suite',/^(2SA|3SA|4[♥♠])$/),ans('sa1.texas.suite',/^(Passe|2SA|3SA|4[♥♠])$/)],
+          57:[ans('majeur.soutien',/^3[♥♠]$/),ans('fit.2sa',/^2SA$/),ans('apres_fit.essai.suite',/^3[♥♠]$/),ans('apres_fit.essai.suite',/^4[♥♠]$/)],
+          59:[ans('reveil.base',/^(Contre|1SA|1[♥♠])$/),ans('contre.deux_faible',/^(Contre|2SA|[23][♣♦♥♠])$/)],
+          60:[ans('forcing.troisieme',/^[12][♣♦♥♠]$/),ans('forcing.quatrieme',/^[12][♣♦♥♠]$/)],
+          61:[ans('chelem.controles',/^4[♣♦♥♠]$/),ans('chelem.cles',/^5[♣♦♥♠]$/)],
+          62:[key('SEF-V473-009'),key('SEF-V473-010')]
         }[s]||[];
         v38Reserving=true;
         for(const [index,match] of slots.entries()){
           if(selected.length>=limit-3)break;
-          if(selected.some(v=>match(v.exercise)))continue;
+          if(selected.some(v=>match(v.exercise))){
+            reportDecision({session:s+1,v38Slot:index,covered:true,alreadySelected:true});
+            continue;
+          }
           const ready=pool.filter(q=>match(q)&&!ids.has(q.id)&&!families.has(family(q)));
           const chosen=choose(ready,null,null,true);
-          reportDecision({session:s+1,v38Slot:index,eligible:ready.length,covered:chosen});
+          // Diagnostics distinguish missing native prerequisites, editorial pool
+          // restrictions and selection constraints. They do not change state.
+          if(typeof options.observe==='function'){
+            const candidates=exercises.filter(match);
+            const native=candidates.map(q=>({id:q.id,reasons:evaluate(q,state,e,options).reasons}));
+            reportDecision({session:s+1,v38Slot:index,eligible:ready.length,covered:chosen,
+              nativeCount:native.filter(q=>!q.reasons.length).length,blocked:native.filter(q=>q.reasons.length).slice(0,12)});
+          }
+        }
+        // Drury: if a response was first introduced in S32, its continuation
+        // cannot be unlocked in the same lesson. Retry one missing decision
+        // at a later eligible lesson, before generic filler, not before errors.
+        if(s>=32&&s<=34&&selected.length<limit-4){
+          for(const match of [druryLow,druryHigh]){
+            if(seenBefore(match)||selected.some(v=>match(v.exercise)))continue;
+            if(choose(pool.filter(q=>match(q)&&!families.has(family(q))),null,null,true)){
+              reportDecision({session:s+1,v38Recovery:'drury.suite',covered:true});break;
+            }
+          }
         }
         // S5: keep the current lesson primary even with a partial mastery
         // profile, instead of filling the rest with elementary S2 variants.
