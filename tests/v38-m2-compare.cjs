@@ -70,7 +70,20 @@ const windows=r=>{
    queenWithoutKing:between(53,57,key('SEF-V474-005','SEF-Q400-D-096','SEF-Q685-D-130','SEF-Q685-D-132'))
  };
 };
+const actualDifficulty=r=>{
+ const deck=courses(r),qs=deck.flatMap(t=>t.questions),early=deck.slice(4,20).flatMap(t=>t.questions);
+ return {levels:[1,2,3,4,5].map(d=>qs.filter(q=>q.difficulty===d).length),
+  earlyAverage:early.reduce((n,q)=>n+q.difficulty,0)/early.length,
+  enrichment:(r.observations||[]).filter(o=>o.v38Enrichment).length};
+};
 const observations=candidate.observations||[];
+const enrichment=observations.filter(o=>o.v38Enrichment);
+for(const o of enrichment){
+ assert(o.difficulty===o.previousMaximum+1,'invalid enrichment level');
+ const lesson=c[o.session-1];
+ assert(lesson.questions.some(q=>q.id===o.id),'reserved enrichment not actually presented');
+}
+for(const t of c)assert(enrichment.filter(o=>o.session===t.n).length<=2,'enrichment budget exceeded');
 const blocked=observations.filter(o=>o.covered===false);
-console.log(JSON.stringify({profile:base.profile,seed:base.seed,baseline:measure(base),candidate:measure(candidate),contrasts,windows:{before:windows(base),after:windows(candidate)},
+console.log(JSON.stringify({profile:base.profile,seed:base.seed,baseline:measure(base),candidate:measure(candidate),contrasts,actualDifficulty:{before:actualDifficulty(base),after:actualDifficulty(candidate)},windows:{before:windows(base),after:windows(candidate)},
  selectionDiagnostics:{observed:observations.length,blocked:blocked.map(o=>({session:o.session,slot:o.v38Slot,nativeCount:o.nativeCount,eligible:o.eligible,blocked:o.blocked})),recoveries:observations.filter(o=>o.v38Recovery)}},null,2));
