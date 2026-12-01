@@ -47,12 +47,12 @@ const approvedGroups=new Map([
  ['Drury fitté.',4],
  ['Les adversaires passent. Appliquez le traitement QPJB après Passe initial et ouverture majeure en troisième ou quatrième position.',8]
 ]);
-const explicit=new Set(['SEF-Q400-A-027','SEF-V44-008']);
+const explicit=new Set(["SEF-Q400-A-027","SEF-V44-008","SEF-047-1","SEF-N112-2","SEF-N113-1","SEF-V416-004","SEF-V417-009","V2-M3-030","SEF-V44-023","SEF-V49-041","SEF-V411-009","SEF-V44-052","SEF-V44-053","SEF-V423-001","V2-M3-037","V2-M3-038","V2-M3-039","SEF-L14-013","SEF-L01-A-01","SEF-L01-A-02","SEF-L01-A-03","SEF-L01-A-05","SEF-L01-A-06","SEF-L01-B-01","SEF-L01-B-02","SEF-L01-B-03","SEF-L01-B-04","SEF-L01-B-06","V2-M5-029","V2-M5-030","SEF-Q685-D-075","SEF-Q685-D-118","SEF-Q685-D-119"]);
 const expected=before.filter(q=>explicit.has(q.id)||approvedGroups.has(q.displayContext));
 for(const [t,count] of approvedGroups){
  assert.equal(before.filter(q=>!explicit.has(q.id)&&q.displayContext===t).length,count,'reference group count '+t);
 }
-assert.equal(expected.length,194);
+assert.equal(expected.length,225);
 assert.deepEqual(changes.map(r=>r.id).sort(),Array.from(expected,r=>r.id).sort());
 assert(changes.every(r=>r.before&&r.after===''&&JSON.stringify(r.beforeAuction)===JSON.stringify(r.afterAuction)),
  'unexpected auction annotation change: '+JSON.stringify(changes.filter(r=>JSON.stringify(r.beforeAuction)!==JSON.stringify(r.afterAuction)).map(r=>r.id)));
