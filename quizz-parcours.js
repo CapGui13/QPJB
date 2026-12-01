@@ -1263,6 +1263,27 @@ return Object.freeze({schema,mode:'T',choose});
     const currentIds=new Set([...v38PlanExtras,...v28Groups.flat(),...(program?.g.flatMap(g=>g[1])||[]),...v25Extra,...v26Ids,...v27Ids]);
     const priorIds=new Set(pastProgram.flatMap(p=>p.g.flatMap(g=>g[1])));
     const permitted=new Set([...currentIds,...priorIds,...v23Bridge]);
+    // M3-B is a separate opt-in experiment. It does not modify the ordinary
+    // M2 pool. Only already eligible, planned, locally demonstrated notions
+    // may supply a more demanding variant for a bounded enrichment slot.
+    const v38Enrich=options.difficultyV38===true&&options.difficultyV38Enrichment===true&&
+      !!program&&s>=4&&pace.effective>=2&&pace.independent>=8&&pace.independent<10;
+    const v38EnrichConcepts=new Set(exercises.filter(q=>currentIds.has(q.id)).map(q=>metadata(q).concept));
+    const v38Proofs=new Map();
+    if(v38Enrich){
+      for(const c of v38EnrichConcepts){
+        const h=e.localHistory.get(c)||[];
+        if(e.localFragility.has(c)||e.weakConcept[c]||!h.length||h.at(-1).weak)continue;
+        const clean=h.slice(h.findLastIndex(a=>a.weak)+1).filter(a=>!a.weak&&!a.skipped);
+        if(new Set(clean.map(a=>a.family)).size<2||new Set(clean.map(a=>a.session)).size<2)continue;
+        v38Proofs.set(c,Math.max(...clean.map(a=>a.difficulty)));
+      }
+    }
+    const v38Variants=v38Enrich?pool.filter(q=>{
+      const c=metadata(q).concept,max=v38Proofs.get(c);
+      return max!==undefined&&permitted.has(q.id)&&!Object.hasOwn(e.lastFamily,family(q))&&
+        q.difficulty>=3&&q.difficulty>max&&q.difficulty<=max+1&&q.difficulty<=5;
+    }):[];
     // The existing first two lessons retain their specific hard constraints.
     // Later lessons may reuse previously scheduled candidates (including
     // deferred groups), but never discover a future group as a filler.
@@ -2128,6 +2149,27 @@ return Object.freeze({schema,mode:'T',choose});
         }else choose(options,'discovery',null,true);
       }
 
+    }
+    // M3-B: before ordinary thematic filler, select one (or at most two
+    // at +3) genuinely new, more demanding families on already evidenced
+    // concepts. Keep this after explicit M2 reservations and due errors.
+    // The slot cannot widen the native eligibility or remove any selected
+    // question; it competes only for still vacant places.
+    if(v38Enrich&&selected.length<limit){
+      const budget=pace.effective>=3?2:1;
+      for(let i=0;i<budget&&selected.length<limit;i++){
+        const variants=v38Variants.filter(q=>pool.includes(q)&&!families.has(family(q))&&!ids.has(q.id)&&
+          !weak(q)&&!due(q)&&!selected.some(v=>v.exercise.difficulty>=q.difficulty&&mOf(v.exercise).concept===mOf(q).concept));
+        if(!variants.length)break;
+        const before=selected.length;
+        v38Reserving=true;
+        const added=choose(variants,'transfer',null,true);
+        v38Reserving=false;
+        if(!added)break;
+        reportDecision({session:s+1,v38Enrichment:true,id:selected[before].exercise.id,
+          concept:mOf(selected[before].exercise).concept,difficulty:selected[before].exercise.difficulty,
+          previousMaximum:v38Proofs.get(mOf(selected[before].exercise).concept)});
+      }
     }
     if(accelerated&&program&&s>=2){
       const budget=Math.min(2,pace.lookahead);
