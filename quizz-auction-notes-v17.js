@@ -188,7 +188,11 @@ const v38M4Redundant=Object.freeze([
   ]
 ]);
 const v38M4Exact=new Set(v38M4Redundant.map(([t])=>t));
+// M4-B: individual review of the hand, auction, choices and correction.
+// Keep ambiguous preventive raises and explicitly fixed objectives after minor Texas.
+const v38M4HintIds=new Set(["SEF-047-1","SEF-N112-2","SEF-N113-1","SEF-V416-004","SEF-V417-009","V2-M3-030","SEF-V44-023","SEF-V49-041","SEF-V411-009","SEF-V44-052","SEF-V44-053","SEF-V423-001","V2-M3-037","V2-M3-038","V2-M3-039","SEF-L14-013","SEF-L01-A-01","SEF-L01-A-02","SEF-L01-A-03","SEF-L01-A-05","SEF-L01-A-06","SEF-L01-B-01","SEF-L01-B-02","SEF-L01-B-03","SEF-L01-B-04","SEF-L01-B-06","V2-M5-029","V2-M5-030","SEF-Q685-D-075","SEF-Q685-D-118","SEF-Q685-D-119"]);
 function displayContext(q,original){
+ if(v38M4HintIds.has(q.id))return '';
  const t=legacyDisplayContext(q,original);
  return v38M4Exact.has(t)?'':t;
 }
