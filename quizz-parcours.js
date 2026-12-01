@@ -1232,6 +1232,7 @@ return Object.freeze({schema,mode:'T',choose});
     const v38PlanExtras=program?({
       13:['SEF-PN26-M1-012','SEF-Q26-M2-006','SEF-Q400-B-095','SEF-Q400-B-046'],
       19:['V2-M3-002','V2-M3-001','SEF-Q400-A-071'],
+      21:['V2-M3-021','V2-M3-022'],
       31:['SEF-V484-002','SEF-V484-004','SEF-L01-F-01'],
       47:['SEF-Q400-D-073','SEF-L40-002','SEF-Q685-D-134'],
       55:['V2-M3-002','V2-M3-019','V2-M3-021','V2-M3-022'],
@@ -1618,7 +1619,10 @@ return Object.freeze({schema,mode:'T',choose});
           10:[ans('red.bicolore',/^2[♣♦♥]$/),ans('second.base',/^(Passe|2[♥♠]|3SA)$/)],
           18:[ans('competitif.spoutnik',/^Contre$/)],
           19:[reverseNo,reverseYes],
-          20:[reverseYes,ans('second.bicolore_cher',/^2SA$/),ans('second.bicolore_cher',/^3SA$/)],
+          // V2-M3-021 (moderator) and V2-M3-022 (game) share a family.
+          // Teach the positive game decision first; retrieve the contrasting
+          // moderator in the next lesson if not yet encountered.
+          20:[reverseYes,ans('second.bicolore_cher',/^3SA$/),ans('second.bicolore_cher',/^2SA$/)],
           24:[q=>c(q)==='competitif.truscott'&&bid(q)==='2SA'&&['1♥','1♠'].includes(opener(q)),
               ans('competitif.2sa_fitte',/^2SA$/)],
           31:[firstDruryResponse,druryWeak,druryLow,druryHigh],
@@ -1650,6 +1654,38 @@ return Object.freeze({schema,mode:'T',choose});
             const native=candidates.map(q=>({id:q.id,reasons:evaluate(q,state,e,options).reasons}));
             reportDecision({session:s+1,v38Slot:index,eligible:ready.length,covered:chosen,
               nativeCount:native.filter(q=>!q.reasons.length).length,blocked:native.filter(q=>q.reasons.length).slice(0,12)});
+          }
+        }
+        // M2-C: mutually exclusive family siblings are separate exposures,
+        // never forced into a single deck. This is a purposeful contrast,
+        // not an unrelated old elementary reminder.
+        if(s===21&&selected.length<limit-4){
+          for(const match of [key('V2-M3-022'),key('V2-M3-021')]){
+            if(seenBefore(match)||selected.some(v=>match(v.exercise)))continue;
+            if(choose(pool.filter(q=>match(q)&&!families.has(family(q))),null,null,true)){
+              reportDecision({session:s+1,v38Recovery:'second.bicolore_cher.contraste',covered:true});break;
+            }
+          }
+        }
+        // One independent recovery of the elementary queen inquiry in the
+        // next lessons. Advanced queen/king contrasts require two separate
+        // successful sessions; no invented proof or same-session unlock.
+        if(s>=53&&s<=56&&selected.length<limit-4){
+          const c='chelem.blackwood.dame_rois',h=e.localHistory.get(c)||[];
+          const sessions=new Set((e.proofs.get(c)||[]).map(p=>p.session));
+          if(h.length&&sessions.size<2&&s-(e.lastConcept[c]??s)>=2){
+            const simple=pool.filter(q=>q.id==='V1-M6-006'&&!families.has(family(q)));
+            if(choose(simple,h.at(-1).weak?'weakness':'maintenance',null,true))
+              reportDecision({session:s+1,v38Recovery:'chelem.blackwood.dame_rois.preuve',covered:true});
+          }else if(sessions.size>=2){
+            const contrasts=[key('SEF-V474-004','SEF-Q400-D-095','SEF-Q685-D-129','SEF-Q685-D-131'),
+              key('SEF-V474-005','SEF-Q400-D-096','SEF-Q685-D-130','SEF-Q685-D-132')];
+            for(const match of contrasts){
+              if(seenBefore(match)||selected.some(v=>match(v.exercise)))continue;
+              if(choose(pool.filter(q=>match(q)&&!families.has(family(q))),null,null,true)){
+                reportDecision({session:s+1,v38Recovery:'chelem.blackwood.dame_rois.contraste',covered:true});break;
+              }
+            }
           }
         }
         // Drury: if a response was first introduced in S32, its continuation
