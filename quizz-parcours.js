@@ -1205,6 +1205,7 @@ return Object.freeze({schema,mode:'T',choose});
     const durableSelection=s>=20&&durable?.schema==='QPJB_DURABLE_INTEGRATION_V1'
       ?durable.prepareSelection({history:state,exercises,metadataById:prerequis.byId,nowMs:Date.now()}):null;
     let pool=eligiblePool(exercises,state,e,options);
+    const v38NativePool=pool;
     const pace=options.difficultyV37===true&&s>0?difficultyPace(state,options):{effective:0,lookahead:0};
     if(options.difficultyV37Pause===true&&pace.effective>0){pace.effective=0;pace.lookahead=0;}
     const accelerated=pace.effective>0,prudent=pace.effective<0;
@@ -1439,6 +1440,7 @@ return Object.freeze({schema,mode:'T',choose});
       return oldConcept(q)<=3&&new Set(clean.map(a=>a.family)).size>=3&&new Set(clean.map(a=>a.session)).size>=2;
     }
     let v38Reserving=false;
+    const v38ReservedIds=new Set();
     function choose(list,category,forcedReason,priority=false){
       const moreHard=profile!=='weak'||hardChosen<2||
         !pool.some(v=>v.difficulty<=3&&!ids.has(v.id)&&(!openingPass(v)||passCount()<passCap));
@@ -1583,6 +1585,7 @@ return Object.freeze({schema,mode:'T',choose});
         (due(q)&&bad(q)?'rappel_erreur_aide':'rappel_question'):
         forcedReason||(cat==='weakness'?'renforcement_lacune':
         cat==='transfer'?'transfert_contexte':'nouveau_qcm');
+      if(v38Reserving)v38ReservedIds.add(q.id);
       selected.push({exercise:q,kind,reason});return true;
     }
     function opening(answer,simple=false){
@@ -2202,6 +2205,57 @@ return Object.freeze({schema,mode:'T',choose});
             final=trial;reportDecision({session:s+1,actualId:row.q.id,atomicChoice:proposed});
           }
         }
+      }
+    }
+    // M3-C: upgrade the already selected exercise, not the lesson's
+    // composition. M3-B is deliberately not enabled alongside this trial.
+    // Preserve every explicit reserved contrast, exact recall, weak concept,
+    // group membership and sequence/answer. New variant must pass all native
+    // eligibility gates at the same state (no inferred/same-lesson mastery).
+    if(options.difficultyV38===true&&options.difficultyV38Upgrade===true&&
+       options.difficultyV38Enrichment!==true&&program&&s>=4&&final.length===limit&&
+       pace.effective>=2&&pace.independent>=8&&pace.independent<10){
+      const budget=pace.effective>=3?2:1,groups=program.g;
+      const membership=q=>groups.map(g=>Number(g[1].includes(q.id))).join('');
+      const signature=q=>JSON.stringify([q.theme,mOf(q).concept,mOf(q).stage,q.auction,bid(q),openingPass(q),membership(q)]);
+      const cleanProof=c=>{
+        const h=e.localHistory.get(c)||[];
+        if(!h.length||h.at(-1).weak||e.localFragility.has(c)||e.weakConcept[c])return null;
+        const clean=h.slice(h.findLastIndex(a=>a.weak)+1).filter(a=>!a.weak&&!a.skipped);
+        if(new Set(clean.map(a=>a.family)).size<2||new Set(clean.map(a=>a.session)).size<2)return null;
+        return Math.max(...clean.map(a=>a.difficulty));
+      };
+      const protectedIds=new Set([...v38ReservedIds,...selected.filter(v=>v38ReservedIds.has(v.exercise.id)).map(v=>v.exercise.id)]);
+      const upgraded=new Set();
+      for(let n=0;n<budget;n++){
+        const usedIds=new Set(final.map(v=>v.exercise.id)),usedFamilies=new Set(final.map(v=>family(v.exercise)));
+        const eligibleSlots=final.map((v,i)=>({v,i})).filter(({v,i})=>{
+          const q=v.exercise,c=mOf(q).concept,max=cleanProof(c);
+          return !upgraded.has(i)&&!protectedIds.has(q.id)&&!v38ReservedIds.has(selected[i]?.exercise.id)&&
+            fresh(q)&&!due(q)&&!weak(q)&&v.reason!=='rappel_erreur_aide'&&v.reason!=='renforcement_lacune'&&
+            q.difficulty<=3&&max!==null&&q.difficulty<=max;
+        }).sort((a,b)=>a.v.exercise.difficulty-b.v.exercise.difficulty||a.i-b.i);
+        let done=false;
+        for(const {v,i} of eligibleSlots){
+          const old=v.exercise,sig=signature(old);
+          const candidates=v38NativePool.filter(q=>q.difficulty===old.difficulty+1&&signature(q)===sig&&
+            fresh(q)&&novelFamily(q)&&!weak(q)&&!due(q)&&!usedIds.has(q.id)&&!usedFamilies.has(family(q))&&
+            // Never introduce an additional accelerated calendar exception.
+            !calendarEarly.has(q.id)&&!evaluate(q,state,e).reasons.length)
+            .sort((a,b)=>score(b,'transfer')-score(a,'transfer')||a.id.localeCompare(b.id));
+          for(const q of candidates){
+            const trial=final.map((x,j)=>j===i?{...x,exercise:q}:x);
+            const ordered=logicalOrder(trial,state).map(x=>x.exercise);
+            if(!passOrderOK(ordered,s)||!learningOrderOK(ordered,state))continue;
+            final=trial;upgraded.add(i);done=true;
+            reportDecision({session:s+1,v38Upgrade:true,oldId:old.id,id:q.id,
+              concept:mOf(q).concept,oldDifficulty:old.difficulty,difficulty:q.difficulty,
+              previousMaximum:cleanProof(mOf(q).concept)});
+            break;
+          }
+          if(done)break;
+        }
+        if(!done)break;
       }
     }
     return logicalOrder(final,state).map(v=>({id:v.exercise.id,kind:v.kind,reason:v.reason}));
