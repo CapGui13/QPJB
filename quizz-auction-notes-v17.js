@@ -61,7 +61,7 @@ const editorialV36Contexts={
 };
 // V38: verified examples from real use; presentation only, no answer or raw data change.
 const editorialV38Contexts=Object.freeze({"SEF-Q400-A-027":"","SEF-V44-008":""});
-function displayContext(q,original){
+function legacyDisplayContext(q,original){
  if(Object.hasOwn(editorialV38Contexts,q.id))return editorialV38Contexts[q.id];
  if(Object.prototype.hasOwnProperty.call(editorialV36Contexts,q.id))return editorialV36Contexts[q.id];
  if(Object.prototype.hasOwnProperty.call(editorialV33Contexts,q.id))return editorialV33Contexts[q.id];
@@ -128,6 +128,69 @@ function displayContext(q,original){
    if(/^Vous avez ouvert et votre partenaire a répondu au palier de 1\.$/i.test(t))return '';
  }
  return t;
+}
+// V38 M4-A: exact previously displayed texts, reviewed against the effective
+// auction for all occurrences in the pinned 3008-card inventory.
+// No generic deletion of vulnerability, opponent methods, or omitted facts.
+// This layer does not alter raw context, the rules, or the correction.
+const v38M4Redundant=Object.freeze([
+  [
+    "Les adversaires passent et vous n’avez pas passé avant cette séquence.",
+    57
+  ],
+  [
+    "Vous n'avez pas passé et les adversaires passent.",
+    46
+  ],
+  [
+    "Vous n'avez pas passé et les adversaires sont silencieux.",
+    20
+  ],
+  [
+    "Le changement de couleur au palier de 2 est auto-forcing (le répondant s’engage aussi à reparler sur une redemande économique non fittée).",
+    20
+  ],
+  [
+    "Votre partenaire a ouvert en mineure, vous avez répondu en majeure et il a redemandé 1SA (12–14 H). Les adversaires passent.",
+    8
+  ],
+  [
+    "Après votre Roudi, l'ouvreur a répondu 2♥ : trois Cœurs et une ouverture minimum.",
+    4
+  ],
+  [
+    "Les adversaires passent. Votre partenaire a décrit un bicolore cher fort, forcing.",
+    3
+  ],
+  [
+    "Vous avez ouvert de 1♦ et redemandé 1SA. Votre partenaire annonce 2♣ (Roudi à trois réponses).",
+    2
+  ],
+  [
+    "Barème SEF des As. Les enchères adverses non indiquées sont des Passes.",
+    9
+  ],
+  [
+    "Réponses conventionnelles aux As.",
+    4
+  ],
+  [
+    "Les enchères adverses non indiquées sont des Passes.",
+    7
+  ],
+  [
+    "Drury fitté.",
+    4
+  ],
+  [
+    "Les adversaires passent. Appliquez le traitement QPJB après Passe initial et ouverture majeure en troisième ou quatrième position.",
+    8
+  ]
+]);
+const v38M4Exact=new Set(v38M4Redundant.map(([t])=>t));
+function displayContext(q,original){
+ const t=legacyDisplayContext(q,original);
+ return v38M4Exact.has(t)?'':t;
 }
 function displayAuction(q){return q.auction.map((a,i)=>{const m=String(a).match(/^(.*?)\s*\(([^()]*)\)\s*$/);if(!m)return a;const n=visibleNote(a,q.auction,i,q.displayContext||'');return m[1].trim()+(n?' ('+n+')':'');});}
 return {visibleNote,displayAuction,displayContext};
