@@ -11,6 +11,8 @@ from playwright.sync_api import sync_playwright, expect
 URL = sys.argv[1]
 ENGINE = sys.argv[2] if len(sys.argv) > 2 else 'chromium'
 assert ENGINE in ('chromium', 'webkit')
+EXPECTED_VERSION = sys.argv[3] if len(sys.argv) > 3 else 'V36'
+assert EXPECTED_VERSION in ('V36', 'V37')
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = json.loads((ROOT / "audit/v36/reserves.json").read_text(encoding="utf-8"))
 EXPECTED_FIRST = ["SEF-N023-1","SEF-Q685-B-004","SEF-Q400-A-018","SEF-N012-1","SEF-EDITORIAL-S1-V15-20H","SEF-PN26-M1-001","SEF-EDITORIAL-S1-V5-07","SEF-Q400-A-010","SEF-EDITORIAL-S1-V5-09","SEF-006-1"]
@@ -107,7 +109,7 @@ def finish_block(page, check_resume=False):
 with sync_playwright() as pw:
     browser = getattr(pw, ENGINE).launch(headless=True)
     ctx, page, errors = fresh(browser)
-    expect(page).to_have_title("QPJB — Quizz · Enchères V36")
+    expect(page).to_have_title("QPJB — Quizz · Enchères " + EXPECTED_VERSION)
     assert len(MANIFEST["rows"]) == 34
     audit = page.evaluate("""rows => rows.map(row => {
       const q = QPJBPilotV17.getCard(row.id);

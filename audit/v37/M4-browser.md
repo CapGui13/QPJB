@@ -1,0 +1,9 @@
+# V37 M4 — intégration réelle et validation navigateur
+
+Issue #681. Candidat C validé M3 sur le run 46470226602 (6 paires + agrégat), laboratoire contre la référence publiée 46470226825 : les 22 jobs published (27 cas) et les deux navigateurs sont verts, anciennes alertes historiques conservées.
+
+Activation sur la branche uniquement : commit bb3f0428af31f9fc994d2cb644b5ca48b9e59666. quizz.html transmet explicitement difficultyV37:true et difficultyV37Calendar:true à coherenceOptions() ; le catalogue intégré est byte-identique à V36, 3000 lignes brutes / 3008 cartes effectives. Aucun changement de sauvegarde ou de mécanisme de réponse. Le bilan explique le réglage cumulé, le maintien du réglage par « Continuer », les limites de l'accélération et les rappels/révisions maintenus. URLs des deux modules modifiés mises à jour et cache service worker v122 ; les tests hors ligne historiques restent nécessaires. Le titre et la mention de version restent V36 pendant la recette : changement de version nominale en M5 pour conserver la recette native existante sans en affaiblir les assertions.
+
+Recette navigateur dédiée Chromium / WebKit (quatre jobs) : interface réelle, comparaison aux métriques M3 de S1 à S5 pour les trois profils parfaits, rechargement en cours de séance, plafonnement +4/-4, maintien par same, baisse cumulée jusqu'à zéro, révision à S5 et S10, pause après erreur de révision, 9/8/7/6 réponses autonomes, export JSON réel, import par l'API existante (aucun bouton d'import public à ce jour), migration de sauvegarde partielle réellement générée par l'interface V36. Deux jobs standard réutilisent les assertions natives V36 (65 séances, 13 révisions et reprise après erreur, 800 réponses par navigateur). Aucun test désactivé. Les cinq profils et les 3008 cartes restent couverts par M3.
+
+Validation M4 non revendiquée avant les résultats. Aucune fusion, aucune publication. #604 hors périmètre.

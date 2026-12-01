@@ -3033,7 +3033,7 @@ function create(P,ex,meta,opts={}){
  const legacyIncomplete=s=>Math.max(s.legacyThrough,s.historyInvalidThrough)>0&&s.course.completed-5<Math.max(s.legacyThrough,s.historyInvalidThrough)&&!blockComplete(s);
  const reviewDue=s=>milestone(s)&&!legacyIncomplete(s);
  const position=s=>s.course.completed+1+Math.floor(s.course.completed/5)-(reviewDue(s)?1:0);
- const clean=s=>s.legacyThrough===0&&lessons(s).length===s.course.completed&&lessons(s).every(e=>e.answers.length===10&&e.answers.every(a=>!weak(a)))&&s.reviews.every(e=>e.answers.every(a=>!weak(a)))&&!s.course.difficultyAdjustment;
+ const clean=s=>s.legacyThrough===0&&lessons(s).length===s.course.completed&&lessons(s).every(e=>e.answers.length===10&&e.answers.every(a=>!weak(a)))&&s.reviews.every(e=>e.answers.every(a=>!weak(a)))&&!s.course.difficultyAdjustment&&(!opts.difficultyV37||!(s.course.difficultyFeedback||[]).some(f=>f.choice!=='same'));
  function revisionPlan(s){
   const n=s.course.completed, block=lessons(s).filter(e=>e.session>n-5&&e.session<=n);
   if(block.length!==5||block.some(e=>e.answers.length!==10))throw Error('Five real completed lessons required for revision '+n);
@@ -3048,7 +3048,7 @@ function create(P,ex,meta,opts={}){
   for(const src of sources){const m=meta[src.q.id];for(const q of byConcept.get(m.concept)||[]){const qm=meta[q.id];if(q.answer!==src.q.answer||auction(q)!==auction(src.q)||q.difficulty>src.q.difficulty||qm.stage>m.stage)continue;
     if(qm.requires.some(r=>!m.requires.some(t=>t.concept===r.concept&&t.minExposure>=r.minExposure)&&q.id!==src.q.id&&!(firstClean&&src.session===1&&m.concept==='ouv.sa2'&&r.concept==='ouv.sa1')))continue;
     candidates.push({q,src,concept:m.concept});}}
-  const eligible=new Map();const ok=q=>{if(!eligible.has(q.id))eligible.set(q.id,P.eligibility(q,s.course,ex).eligible);return eligible.get(q.id)};
+  const eligible=new Map();const ok=q=>{if(!eligible.has(q.id))eligible.set(q.id,P.eligibility(q,s.course,ex,opts).eligible);return eligible.get(q.id)};
   for(let i=0;i<10;i++){
    const last=picked.at(-1),ranked=candidates.filter(x=>!usedId.has(x.q.id)&&!usedHand.has(hand(x.q))&&(usedSession[x.src.session]||0)<2&&(!firstClean||x.src.session!==1||(['2SA','1♦'].includes(x.q.answer)&&!picked.some(y=>y.src.session===1&&y.q.answer===x.q.answer)))).map(x=>{
     const {q,src,concept}=x;const errors=sources.filter(z=>meta[z.q.id].concept===concept&&weak(z.a)).length;
@@ -3070,7 +3070,9 @@ function create(P,ex,meta,opts={}){
   const k=s.course.completed;const planned=PLAN.decks[k];
   if(planned&&(k===0||clean(s))){const d=planned.map(id=>byId.get(id));const invalid=d.filter(q=>!q||!P.eligibility(q,s.course,ex).eligible);if(invalid.length)throw Error('S'+(k+1)+' ineligible '+JSON.stringify(invalid.map(q=>[q?.id,q&&P.eligibility(q,s.course,ex).reasons])));
    s.course.active={ids:planned.slice(),index:0,answers:{},createdAt:k,selection:planned.map(id=>({id,kind:Object.hasOwn(s.course.entries,id)?'revision':'nouveau',reason:Object.hasOwn(s.course.entries,id)?'rappel_question':'nouveau_qcm'}))};return d;}
-  return P.start(s.course,ex,opts);
+  const lastReview=s.reviews.at(-1);
+  const pause=opts.difficultyV37===true&&lastReview?.after===s.course.completed&&lastReview.answers.some(weak);
+  return P.start(s.course,ex,pause?{...opts,difficultyV37Pause:true}:opts);
  }
  const validResult=(q,result,choice)=>!!q&&(result==='skipped'?choice==null:typeof choice==='string'&&/^(Passe|Contre|Surcontre|[1-7](?:♣|♦|♥|♠|SA))$/.test(choice)&&(result==='correct'?choice===q.answer:result==='wrong'&&choice!==q.answer));
  function record(s,q,result,i,choice,assisted=false,hadFreeError=false,firstGuess=null){const actual=byId.get(q?.id);if(!validResult(actual,result,choice))return false;q=actual;if(!s.reviewActive)return P.record(s.course,q,result,i,choice,assisted,hadFreeError,firstGuess);const a=s.reviewActive;if(a.ids[i]!==q.id||Object.hasOwn(a.answers,i)||!['correct','wrong','skipped'].includes(result))return false;a.answers[i]={id:q.id,result,choice,assisted,hadFreeError,firstGuess};a.index=Math.min(i+1,9);return true;}
