@@ -1279,6 +1279,13 @@ return Object.freeze({schema,mode:'T',choose});
 
     const rate=totalRecent?weakRecent/totalRecent:0;
     const profile=rate>=.5?'weak':rate>=.2?'middle':'strong';
+    // V38 fragile-learning diagnostic. A persistent failure of independent
+    // retrieval (including help and first-guess errors) is a reason to
+    // leave room for the native remediation, not to reserve more contrasts.
+    // Test only: do not activate in the public options until the two complete
+    // campaigns have been compared. Require at least two complete lessons.
+    const v38FragileBudget=options.v38FragileBudget===true&&totalRecent>=20&&rate>=.70;
+    const v38ExtraContrastBudget=v38FragileBudget?1:Infinity;
 
     // V17: one late discovery slot, only among already scheduled and fully eligible concepts.
     // Capture before the easy-only pool filter; never lower a native gate.
@@ -1641,10 +1648,16 @@ return Object.freeze({schema,mode:'T',choose});
           62:[key('SEF-V473-009'),key('SEF-V473-010')]
         }[s]||[];
         v38Reserving=true;
+        const v38ReservedBefore=v38ReservedIds.size;
+        const contrastRoom=()=>v38ReservedIds.size-v38ReservedBefore<v38ExtraContrastBudget;
         for(const [index,match] of slots.entries()){
           if(selected.length>=limit-3)break;
           if(selected.some(v=>match(v.exercise))){
             reportDecision({session:s+1,v38Slot:index,covered:true,alreadySelected:true});
+            continue;
+          }
+          if(!contrastRoom()){
+            reportDecision({session:s+1,v38FragileDeferred:true,slot:index,rate});
             continue;
           }
           const ready=pool.filter(q=>match(q)&&!ids.has(q.id)&&!families.has(family(q)));
@@ -1661,7 +1674,7 @@ return Object.freeze({schema,mode:'T',choose});
         // M2-C: mutually exclusive family siblings are separate exposures,
         // never forced into a single deck. This is a purposeful contrast,
         // not an unrelated old elementary reminder.
-        if(s===21&&selected.length<limit-4){
+        if(s===21&&selected.length<limit-4&&contrastRoom()){ 
           for(const match of [key('V2-M3-022'),key('V2-M3-021')]){
             if(seenBefore(match)||selected.some(v=>match(v.exercise)))continue;
             if(choose(pool.filter(q=>match(q)&&!families.has(family(q))),null,null,true)){
@@ -1672,7 +1685,7 @@ return Object.freeze({schema,mode:'T',choose});
         // One independent recovery of the elementary queen inquiry in the
         // next lessons. Advanced queen/king contrasts require two separate
         // successful sessions; no invented proof or same-session unlock.
-        if(s>=53&&s<=56&&selected.length<limit-4){
+        if(s>=53&&s<=56&&selected.length<limit-4&&contrastRoom()){ 
           const c='chelem.blackwood.dame_rois',h=e.localHistory.get(c)||[];
           const sessions=new Set((e.proofs.get(c)||[]).map(p=>p.session));
           if(h.length&&sessions.size<2&&s-(e.lastConcept[c]??s)>=2){
@@ -1693,7 +1706,7 @@ return Object.freeze({schema,mode:'T',choose});
         // Drury: if a response was first introduced in S32, its continuation
         // cannot be unlocked in the same lesson. Retry one missing decision
         // at a later eligible lesson, before generic filler, not before errors.
-        if(s>=32&&s<=34&&selected.length<limit-4){
+        if(s>=32&&s<=34&&selected.length<limit-4&&contrastRoom()){ 
           for(const match of [druryLow,druryHigh]){
             if(seenBefore(match)||selected.some(v=>match(v.exercise)))continue;
             if(choose(pool.filter(q=>match(q)&&!families.has(family(q))),null,null,true)){
@@ -1706,7 +1719,7 @@ return Object.freeze({schema,mode:'T',choose});
         if(s===4){
           const goal=q=>lessonGoals.has(q.id)&&c(q)==='red.base';
           const target=profile==='weak'?5:7;
-          while(selected.filter(v=>goal(v.exercise)).length<target&&selected.length<limit-2){
+          while(selected.filter(v=>goal(v.exercise)).length<target&&selected.length<limit-2&&contrastRoom()){ 
             const available=pool.filter(q=>goal(q)&&!ids.has(q.id)&&!families.has(family(q)));
             const contrast=available.filter(q=>!selected.some(v=>decision(q)&&decision(v.exercise)===decision(q)));
             if(!choose(contrast.length?contrast:available,null,null,true))break;
