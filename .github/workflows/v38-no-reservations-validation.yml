@@ -1,0 +1,107 @@
+name: QPJB V38 - validation sans réservations prioritaires
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/v38-no-reservations-validation.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  raw:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [autonome, intermediaire, faible, cible, aide, passe]
+        seed: [47, 103]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Disable only V38 priority reservation block in temporary checkout
+        run: |
+          node <<'NODE'
+          const fs=require('node:fs'),assert=require('node:assert/strict');
+          const file='quizz-parcours.js',src=fs.readFileSync(file,'utf8');
+          const anchor='// These ID groups are semantically reviewed alternatives, not fixed decks.\n      if(program){';
+          assert.equal(src.split(anchor).length,2);
+          fs.writeFileSync(file,src.replace(anchor,anchor.replace('if(program){','if(false&&program){')));
+          NODE
+          node --check quizz-parcours.js
+          git diff --stat
+      - name: Compare raw learning model with V37 at S180
+        run: |
+          set -o pipefail
+          node tests/v38-durable-reference.cjs ${{ matrix.profile }} ${{ matrix.seed }} 180 default | tee v38-durable-summary.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: no-reservations-raw-${{ matrix.profile }}-${{ matrix.seed }}
+          path: |
+            v38-durable-summary.json
+            v38-durable-detail.json
+  guided:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {profile: same, seed: 11}
+          - {profile: increase, seed: 11}
+          - {profile: decrease, seed: 11}
+          - {profile: good80, seed: 11}
+          - {profile: good85, seed: 11}
+          - {profile: good85, seed: 47}
+          - {profile: good85, seed: 103}
+          - {profile: good90, seed: 11}
+          - {profile: good85same, seed: 11}
+          - {profile: good85assisted, seed: 11}
+          - {profile: fragile, seed: 11}
+          - {profile: alternating, seed: 11}
+          - {profile: reviewerror, seed: 11}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Capture V37 and full V38 references
+        run: |
+          set -euo pipefail
+          git worktree add --detach "$RUNNER_TEMP/v37" 9a192ed2c9f9171f8028d18e9feacbc656403d4d
+          mkdir -p v38-no-reservations/v37 v38-no-reservations/full
+          node tests/v38-baseline.cjs "$RUNNER_TEMP/v37" ${{ matrix.profile }} B 65 ${{ matrix.seed }} > v38-no-reservations/v37/baseline.json
+          node tests/v38-baseline.cjs "$GITHUB_WORKSPACE" ${{ matrix.profile }} K 65 ${{ matrix.seed }} > v38-no-reservations/full/baseline.json
+      - name: Disable only V38 priority reservation block in temporary checkout
+        run: |
+          node <<'NODE'
+          const fs=require('node:fs'),assert=require('node:assert/strict');
+          const file='quizz-parcours.js',src=fs.readFileSync(file,'utf8');
+          const anchor='// These ID groups are semantically reviewed alternatives, not fixed decks.\n      if(program){';
+          assert.equal(src.split(anchor).length,2);
+          fs.writeFileSync(file,src.replace(anchor,anchor.replace('if(program){','if(false&&program){')));
+          NODE
+          node --check quizz-parcours.js
+      - name: Run existing guided guards against both references
+        run: |
+          set -euo pipefail
+          node tests/v38-baseline.cjs "$GITHUB_WORKSPACE" ${{ matrix.profile }} K 65 ${{ matrix.seed }} > v38-no-reservations/v37/candidate.json
+          cp v38-no-reservations/v37/candidate.json v38-no-reservations/full/candidate.json
+          status=0
+          for ref in v37 full; do
+            node tests/v38-m2-compare.cjs "v38-no-reservations/$ref" > "v38-no-reservations/$ref/comparison.json" 2> "v38-no-reservations/$ref/errors.txt" || status=1
+            cat "v38-no-reservations/$ref/errors.txt" "v38-no-reservations/$ref/comparison.json"
+          done
+          exit "$status"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: no-reservations-guided-${{ matrix.profile }}-${{ matrix.seed }}
+          path: v38-no-reservations/
