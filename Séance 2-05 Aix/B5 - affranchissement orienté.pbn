@@ -1,0 +1,132 @@
+% PBN 2.1
+% EXPORT
+%Content-type: text/x-pbn; charset=ISO-8859-1
+%Creator: BridgeComposer Version 5.105
+%Created: Wed Dec  2 11:41:42 2026 +0100
+%BCOptions Center STBorder STShade ShowHCP
+%BCOptions2 KREval
+%BidAndCardSpacing Asis
+%BoardsPerPage 1
+%CardTableColors #008000,#ffffff,#aaaaaa
+%DDAFormat 0
+%DefaultPagination 1
+%Font:CardTable "Consolas",11,400,0
+%Font:Commentary "Times New Roman",10,400,0
+%Font:Diagram "Times New Roman",12,400,0
+%Font:Event "Consolas",12,400,0
+%Font:FixedPitch "Courier New",10,400,0
+%Font:HandRecord "Arial",11,400,0
+%GutterSize 500,500
+%HRTitleDate 0
+%HRTitleEvent ""
+%HRTitleSetID ""
+%HRTitleSetIDPrefix ""
+%HRTitleSite ""
+%HtmlClubs entity,"https://bridgecomposer.com/suitimg/c.gif"
+%HtmlDiamonds entity,"https://bridgecomposer.com/suitimg/d.gif"
+%HtmlHearts entity,"https://bridgecomposer.com/suitimg/h.gif"
+%HtmlNavBar 0.75,#cfe2f3
+%HtmlSpades entity,"https://bridgecomposer.com/suitimg/s.gif"
+%Margins 1000,1000,1000,1000
+%PaperSize 1,2159,2794,2
+%ParaIndent 0
+%PipColors #0000c0,#ff0000,#ff8000,#008012
+%PipFont "Symbol","Symbol",2,0xAA,0xA9,0xA8,0xA7
+%ScoreTableColors #e6e6e6,#000000
+%SectionSpacing 0,0,0
+%SelectedBoard 0
+%ShowBoardLabels 2
+%ShowCardTable 2
+%TSTCustomSortOrder Default
+%TSTReport List
+%TSTReportOrder ByNumber
+%TSTReportShade Yes
+%Translate "N-S" "N-S"
+%Translate "E-W" "E-O"
+%Translate "North-South" "Nord-Sud"
+%Translate "East-West" "Est-Ouest"
+%Translate "Lead" "Entame"
+%Translate "% Deals" "% Donneur"
+%Translate "% Vul" "% Vulnérable"
+%Translate "North" "Nord"
+%Translate "East" "Est"
+%Translate "South" "Sud"
+%Translate "West" "Ouest"
+%Translate "None" "Personne"
+%Translate "Both" "Tous"
+%Translate "10" "X"
+%Translate "J" "V"
+%Translate "Q" "D"
+%Translate "K" "R"
+%Translate "A" "A"
+%Translate "N" "SA"
+%Translate "NT" "SA"
+%Translate "Pass" "Passe"
+%Translate "Dbl" "X"
+%Translate "Rdbl" "XX"
+%Translate "by" "par"
+%Translate "Trick" "Levée"
+%Translate "2nd" "2e"
+%Translate "3rd" "3e"
+%Translate "4th" "4e"
+[Event ""]
+[Site ""]
+[Date ""]
+[Board ""]
+[West ""]
+[North ""]
+[East ""]
+[South ""]
+[Dealer "S"]
+[Vulnerable "None"]
+[Deal "S:K542.AQ.A62.A982 T6.J962.JT98.Q75 QJ987.87.Q43.KT4 A3.KT543.K75.J63"]
+[Scoring ""]
+[Declarer "S"]
+[Contract "4S"]
+[Result ""]
+{2SA : proposition de manche, avec seulement 5 cartes à P\n
+Le partenaire est invité à :\n
+- laisser 2SA s'il est mini (plutôt 15 que 17) et non fitté (ne possède pas 3
+cartes à P)\n
+- rectifier à 3P s'il possède le fit, dans une main mini\n
+- mettre la manche s'il est maxi, à 3SA si non fitté, à 4P sinon
+
+Ici Sud est maxi et fitté par 4 (fit 9e connu), il ne se fait donc pas prier
+pour conclure à 4P
+
+
+Entame du VK
+
+Sud dispose a priori de 8 levées : 4P une fois qu'on aurait fait tomber l'As
+(seul un partage 4/0 des atouts serait dangereux avec As-10 manqants) + 1C + 1K
++ 2T
+
+Il peut espérer trouver des plis :\n
+- à K, en faisant l'impasse au Roi (petit vers la Dame en espérant le Roi en
+Ouest ; assez improbable après l'entame du Valet dans cette couleur)\n
+- à C, en faisant l'impasse également\n
+- en affranchissant un T
+
+L'idée est également que comme on va nécessairement donner un P ainsi qu'un T
+(sauf à trouver une position très favorable avec un honneur sec d'un côté,
+permettant d'impasser l'autre), il faut impérativement ne pas concéder 2 plis à
+K
+
+Le mieux à faire est donc de : passer petit du mort sur le tour d'entame, et
+surtout pas la Dame, de manière à conserver un arrêt positionnel dans la
+couleur (on table sur le RK en Est, ce qui fait que s'il a la main, il ne
+pourra pas toucher lui-même à la couleur)\n
+Purger les atouts (ouf, c'est Est qui prend la main) et ensuite affranchir les
+T de manière orientée, en jouant vers la fourchette Roi-10 (il ne coûte rien au
+préalable de donner un coup de sonde en tirant l'As)
+
+Ce plan de jeu, maximisant les chances de ne rendre la main qu'à Est, permet de
+ne jamais donner plus d'une levée à K avant d'avoir affranchir le 4e T, ce qui
+va permettre de défausser un K perdant}
+[BCFlags "20000ff"]
+[Auction "S"]
+1NT Pass 2H Pass
+2S Pass 2NT Pass
+4S AP
+[Play "W"]
+DJ
