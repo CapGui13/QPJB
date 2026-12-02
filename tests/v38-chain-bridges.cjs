@@ -155,6 +155,9 @@ function patch(src,mode){
   return src.replace(anchor,fragment+anchor);
 }
 function report(a,b,mode){
+  assert.equal(a.profile,b.profile,'paired profile');
+  assert.equal(a.seed,b.seed,'paired seed');
+  assert.equal(a.errorModel||'positional',b.errorModel||'positional','paired error model');
   const courses=r=>r.timeline.filter(t=>!t.review);
   const window=(r,from,to,p)=>courses(r).filter(t=>t.n>=from&&t.n<=to).some(t=>t.questions.some(p));
   const ans=(k,re)=>q=>q.concept===k&&re.test(q.answer),key=(...ids)=>q=>ids.includes(q.id);
