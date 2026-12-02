@@ -106,6 +106,25 @@ for(const o of relevant){
  assert(o.oldConcept!==o.concept,'same objective not protected');
 }
 for(const t of c)assert(relevant.filter(o=>o.session===t.n).length<=1,'relevant-practice budget exceeded');
+const focus=observations.filter(o=>o.v38FocusSummary),focusSlots=observations.filter(o=>o.v38FocusSlot);
+for(const o of focus){
+ assert(o.goalLimit>=o.nativeGoalLimit&&o.goalLimit<=7,'invalid focused goal budget');
+ assert(o.after>=o.beforeFill,'focused fill removed a selected goal');
+}
+for(const o of focusSlots){
+ const t=c[o.session-1],q=t.questions.find(q=>q.id===o.id);
+ assert(q&&q.activeGoalId&&q.concept===o.concept,'focused slot not a current eligible lesson goal');
+}
+if(candidate.variant==='H'&&['same','decrease','increase','fragile','good85same'].includes(candidate.profile))
+ assert.deepEqual(candidate.events,base.events,'non-target profile changed');
+const composition=r=>{
+ const ts=courses(r),qs=ts.flatMap(t=>t.questions);
+ const summary=deck=>({meanGoals:deck.reduce((a,t)=>a+t.questions.filter(q=>q.activeGoalId).length,0)/deck.length,
+  meanObjectiveConcept:deck.reduce((a,t)=>a+t.questions.filter(q=>q.objectiveConcept).length,0)/deck.length,
+  belowFour:deck.filter(t=>t.questions.filter(q=>q.activeGoalId).length<4).length});
+ return {early:summary(ts.slice(5,20)),middle:summary(ts.slice(20,55)),late:summary(ts.slice(55)),
+  recentBasicOutsideGoals:qs.filter(q=>!q.activeGoalId&&q.difficulty<=2&&q.priorAutonomousFamilies>=3&&q.priorAutonomousLessons>=2&&q.lessonsSince!==null&&q.lessonsSince<=3).length};
+};
 const blocked=observations.filter(o=>o.covered===false);
 console.log(JSON.stringify({profile:base.profile,seed:base.seed,baseline:measure(base),candidate:measure(candidate),contrasts,actualDifficulty:{before:actualDifficulty(base),after:actualDifficulty(candidate)},windows:{before:windows(base),after:windows(candidate)},
- selectionDiagnostics:{observed:observations.length,blocked:blocked.map(o=>({session:o.session,slot:o.v38Slot,nativeCount:o.nativeCount,eligible:o.eligible,blocked:o.blocked})),recoveries:observations.filter(o=>o.v38Recovery),upgradeDiagnostics:observations.filter(o=>o.v38UpgradeDiagnostic),relevantPractice:relevant,relevantDiagnostics:observations.filter(o=>o.v38RelevantDiagnostic)}},null,2));
+ selectionDiagnostics:{observed:observations.length,blocked:blocked.map(o=>({session:o.session,slot:o.v38Slot,nativeCount:o.nativeCount,eligible:o.eligible,blocked:o.blocked})),recoveries:observations.filter(o=>o.v38Recovery),upgradeDiagnostics:observations.filter(o=>o.v38UpgradeDiagnostic),relevantPractice:relevant,relevantDiagnostics:observations.filter(o=>o.v38RelevantDiagnostic),focusedLessons:focus,focusedSlots:focusSlots,composition:{before:composition(base),after:composition(candidate)}}},null,2));
