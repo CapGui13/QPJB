@@ -6,7 +6,8 @@ const fs=require('node:fs'),path=require('node:path'),cp=require('node:child_pro
 const {paths,pair}=require('./durable-m6-campaign.cjs');
 const root=path.join(__dirname,'..');
 const reference='9a192ed2c9f9171f8028d18e9feacbc656403d4d';
-const [name='intermediaire',rawSeed='47',rawHorizon='180']=process.argv.slice(2);
+const [name='intermediaire',rawSeed='47',rawHorizon='180',mode='default']=process.argv.slice(2);
+if(!['default','fragile-budget'].includes(mode))throw Error('Unknown diagnostic mode');
 const seed=Number(rawSeed),horizon=Number(rawHorizon);
 const git=args=>cp.execFileSync('git',args,{cwd:root,encoding:'utf8',maxBuffer:24*1024*1024});
 const moduleName=p=>/^quizz-.*\.js$/.test(p)||p==='parcours-recommandations.js';
@@ -14,8 +15,15 @@ const beforePaths=[...new Set([...paths,...git(['ls-tree','--name-only',referenc
 const afterPaths=[...new Set([...paths,...fs.readdirSync(root).filter(moduleName)])];
 const before=Object.fromEntries(beforePaths.map(p=>[p,git(['show',reference+':'+p])]));
 const after=Object.fromEntries(afterPaths.map(p=>[p,fs.readFileSync(path.join(root,p),'utf8')]));
+if(mode==='fragile-budget'){
+ // Inject only the test option into the candidate's actual start call.
+ // The pinned reference, historical model and all pair guards are unchanged.
+ const key='quizz-parcours.js',anchor='function start(state,exercises,options={}){';
+ if(after[key].split(anchor).length!==2)throw Error('Exact start instrumentation anchor');
+ after[key]=after[key].replace(anchor,anchor+'\n    options={...options,v38FragileBudget:true};');
+}
 const result=pair(before,after,name,seed,horizon);
-const summary={reference,name,seed,horizon,rawCatalogue:[result.before.availableIds,result.after.availableIds],
+const summary={reference,name,seed,horizon,mode,rawCatalogue:[result.before.availableIds,result.after.availableIds],
  crossResume:result.crossResume,violations:{before:result.before.violations,after:result.after.violations},
  checkpoints:result.comparison.map((r,i)=>{
   const a=result.before.checkpoints[i],b=result.after.checkpoints[i];
