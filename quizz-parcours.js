@@ -1725,6 +1725,7 @@ return Object.freeze({schema,mode:'T',choose});
             if(!choose(contrast.length?contrast:available,null,null,true))break;
           }
         }
+        if(v38FragileBudget)reportDecision({session:s+1,v38FragileBudgetSummary:true,rate,totalRecent,added:v38ReservedIds.size-v38ReservedBefore});
         v38Reserving=false;
       }
       // One early introduction after real error recalls, before generic objectives.
