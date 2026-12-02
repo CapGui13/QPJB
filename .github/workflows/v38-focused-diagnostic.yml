@@ -1,0 +1,71 @@
+name: QPJB V38 - diagnostic court des deux échecs
+on:
+  push:
+    branches: ['v38/diagnostic-cible']
+    paths:
+      - '.github/workflows/v38-focused-diagnostic.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: v38-focused-diagnostic
+  cancel-in-progress: true
+jobs:
+  focused:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        scenario:
+          - {profile: faible, seed: 47}
+          - {profile: cible, seed: 103}
+        mode: [B, without-s3, without-s4, without-s7s8, without-s25, weakness-first]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Apply isolated diagnostic
+        run: |
+          node - "${{ matrix.mode }}" <<'NODE'
+          const fs=require('node:fs'),assert=require('node:assert/strict');
+          const {patch}=require('./tests/fragile-v38-recombined.cjs');
+          const file='quizz-parcours.js',mode=process.argv[2];
+          let src=patch(fs.readFileSync(file,'utf8'),'essential-plus');
+          const anchor='if(program&&([2,3,6,7,24].includes(s))){';
+          assert.equal(src.split(anchor).length,2);
+          const groups={'without-s3':[3,6,7,24],'without-s4':[2,6,7,24],'without-s7s8':[2,3,24],'without-s25':[2,3,6,7]};
+          if(Object.hasOwn(groups,mode)){
+           src=src.replace(anchor,'if(program&&('+JSON.stringify(groups[mode])+'.includes(s))){');
+          }else if(mode==='weakness-first'){
+           const at='        v38Reserving=true;';
+           assert.equal(src.split(at).length,2);
+           src=src.replace(at,`        // Reserve one normal remediation for a genuinely unresolved notion
+                  // before optional contrast reservations, only with distributed need.
+                  // Never repeat a concept already represented in this lesson.
+                  if(profile==='weak'&&selected.length<limit-4){
+                    const need=pool.filter(q=>weak(q)&&fresh(q)&&novelFamily(q)&&
+                      q.difficulty<=3&&oldConcept(q)>=2&&!concepts[mOf(q).concept]&&
+                      e.localFragility.has(mOf(q).concept));
+                    choose(need,'weakness',null,true);
+                  }
+          `+at);
+          }else assert.equal(mode,'B');
+          new Function(src);
+          fs.writeFileSync(file,src);
+          NODE
+          node --check quizz-parcours.js
+      - name: Replay one targeted case to S180
+        run: |
+          set -o pipefail
+          node tests/v38-durable-reference.cjs ${{ matrix.scenario.profile }} ${{ matrix.scenario.seed }} 180 default | tee v38-durable-summary.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: focused-${{ matrix.mode }}-${{ matrix.scenario.profile }}-${{ matrix.scenario.seed }}
+          path: |
+            v38-durable-summary.json
+            v38-durable-detail.json
