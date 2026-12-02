@@ -2210,6 +2210,32 @@ return Object.freeze({schema,mode:'T',choose});
         }
       }
     }
+    // V38 S56/S60: local, individually reviewed reinvestment repairs.
+    // Only the two observed displacements are allowed; never bypass the
+    // ordinary pool, prerequisites, recovery, independent proof or ordering.
+    if(program&&[55,59].includes(s)&&final.length===limit){
+      const rule=s===55?{old:'SEF-Q26-M2-001',id:'SEF-V44-020',concept:'red.bicolore_cher'}:
+        {old:'SEF-Q685-C-095',id:'SEF-Q400-C-033',concept:'reveil.base'};
+      const idx=final.findIndex(v=>v.exercise.id===rule.old),old=final[idx]?.exercise;
+      const q=pool.find(v=>v.id===rule.id);
+      if(old&&q&&!final.some(v=>mOf(v.exercise).concept===rule.concept)&&
+         lessonGoals.has(q.id)&&!weak(old)&&!due(old)&&!bad(old)&&
+         !e.localFragility.has(mOf(old).concept)&&!v38ReservedIds.has(old.id)&&
+         final[idx].reason!=='rappel_erreur_aide'&&fresh(q)&&novelFamily(q)&&
+         !calendarEarly.has(q.id)&&evaluate(q,state,e,options).eligible&&
+         openingPass(q)===openingPass(old)&&!final.some((v,i)=>i!==idx&&(v.exercise.id===q.id||family(v.exercise)===family(q)))){
+        const h=e.localHistory.get(mOf(old).concept)||[],clean=h.slice(h.findLastIndex(x=>x.weak)+1).filter(x=>!x.weak&&!x.skipped);
+        const proven=new Set(clean.map(x=>x.session)).size>=2&&new Set(clean.map(x=>x.family)).size>=3;
+        const duplicate=final.some((v,i)=>i!==idx&&decision(old)&&decision(old)===decision(v.exercise));
+        if((s===55&&proven&&oldConcept(old)<=3&&!lessonGoals.has(old.id))||(s===59&&duplicate)){
+          const trial=final.map((v,i)=>i===idx?{...v,exercise:q,kind:e.seen.has(mOf(q).concept)?'revision':'nouveau',reason:e.seen.has(mOf(q).concept)?'rappel_nouvelle_situation':'nouveau_qcm'}:v);
+          const ordered=logicalOrder(trial,state).map(v=>v.exercise);
+          if(new Set(ordered.map(v=>family(v))).size===limit&&passOrderOK(ordered,s)&&learningOrderOK(ordered,state)){
+            final=trial;reportDecision({session:s+1,v38CourseReview:true,oldId:old.id,id:q.id});
+          }
+        }
+      }
+    }
     // V38 release: the individually reviewed S61 misplaced reminder.
     // K validated in run 46862933584; S50 did not trigger and is omitted.
     // No blanket score/quota changes. Only replace the specific recent
