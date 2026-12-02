@@ -77,3 +77,10 @@ Sur le profil good85/11 positionnel, queen seul améliore transfert 374→377 et
 ## Décision de cette passe
 
 Le test de contextes est réellement corrigé et vert sur #684. plan-balanced reste le meilleur candidat parmi les variantes de ponts testées, mais n'est pas prêt à fusionner. Les hypothèses alternatives restent confinées au laboratoire #687. Une future décision pédagogique devra tenir compte des limites de métriques synthétiques et des trajectoires durables, et pas seulement des contrastes retrouvés. Aucun changement de production.
+
+
+## Passe 3 — ablation des priorités et diagnostic de dette (02/12)
+
+La campagne [46955795379](https://github.com/CapGui13/QPJB/actions/runs/46955795379) est terminée : plan-balanced passe 5/10, échoue 5/10 (tous good85). Les deux modèles indépendants confirment les régressions : concept/103 385→379 transferts et 38→46 erreurs ; item/47 373→372 et 43→47 ; concept/47 376→380 et 35→36. Le candidat ne doit pas être intégré.
+
+Nouvelle ablation : plan-slack place les ponts explicites uniquement après objectifs, reprises, preuves différées, thèmes et anticipation native, avant le remplissage générique. Il conserve l'équilibrage S62. plan-slack-no-balance retire cet équilibrage ; balance62 isole l'équilibrage sans pont ajouté. Au plus un pont éligible par séance et aucun seuil modifié. Les trois variantes sont comparées sur les mêmes dix scénarios, soit 30 paires de parcours. Les rapports reconstruisent la dette par identifiant, distinguent absence de présentation, absence d'erreur et erreur réparée dans l'autre trajectoire ; ils listent les séances divergentes. La comparaison reste descriptive, pas une attribution causale. Les critères conservateurs demeurent strictement inchangés. Résultats à confirmer par CI ; aucune publication.

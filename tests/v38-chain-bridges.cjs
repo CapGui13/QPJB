@@ -2,7 +2,7 @@
 // Candidate laboratory only. Patches a temporary copy of the exact current V38
 // engine. Never relax evaluate(), proof thresholds, calendar or lesson size.
 const fs=require('node:fs'),assert=require('node:assert/strict');
-const modes=['drury','fortes','multilandy','dame','cles','michaels','all','plan','plan-balanced','balance62','plan-protected','queen','plan-queen'];
+const modes=['drury','fortes','multilandy','dame','cles','michaels','all','plan','plan-balanced','balance62','plan-protected','queen','plan-queen','plan-slack','plan-slack-no-balance'];
 // Editorial hypothesis only: an explicit queen ask with a five-level
 // trump rejection available is a direct convention, no harder than the
 // existing D3 positive response with a side king. The higher-level
@@ -31,6 +31,33 @@ function patch(src,mode){
   assert(modes.includes(mode),'unknown chain '+mode);
   if(mode==='queen')return src;
   if(mode==='plan-queen')return patch(src,'plan-balanced');
+  if(mode==='plan-slack'||mode==='plan-slack-no-balance'){
+    // Ablation: reserve no new priority before any native objective, repair,
+    // proof, theme maintenance or accelerated lookahead. Use only remaining
+    // generic quota capacity. Keep the S62 balance as an independent factor.
+    const balanced=mode==='plan-slack';
+    const planned=patch(src,balanced?'plan-balanced':'plan');
+    const start='        // V38: test one deferred curricular objective inside the native goal budget.';
+    const end='        let goalCount=selected.filter(v=>activeGroups.some(g=>g[1].includes(v.exercise.id))).length;';
+    const tail="    const order=['discovery','maintenance','weakness','transfer'];";
+    const i=planned.indexOf(start),j=planned.indexOf(end,i);
+    assert(i>=0&&j>i&&planned.split(tail).length===2,'slack anchors');
+    let bridge=planned.slice(i,j);
+    const balanceStart=bridge.indexOf('          if(s===61){');
+    const balanceEnd=bridge.indexOf('          if(s===62)',balanceStart);
+    assert(balanceStart>=0&&balanceEnd>balanceStart,'S62 ablation block');
+    const balance=bridge.slice(balanceStart,balanceEnd);
+    bridge=bridge.slice(0,balanceStart)+bridge.slice(balanceEnd);
+    const budget="            if(selected.length<limit-3&&selected.filter(v=>activeGroups.some(g=>g[1].includes(v.exercise.id))).length<room){";
+    const room="            const room=focusWindow?0:(profile==='weak'?3:profile==='middle'?4:5);\n";
+    const group="                activeGroups=[['transition',alternatives.map(q=>q.id),'v38_pont_differe'],...activeGroups];\n";
+    assert(bridge.split(budget).length===2&&bridge.split(room).length===2&&bridge.split(group).length===2,'slack budget anchors');
+    bridge=bridge.replace(budget,"            if(selected.length<limit){").replace(room,'').replace(group,'');
+    bridge=bridge.replace("mode:'plan'","mode:"+JSON.stringify(mode));
+    const early=balanced?"        if(totalRecent>=20&&rate<=.20&&pace.requested>0){\n          const c=q=>mOf(q).concept;\n"+balance+"        }\n":'';
+    const late="    if(program&&selected.length<limit){\n"+bridge+"    }\n";
+    return (planned.slice(0,i)+early+planned.slice(j)).replace(tail,late+tail);
+  }
   if(mode==='plan-protected'){
     const planned=patch(src,'plan-balanced');
     const start='        // V38: test one deferred curricular objective inside the native goal budget.';
@@ -196,7 +223,39 @@ function report(a,b,mode){
   const accepted=!lostConcepts.length&&!lostContrasts.length&&!b.missingObjectiveConcepts.length&&
     b.transfer>=a.transfer&&b.unresolved<=a.unresolved&&
     (a.profile==='fragile'?identical:gainedContrasts.length>0);
-  return {mode,profile:a.profile,seed:a.seed,accepted,identical,swaps,
+
+  // Diagnostic only: replay the same course-only debt definition used by both
+  // recipes. Distinguish new failed IDs from unrepaired shared errors.
+  // Differences describe trajectories, not causal effects of one bridge.
+  function debt(r){
+    const history=new Map(),unresolved=new Map();
+    for(const t of courses(r))for(const q of t.questions){
+      const h=history.get(q.id)||[];
+      h.push({lesson:t.n,result:q.result,assisted:q.assisted});
+      history.set(q.id,h);
+      if(q.result==='wrong')unresolved.set(q.id,{id:q.id,concept:q.concept,lesson:t.n});
+      else if(q.result==='correct'&&!q.assisted)unresolved.delete(q.id);
+    }
+    assert.equal(unresolved.size,r.unresolved,'diagnostic reconstructs native debt');
+    return {history,unresolved};
+  }
+  const ad=debt(a),bd=debt(b);
+  function difference(x,y){
+    return [...x.unresolved.values()].filter(q=>!y.unresolved.has(q.id)).map(q=>{
+      const other=y.history.get(q.id)||[];
+      const sameFailure=other.some(v=>v.result==='wrong');
+      return {...q,otherAttempts:other,category:!other.length?'not-presented':sameFailure?'repaired-in-other':'no-error-in-other'};
+    });
+  }
+  const divergentCourses=[];
+  for(const [i,t] of courses(a).entries()){
+    const u=courses(b)[i];if(!u)continue;
+    const added=u.questions.filter(q=>!t.questions.some(v=>v.id===q.id));
+    const removed=t.questions.filter(q=>!u.questions.some(v=>v.id===q.id));
+    if(added.length||removed.length)divergentCourses.push({lesson:t.n,added:added.map(q=>q.id),removed:removed.map(q=>q.id),bridge:swaps.filter(v=>v.session===t.n).map(v=>v.id)});
+  }
+  const diagnosis={candidateOnlyDebt:difference(bd,ad),baselineOnlyDebt:difference(ad,bd),divergentCourses};
+  return {mode,profile:a.profile,seed:a.seed,accepted,identical,swaps,diagnosis,
     baseline:{transfer:a.transfer,unresolved:a.unresolved,contrasts:old},
     candidate:{transfer:b.transfer,unresolved:b.unresolved,contrasts:next},
     lostConcepts,lostContrasts,gainedContrasts,missingObjectives:b.missingObjectiveConcepts};
