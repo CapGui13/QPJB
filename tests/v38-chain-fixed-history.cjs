@@ -5,10 +5,12 @@
 const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),assert=require('node:assert/strict');
 const {createRequire}=require('node:module');
 const {patch}=require('./v38-chain-bridges.cjs');
+const {card:foundationCard,validate:validateFoundation}=require('./v38-chain-foundation.cjs');
 const [dir,profile,variant='K',rawLimit='65',seed='11']=process.argv.slice(2);
 assert(dir&&variant==='K'&&rawLimit==='65','fixed-history uses native K/65');
 const model=process.env.QPJB_ERROR_MODEL||'positional';
-const modes=['plan-balanced','plan-slack-no-balance','same-concept','contrast-local','coverage-local','balance62'];
+const foundationOnly=process.env.QPJB_FIXED_MODE==='foundation';
+const modes=foundationOnly?['foundation-card']:['plan-balanced','plan-slack-no-balance','same-concept','contrast-local','coverage-local','balance62'];
 const html=fs.readFileSync(path.join(dir,'quizz.html'),'utf8');
 const sources=[...html.matchAll(/<script src="\.\/([^"?]+)[^"]*"/g)].map(m=>({name:m[1],src:fs.readFileSync(path.join(dir,m[1]),'utf8')}));
 const raw=JSON.parse(html.match(/<script id="training-data" type="application\/json">([\s\S]*?)<\/script>/)[1]);
@@ -18,7 +20,7 @@ function build(mode,flags){
  for(const file of sources){
   let src=file.src;
   if(file.name==='quizz-parcours.js'){
-   if(mode!=='native')src=patch(src,mode);
+   if(mode!=='native'&&mode!=='foundation-card')src=patch(src,mode);
    const anchor='return {eligibility,adaptiveDiagnostics,';
    assert.equal(src.split(anchor).length,2);
    src=src.replace(anchor,'return {batchEligibility:(qs,state,exercises,options)=>{const e=evidence(state,exercises);return qs.map(q=>evaluate(q,state,e,options));},eligibility,adaptiveDiagnostics,');
@@ -26,8 +28,17 @@ function build(mode,flags){
   vm.runInContext(src,ctx,{filename:file.name});
  }
  const meta=ctx.QPJBPrerequis.byId;
- const cards=ctx.QPJBRevisionsV17.prepare(ctx.QPJBEditorialS1.prepare(JSON.parse(JSON.stringify(raw.exercises)),ctx.QPJBPrerequis),meta);
- assert.equal(cards.length,3008);
+ const prepared=ctx.QPJBEditorialS1.prepare(JSON.parse(JSON.stringify(raw.exercises)),ctx.QPJBPrerequis);
+ if(mode==='foundation-card'){
+  validateFoundation();
+  assert(!meta[foundationCard.id]&&!prepared.some(q=>q.id===foundationCard.id));
+  const reference=meta['V1-M6-006'];
+  assert.equal(reference.concept,'chelem.blackwood.dame_rois');
+  meta[foundationCard.id]=JSON.parse(JSON.stringify(reference));
+  prepared.push(vm.runInContext('('+JSON.stringify(foundationCard)+')',ctx));
+ }
+ const cards=ctx.QPJBRevisionsV17.prepare(prepared,meta);
+ assert.equal(cards.length,mode==='foundation-card'?3009:3008);
  const P=ctx.QPJBParcours,m3=ctx.QPJB_COHERENCE_M3;
  const opts={observe:r=>{if(r&&(r.v38ChainBridge||r.v38Slot==='chain-diagnostic'))observations.push(r);},editorialS1V5:ctx.QPJBEditorialS1.ids,coherenceAtomic:ctx.QPJBReprise6D,coherenceM2:ctx.QPJBCoherenceM2,coherenceFullOrder:!!m3,transitionGroups:m3?[{simple:m3.TEXAS_ELEMENTARY,complex:m3.TEXAS},{simple:m3.STAYMAN_SIMPLE,complex:m3.STAYMAN_FOURTH}]:[]};
  const api=ctx.QPJBRevisionsV17.create(P,cards,meta,{...opts,...flags});
@@ -35,7 +46,7 @@ function build(mode,flags){
 }
 const forks=new Map(),rows=[];
 const idList=deck=>Array.from(deck,q=>q.id);
-const window=n=>n>=32&&n<=39||n>=42&&n<=51||n>=53&&n<=63;
+const window=n=>foundationOnly?n>=45&&n<=65:n>=32&&n<=39||n>=42&&n<=51||n>=53&&n<=63;
 const relevant=g=>['objectif','transition','réinvestissement','transfert'].includes(g[0])&&!/^report_S/.test(g[2]);
 const audit={
  sample({snapshot,deck,n,review,flags,pause,unresolved,program}){
@@ -56,7 +67,7 @@ const audit={
    const es=f.P.batchEligibility(candidate,s.course,f.cards,{...flags,difficultyV37Pause:pause});
    assert(es.every(x=>x.eligible),'fork native eligibility '+mode+' S'+n);
    if(mode==='native'){assert.deepEqual(next,ids,'native fork parity S'+n);continue;}
-   if(profile==='fragile')assert.deepEqual(next,ids,'fragile same-history parity '+mode+' S'+n);
+   if(profile==='fragile'&&mode!=='foundation-card')assert.deepEqual(next,ids,'fragile same-history parity '+mode+' S'+n);
    const added=next.filter(id=>!nativeSet.has(id)),removed=ids.filter(id=>!nextSet.has(id));
    const concepts=x=>[...new Set(x.map(id=>f.meta[id].concept))];
    const nativeConcepts=concepts(ids),nextConcepts=concepts(next);
@@ -72,7 +83,13 @@ const audit={
     for(const b of bridges)assert.equal(f.meta[b.id].concept,f.meta[b.oldId].concept,'within concept');
    }
    if(mode==='same-concept'||mode==='contrast-local'||mode==='coverage-local'){assert.equal(lostConcepts.length,0,'local concept preservation');assert.equal(lostGroups.length,0,'local group preservation');assert.equal(lostDebt.length,0,'local debt preservation');}
-   rows.push({mode,lesson:n,added,removed,addedConcepts:concepts(added),removedConcepts:concepts(removed),lostConcepts,lostGroups,lostDebt,bridges,proposed,diagnostics,orderChanged:JSON.stringify(ids)!==JSON.stringify(next)});
+   const foundation=mode==='foundation-card'?{
+    selected:nextSet.has(foundationCard.id),
+    eligible:f.P.batchEligibility([f.cards.find(q=>q.id===foundationCard.id)],s.course,f.cards,{...flags,difficultyV37Pause:pause})[0],
+    before:Array.from(deck.filter(q=>f.meta[q.id].concept==='chelem.blackwood.dame_rois'),q=>({id:q.id,difficulty:q.difficulty})),
+    after:Array.from(candidate.filter(q=>f.meta[q.id].concept==='chelem.blackwood.dame_rois'),q=>({id:q.id,difficulty:q.difficulty}))
+   }:null;
+   rows.push({mode,lesson:n,added,removed,addedConcepts:concepts(added),removedConcepts:concepts(removed),lostConcepts,lostGroups,lostDebt,bridges,proposed,diagnostics,foundation,orderChanged:JSON.stringify(ids)!==JSON.stringify(next)});
   }
  },
  finish(){
@@ -82,6 +99,7 @@ const audit={
   });
   fs.writeFileSync(process.env.QPJB_FIXED_REPORT||'fixed-history.json',JSON.stringify({profile,seed:Number(seed),model,summary,rows},null,2));
   console.error('FIXED_HISTORY '+JSON.stringify(summary));
+  if(foundationOnly)console.error('FOUNDATION_FIXED '+JSON.stringify(rows.filter(r=>r.orderChanged||r.foundation?.selected).map(({lesson,added,removed,lostConcepts,lostGroups,lostDebt,foundation})=>({lesson,added,removed,lostConcepts,lostGroups,lostDebt,foundation}))));
   const blockers={};
   for(const row of rows)for(const d of row.diagnostics){
    for(const concept of d.concepts.length?d.concepts:['unknown']){
