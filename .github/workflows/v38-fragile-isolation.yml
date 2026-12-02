@@ -1,10 +1,6 @@
 name: QPJB V38 - isolation et remédiation ciblée
+# Campagne historique : exécution manuelle uniquement, source épinglée.
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - 'tests/fragile-v38-isolation.cjs'
-      - '.github/workflows/v38-fragile-isolation.yml'
   workflow_dispatch:
 permissions:
   contents: read
@@ -21,6 +17,8 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          ref: 67f37b37dc25fe8dccb439d891f2c3d62a25383f
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '22'

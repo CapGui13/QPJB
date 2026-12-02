@@ -1,12 +1,6 @@
 name: QPJB V38 - contrôle budget fragile sur parcours guidé
+# Campagne historique : exécution manuelle uniquement, source épinglée.
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - 'quizz-parcours.js'
-      - 'quizz-revisions-v17.js'
-      - 'tests/v38-*.cjs'
-      - '.github/workflows/v38-m3-candidate.yml'
   workflow_dispatch:
 permissions:
   contents: read
@@ -35,6 +29,8 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          ref: 67f37b37dc25fe8dccb439d891f2c3d62a25383f
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '22'

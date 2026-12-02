@@ -1229,7 +1229,7 @@ return Object.freeze({schema,mode:'T',choose});
     // eligibility. V2-M3-002 is the elementary positive reverse (D3), not
     // interchangeable with a D4 reverse. Allow it in S20 only if native gates
     // permit, otherwise retry in S21. Strong minor transfers have two variants.
-    const v38PlanExtras=program?({
+    const v38PlanExtras=false?({
       13:['SEF-PN26-M1-012','SEF-Q26-M2-006','SEF-Q400-B-095','SEF-Q400-B-046'],
       19:['V2-M3-002','V2-M3-001','SEF-Q400-A-071'],
       21:['V2-M3-021','V2-M3-022'],
@@ -1591,7 +1591,7 @@ return Object.freeze({schema,mode:'T',choose});
       // quota. Only already eligible cards in the native pool; no unlock,
       // no same-session proofs. Reserve after the native error recall.
       // These ID groups are semantically reviewed alternatives, not fixed decks.
-      if(program){
+      if(program&&([2,3,6,7,24].includes(s))){
         const c=q=>mOf(q).concept;
         const key=(...ids)=>q=>ids.includes(q.id);
         const ans=(concept,re)=>q=>c(q)===concept&&re.test(bid(q));

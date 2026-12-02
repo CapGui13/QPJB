@@ -40,3 +40,15 @@ Les 13 parcours couvrent tous les concepts objectifs ; aucun des contrastes mesu
 ## Décision
 
 PR #684 reste brouillon. Pas de fusion/publication sans accord explicite. M2/M5 comportent des réserves, M3 non achevé ; ne pas présenter toutes les recettes comme vertes. Les gains éditoriaux peuvent être examinés indépendamment d'une refonte du moteur adaptatif. Aucun seuil historique n'est abaissé.
+
+
+## Sélection du candidat B — 2 décembre 2026
+
+Décision : arrêter l'optimisation itérative sur deux graines du laboratoire synthétique. Le candidat B (mode essential-plus de tests/fragile-v38-recombined.cjs) est intégré sans changement de son comportement testé. Le filtre anti-redondance et le correctif S61 restent actifs ; réservations prioritaires limitées à S3, S4, S7, S8 et S25 ; extensions expérimentales du programme désactivées. Tous les acquis éditoriaux sont conservés.
+
+- [Campagne de recombinaison](https://github.com/CapGui13/QPJB/actions/runs/46908595100) : B = 13/13 parcours guidés et 10/12 trajectoires longues. Les deux substitutions locales ne résolvent pas le problème.
+- [Échecs résiduels du candidat B](https://github.com/CapGui13/QPJB/actions/runs/46908595100/job/143557503838) : faible/47 à S180, preuves de transfert interséances 126→94, autonomie -40, dette de notions fondamentales +31 ; [cible/103](https://github.com/CapGui13/QPJB/actions/runs/46908595100/job/143557503914) à S65, dette +53, transfert 90→92. Aucune violation de taille, doublon ou éligibilité constatée dans ces deux cas.
+- [Campagne suivante](https://github.com/CapGui13/QPJB/actions/runs/46916462203) : aucune des quatre variantes supplémentaires ne passe les deux cas résiduels. Pas de modification des seuils. Ce modèle est synthétique et ne remplace pas l'observation d'élèves réels ; ces régressions restent documentées, et ne constituent pas une validation complète.
+- Les huit workflows de prototypes sont conservés en exécution manuelle uniquement sur la source historique épinglée 67f37b37dc25fe8dccb439d891f2c3d62a25383f, afin de ne pas répéter des centaines de comparaisons à chaque commit. La recette durable automatique compare désormais le moteur final (mode default) avec V37 ; les critères de rejet restent inchangés. Les recettes d'intégrité, de comparaison guidée et de navigateur natif restent actives.
+- Les résultats d'interface et de l'analyse qualitative séance par séance restent à examiner sur ce commit intégré. M3 (accélération stable 80–90 %) non résolu. PR #684 brouillon, aucune autorisation de fusion/publication.
+
