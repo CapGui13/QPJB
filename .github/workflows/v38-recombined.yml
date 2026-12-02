@@ -1,0 +1,109 @@
+name: QPJB V38 - combinaison et substitutions S3-S4
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'tests/fragile-v38-recombined.cjs'
+      - '.github/workflows/v38-recombined.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  raw:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [autonome, intermediaire, faible, cible, aide, passe]
+        seed: [47, 103]
+        batch: ["trio essential-plus", "swap-strict swap-flex"]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Evaluate each isolated candidate through S180
+        run: |
+          set -euo pipefail
+          cp quizz-parcours.js "$RUNNER_TEMP/v38-engine.js"
+          mkdir -p v38-recombined
+          for variant in ${{ matrix.batch }}; do
+            mkdir -p "v38-recombined/$variant"
+            node tests/fragile-v38-recombined.cjs "$variant" "$RUNNER_TEMP/v38-engine.js"
+            node --check quizz-parcours.js
+            code=0
+            node tests/v38-durable-reference.cjs ${{ matrix.profile }} ${{ matrix.seed }} 180 default > "v38-recombined/$variant/summary.json" 2> "v38-recombined/$variant/errors.txt" || code=$?
+            if test -f v38-durable-detail.json; then mv v38-durable-detail.json "v38-recombined/$variant/detail.json"; fi
+            printf '%s %s\n' "$variant" "$code" | tee -a v38-recombined/verdicts.txt
+            cat "v38-recombined/$variant/summary.json" "v38-recombined/$variant/errors.txt"
+          done
+          # Screening: individual failures are results, not release approval.
+          # Execution errors other than the existing semantic rejection code fail the job.
+          awk '$2!=0 && $2!=2 {bad=1} END {exit bad}' v38-recombined/verdicts.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: raw-${{ matrix.profile }}-${{ matrix.seed }}-${{ strategy.job-index }}
+          path: v38-recombined/
+  guided:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        batch: ["trio essential-plus", "swap-strict swap-flex"]
+        scenario:
+          - {profile: same, seed: 11}
+          - {profile: increase, seed: 11}
+          - {profile: decrease, seed: 11}
+          - {profile: good80, seed: 11}
+          - {profile: good85, seed: 11}
+          - {profile: good85, seed: 47}
+          - {profile: good85, seed: 103}
+          - {profile: good90, seed: 11}
+          - {profile: good85same, seed: 11}
+          - {profile: good85assisted, seed: 11}
+          - {profile: fragile, seed: 11}
+          - {profile: alternating, seed: 11}
+          - {profile: reviewerror, seed: 11}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Prepare published V37 reference
+        run: |
+          set -euo pipefail
+          git worktree add --detach "$RUNNER_TEMP/v37" 9a192ed2c9f9171f8028d18e9feacbc656403d4d
+          cp quizz-parcours.js "$RUNNER_TEMP/v38-engine.js"
+          mkdir -p v38-recombined
+          node tests/v38-baseline.cjs "$RUNNER_TEMP/v37" ${{ matrix.scenario.profile }} B 65 ${{ matrix.scenario.seed }} > v38-recombined/baseline.json
+      - name: Screen each candidate without changing semantic guards
+        run: |
+          set -euo pipefail
+          for variant in ${{ matrix.batch }}; do
+            dir="v38-recombined/$variant"
+            mkdir -p "$dir"
+            cp v38-recombined/baseline.json "$dir/baseline.json"
+            node tests/fragile-v38-recombined.cjs "$variant" "$RUNNER_TEMP/v38-engine.js"
+            node --check quizz-parcours.js
+            node tests/v38-baseline.cjs "$GITHUB_WORKSPACE" ${{ matrix.scenario.profile }} K 65 ${{ matrix.scenario.seed }} > "$dir/candidate.json"
+            node tests/fragile-v38-reintroduction.cjs coverage "$dir" > "$dir/coverage.json"
+            code=0
+            node tests/v38-m2-compare.cjs "$dir" > "$dir/comparison.json" 2> "$dir/errors.txt" || code=$?
+            printf '%s %s\n' "$variant" "$code" | tee -a v38-recombined/verdicts.txt
+            echo "COVERAGE $variant"
+            cat "$dir/coverage.json" "$dir/errors.txt"
+          done
+          # Semantic failures of isolated components are expected screening
+          # findings. Full comparison outputs and individual codes stay intact.
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: guided-${{ matrix.scenario.profile }}-${{ matrix.scenario.seed }}-${{ strategy.job-index }}
+          path: v38-recombined/
