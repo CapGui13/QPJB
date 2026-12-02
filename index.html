@@ -861,7 +861,7 @@ function setHint(msg, err) {
 
 // ── config ─────────────────────────────────────────────────────────────
 const GH_REPO   = 'capgui13/QPJB';
-const CACHE_KEY = 'qpjb-catalogue-v1';
+const CACHE_KEY = 'qpjb-catalogue-v2';
 
 let seancesData = null;
 
@@ -888,7 +888,7 @@ function fadeSwap(doSwap) {
 
 // Les dossiers portent directement la numérotation affichée (1-01, 1-02, …, 2-01, 2-02, …).
 function seanceDisplayName(folder) {
-  return folder.replace(/^(Séance \d+-\d+) Aix$/i, '$1');
+  return folder;
 }
 
 // Même classement pour l'accueil et les flèches de navigation.
@@ -2491,7 +2491,7 @@ window.addEventListener('popstate',e=>{
  }
 });
 window.addEventListener('resize',qpjbTrainingResize);
-// Un rechargement explicite doit redémarrer à l'accueil, comme les séances d'Aix.
+// Un rechargement explicite doit redémarrer à l'accueil, comme les séances.
 // Les entrées d'historique restent utilisées pour Retour/Avancer sans rechargement.
 const qpjbIsReload=performance.getEntriesByType('navigation')[0]?.type==='reload';
 // Mise à jour automatique : on conserve la route. Rafraîchissement manuel : accueil.

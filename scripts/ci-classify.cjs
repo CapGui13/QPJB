@@ -5,7 +5,7 @@ const {TextDecoder}=require('node:util');
 const SCHEMA='QPJB_CI_PLAN_V1';
 const LEVELS=['DOC_ONLY','QUICK','UI','FULL'];
 const SHA=/^[0-9a-f]{40}$/;
-const SESSION=/^(?:Séance [0-9]+-[0-9]{2} (?:Aix|Mumu)|SDE (?:Jan|Feb|Fév|Mar|Apr|Avr|May|Mai|Jun|Juin|Jul|Juil|Aug|Aoû|Sep|Sept|Oct|Nov|Dec|Déc) [0-9]{2})$/;
+const SESSION=/^(?:Séance [0-9]+-[0-9]{2}(?: Mumu)?|SDE (?:Jan|Feb|Fév|Mar|Apr|Avr|May|Mai|Jun|Juin|Jul|Juil|Aug|Aoû|Sep|Sept|Oct|Nov|Dec|Déc) [0-9]{2})$/;
 const CSS=new Set(['qpjb-bridge-ui.css','qpjb-design-tokens.css']);
 const EMPTY_BLOB='e69de29bb2d1d6434b8b29ae775ad8c2e48c5391';
 function marker(p){const a=p.split('/');return a.length===2&&SESSION.test(a[0])&&a[1]==='.seance-vide';}

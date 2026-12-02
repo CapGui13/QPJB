@@ -12,7 +12,7 @@ from PIL import Image
 
 RASTER = {".png": "PNG", ".jpg": "JPEG", ".jpeg": "JPEG", ".gif": "GIF", ".webp": "WEBP"}
 CSS = {"qpjb-bridge-ui.css", "qpjb-design-tokens.css"}
-SESSION = re.compile(r"(?:Séance [0-9]+-[0-9]{2} (?:Aix|Mumu)|SDE (?:Jan|Feb|Fév|Mar|Apr|Avr|May|Mai|Jun|Juin|Jul|Juil|Aug|Aoû|Sep|Sept|Oct|Nov|Dec|Déc) [0-9]{2})")
+SESSION = re.compile(r"(?:Séance [0-9]+-[0-9]{2}(?: Mumu)?|SDE (?:Jan|Feb|Fév|Mar|Apr|Avr|May|Mai|Jun|Juin|Jul|Juil|Aug|Aoû|Sep|Sept|Oct|Nov|Dec|Déc) [0-9]{2})")
 SHA = re.compile(r"[0-9a-f]{40}")
 RANKS = "AKQJT98765432"
 

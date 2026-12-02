@@ -45,11 +45,11 @@ def main():
             except Exception as exc:
                 failures.append((folder + "/" + name, str(exc)))
         print("HISTORICAL_PBN_AUDIT", len(entries), "checked", len(failures), "exceptions", json.dumps(failures, ensure_ascii=False), flush=True)
-        mumu = next(s for s in cat["seances"] if s["folder"].endswith("Mumu"))
-        original = root / mumu["folder"] / mumu["fichiers"][0]["name"]
+        session = next(s for s in cat["seances"] if s["folder"] == "Séance 2-05")
+        original = root / session["folder"] / session["fichiers"][0]["name"]
         data = original.read_bytes()
         quick.check_pbn(original)
-        folder = root / mumu["folder"]
+        folder = root / session["folder"]
         pbn = folder / "B901 - fixture.pbn"
         image = root / "Docs" / "M2 fixture.png"
         linked_key = next(iter(cat["playLinks"]))
@@ -77,7 +77,7 @@ def main():
             write(pbn, data)
             Image.new("RGB", (12, 12), "white").save(image)
             original.rename(folder / ("B902 - renamed " + original.name))
-            marker = root / "Séance 9-99 Aix" / ".seance-vide"
+            marker = root / "Séance 9-99" / ".seance-vide"
             write(marker, b"")
         scenario("add-image-pbn-rename-empty-session", valid, True)
         def css():
@@ -99,7 +99,7 @@ def main():
         scenario("unsafe-svg", lambda: write(root/"Docs"/"unsafe.svg", b"<svg/>"), False, "outside QUICK/UI scope")
         scenario("unexpected-file", lambda: write(root/"unknown.txt",b"not allowed"), False, "outside QUICK/UI scope")
         scenario("symlink", lambda: image.symlink_to(original), False, "unsafe file mode")
-        scenario("nonempty-marker", lambda: write(root/"Séance 9-99 Aix"/".seance-vide",b"x"), False, "nonempty session marker")
+        scenario("nonempty-marker", lambda: write(root/"Séance 9-99"/".seance-vide",b"x"), False, "nonempty session marker")
         def config_change(value=None, orphan=False):
             p = root / "config.json"
             cfg = json.loads(p.read_text(encoding="utf-8"))
@@ -108,7 +108,7 @@ def main():
             elif orphan:
                 cfg["links"]["SDE Nov 26/B999"] = "https://bridge-training.com/player/index.php?dds=abc"
             else:
-                cfg["descriptions"][mumu["folder"]] = "Description modifiée"
+                cfg["descriptions"][session["folder"]] = "Description modifiée"
             p.write_text(json.dumps(cfg, ensure_ascii=False), encoding="utf-8")
         scenario("valid-config-description", config_change, True)
         scenario("invalid-config-link", lambda: config_change("javascript:alert(1)"), False, "invalid Bridge Training link")

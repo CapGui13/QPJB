@@ -26,7 +26,7 @@ try {
  const dep={checkpoint:()=>({sha:base,deploymentId:1}),effectiveBase:(b,h)=>state.effectiveBase(b,h,()=>false),classify:planner.classify,cumulative:planner.cumulative};
  const mode=process.argv[2];
  const cat=JSON.parse(fs.readFileSync('catalogue.json','utf8'));
- const session=cat.seances.find(s=>s.folder.endsWith('Mumu'));
+ const session=cat.seances.find(s=>s.folder==='Séance 2-05');
  const pbn=path.join(session.folder,'B989 - integration fixture.pbn');
  const original=path.join(session.folder,session.fichiers[0].name);
  const newImage='Docs/Integration fixture.png';

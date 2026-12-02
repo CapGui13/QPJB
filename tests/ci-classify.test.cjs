@@ -9,7 +9,7 @@ const cli=path.resolve(__dirname,'../scripts/ci-classify.cjs');
 const {parseRaw}=require(cli);
 const repo=fs.mkdtempSync(path.join(os.tmpdir(),'qpjb-ci-m1-'));
 const report='audits/wave2/ux/PASSE_14_COMPARAISON_VISUELLE.md';
-const pbn='Séance 1-01 Aix/B1 - première.pbn';
+const pbn='Séance 1-01/B1 - première.pbn';
 const img='Docs/01 - Table de décision.png';
 function git(...args){
   const r=spawnSync('git',args,{cwd:repo,encoding:'utf8'});
@@ -50,9 +50,9 @@ scenario('image edit','QUICK',()=>write(img),one('M',img));
 scenario('image delete','QUICK',()=>remove(img),one('D',img));
 scenario('pbn edit','QUICK',()=>write(pbn),one('M',pbn));
 scenario('pbn delete','QUICK',()=>remove(pbn),one('D',pbn));
-for(const p of ['Docs/nouvelle.jpg','Docs/nouvelle.JPEG','Docs/nouvelle.PNG','Docs/nouvelle.gif','Docs/nouvelle.webp',"Docs/L’ouverture (1) & suite.png",'Séance 2-05 Aix/B1 - défausse.PBN','Séance 0-02 Mumu/B2 - 7SA.pbn'])
+for(const p of ['Docs/nouvelle.jpg','Docs/nouvelle.JPEG','Docs/nouvelle.PNG','Docs/nouvelle.gif','Docs/nouvelle.webp',"Docs/L’ouverture (1) & suite.png",'Séance 2-05/B1 - défausse.PBN','Séance 0-02 Mumu/B2 - 7SA.pbn'])
   scenario('allowed addition '+p,'QUICK',()=>write(p),one('A',p));
-for(const p of ['Docs/nouvelle.svg','Docs/evil.html.png','Docs/nested/x.png','docs/x.png','DOCS/x.png','Docs2/x.png','Docs/.hidden.png','Docs/ x.png','Docs/a%2Fb.png','Docs/a#b.png','Docs/a\\b.png','Docs/a\nb.png','Docs/a\tb.png','Docs/e\u0301.png','Séance 1-1 Aix/x.pbn','Seance 1-01 Aix/x.pbn','Séance 1-01 aix/x.pbn','Séance 1-01 Aix/nested/x.pbn','Séance 1-01 Aix/.seance-vide','archives/x.pbn','random/x.pbn','Docs/x.pbn','entrainement/assets/x.png','launch/x.png','qpjb-bridge-ui.CSS','entrainement/training-core.css','manifest.json','service-worker.js','tests/new.cjs','.github/workflows/x.yml','archives/site/index A.html','config.json'])
+for(const p of ['Docs/nouvelle.svg','Docs/evil.html.png','Docs/nested/x.png','docs/x.png','DOCS/x.png','Docs2/x.png','Docs/.hidden.png','Docs/ x.png','Docs/a%2Fb.png','Docs/a#b.png','Docs/a\\b.png','Docs/a\nb.png','Docs/a\tb.png','Docs/e\u0301.png','Séance 1-1/x.pbn','Seance 1-01/x.pbn','Séance 1-01 autre/x.pbn','Séance 1-01/nested/x.pbn','Séance 1-01/.seance-vide','archives/x.pbn','random/x.pbn','Docs/x.pbn','entrainement/assets/x.png','launch/x.png','qpjb-bridge-ui.CSS','entrainement/training-core.css','manifest.json','service-worker.js','tests/new.cjs','.github/workflows/x.yml','archives/site/index A.html','config.json'])
   scenario('conservative path '+JSON.stringify(p),'FULL',()=>write(p),one('A',p));
 for(const p of ['catalogue.json','site-version.json','index.html','scripts/secret.js'])
   scenario('sensitive modification '+p,'FULL',()=>write(p),one('M',p));
@@ -109,11 +109,11 @@ test('new commit with merge side branch sensitive and reverted remains FULL',()=
 
 scenario('pedagogical historical review excluded after real reference discovery','FULL',()=>write('audits/REVUE_20_SOUTIENS_MAJEURS_2026-11-04.md'),one('A','audits/REVUE_20_SOUTIENS_MAJEURS_2026-11-04.md'));
 
-const mark='Séance 2-05 Aix/.seance-vide';
+const mark='Séance 2-05/.seance-vide';
 scenario('new empty session marker','QUICK',()=>write(mark,''),one('A',mark));
 scenario('nonempty marker remains full','FULL',()=>write(mark,'not empty'),one('A',mark));
 scenario('empty marker outside session','FULL',()=>write('Docs/.seance-vide',''),one('A','Docs/.seance-vide'));
-scenario('empty marker nested','FULL',()=>write('Séance 2-05 Aix/sub/.seance-vide',''),one('A','Séance 2-05 Aix/sub/.seance-vide'));
+scenario('empty marker nested','FULL',()=>write('Séance 2-05/sub/.seance-vide',''),one('A','Séance 2-05/sub/.seance-vide'));
 test('empty marker deletion',()=>{reset();write(mark,'');const b=commit();remove(mark);expect(b,commit(),'QUICK',one('D',mark));});
 test('nonempty historical marker deletion remains full',()=>{reset();write(mark,'bad');const b=commit();remove(mark);expect(b,commit(),'FULL',one('D',mark));});
 test('nonempty marker modification remains full',()=>{reset();write(mark,'');const b=commit();write(mark,'bad');expect(b,commit(),'FULL',one('M',mark));});
@@ -124,7 +124,7 @@ scenario('CSS rename full','FULL',()=>rename('qpjb-bridge-ui.css','Docs/from-css
 scenario('CSS copy full','FULL',()=>write('Docs/from-css.png',fs.readFileSync(path.join(repo,'qpjb-bridge-ui.css'))),one('C100','Docs/from-css.png','qpjb-bridge-ui.css'));
 scenario('report and CSS union escalates for M2','FULL',()=>{write(report);write('qpjb-bridge-ui.css');});
 test('case collision at parent folder even with distinct filenames',()=>{reset();write('docs/other.txt');const b=commit();write(img);expect(b,commit(),'FULL',one('M',img));});
-test('Unicode collision at parent folder',()=>{reset();write('Se\u0301ance 1-01 Aix/other.txt');const b=commit();write(pbn);expect(b,commit(),'FULL',one('M',pbn));});
+test('Unicode collision at parent folder',()=>{reset();write('Se\u0301ance 1-01/other.txt');const b=commit();write(pbn);expect(b,commit(),'FULL',one('M',pbn));});
 test('raw JSON contract strips internal modes and oids',()=>{reset();write(img);const h=commit();const p=expect(base,h,'QUICK',one('M',img));assert.deepEqual(Object.keys(p.changes[0]).sort(),['path','status']);});
 
 // CI v2: positive presentation/content cases and adversarial boundaries.

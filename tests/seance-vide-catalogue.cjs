@@ -4,15 +4,15 @@ const path=require('node:path');
 const crypto=require('node:crypto');
 const assert=require('node:assert/strict');
 const root=path.resolve(__dirname,'..');
-const session='Séance 0-01 Mumu';
+const session='Séance 2-05';
 const catalogue=JSON.parse(fs.readFileSync(path.join(root,'catalogue.json'),'utf8'));
 const config=JSON.parse(fs.readFileSync(path.join(root,'config.json'),'utf8'));
 const generator=fs.readFileSync(path.join(root,'scripts/build_catalogue.py'),'utf8');
 const home=fs.readFileSync(path.join(root,'index.html'),'utf8');
 const matching=catalogue.seances.filter(s=>s.folder===session);
-assert.equal(matching.length,1,'one session 0-01 Mumu');
-assert.ok(!catalogue.seances.some(s=>s.folder==='Séance 2-05 Aix'),'old session not present');
-assert.ok(!fs.existsSync(path.join(root,'Séance 2-05 Aix')),'old directory removed');
+assert.equal(matching.length,1,'one session 2-05');
+assert.ok(catalogue.seances.every(s=>!/^Séance \d+-\d+ .+$/.test(s.folder)),'numbered sessions have canonical names');
+assert.ok(fs.existsSync(path.join(root,session)),'session directory exists');
 // Exécute les véritables fonctions d'accueil avec le catalogue public.
 const vm=require('node:vm');
 const grid={innerHTML:'',addEventListener(){}}, count={textContent:''};
@@ -28,7 +28,7 @@ const sorted=vm.runInContext('sessions.slice().sort(compareSeances).map(s=>s.fol
 assert.deepEqual(Array.from(sorted),[
  ...catalogue.seances.filter(s=>/^Séance 1-/.test(s.folder)).map(s=>s.folder).sort((a,b)=>a.localeCompare(b,'fr',{numeric:true})),
  ...catalogue.seances.filter(s=>/^Séance 2-/.test(s.folder)).map(s=>s.folder).sort((a,b)=>a.localeCompare(b,'fr',{numeric:true})),
- 'Séance 0-01 Mumu','SDE Nov 26'
+ 'SDE Nov 26'
 ],'Saison 1, Saison 2, puis séances spéciales');
 vm.runInContext('renderSeanceGrid(sessions)',sandbox);
 const tokens=[...grid.innerHTML.matchAll(/<div class="seance-separator" role="separator"><\/div>|data-folder="([^"]+)"/g)].map(m=>m[1]||'separator');
@@ -40,48 +40,52 @@ assert.equal(tokens.filter(s=>s==='separator').length,2);
 assert.ok(!/Saison 1|Saison 2|Séances spéciales/.test(grid.innerHTML),'no visible section labels');
 assert.deepEqual([...grid.innerHTML.matchAll(/data-folder="([^"]+)"/g)].map(m=>m[1]),Array.from(sorted));
 assert.equal(count.textContent,'('+catalogue.seances.length+')');
-assert.equal(tokens[tokens.indexOf('Séance 0-01 Mumu')-1],'separator');
+assert.equal(tokens[tokens.indexOf('SDE Nov 26')-1],'separator');
 
-assert.equal(matching[0].fichiers.length,7,'seven published PBNs');
+assert.equal(matching[0].fichiers.length,8,'eight published PBNs');
 assert.equal(catalogue.descMap[session],config.descriptions[session],'same description');
 assert.equal(fs.existsSync(path.join(root,session,'.seance-vide')),false,'no empty-session marker once populated');
 assert.ok(generator.includes('(folder / ".seance-vide").is_file()'),'generator still supports future empty sessions');
 assert.ok(home.includes('Séance en préparation : aucune donne publiée pour le moment.'),'empty-session fallback remains generic');
 const expected=[
   {
-    "name": "B1 - 3SA - choisir la couleur à affranchir (course de vitesse).pbn",
-    "sha256": "516f04bfa45d28e34825af1133e6f08de131aa942dbd9aadd214cddac9aefd68"
+    "name": "B1 - laisser passer pour couper la communication.pbn",
+    "sha": "86e38e8aa1e755ac9145e96a0b3870af7cbf2b98"
   },
   {
-    "name": "B2 - points de longueur du répondant.pbn",
-    "sha256": "4195c8e656a741f6a2d5e2e566a3d0110d38a7fb42ac4af339313436af1f06a3"
+    "name": "B2 - affranchissement orienté.pbn",
+    "sha": "9184833b93b37c9269d1b3caa3071e78fc616c0f"
   },
   {
-    "name": "B3 - 7SA - communications et déblocage.pbn",
-    "sha256": "e474555ed4f95be95b706df04c98d1971d65021f1f313546f82962c89e9c8a05"
+    "name": "B3 - impasse orientée.pbn",
+    "sha": "d5e5378918bb53c9be5ad890d8e2b810701316b6"
   },
   {
-    "name": "B4 - 3SA - double cab.pbn",
-    "sha256": "6232d78d37732a4d133632c6497063dad43185607ef90db62a374cf0515f1ce4"
+    "name": "B4 - laisser passer & désarmement.pbn",
+    "sha": "30d42f7a22522e846740d7a25446c1b792ecf295"
   },
   {
-    "name": "B5 - 3SA - conserver la communication pour exploiter une longue.pbn",
-    "sha256": "75478664dfc09d109da7cd92ba570d0492139053a48e0d5cabdec9c78c9f1899"
+    "name": "B5 - affranchissement orienté.pbn",
+    "sha": "0e73b763a60b51bc76deb44f7c5feb9da99261e3"
   },
   {
-    "name": "B6 - 3SA - affranchir en donnant AD.pbn",
-    "sha256": "5fac94f15a1336f588562c6770acf051f6c84af10c49bbe3410c92d8e7b3213c"
+    "name": "B6 - refus d'impasse.pbn",
+    "sha": "a230c0950802e502fecc27dae211fe920ae01a06"
   },
   {
-    "name": "B7 - 6SA - première impasse.pbn",
-    "sha256": "d2d81752595e2233d611581161719eeb8c7c16b5c7b19efd6270a592398c5b01"
+    "name": "B7 - impasse orientée.pbn",
+    "sha": "665d416c7d2b30f15a42ed5478b8efbbf424baa6"
+  },
+  {
+    "name": "B8 - laisser passer.pbn",
+    "sha": "400905fc81a99188a56eccf7b87d5b4f495d41de"
   }
 ];
 for(const [index,item] of expected.entries()){
   const entry=matching[0].fichiers[index];
   assert.equal(entry.name,item.name,'PBN order and filename B'+(index+1));
   const buffer=fs.readFileSync(path.join(root,session,item.name));
-  assert.equal(crypto.createHash('sha256').update(buffer).digest('hex'),item.sha256,'original bytes preserved: '+item.name);
+  assert.equal(crypto.createHash('sha1').update(`blob ${buffer.length}\0`).update(buffer).digest('hex'),item.sha,'original bytes preserved: '+item.name);
   const text=buffer.toString('latin1');
   const deal=/\[Deal\s+"[NESW]:([^"]+)"\]/.exec(text);
   assert.ok(deal,'PBN has Deal: '+item.name);
@@ -91,4 +95,4 @@ for(const [index,item] of expected.entries()){
   assert.ok(/\[Contract\s+"[^"]+"\]/.test(text),'contract present: '+item.name);
   assert.equal(entry.download_url,'./'+encodeURIComponent(session)+'/'+encodeURIComponent(item.name).replace(/[!'()*]/g,c=>'%'+c.charCodeAt(0).toString(16).toUpperCase()),'download path valid: '+item.name);
 }
-console.log('Séance 0-01 Mumu : 7 PBN et intégrité SHA-256 OK');
+console.log('Séance 2-05 : 8 PBN et intégrité des blobs Git OK');
