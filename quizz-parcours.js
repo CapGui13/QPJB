@@ -2030,7 +2030,8 @@ return Object.freeze({schema,mode:'T',choose});
           !weak(q)&&!due(q)&&!e.localFragility.has(mOf(q).concept);
         for(let pass=0;pass<((focusWindow||advancedFocus||focusedLesson)?4:2)&&goalCount<goalLimit;pass++){
           for(const g of activeGroups){
-            if(selected.length>=limit||goalCount>=goalLimit)break;
+            if(selected.length>=limit||goalCount>=goalLimit||
+               (focusedLesson&&goalCount>=nativeGoalLimit&&selected.length>=limit-2))break;
             if(countGroup(g)>pass)continue;
             if(g[2]==='apres_trois_cas'&&selected.filter(v=>metadata(v.exercise).concept==='sa1.stayman.reponse').length<3)continue;
             // S25: actual Truscott before negative examples, within native eligibility.
@@ -2064,7 +2065,7 @@ return Object.freeze({schema,mode:'T',choose});
             // The first pass preserves coverage of each planned group.
             // Additional focused slots favour different decisions, never
             // fill the deck with repeated variants of the same situation.
-            if(focusedLesson&&pass>=2){
+            if(focusedLesson&&(pass>=2||goalCount>=nativeGoalLimit)){
               if(selected.length>=limit-2)continue;
               const ready=contrastGroup.filter(focusedReady);
               if(choose(ready,null,null,true))goalCount++;
