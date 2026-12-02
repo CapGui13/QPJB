@@ -32,3 +32,48 @@ Ancien candidat V38 8ebdde9 : recette guidée 13/13 verte, navigateur standard C
 
 ## Décision
 Conserver plan-balanced en laboratoire ; pas de fusion. Vérifier les résultats natifs complets et les longues trajectoires avant sélection. Ne pas multiplier les ajustements sur les graines pour obtenir artificiellement un résultat vert. Aucun changement de production.
+
+## Passe suivante : confirmation native et validation indépendante
+
+GitHub Actions [46952733571](https://github.com/CapGui13/QPJB/actions/runs/46952733571) confirme avec tous les scripts publics les cinq résultats plan-balanced ci-dessus (3/5 passent les critères, deux good85 échouent). Profil fragile strictement identique. Le correctif du contrôle de contextes sur #684 est désormais validé par [46950261989](https://github.com/CapGui13/QPJB/actions/runs/46950261989), inventaire et dix profils verts. La recette livraison contre V37 et navigateur standard sont vertes ; les recettes durables et difficulté longue ne sont toujours pas toutes vertes.
+
+### Modèles d'erreurs additionnels
+
+La recette historique place les erreurs selon la position dans le deck ; un changement de sélection peut donc changer le QCM raté sans changer l'aptitude. Le nouveau fichier tests/v38-chain-stable-errors.cjs utilise un tirage déterministe par graine, identifiant de QCM et numéro de tentative. Le modèle concept ajoute des lacunes persistantes et un effet borné des expositions antérieures. Ces hypothèses synthétiques ne sont pas calibrées sur des élèves réels et ne remplacent pas la recette historique. La difficulté entre dans la probabilité d'erreur : pour une expérience de reclassement, cela constitue un facteur de confusion supplémentaire.
+
+Résultats plan-balanced, exécution directe avec 11 modules, vérifications de la recette de référence conservées :
+
+| Modèle / profil / graine | Transferts | Erreurs restantes | Contrastes gagnés | Perdus |
+|---|---:|---:|---:|---:|
+| item / good85 / 11 | 372 → 376 | 41 → 33 | 7 | 0 |
+| concept / good85 / 47 | 376 → 380 | 35 → 36 | 7 | 0 |
+| item / good85 / 47 | 373 → 372 | 43 → 47 | 8 | 0 |
+| concept / good85 / 103 | 385 → 379 | 38 → 46 | 7 | 1 |
+| item / good90 / 103 | 409 → 412 | 11 → 8 | 4 | 0 |
+
+2/5 franchissent tous les critères ; les gains de contraste sont réels dans le modèle mais la régression sur concept/103 interdit de conclure à une amélioration générale. Aucun objectif conceptuel perdu. Les 10 scénarios historiques et additionnels sont maintenant dans une seule matrice native ; ne pas relâcher les assertions.
+
+### Variante plan-protected
+
+Le pont différé n'est choisi qu'après le budget ordinaire des objectifs et les reprises natives ; deux places restent libres. S62 conserve son équilibrage avant la sélection. Résultats partiels :
+
+| Modèle / profil / graine | Transferts | Erreurs restantes | Contrastes gagnés | Perdus |
+|---|---:|---:|---:|---:|
+| positional / good85 / 11 | 374 → 374 | 42 → 44 | 11 | 0 |
+| positional / good85 / 47 | 357 → 358 | 40 → 41 | 11 | 0 |
+| positional / good85 / 103 | 369 → 372 | 35 → 40 | 8 | 0 |
+| item / good85 / 11 | 372 → 374 | 41 → 34 | 9 | 0 |
+| concept / good85 / 103 | 385 → 380 | 38 → 38 | 8 | 0 |
+| positional / fragile / 11 | 232 → 232 | 196 → 196 | 0 | 0 |
+
+2/6 passent (fragile compris). Cette variante ne remplace pas plan-balanced.
+
+### Hypothèse éditoriale Dame d'atout
+
+V1-M6-006 (D3) demande de montrer la Dame et un Roi annexe. Douze cas directs D4 demandent de répondre à une question à la Dame explicitement annoncée, avec retour négatif au palier de cinq disponible. Le laboratoire queen teste un reclassement homogène en D3, en préservant tous les prérequis, mains, séquences et réponses. Les cas à palier forcé et aux Rois restent D5. Ce n'est pas une modification du catalogue public.
+
+Sur le profil good85/11 positionnel, queen seul améliore transfert 374→377 et erreurs 42→41 ; sur good85/47, 357→355 et 40→40 ; sur good85/103, 369→370 et 35→36. Sur concept/103, 385→385 et 38→36 mais perte du contraste contrôles S62. Sur fragile/11, transfert 232→234 et erreurs 196→197, trajectoire modifiée : rejet en l'état. plan-queen combiné échoue sur les deux scénarios testés. Ne pas choisir la classification en fonction des graines ni intégrer sans une justification éditoriale et validation plus larges.
+
+## Décision de cette passe
+
+Le test de contextes est réellement corrigé et vert sur #684. plan-balanced reste le meilleur candidat parmi les variantes de ponts testées, mais n'est pas prêt à fusionner. Les hypothèses alternatives restent confinées au laboratoire #687. Une future décision pédagogique devra tenir compte des limites de métriques synthétiques et des trajectoires durables, et pas seulement des contrastes retrouvés. Aucun changement de production.
