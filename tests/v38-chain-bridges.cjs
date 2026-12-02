@@ -2,9 +2,20 @@
 // Candidate laboratory only. Patches a temporary copy of the exact current V38
 // engine. Never relax evaluate(), proof thresholds, calendar or lesson size.
 const fs=require('node:fs'),assert=require('node:assert/strict');
-const modes=['drury','fortes','multilandy','dame','cles','michaels','all','plan'];
+const modes=['drury','fortes','multilandy','dame','cles','michaels','all','plan','plan-balanced','balance62'];
 function patch(src,mode){
   assert(modes.includes(mode),'unknown chain '+mode);
+  if(mode==='plan-balanced'){
+    const planned=patch(src,'plan'),old="          if(s===61){\n            for(const k of ['chelem.cles','chelem.controles']){\n              if(!selected.some(v=>c(v.exercise)===k))groups.push([...lessonGoals].filter(id=>exercises.some(q=>q.id===id&&c(q)===k)));\n            }\n          }";
+    assert.equal(planned.split(old).length,2,'S62 goal balance anchor');
+    return planned.replace(old,"          if(s===61){\n            // S62 expressly asks for all three dimensions, not five\n            // consecutive strong-opening decisions. Reorder existing groups\n            // inside the native budget, and count previously selected topics.\n            const first=[];\n            for(const k of ['chelem.controles','chelem.cles','fortes.ouverture','fortes.redemande']){\n              if(selected.some(v=>c(v.exercise)===k))continue;\n              const g=activeGroups.find(g=>pool.some(q=>g[1].includes(q.id)&&c(q)===k&&!ids.has(q.id)&&!families.has(family(q))));\n              if(g&&!first.includes(g))first.push(g);\n            }\n            activeGroups=[...first,...activeGroups.filter(g=>!first.includes(g))];\n          }");
+  }
+  if(mode==='balance62'){
+    const anchor='        let goalCount=selected.filter(v=>activeGroups.some(g=>g[1].includes(v.exercise.id))).length;';
+    assert.equal(src.split(anchor).length,2,'S62 native goal budget anchor');
+    const block="        if(s===61&&totalRecent>=20&&rate<=.20&&pace.requested>0){\n          const c=q=>mOf(q).concept;\n          if(s===61){\n            // S62 expressly asks for all three dimensions, not five\n            // consecutive strong-opening decisions. Reorder existing groups\n            // inside the native budget, and count previously selected topics.\n            const first=[];\n            for(const k of ['chelem.controles','chelem.cles','fortes.ouverture','fortes.redemande']){\n              if(selected.some(v=>c(v.exercise)===k))continue;\n              const g=activeGroups.find(g=>pool.some(q=>g[1].includes(q.id)&&c(q)===k&&!ids.has(q.id)&&!families.has(family(q))));\n              if(g&&!first.includes(g))first.push(g);\n            }\n            activeGroups=[...first,...activeGroups.filter(g=>!first.includes(g))];\n          }\n        }\n";
+    return src.replace(anchor,block+anchor);
+  }
   if(mode==='plan'){
     const anchor="        let goalCount=selected.filter(v=>activeGroups.some(g=>g[1].includes(v.exercise.id))).length;";
     assert.equal(src.split(anchor).length,2,'native goal budget anchor');
