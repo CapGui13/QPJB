@@ -7,7 +7,7 @@
 const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),assert=require('node:assert/strict');
 const [dir,profile,variant='B',rawLimit='65',rawSeed='11']=process.argv.slice(2),limit=Number(rawLimit),seed=Number(rawSeed);
 assert(Number.isInteger(seed));
-assert(dir&&['same','increase','decrease','fragile','alternating','reviewerror','good80','good85','good90','good85assisted','good85same'].includes(profile)&&['off','B','C','D','E'].includes(variant));
+assert(dir&&['same','increase','decrease','fragile','alternating','reviewerror','good80','good85','good90','good85assisted','good85same'].includes(profile)&&['off','B','C','D','E','F'].includes(variant));
 assert(Number.isInteger(limit)&&limit>=1&&limit<=65);
 const html=fs.readFileSync(path.join(dir,'quizz.html'),'utf8');
 const ctx=vm.createContext({console,window:null,structuredClone});ctx.window=ctx;
@@ -27,8 +27,8 @@ const meta=ctx.QPJBPrerequis.byId;
 const cards=ctx.QPJBRevisionsV17.prepare(ctx.QPJBEditorialS1.prepare(raw.exercises,ctx.QPJBPrerequis),meta);
 assert.equal(cards.length,3008);assert.equal(program.length,65);
 const observations=[];
-const m3=ctx.QPJB_COHERENCE_M3,opts={observe:r=>{if(r&&('v38Slot' in r||'v38Recovery' in r||'v38Enrichment' in r||'v38Upgrade' in r))observations.push(r);},editorialS1V5:ctx.QPJBEditorialS1.ids,coherenceAtomic:ctx.QPJBReprise6D,coherenceM2:ctx.QPJBCoherenceM2,coherenceFullOrder:!!m3,transitionGroups:m3?[{simple:m3.TEXAS_ELEMENTARY,complex:m3.TEXAS},{simple:m3.STAYMAN_SIMPLE,complex:m3.STAYMAN_FOURTH}]:[]};
-const P=ctx.QPJBParcours,flags=variant==='off'?{}:{difficultyV37:true,difficultyV37Calendar:true,...(['C','D','E'].includes(variant)?{difficultyV38:true}:{}),...(variant==='D'?{difficultyV38Enrichment:true}:{}),...(variant==='E'?{difficultyV38Upgrade:true}:{})};
+const m3=ctx.QPJB_COHERENCE_M3,opts={observe:r=>{if(r&&('v38Slot' in r||'v38Recovery' in r||'v38Enrichment' in r||'v38Upgrade' in r||'v38UpgradeDiagnostic' in r))observations.push(r);},editorialS1V5:ctx.QPJBEditorialS1.ids,coherenceAtomic:ctx.QPJBReprise6D,coherenceM2:ctx.QPJBCoherenceM2,coherenceFullOrder:!!m3,transitionGroups:m3?[{simple:m3.TEXAS_ELEMENTARY,complex:m3.TEXAS},{simple:m3.STAYMAN_SIMPLE,complex:m3.STAYMAN_FOURTH}]:[]};
+const P=ctx.QPJBParcours,flags=variant==='off'?{}:{difficultyV37:true,difficultyV37Calendar:true,...(['C','D','E','F'].includes(variant)?{difficultyV38:true}:{}),...(variant==='D'?{difficultyV38Enrichment:true}:{}),...(variant==='E'?{difficultyV38Upgrade:true}:{}),...(variant==='F'?{difficultyV38DecisionUpgrade:true}:{})};
 const api=ctx.QPJBRevisionsV17.create(P,cards,meta,{...opts,...flags});
 let s=api.empty(),seen=new Set(),presented=new Set(),attempted=new Set(),proof=new Map(),rows=[],events=[],rev=0,early=0,transfer=0,checks=0,objectiveDelay=0,objectiveExact=0,objectiveCount=0,recovered=0,unresolved=new Set();
 const checkpoints=[2,3,5,10,20,65],weak=a=>a.result!=='correct'||a.assisted||a.hadFreeError;
@@ -103,7 +103,7 @@ while(s.course.completed<limit||api.reviewDue(s)){
   assert(P.adjustDifficulty(s.course,choice(n)));
   rows.at(-1).paceAfter=typeof P.difficultyPace==='function'?P.difficultyPace(s.course,flags):null;
   if(P.difficultyPace&&profile==='fragile')assert(P.difficultyPace(s.course,flags).effective<=0);
-  if(['C','D','E'].includes(variant)&&n>=4&&['good80','good85','good90','good85assisted'].includes(profile)){
+  if(['C','D','E','F'].includes(variant)&&n>=4&&['good80','good85','good90','good85assisted'].includes(profile)){
     assert(rows.at(-1).paceAfter.effective>=2,'stable nonperfect profile must not remain capped at +1');
     assert(rows.at(-1).paceAfter.effective<=(profile==='good90'?3:2),'bounded nonperfect acceleration');
   }
