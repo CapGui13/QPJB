@@ -15,6 +15,8 @@ EXPECTED_VERSION = sys.argv[3] if len(sys.argv) > 3 else 'V36'
 assert EXPECTED_VERSION in ('V36', 'V37')
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = json.loads((ROOT / "audit/v36/reserves.json").read_text(encoding="utf-8"))
+V38_DISPLAY_FILE = ROOT / "audit/v38/v36-context-expectations.json"
+V38_DISPLAY = json.loads(V38_DISPLAY_FILE.read_text(encoding="utf-8")) if V38_DISPLAY_FILE.exists() else None
 EXPECTED_FIRST = ["SEF-N023-1","SEF-Q685-B-004","SEF-Q400-A-018","SEF-N012-1","SEF-EDITORIAL-S1-V15-20H","SEF-PN26-M1-001","SEF-EDITORIAL-S1-V5-07","SEF-Q400-A-010","SEF-EDITORIAL-S1-V5-09","SEF-006-1"]
 
 def state(page):
@@ -120,7 +122,7 @@ with sync_playwright() as pw:
         assert actual.get("explain") == row["apres"], row["id"]
         if "context" in row:
             assert actual["rawContext"] == row["context"], row["id"] + " raw context"
-            assert actual["context"] == row["context"], row["id"] + " displayed context"
+            assert actual["context"] == (V38_DISPLAY[row["id"]] if V38_DISPLAY is not None else row["context"]), row["id"] + " displayed context"
     start(page)
     assert active(page)["ids"] == EXPECTED_FIRST
     total = 0
