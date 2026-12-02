@@ -1,12 +1,5 @@
 name: QPJB V38 - chaines pedagogiques et budget natif
 on:
-  push:
-    branches: ['v38/chaines-pedagogiques']
-    paths:
-      - 'tests/v38-chain-bridges.cjs'
-      - 'tests/v38-chain-stable-errors.cjs'
-      - 'tests/v38-chain-fixed-history.cjs'
-      - '.github/workflows/v38-chain-bridges.yml'
   pull_request:
     branches: ['v38/coherence-pedagogique']
     paths:
@@ -20,7 +13,7 @@ on:
         description: Candidate to compare
         type: choice
         default: plan-balanced
-        options: [same-concept, fixed-history, plan-slack, plan-slack-no-balance, plan-balanced, plan-protected, queen, plan-queen, plan, balance62, drury, fortes, multilandy, dame, cles, michaels, all]
+        options: [contrast-local, same-concept, fixed-history, plan-slack, plan-slack-no-balance, plan-balanced, plan-protected, queen, plan-queen, plan, balance62, drury, fortes, multilandy, dame, cles, michaels, all]
 permissions:
   contents: read
 concurrency:
@@ -33,7 +26,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mode: ${{ fromJSON(inputs.mode && format('["{0}"]', inputs.mode) || '["same-concept","fixed-history"]') }}
+        mode: ${{ fromJSON(inputs.mode && format('["{0}"]', inputs.mode) || '["contrast-local","fixed-history"]') }}
         scenario:
           - {profile: good85, seed: 11, model: positional}
           - {profile: good85, seed: 47, model: positional}

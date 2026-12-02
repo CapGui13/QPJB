@@ -2,7 +2,7 @@
 // Candidate laboratory only. Patches a temporary copy of the exact current V38
 // engine. Never relax evaluate(), proof thresholds, calendar or lesson size.
 const fs=require('node:fs'),assert=require('node:assert/strict');
-const modes=['drury','fortes','multilandy','dame','cles','michaels','all','plan','plan-balanced','balance62','plan-protected','queen','plan-queen','plan-slack','plan-slack-no-balance','same-concept'];
+const modes=['drury','fortes','multilandy','dame','cles','michaels','all','plan','plan-balanced','balance62','plan-protected','queen','plan-queen','plan-slack','plan-slack-no-balance','same-concept','contrast-local'];
 // Editorial hypothesis only: an explicit queen ask with a five-level
 // trump rejection available is a direct convention, no harder than the
 // existing D3 positive response with a side king. The higher-level
@@ -107,7 +107,7 @@ function patch(src,mode){
     // The target must be truly eligible and the displaced decision secure.
     if(program&&final.length===limit&&totalRecent>=20&&rate<=.20&&pace.requested>0){
       const mode=MODE_TOKEN,c=q=>mOf(q).concept,has=p=>final.some(v=>p(v.exercise));
-      const enabled=k=>mode==='all'||mode==='same-concept'||mode===k;
+      const enabled=k=>mode==='all'||mode==='same-concept'||mode==='contrast-local'||mode===k;
       const prior=p=>exercises.some(q=>p(q)&&e.seen.get(c(q))?.has(q.id));
       const proofCount=k=>new Set((e.proofs.get(k)||[]).map(p=>p.session)).size;
       const is=(k,re)=>q=>c(q)===k&&re.test(bid(q));
@@ -153,36 +153,58 @@ function patch(src,mode){
         for(const k of ['chelem.cles','chelem.controles'])if(!has(q=>c(q)===k))
           rules.push({p:q=>c(q)===k&&lessonGoals.has(q.id)});
       }
+      const local=mode==='same-concept'||mode==='contrast-local';
       let swapped=false;
       for(const rule of rules){
         const source=[...new Map([...pool,...exercises.filter(q=>(rule.extra||[]).includes(q.id))].map(q=>[q.id,q])).values()];
         const alternatives=source.filter(q=>rule.p(q)&&!calendarEarly.has(q.id)&&evaluate(q,state,e,options).eligible&&
           (rule.repeat?oldFamily(q)>=3:fresh(q)&&novelFamily(q))&&!final.some(v=>v.exercise.id===q.id||family(v.exercise)===family(q)));
+        const diagnostic=local?{session:s+1,v38Slot:'chain-diagnostic',mode,matched:0,inPool:0,calendar:0,eligible:0,freshDistinct:alternatives.length,donors:{},concepts:[]}:null;
+        if(diagnostic){
+          const matched=exercises.filter(rule.p);
+          diagnostic.matched=matched.length;
+          diagnostic.concepts=[...new Set(matched.map(c))];
+          diagnostic.inPool=source.filter(rule.p).length;
+          diagnostic.calendar=source.filter(q=>rule.p(q)&&!calendarEarly.has(q.id)).length;
+          diagnostic.eligible=source.filter(q=>rule.p(q)&&!calendarEarly.has(q.id)&&evaluate(q,state,e,options).eligible).length;
+        }
+        const blocked=why=>{if(diagnostic)diagnostic.donors[why]=(diagnostic.donors[why]||0)+1;return false;};
         alternatives.sort((a,b)=>a.difficulty-b.difficulty||score(b,classify(b))-score(a,classify(a))||a.id.localeCompare(b.id));
         for(const q of alternatives){
           const indices=final.map((v,i)=>({v,i})).filter(({v})=>{
             const old=v.exercise,k=c(old),h=e.localHistory.get(k)||[],clean=h.slice(h.findLastIndex(x=>x.weak)+1).filter(x=>!x.weak&&!x.skipped);
-            if(weak(old)||bad(old)||due(old)||e.localFragility.has(k)||v38ReservedIds.has(old.id)||v.reason==='rappel_erreur_aide'||openingPass(old)!==openingPass(q)||calendarEarly.has(old.id))return false;
-            if(mode==='same-concept'){
-              // Preserve concepts, explicit groups and error recovery.
-              if(k!==c(q))return false;
+            if(local&&k!==c(q))return blocked('different-concept');
+            if(weak(old)||bad(old)||due(old)||e.localFragility.has(k)||v38ReservedIds.has(old.id)||v.reason==='rappel_erreur_aide'||calendarEarly.has(old.id))return blocked('protected-recovery');
+            if(openingPass(old)!==openingPass(q))return blocked('opening-pass');
+            if(local){
               const key=decision(old),last=key&&lastDecision.get(key);
               const repeated=key&&final.some(x=>x!==v&&decision(x.exercise)===key);
-              if(!repeated&&!(last&&!last.weak&&s-last.session<=3))return false;
+              if(!repeated&&!(last&&!last.weak&&s-last.session<=3))return blocked('nonredundant-decision');
               const groups=program.g.filter(g=>['objectif','transition','réinvestissement','transfert'].includes(g[0])&&!/^report_S/.test(g[2])&&g[1].includes(old.id));
-              if(groups.some(g=>!g[1].includes(q.id)&&!final.some(x=>x!==v&&g[1].includes(x.exercise.id))))return false;
-            }else if(lessonGoals.has(old.id))return false;
-            if(oldConcept(old)>5||new Set(clean.map(x=>x.session)).size<2||new Set(clean.map(x=>x.family)).size<3)return false;
-            return !rules.some(r=>r.p(old));
+              if(groups.some(g=>!g[1].includes(q.id)&&!final.some(x=>x!==v&&g[1].includes(x.exercise.id))))return blocked('unique-current-group');
+              if(mode==='contrast-local'){
+                // Same concept AND same difficulty. Replace only a redundant
+                // decision or a recent autonomous exact success. No changes
+                // to eligibility, review, recovery or mastery proofs.
+                const exact=latestExact.get(old.id);
+                if(old.difficulty!==q.difficulty)return blocked('difficulty-change');
+                if(!repeated&&!(exact&&!exact.weak&&s-exact.session<=3))return blocked('no-recent-exact-success');
+              }
+            }else if(lessonGoals.has(old.id))return blocked('current-goal');
+            if(mode!=='contrast-local'&&(oldConcept(old)>5||new Set(clean.map(x=>x.session)).size<2||new Set(clean.map(x=>x.family)).size<3))return blocked('donor-proof');
+            if(rules.some(r=>r.p(old)))return blocked('other-target');
+            if(diagnostic)diagnostic.donors.usable=(diagnostic.donors.usable||0)+1;
+            return true;
           });
           for(const {v,i} of indices){
             const trial=final.map((x,j)=>j===i?{...x,exercise:q,kind:e.seen.has(c(q))?'revision':'nouveau',reason:e.seen.has(c(q))?'rappel_nouvelle_situation':'nouveau_qcm'}:x);
             const ordered=logicalOrder(trial,state).map(x=>x.exercise);
-            if(new Set(ordered.map(x=>x.id)).size!==limit||new Set(ordered.map(family)).size!==limit||!passOrderOK(ordered,s)||!learningOrderOK(ordered,state))continue;
+            if(new Set(ordered.map(x=>x.id)).size!==limit||new Set(ordered.map(family)).size!==limit||!passOrderOK(ordered,s)||!learningOrderOK(ordered,state)){blocked('ordering');continue;}
             final=trial;swapped=true;reportDecision({session:s+1,v38Slot:'chain',covered:true,v38ChainBridge:true,mode,oldId:v.exercise.id,id:q.id});break;
           }
           if(swapped)break;
         }
+        if(diagnostic)reportDecision({...diagnostic,covered:swapped});
         if(swapped)break;
       }
     }

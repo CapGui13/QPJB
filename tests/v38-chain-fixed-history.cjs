@@ -8,7 +8,7 @@ const {patch}=require('./v38-chain-bridges.cjs');
 const [dir,profile,variant='K',rawLimit='65',seed='11']=process.argv.slice(2);
 assert(dir&&variant==='K'&&rawLimit==='65','fixed-history uses native K/65');
 const model=process.env.QPJB_ERROR_MODEL||'positional';
-const modes=['plan-balanced','plan-slack-no-balance','same-concept','balance62'];
+const modes=['plan-balanced','plan-slack-no-balance','same-concept','contrast-local','balance62'];
 const html=fs.readFileSync(path.join(dir,'quizz.html'),'utf8');
 const sources=[...html.matchAll(/<script src="\.\/([^"?]+)[^"]*"/g)].map(m=>({name:m[1],src:fs.readFileSync(path.join(dir,m[1]),'utf8')}));
 const raw=JSON.parse(html.match(/<script id="training-data" type="application\/json">([\s\S]*?)<\/script>/)[1]);
@@ -29,7 +29,7 @@ function build(mode,flags){
  const cards=ctx.QPJBRevisionsV17.prepare(ctx.QPJBEditorialS1.prepare(JSON.parse(JSON.stringify(raw.exercises)),ctx.QPJBPrerequis),meta);
  assert.equal(cards.length,3008);
  const P=ctx.QPJBParcours,m3=ctx.QPJB_COHERENCE_M3;
- const opts={observe:r=>{if(r&&r.v38ChainBridge)observations.push(r);},editorialS1V5:ctx.QPJBEditorialS1.ids,coherenceAtomic:ctx.QPJBReprise6D,coherenceM2:ctx.QPJBCoherenceM2,coherenceFullOrder:!!m3,transitionGroups:m3?[{simple:m3.TEXAS_ELEMENTARY,complex:m3.TEXAS},{simple:m3.STAYMAN_SIMPLE,complex:m3.STAYMAN_FOURTH}]:[]};
+ const opts={observe:r=>{if(r&&(r.v38ChainBridge||r.v38Slot==='chain-diagnostic'))observations.push(r);},editorialS1V5:ctx.QPJBEditorialS1.ids,coherenceAtomic:ctx.QPJBReprise6D,coherenceM2:ctx.QPJBCoherenceM2,coherenceFullOrder:!!m3,transitionGroups:m3?[{simple:m3.TEXAS_ELEMENTARY,complex:m3.TEXAS},{simple:m3.STAYMAN_SIMPLE,complex:m3.STAYMAN_FOURTH}]:[]};
  const api=ctx.QPJBRevisionsV17.create(P,cards,meta,{...opts,...flags});
  return {api,P,cards,meta,observations};
 }
@@ -64,12 +64,15 @@ const audit={
    const groups=program[n-1].g.filter(relevant);
    const lostGroups=groups.filter(g=>g[1].some(id=>nativeSet.has(id))&&!g[1].some(id=>nextSet.has(id))).map(g=>g[2]);
    const lostDebt=removed.filter(id=>unresolved.has(id));
-   const bridges=Array.from(f.observations,x=>({id:x.id,oldId:x.oldId,mode:x.mode}));
-   if(mode==='same-concept'&&bridges.length){
+   const proposed=Array.from(f.observations.filter(x=>x.v38ChainBridge),x=>({id:x.id,oldId:x.oldId,mode:x.mode}));
+   const bridges=[...new Map(proposed.filter(x=>added.includes(x.id)&&(!x.oldId||removed.includes(x.oldId))).map(x=>[x.id,x])).values()];
+   const diagnostics=Array.from(f.observations.filter(x=>x.v38Slot==='chain-diagnostic'),x=>JSON.parse(JSON.stringify(x)));
+   if((mode==='same-concept'||mode==='contrast-local')&&bridges.length){
     assert.equal(bridges.length,1,'one same-concept exchange');
     for(const b of bridges)assert.equal(f.meta[b.id].concept,f.meta[b.oldId].concept,'within concept');
    }
-   rows.push({mode,lesson:n,added,removed,addedConcepts:concepts(added),removedConcepts:concepts(removed),lostConcepts,lostGroups,lostDebt,bridges,orderChanged:JSON.stringify(ids)!==JSON.stringify(next)});
+   if(mode==='same-concept'||mode==='contrast-local'){assert.equal(lostConcepts.length,0,'local concept preservation');assert.equal(lostGroups.length,0,'local group preservation');assert.equal(lostDebt.length,0,'local debt preservation');}
+   rows.push({mode,lesson:n,added,removed,addedConcepts:concepts(added),removedConcepts:concepts(removed),lostConcepts,lostGroups,lostDebt,bridges,proposed,diagnostics,orderChanged:JSON.stringify(ids)!==JSON.stringify(next)});
   }
  },
  finish(){
@@ -79,6 +82,19 @@ const audit={
   });
   fs.writeFileSync(process.env.QPJB_FIXED_REPORT||'fixed-history.json',JSON.stringify({profile,seed:Number(seed),model,summary,rows},null,2));
   console.error('FIXED_HISTORY '+JSON.stringify(summary));
+  const blockers={};
+  for(const row of rows)for(const d of row.diagnostics){
+   for(const concept of d.concepts.length?d.concepts:['unknown']){
+    const k=row.mode+'|'+concept;
+    const t=blockers[k]||={rules:0,noSource:0,noEligible:0,noFresh:0,donors:{}};
+    t.rules++;
+    if(!d.inPool)t.noSource++;
+    else if(!d.eligible)t.noEligible++;
+    else if(!d.freshDistinct)t.noFresh++;
+    for(const [why,n] of Object.entries(d.donors))t.donors[why]=(t.donors[why]||0)+n;
+   }
+  }
+  console.error('LOCAL_BLOCKERS '+JSON.stringify(blockers));
  }
 };
 // Inject a narrow read-only hook into the original recipe, without editing it.
