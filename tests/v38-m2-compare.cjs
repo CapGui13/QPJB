@@ -114,9 +114,11 @@ for(const o of focus){
 for(const o of focusSlots){
  const t=c[o.session-1],q=t.questions.find(q=>q.id===o.id);
  assert(q&&q.activeGoalId&&q.concept===o.concept,'focused slot not a current eligible lesson goal');
+ if(candidate.variant==='I')assert(q.difficulty>=3&&q.difficulty<=4&&q.objectiveConcept&&q.priorAutonomousLessons>=1,'evidence-focused slot not a demanding known objective');
 }
-if(candidate.variant==='H'&&['same','decrease','increase','fragile','good85same'].includes(candidate.profile))
+if(['H','I','J'].includes(candidate.variant)&&['same','decrease','increase','fragile','good85same'].includes(candidate.profile))
  assert.deepEqual(candidate.events,base.events,'non-target profile changed');
+if(candidate.variant==='I')for(const t of c)assert(focusSlots.filter(o=>o.session===t.n).length<=1,'evidence focus budget exceeded');
 const composition=r=>{
  const ts=courses(r),qs=ts.flatMap(t=>t.questions);
  const summary=deck=>({meanGoals:deck.reduce((a,t)=>a+t.questions.filter(q=>q.activeGoalId).length,0)/deck.length,
