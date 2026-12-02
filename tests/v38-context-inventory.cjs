@@ -3,7 +3,7 @@
 const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),assert=require('node:assert/strict');
 const [reference,candidate,outDir]=process.argv.slice(2);
 assert(reference&&candidate&&outDir);
-function load(dir){
+function load(dir,preFinal=false){
  const html=fs.readFileSync(path.join(dir,'quizz.html'),'utf8'),ctx=vm.createContext({console,window:null,structuredClone});ctx.window=ctx;
  for(const m of html.matchAll(/<script src="\.\/([^"?]+)[^"]*"/g))vm.runInContext(fs.readFileSync(path.join(dir,m[1]),'utf8'),ctx,{filename:m[1]});
  const raw=JSON.parse(html.match(/<script id="training-data" type="application\/json">([\s\S]*?)<\/script>/)[1]);
@@ -11,8 +11,9 @@ function load(dir){
  const cards=ctx.QPJBRevisionsV17.prepare(ctx.QPJBEditorialS1.prepare(raw.exercises,ctx.QPJBPrerequis),meta);
  assert.equal(cards.length,3008);assert.equal(new Set(cards.map(q=>q.id)).size,3008);
  return cards.map(q=>{
-  const displayContext=ctx.QPJBAuctionNotesV17.displayContext(q,ctx.QPJBEditorialS1.displayContext(q))||'';
-  const displayAuction=ctx.QPJBAuctionNotesV17.displayAuction({...q,displayContext});
+  const api=ctx.QPJBAuctionNotesV17;
+  const displayContext=(preFinal?api.displayContextBeforeFinal:api.displayContext)(q,ctx.QPJBEditorialS1.displayContext(q))||'';
+  const displayAuction=(preFinal?api.displayAuctionBeforeFinal:api.displayAuction)({...q,displayContext});
   const flags=[];
   if(/\b\d+\s*H(?:LD|L)?\b|quatre (?:Piques|Cœurs|Carreaux|Trèfles)|cinq (?:Piques|Cœurs|Carreaux|Trèfles)|main (?:régulière|irrégulière)/i.test(displayContext))flags.push('visible-hand-repeated');
   if(/arrêt|tenue|contrôle|sans majeure|majeure (?:quatrième|cinquième)|forcing|non forcing|vous souhaitez|vous cherchez|vous voulez/i.test(displayContext))flags.push('possible-reasoning-hint');
@@ -22,7 +23,7 @@ function load(dir){
   return {id:q.id,concept:meta[q.id].concept,theme:q.theme,difficulty:q.difficulty,stage:meta[q.id].stage,requires:meta[q.id].requires,hand:q.hand,h:q.h,shape:q.shape,auction:q.auction,displayAuction,rawContext:q.context||'',displayContext,answer:q.answer,choices:q.choices,explain:q.explain,flags};
  });
 }
-const before=load(reference),after=load(candidate);
+const before=load(reference);let after=load(candidate,true);
 const byId=new Map(after.map(r=>[r.id,r]));
 const changes=[];
 for(const q of before){
@@ -91,6 +92,38 @@ assert.equal(changes.filter(r=>r.after==='').length,659);
 assert.equal(after.filter(q=>q.displayContext).length,898);
 assert(changes.every(r=>r.before&&r.after===(m4jMap.has(r.id)?m4jMap.get(r.id):m4gMap.has(r.id)?m4gMap.get(r.id):m4cSpades.has(r.id)?'Atout Pique agréé. 4SA Blackwood.':m4cHearts.has(r.id)?'Atout Cœur agréé. 4SA Blackwood.':(m4fMap.get(r.before)??m4eMap.get(r.before)??''))&&JSON.stringify(r.beforeAuction)===JSON.stringify(r.afterAuction)),
  'unexpected auction annotation change: '+JSON.stringify(changes.filter(r=>JSON.stringify(r.beforeAuction)!==JSON.stringify(r.afterAuction)).map(r=>r.id)));
+// Consolidated review: preserve all earlier assertions above. The fingerprint
+// was calculated independently from the validated M4-J catalogue artifact
+// 15561928996, applying the reviewed per-card context and note decisions.
+const preFinal=after,final=load(candidate);
+const preById=new Map(preFinal.map(q=>[q.id,q]));
+const referenceById=new Map(before.map(q=>[q.id,q]));
+const finalDelta=[];
+const finalAnnotationDelta=[];
+for(const q of final){
+ const p=preById.get(q.id),r=referenceById.get(q.id);
+ assert(p&&r,q.id);
+ const immutable=x=>{const {displayContext,displayAuction,flags,...rest}=x;return rest;};
+ assert.equal(JSON.stringify(immutable(q)),JSON.stringify(immutable(r)),q.id+' non-presentation content changed');
+ if(q.displayContext!==p.displayContext){assert(p.displayContext,q.id+' newly introduced context');finalDelta.push(q);}
+ if(JSON.stringify(q.displayAuction)!==JSON.stringify(p.displayAuction))finalAnnotationDelta.push(q);
+}
+assert.equal(finalDelta.length,434);
+assert.equal(finalDelta.filter(q=>!q.displayContext).length,178);
+assert.equal(finalAnnotationDelta.length,33);
+assert.equal(final.filter(q=>q.displayContext).length,720);
+assert.equal(final.filter(q=>q.displayAuction.some(a=>/\([^)]*\)/.test(a))).length,200);
+const finalSnapshot=Array.from(final,q=>[q.id,q.displayContext,q.displayAuction]).sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0);
+assert.equal(require('node:crypto').createHash('sha256').update(JSON.stringify(finalSnapshot),'utf8').digest('hex'),
+ '0e493ba17c7611955c6d37641300e6fe2d2958888d3787eb64303bf4c98e52a8','approved full final presentation snapshot mismatch');
+after=final;changes.length=0;
+for(const q of before){
+ const p=final.find(r=>r.id===q.id);
+ if(q.displayContext!==p.displayContext||JSON.stringify(q.displayAuction)!==JSON.stringify(p.displayAuction))changes.push({id:q.id,before:q.displayContext,after:p.displayContext,beforeAuction:q.displayAuction,afterAuction:p.displayAuction});
+}
+assert.equal(changes.length,1274);
+assert.equal(changes.filter(r=>r.before!==r.after).length,1260);
+assert.equal(changes.filter(r=>r.before&&!r.after).length,837);
 const summary={count:after.length,nonemptyBefore:before.filter(q=>q.displayContext).length,nonemptyAfter:after.filter(q=>q.displayContext).length,visibleNotes:after.filter(q=>q.displayAuction.some(a=>/\([^)]*\)/.test(a))).length,flags:Object.fromEntries([...new Set(after.flatMap(q=>q.flags))].map(f=>[f,after.filter(q=>q.flags.includes(f)).length])),changes,warning:'Flags are review candidates, never editorial verdicts.'};
 fs.mkdirSync(outDir,{recursive:true});
 fs.writeFileSync(path.join(outDir,'catalogue-before.json'),JSON.stringify(before,null,2));
