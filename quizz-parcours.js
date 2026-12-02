@@ -2266,6 +2266,75 @@ return Object.freeze({schema,mode:'T',choose});
         if(!done)break;
       }
     }
+    // V38 M3-E (experimental): replace at most one unnecessary recent basic
+    // filler with a meaningful eligible decision from the current objectives.
+    // Keep the V37 calendar and selection pace unchanged: unlike M3-A this
+    // experiment isolates composition, not the global acceleration policy.
+    if(options.difficultyV38RelevantPractice===true&&program&&s>=4&&s<65&&final.length===limit&&
+       options.difficultyV37Pause!==true&&pace.requested>=2){
+      const recentPace=difficultyPace(state,{...options,difficultyV38:true});
+      if(recentPace.calendarReady&&recentPace.effective>=2&&recentPace.independent>=8&&recentPace.independent<10){
+        const decisionHistory=new Map(),byId=new Map(exercises.map(q=>[q.id,q]));
+        for(const ev of state.journal||[]){
+          if(ev.mode!=='parcours'||ev.session>s)continue;
+          for(const a of ev.answers||[]){
+            const q=byId.get(a.id),d=q&&decision(q);
+            if(!d)continue;
+            const key=JSON.stringify([mOf(q).concept,d]);
+            if(!decisionHistory.has(key))decisionHistory.set(key,[]);
+            decisionHistory.get(key).push({session:ev.session-1,family:family(q),weak:weakAnswer(a)});
+          }
+        }
+        const cleanDecision=q=>{
+          const h=decisionHistory.get(JSON.stringify([mOf(q).concept,decision(q)]))||[];
+          return h.filter(a=>a.session>(h.findLast(a=>a.weak)?.session??-1)&&!a.weak);
+        };
+        const proven=q=>{
+          const h=cleanDecision(q);
+          return new Set(h.map(a=>a.session)).size>=2&&new Set(h.map(a=>a.family)).size>=2;
+        };
+        const goalConcepts=new Set(exercises.filter(q=>lessonGoals.has(q.id)).map(q=>mOf(q).concept));
+        const redundant=final.map((v,i)=>({v,i})).filter(({v,i})=>{
+          const q=v.exercise,c=mOf(q).concept;
+          return q.difficulty<=2&&decision(q)&&!goalConcepts.has(c)&&!currentIds.has(q.id)&&
+            !v38ReservedIds.has(q.id)&&!v38ReservedIds.has(selected[i]?.exercise.id)&&
+            !weak(q)&&!due(q)&&!e.localFragility.has(c)&&oldConcept(q)<=3&&proven(q)&&
+            !calendarEarly.has(q.id)&&['nouveau_qcm','rappel_nouvelle_situation','rappel_question'].includes(v.reason);
+        }).sort((a,b)=>a.v.exercise.difficulty-b.v.exercise.difficulty||a.i-b.i);
+        const occupied=new Set(final.map(v=>v.exercise.id)),occupiedFamilies=new Set(final.map(v=>family(v.exercise)));
+        const isNewDecision=q=>decision(q)&&!decisionHistory.has(JSON.stringify([mOf(q).concept,decision(q)]));
+        const distinctDecision=q=>!final.some(v=>mOf(v.exercise).concept===mOf(q).concept&&decision(v.exercise)===decision(q));
+        let applied=false,available=0;
+        for(const {v,i} of redundant){
+          const old=v.exercise;
+          const choices=pool.filter(q=>{
+            const c=mOf(q).concept;
+            if(!goalConcepts.has(c)||!lessonGoals.has(q.id)||!isNewDecision(q)||!distinctDecision(q)||
+               !fresh(q)||!novelFamily(q)||weak(q)||due(q)||e.localFragility.has(c)||
+               occupied.has(q.id)||occupiedFamilies.has(family(q))||calendarEarly.has(q.id)||
+               q.difficulty<=old.difficulty||q.difficulty>3||evaluate(q,state,e).reasons.length)return false;
+            // Do not accelerate a completely new concept: it must already
+            // have an independent success in an earlier lesson.
+            return (e.proofs.get(c)||[]).some(p=>p.session<s);
+          }).sort((a,b)=>score(b,'discovery')-score(a,'discovery')||a.id.localeCompare(b.id));
+          available+=choices.length;
+          for(const q of choices){
+            const trial=final.map((x,j)=>j===i?{...x,exercise:q,kind:'nouveau',reason:'nouveau_qcm'}:x);
+            const ordered=logicalOrder(trial,state).map(x=>x.exercise);
+            if(!passOrderOK(ordered,s)||!learningOrderOK(ordered,state))continue;
+            final=trial;applied=true;
+            const proof=cleanDecision(old);
+            reportDecision({session:s+1,v38RelevantPractice:true,oldId:old.id,id:q.id,
+              oldConcept:mOf(old).concept,concept:mOf(q).concept,oldDifficulty:old.difficulty,difficulty:q.difficulty,
+              oldDecision:decision(old),newDecision:decision(q),oldAge:oldConcept(old),
+              proofFamilies:new Set(proof.map(a=>a.family)).size,proofSessions:new Set(proof.map(a=>a.session)).size});
+            break;
+          }
+          if(applied)break;
+        }
+        reportDecision({session:s+1,v38RelevantDiagnostic:true,redundant:redundant.length,available,applied});
+      }
+    }
     return logicalOrder(final,state).map(v=>({id:v.exercise.id,kind:v.kind,reason:v.reason}));
   }
 
