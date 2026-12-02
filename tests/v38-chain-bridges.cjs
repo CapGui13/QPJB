@@ -1,0 +1,145 @@
+'use strict';
+// Candidate laboratory only. Patches a temporary copy of the exact current V38
+// engine. Never relax evaluate(), proof thresholds, calendar or lesson size.
+const fs=require('node:fs'),assert=require('node:assert/strict');
+const modes=['drury','fortes','multilandy','dame','cles','michaels','all'];
+function patch(src,mode){
+  assert(modes.includes(mode),'unknown chain '+mode);
+  const anchor='    // V38 release: the individually reviewed S61 misplaced reminder.';
+  assert.equal(src.split(anchor).length,2,'unique insertion anchor');
+  const fragment=String.raw`
+    // Experimental V38 bridge laboratory: at most one exchange in a lesson.
+    // The target must be truly eligible and the displaced decision secure.
+    if(program&&final.length===limit&&totalRecent>=20&&rate<=.20&&pace.requested>0){
+      const mode=MODE_TOKEN,c=q=>mOf(q).concept,has=p=>final.some(v=>p(v.exercise));
+      const enabled=k=>mode==='all'||mode===k;
+      const prior=p=>exercises.some(q=>p(q)&&e.seen.get(c(q))?.has(q.id));
+      const proofCount=k=>new Set((e.proofs.get(k)||[]).map(p=>p.session)).size;
+      const is=(k,re)=>q=>c(q)===k&&re.test(bid(q));
+      const druryLow=is('drury.suite',/^2[♥♠]$/),druryFour=is('drury.suite',/^3[♥♠]$/);
+      const strongReg=is('fortes.redemande',/^2SA$/),strongSuit=is('fortes.redemande',/^[23][♣♦♥♠]$/);
+      const relay=is('multilandy.reponse',/^2♦$/);
+      const passCorrect=q=>c(q)==='multilandy.reponse'&&['SEF-L14-001','SEF-Q685-D-051','SEF-Q685-D-052','SEF-Q26-M2-023','SEF-V479-007'].includes(q.id);
+      const queenBase=q=>q.id==='V1-M6-006',queenNo=q=>['SEF-V474-004','SEF-Q400-D-095','SEF-Q685-D-129','SEF-Q685-D-131'].includes(q.id);
+      const queenYes=q=>['SEF-V474-005','SEF-Q400-D-096','SEF-Q685-D-130','SEF-Q685-D-132'].includes(q.id);
+      const mInter=q=>c(q)==='michaels.intervention'&&q.difficulty<=3,mDef=q=>c(q)==='michaels.defense'&&q.difficulty<=3;
+      const mCue1=q=>q.id==='SEF-V473-009',mCue2=q=>q.id==='SEF-V473-010';
+      const rules=[];
+      const missing=(p,extra=[])=>{if(!prior(p)&&!has(p))rules.push({p,extra});};
+      // S32 introduces the response. The continuation cannot use that
+      // exposure until a subsequent completed lesson.
+      if(enabled('drury')&&s>=32&&s<=34){
+        missing(druryLow,['SEF-L01-F-01']);
+        missing(druryFour,['SEF-V484-002','SEF-V484-004']);
+      }
+      // V1-M5-004 is the single audited D3 positive suit example, with
+      // its own prior-redemand requirement. It is not a D4 shortcut.
+      if(enabled('fortes')&&s>=35&&s<=38){
+        missing(strongSuit,['V1-M5-004']);
+        if(proofCount('fortes.redemande')<2&&!has(strongReg))rules.push({p:strongReg,extra:['SEF-Q685-D-162','SEF-Q685-D-029']});
+      }
+      if(enabled('multilandy')&&s>=42&&s<=44){missing(relay);missing(passCorrect);}
+      if(enabled('michaels')){
+        if(s===45&&(e.seen.get('michaels.intervention')?.size||0)<3&&!has(mInter))
+          rules.push({p:mInter,extra:['V2-M5-036','SEF-Q685-D-081','SEF-Q685-D-082']});
+        if(s>=46&&s<=50&&proofCount('michaels.defense')<3&&!has(mDef))
+          rules.push({p:mDef});
+        if(s===62){missing(mCue1);missing(mCue2);}
+      }
+      if(enabled('dame')&&s>=54&&s<=59){
+        // The catalogue has only one lower-level family for this concept.
+        // Independent spaced retrieval of that card is legitimate; same-day
+        // proof or an early repeat is not. Do not waive native eligibility.
+        if(proofCount('chelem.blackwood.dame_rois')<2&&e.seen.get('chelem.blackwood.dame_rois')?.has('V1-M6-006')&&s-(e.lastConcept['chelem.blackwood.dame_rois']??s)>=3&&!has(queenBase))
+          rules.push({p:queenBase,repeat:true});
+        missing(queenNo);missing(queenYes);
+      }
+      if(enabled('cles')&&s===61){
+        for(const k of ['chelem.cles','chelem.controles'])if(!has(q=>c(q)===k))
+          rules.push({p:q=>c(q)===k&&lessonGoals.has(q.id)});
+      }
+      let swapped=false;
+      for(const rule of rules){
+        const source=[...new Map([...pool,...exercises.filter(q=>(rule.extra||[]).includes(q.id))].map(q=>[q.id,q])).values()];
+        const alternatives=source.filter(q=>rule.p(q)&&!calendarEarly.has(q.id)&&evaluate(q,state,e,options).eligible&&
+          (rule.repeat?oldFamily(q)>=3:fresh(q)&&novelFamily(q))&&!final.some(v=>v.exercise.id===q.id||family(v.exercise)===family(q)));
+        alternatives.sort((a,b)=>a.difficulty-b.difficulty||score(b,classify(b))-score(a,classify(a))||a.id.localeCompare(b.id));
+        for(const q of alternatives){
+          const indices=final.map((v,i)=>({v,i})).filter(({v})=>{
+            const old=v.exercise,k=c(old),h=e.localHistory.get(k)||[],clean=h.slice(h.findLastIndex(x=>x.weak)+1).filter(x=>!x.weak&&!x.skipped);
+            if(weak(old)||bad(old)||due(old)||e.localFragility.has(k)||v38ReservedIds.has(old.id)||v.reason==='rappel_erreur_aide'||openingPass(old)!==openingPass(q)||calendarEarly.has(old.id))return false;
+            if(lessonGoals.has(old.id))return false;
+            if(oldConcept(old)>5||new Set(clean.map(x=>x.session)).size<2||new Set(clean.map(x=>x.family)).size<3)return false;
+            return !rules.some(r=>r.p(old));
+          });
+          for(const {v,i} of indices){
+            const trial=final.map((x,j)=>j===i?{...x,exercise:q,kind:e.seen.has(c(q))?'revision':'nouveau',reason:e.seen.has(c(q))?'rappel_nouvelle_situation':'nouveau_qcm'}:x);
+            const ordered=logicalOrder(trial,state).map(x=>x.exercise);
+            if(new Set(ordered.map(x=>x.id)).size!==limit||new Set(ordered.map(family)).size!==limit||!passOrderOK(ordered,s)||!learningOrderOK(ordered,state))continue;
+            final=trial;swapped=true;reportDecision({session:s+1,v38Slot:'chain',covered:true,v38ChainBridge:true,mode,oldId:v.exercise.id,id:q.id});break;
+          }
+          if(swapped)break;
+        }
+        if(swapped)break;
+      }
+    }
+`.replace('MODE_TOKEN',JSON.stringify(mode));
+  return src.replace(anchor,fragment+anchor);
+}
+function report(a,b,mode){
+  const courses=r=>r.timeline.filter(t=>!t.review);
+  const window=(r,from,to,p)=>courses(r).filter(t=>t.n>=from&&t.n<=to).some(t=>t.questions.some(p));
+  const ans=(k,re)=>q=>q.concept===k&&re.test(q.answer),key=(...ids)=>q=>ids.includes(q.id);
+  const metrics=r=>({
+    druryTrois:window(r,32,35,ans('drury.suite',/^2[♥♠]$/)),
+    druryQuatre:window(r,32,35,ans('drury.suite',/^3[♥♠]$/)),
+    fortesReg:window(r,35,39,ans('fortes.redemande',/^2SA$/)),
+    fortesCouleur:window(r,35,39,ans('fortes.redemande',/^[23][♣♦♥♠]$/)),
+    landyRelais:window(r,42,45,ans('multilandy.reponse',/^2♦$/)),
+    landyPasseCorrige:window(r,42,45,key('SEF-L14-001','SEF-Q685-D-051','SEF-Q685-D-052','SEF-Q26-M2-023','SEF-V479-007')),
+    dameAbsente:window(r,53,60,key('SEF-V474-004','SEF-Q400-D-095','SEF-Q685-D-129','SEF-Q685-D-131')),
+    dameSansRoi:window(r,53,60,key('SEF-V474-005','SEF-Q400-D-096','SEF-Q685-D-130','SEF-Q685-D-132')),
+    controles62:window(r,62,62,ans('chelem.controles',/^4[♣♦♥♠]$/)),
+    cles62:window(r,62,62,ans('chelem.cles',/^5[♣♦♥♠]$/)),
+    michaelsPasse:window(r,47,51,key('V1-M4-004')),
+    michaelsContre:window(r,47,51,key('V1-M4-005')),
+    michaelsSA:window(r,47,51,key('V1-M4-003')),
+    michaelsCue1:window(r,63,63,key('SEF-V473-009')),
+    michaelsCue2:window(r,63,63,key('SEF-V473-010'))
+  });
+  const old=metrics(a),next=metrics(b);
+  const lostConcepts=a.presented.filter(x=>!b.presented.includes(x));
+  const lostContrasts=Object.keys(old).filter(k=>old[k]&&!next[k]);
+  const gainedContrasts=Object.keys(next).filter(k=>!old[k]&&next[k]);
+  const identical=JSON.stringify(a.events)===JSON.stringify(b.events);
+  const swaps=b.observations.filter(x=>x.v38ChainBridge);
+  const perLesson=new Map();
+  for(const s of swaps){
+    perLesson.set(s.session,(perLesson.get(s.session)||0)+1);
+    assert(perLesson.get(s.session)<=1,'more than one bridge per lesson');
+  }
+  for(const t of b.timeline.filter(t=>t.review)){
+    const prior=new Set(courses(b).filter(k=>k.n>t.after-5&&k.n<=t.after).flatMap(k=>k.questions.map(q=>q.concept)));
+    assert(t.questions.every(q=>prior.has(q.concept)),'novel concept in review');
+  }
+  const accepted=!lostConcepts.length&&!lostContrasts.length&&!b.missingObjectiveConcepts.length&&
+    b.transfer>=a.transfer&&b.unresolved<=a.unresolved&&
+    (a.profile==='fragile'?identical:gainedContrasts.length>0);
+  return {mode,profile:a.profile,seed:a.seed,accepted,identical,swaps,
+    baseline:{transfer:a.transfer,unresolved:a.unresolved,contrasts:old},
+    candidate:{transfer:b.transfer,unresolved:b.unresolved,contrasts:next},
+    lostConcepts,lostContrasts,gainedContrasts,missingObjectives:b.missingObjectiveConcepts};
+}
+if(require.main===module){
+  const [command,...args]=process.argv.slice(2);
+  if(command==='patch'){
+    const [mode,file='quizz-parcours.js']=args;
+    fs.writeFileSync(file,patch(fs.readFileSync(file,'utf8'),mode));
+  }else if(command==='report'){
+    const [mode,base,candidate]=args;
+    const a=JSON.parse(fs.readFileSync(base,'utf8')),b=JSON.parse(fs.readFileSync(candidate,'utf8'));
+    const result=report(a,b,mode);console.log(JSON.stringify(result,null,2));
+    if(!result.accepted)process.exitCode=1;
+  }else throw Error('usage: patch MODE [file] | report MODE baseline.json candidate.json');
+}
+module.exports={patch,report,modes};
