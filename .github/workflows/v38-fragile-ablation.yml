@@ -1,0 +1,39 @@
+name: QPJB V38 - ablation des sélections
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'tests/fragile-v38-ablation.cjs'
+      - '.github/workflows/v38-fragile-ablation.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {profile: faible, seed: 47}
+          - {profile: faible, seed: 103}
+          - {profile: cible, seed: 47}
+          - {profile: aide, seed: 103}
+          - {profile: intermediaire, seed: 47}
+          - {profile: autonome, seed: 47}
+          - {profile: autonome, seed: 103}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Eight ablations through S180
+        run: node tests/fragile-v38-ablation.cjs ${{ matrix.profile }} ${{ matrix.seed }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ablation-${{ matrix.profile }}-${{ matrix.seed }}
+          path: v38-ablation/
