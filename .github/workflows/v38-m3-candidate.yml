@@ -1,4 +1,4 @@
-name: QPJB V38 - M3-F priorité aux objectifs
+name: QPJB V38 - M3-G comparaison des dosages
 on:
   pull_request:
     branches: [main]
@@ -43,9 +43,12 @@ jobs:
           node --check quizz-parcours.js
           mkdir -p v38-comparison
           node tests/v38-baseline.cjs "$GITHUB_WORKSPACE" ${{ matrix.profile }} B 65 ${{ matrix.seed }} > v38-comparison/baseline.json
-          node tests/v38-baseline.cjs "$GITHUB_WORKSPACE" ${{ matrix.profile }} H 65 ${{ matrix.seed }} > v38-comparison/candidate.json
-          node tests/v38-m2-compare.cjs v38-comparison > v38-comparison/comparison.json
-          cat v38-comparison/comparison.json
+          for variant in I J; do
+            node tests/v38-baseline.cjs "$GITHUB_WORKSPACE" ${{ matrix.profile }} "$variant" 65 ${{ matrix.seed }} > v38-comparison/candidate.json
+            node tests/v38-m2-compare.cjs v38-comparison > "v38-comparison/comparison-$variant.json"
+            mv v38-comparison/candidate.json "v38-comparison/candidate-$variant.json"
+            cat "v38-comparison/comparison-$variant.json"
+          done
       - uses: actions/upload-artifact@v4
         if: always()
         with:
