@@ -2423,6 +2423,55 @@ return Object.freeze({schema,mode:'T',choose});
         reportDecision({session:s+1,v38RelevantDiagnostic:true,redundant:redundant.length,available,applied});
       }
     }
+    // V38 finalisation: two concrete, individually reviewed misplaced
+    // exercises in the 85% trajectory (M3-G artifact 15592932644).
+    // No blanket score/quota changes. Only replace the specific recent
+    // basic exercise if the same decision has been independently recovered,
+    // a planned bridge is available and the ordinary guards still pass.
+    if(options.difficultyV38EditorialRepair===true&&program&&final.length===limit){
+      const repairs={
+        49:{old:'V2-M1-002',proof:['SEF-EDITORIAL-S1-V15-20H','SEF-Q685-B-084','SEF-N021-1','SEF-005-1','V2-M1-002'],
+          alternatives:['SEF-V483-006','SEF-V483-008','SEF-V483-009','SEF-V483-014','SEF-Q400-D-077','SEF-Q685-D-112']},
+        60:{old:'SEF-C-010',proof:['SEF-Q685-C-079','SEF-Q685-C-160','SEF-Q400-C-032','SEF-V3-058-3','SEF-C-010'],
+          alternatives:['SEF-V4-104-1','SEF-Q400-B-075','SEF-Q400-B-100','SEF-V480-003','SEF-Q400-D-014','SEF-Q685-D-009']}
+      };
+      const rule=repairs[s];
+      if(rule){
+        const index=final.findIndex(v=>v.exercise.id===rule.old);
+        const old=final[index]?.exercise;
+        if(old&&!weak(old)&&!due(old)&&!e.localFragility.has(mOf(old).concept)&&
+           !v38ReservedIds.has(old.id)&&!v38ReservedIds.has(selected[index]?.exercise.id)&&
+           !lessonGoals.has(old.id)&&oldConcept(old)<=3&&
+           ['nouveau_qcm','rappel_nouvelle_situation','rappel_question'].includes(final[index].reason)){
+          const proofIds=new Set(rule.proof),byId=new Map(exercises.map(q=>[q.id,q]));
+          const history=[];
+          for(const ev of state.journal||[])if(ev.mode==='parcours'&&ev.session<=s)
+            for(const a of ev.answers||[])if(proofIds.has(a.id)&&byId.has(a.id))
+              history.push({session:ev.session-1,family:family(byId.get(a.id)),weak:weakAnswer(a)});
+          const clean=history.filter(a=>a.session>(history.findLast(a=>a.weak)?.session??-1)&&!a.weak);
+          const proofSessions=new Set(clean.map(a=>a.session)).size,proofFamilies=new Set(clean.map(a=>a.family)).size;
+          const groups=program.g.filter(g=>['objectif','transition','rappel','réinvestissement','transfert'].includes(g[0]));
+          if(proofSessions>=2&&proofFamilies>=2){
+            for(const id of rule.alternatives){
+              const q=pool.find(v=>v.id===id);
+              if(!q||!groups.some(g=>g[1].includes(q.id))||!fresh(q)||!novelFamily(q)||
+                 weak(q)||due(q)||e.localFragility.has(mOf(q).concept)||calendarEarly.has(q.id)||
+                 evaluate(q,state,e).reasons.length||openingPass(q)!==openingPass(old)||
+                 final.some(v=>v.exercise.id===q.id||family(v.exercise)===family(q))||
+                 final.some(v=>mOf(v.exercise).concept===mOf(q).concept&&bid(v.exercise)===bid(q)))continue;
+              const trial=final.map((v,i)=>i===index?{...v,exercise:q,kind:e.seen.has(mOf(q).concept)?'revision':'nouveau',
+                reason:e.seen.has(mOf(q).concept)?'rappel_nouvelle_situation':'nouveau_qcm'}:v);
+              const ordered=logicalOrder(trial,state).map(v=>v.exercise);
+              if(!passOrderOK(ordered,s)||!learningOrderOK(ordered,state))continue;
+              final=trial;
+              reportDecision({session:s+1,v38EditorialRepair:true,oldId:old.id,id:q.id,
+                concept:mOf(q).concept,difficulty:q.difficulty,proofSessions,proofFamilies});
+              break;
+            }
+          }
+        }
+      }
+    }
     return logicalOrder(final,state).map(v=>({id:v.exercise.id,kind:v.kind,reason:v.reason}));
   }
 
