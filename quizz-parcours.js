@@ -1222,7 +1222,9 @@ return Object.freeze({schema,mode:'T',choose});
     // faster pace should receive a more substantial current lesson, not
     // just higher numerical weights for the same generic fillers.
     // Keep V37 pace/calendar, native eligibility and all reserved contrasts.
-    const focusedPace=options.difficultyV38FocusedLesson===true&&program&&s>=5&&
+    const evidenceFocus=options.difficultyV38EvidenceFocus===true;
+    const balancedFocus=options.difficultyV38BalancedFocus===true;
+    const focusedPace=(options.difficultyV38FocusedLesson===true||evidenceFocus||balancedFocus)&&program&&s>=5&&
       options.difficultyV37Pause!==true&&pace.requested>=2
       ?difficultyPace(state,{...options,difficultyV38:true}):null;
     const focusedLesson=!!focusedPace&&focusedPace.calendarReady&&focusedPace.effective>=2&&
@@ -1961,7 +1963,7 @@ return Object.freeze({schema,mode:'T',choose});
         const nativeGoalLimit=focusWindow?(profile==='weak'?4:profile==='middle'?6:7):(advancedFocus?6:profile==='weak'?3:profile==='middle'?4:5);
         // Keep the existing early goals; later lessons get two more
         // current-purpose slots, subject to the actual eligible catalogue.
-        const goalLimit=focusedLesson?Math.max(nativeGoalLimit,7):nativeGoalLimit;
+        const goalLimit=focusedLesson&&!evidenceFocus?Math.max(nativeGoalLimit,balancedFocus?6:7):nativeGoalLimit;
         // One explicit bridge to the next lesson; prerequisites still enforced.
         if(s===10){const alternatives=pool.filter(q=>mOf(q).concept==='fit.2sa'&&bid(q)==='2SA'&&fresh(q)&&novelFamily(q)); if(e.seen.has('fit.2sa')){if(!choose(alternatives,null,null,true))choose(pool.filter(q=>q.id==='SEF-PN26-M1-022'),null,null,true);}else choose(pool.filter(q=>q.id==='SEF-PN26-M1-022'),null,null,true);}
         // S12: teach opposing decisions, not several copies of a refusal.
@@ -2028,10 +2030,10 @@ return Object.freeze({schema,mode:'T',choose});
         };
         const focusedReady=q=>!ids.has(q.id)&&!families.has(family(q))&&currentDistinct(q)&&
           !weak(q)&&!due(q)&&!e.localFragility.has(mOf(q).concept);
-        for(let pass=0;pass<((focusWindow||advancedFocus||focusedLesson)?4:2)&&goalCount<goalLimit;pass++){
+        for(let pass=0;pass<((focusWindow||advancedFocus||focusedLesson&&!evidenceFocus)?4:2)&&goalCount<goalLimit;pass++){
           for(const g of activeGroups){
             if(selected.length>=limit||goalCount>=goalLimit||
-               (focusedLesson&&goalCount>=nativeGoalLimit&&selected.length>=limit-2))break;
+               (focusedLesson&&!evidenceFocus&&goalCount>=nativeGoalLimit&&selected.length>=limit-2))break;
             if(countGroup(g)>pass)continue;
             if(g[2]==='apres_trois_cas'&&selected.filter(v=>metadata(v.exercise).concept==='sa1.stayman.reponse').length<3)continue;
             // S25: actual Truscott before negative examples, within native eligibility.
@@ -2065,7 +2067,7 @@ return Object.freeze({schema,mode:'T',choose});
             // The first pass preserves coverage of each planned group.
             // Additional focused slots favour different decisions, never
             // fill the deck with repeated variants of the same situation.
-            if(focusedLesson&&(pass>=2||goalCount>=nativeGoalLimit)){
+            if(focusedLesson&&!evidenceFocus&&(pass>=2||goalCount>=nativeGoalLimit)){
               if(selected.length>=limit-2)continue;
               const ready=contrastGroup.filter(focusedReady);
               if(choose(ready,null,null,true))goalCount++;
@@ -2104,7 +2106,7 @@ return Object.freeze({schema,mode:'T',choose});
         // Use remaining current-purpose places before generic filler.
         // Preserve at least two uncommitted places for the previous-lesson
         // recoveries, scheduled recall and foundational spaced retrieval.
-        if(focusedLesson){
+        if(focusedLesson&&!evidenceFocus){
           let currentCount=selected.filter(v=>focusedGroups.has(v.exercise.id)).length;
           const beforeFill=currentCount;
           while(currentCount<goalLimit&&selected.length<limit-2){
@@ -2123,6 +2125,39 @@ return Object.freeze({schema,mode:'T',choose});
           }
           reportDecision({session:s+1,v38FocusSummary:true,goalLimit,nativeGoalLimit,initial:focusedBefore,
             beforeFill,after:currentCount,remaining:limit-selected.length});
+        }
+        // Evidence-focused alternative: keep the entire native goal pass.
+        // Add at most one demanding, genuinely distinct objective question
+        // before generic filler, only if the existing native pool allows it.
+        // A missing second independent proof is useful practice, not mastery.
+        if(focusedLesson&&evidenceFocus&&s>=20&&selected.length<limit-3){
+          const objectiveGroups=activeGroups.filter(g=>['objectif','transition'].includes(g[0]));
+          const objectiveIds=new Set(objectiveGroups.flatMap(g=>g[1]));
+          const goalCount=selected.filter(v=>focusedGroups.has(v.exercise.id)).length;
+          const ready=pool.filter(q=>{
+            const c=mOf(q).concept,k=decision(q);
+            const h=e.localHistory.get(c)||[];
+            const past=lastDecision.get(k);
+            return objectiveIds.has(q.id)&&focusedReady(q)&&fresh(q)&&novelFamily(q)&&
+              q.difficulty>=3&&q.difficulty<=4&&!calendarEarly.has(q.id)&&!evaluate(q,state,e).reasons.length&&
+              k&&(!past||past.weak||s-past.session>=4)&&
+              !h.at(-1)?.weak&&h.some(a=>!a.weak&&!a.skipped)&&
+              // No more than two exercises on the same concept in this
+              // optional slot; protect variety and distributed proof.
+              selected.filter(v=>mOf(v.exercise).concept===c).length<2;
+          });
+          const newFamilyProof=q=>new Set((e.proofs.get(mOf(q).concept)||[]).map(p=>p.session)).size<2;
+          const before=selected.length;
+          let chosen=false;
+          if(goalCount<6){
+            v38Reserving=true;
+            chosen=choose(ready.filter(newFamilyProof),'maintenance',null,true)||choose(ready,null,null,true);
+            v38Reserving=false;
+          }
+          if(chosen)reportDecision({session:s+1,v38FocusSlot:true,id:selected[before].exercise.id,
+            concept:mOf(selected[before].exercise).concept,difficulty:selected[before].exercise.difficulty});
+          reportDecision({session:s+1,v38FocusSummary:true,goalLimit:Math.max(nativeGoalLimit,6),nativeGoalLimit,
+            initial:goalCount,beforeFill:goalCount,after:goalCount+Number(chosen),remaining:limit-selected.length});
         }
         // At most two explicit previous-lesson recoveries; missing prerequisites
         // remain missing, and no same-session answer can unlock a question.
