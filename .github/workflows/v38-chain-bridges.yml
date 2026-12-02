@@ -6,6 +6,7 @@ on:
       - 'tests/v38-chain-bridges.cjs'
       - 'tests/v38-chain-stable-errors.cjs'
       - 'tests/v38-chain-fixed-history.cjs'
+      - 'tests/v38-chain-foundation.cjs'
       - '.github/workflows/v38-chain-bridges.yml'
   workflow_dispatch:
     inputs:
@@ -13,7 +14,7 @@ on:
         description: Candidate to compare
         type: choice
         default: plan-balanced
-        options: [coverage-local, contrast-local, same-concept, fixed-history, plan-slack, plan-slack-no-balance, plan-balanced, plan-protected, queen, plan-queen, plan, balance62, drury, fortes, multilandy, dame, cles, michaels, all]
+        options: [foundation-card, foundation-spaced, coverage-local, contrast-local, same-concept, fixed-history, plan-slack, plan-slack-no-balance, plan-balanced, plan-protected, queen, plan-queen, plan, balance62, drury, fortes, multilandy, dame, cles, michaels, all]
 permissions:
   contents: read
 concurrency:
@@ -26,7 +27,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mode: ${{ fromJSON(inputs.mode && format('["{0}"]', inputs.mode) || '["coverage-local","fixed-history"]') }}
+        mode: ${{ fromJSON(inputs.mode && format('["{0}"]', inputs.mode) || '["foundation-card","foundation-spaced"]') }}
         scenario:
           - {profile: good85, seed: 11, model: positional}
           - {profile: good85, seed: 47, model: positional}
@@ -60,9 +61,17 @@ jobs:
           RECIPE=tests/v38-baseline.cjs
           if [ "$QPJB_ERROR_MODEL" != positional ]; then RECIPE=tests/v38-chain-stable-errors.cjs; fi
           node "$RECIPE" . ${{ matrix.scenario.profile }} K 65 ${{ matrix.scenario.seed }} > reports/baseline.json
-          node tests/v38-chain-bridges.cjs patch "$MODE"
+          if [[ "$MODE" == foundation-* ]]; then
+            node --check tests/v38-chain-foundation.cjs
+            node tests/v38-chain-foundation.cjs patch "$MODE"
+          else
+            node tests/v38-chain-bridges.cjs patch "$MODE"
+          fi
           node --check quizz-parcours.js
           node "$RECIPE" . ${{ matrix.scenario.profile }} K 65 ${{ matrix.scenario.seed }} > reports/candidate.json
+          if [[ "$MODE" == foundation-* ]]; then
+            node tests/v38-chain-foundation.cjs report reports/baseline.json reports/candidate.json | tee reports/foundation.json
+          fi
           node tests/v38-chain-bridges.cjs report "$MODE" reports/baseline.json reports/candidate.json | tee reports/comparison.json
       - uses: actions/upload-artifact@v4
         if: always()
