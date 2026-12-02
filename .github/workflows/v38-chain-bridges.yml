@@ -5,6 +5,11 @@ on:
     paths:
       - 'tests/v38-chain-bridges.cjs'
       - '.github/workflows/v38-chain-bridges.yml'
+  pull_request:
+    branches: ['v38/coherence-pedagogique']
+    paths:
+      - 'tests/v38-chain-bridges.cjs'
+      - '.github/workflows/v38-chain-bridges.yml'
   workflow_dispatch:
 permissions:
   contents: read
