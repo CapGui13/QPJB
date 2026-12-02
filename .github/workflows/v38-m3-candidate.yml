@@ -1,4 +1,4 @@
-name: QPJB V38 - M3-C variantes équivalentes
+name: QPJB V38 - M3-D décisions équivalentes
 on:
   pull_request:
     branches: [main]
@@ -42,10 +42,16 @@ jobs:
         run: |
           node --check quizz-parcours.js
           mkdir -p v38-comparison
-          node tests/v38-baseline.cjs "$GITHUB_WORKSPACE" ${{ matrix.profile }} C 65 ${{ matrix.seed }} > v38-comparison/baseline.json
-          node tests/v38-baseline.cjs "$GITHUB_WORKSPACE" ${{ matrix.profile }} E 65 ${{ matrix.seed }} > v38-comparison/candidate.json
+          node tests/v38-baseline.cjs "$GITHUB_WORKSPACE" ${{ matrix.profile }} B 65 ${{ matrix.seed }} > v38-comparison/baseline.json
+          node tests/v38-baseline.cjs "$GITHUB_WORKSPACE" ${{ matrix.profile }} C 65 ${{ matrix.seed }} > v38-comparison/pace-only.json
+          node tests/v38-baseline.cjs "$GITHUB_WORKSPACE" ${{ matrix.profile }} F 65 ${{ matrix.seed }} > v38-comparison/candidate.json
           node tests/v38-m2-compare.cjs v38-comparison > v38-comparison/comparison.json
           cat v38-comparison/comparison.json
+          mkdir -p v38-pace-comparison
+          cp v38-comparison/pace-only.json v38-pace-comparison/baseline.json
+          cp v38-comparison/candidate.json v38-pace-comparison/candidate.json
+          node tests/v38-m2-compare.cjs v38-pace-comparison > v38-comparison/decision-only-comparison.json
+          cat v38-comparison/decision-only-comparison.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
