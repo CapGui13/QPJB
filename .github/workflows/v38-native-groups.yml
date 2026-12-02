@@ -1,0 +1,150 @@
+name: QPJB V38 - groupes natifs sans reservation
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/v38-native-groups.yml'
+      - 'tests/v38-native-groups.cjs'
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  V37_REF: 9a192ed2c9f9171f8028d18e9feacbc656403d4d
+jobs:
+  guided:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {profile: same, seed: 11}
+          - {profile: increase, seed: 11}
+          - {profile: decrease, seed: 11}
+          - {profile: good80, seed: 11}
+          - {profile: good85, seed: 11}
+          - {profile: good85, seed: 47}
+          - {profile: good85, seed: 103}
+          - {profile: good90, seed: 11}
+          - {profile: good85same, seed: 11}
+          - {profile: good85assisted, seed: 11}
+          - {profile: fragile, seed: 11}
+          - {profile: alternating, seed: 11}
+          - {profile: reviewerror, seed: 11}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Replay both references and editorial-only fallback
+        run: |
+          set -euo pipefail
+          mkdir -p reports/v37 reports/v38
+          git worktree add --detach "$RUNNER_TEMP/v37" "$V37_REF"
+          node tests/v38-baseline.cjs "$RUNNER_TEMP/v37" ${{ matrix.profile }} B 65 ${{ matrix.seed }} > reports/v37/baseline.json
+          node tests/v38-baseline.cjs . ${{ matrix.profile }} K 65 ${{ matrix.seed }} > reports/v38/baseline.json
+          git show "$V37_REF:quizz-parcours.js" > quizz-parcours.js
+          cmp quizz-parcours.js "$RUNNER_TEMP/v37/quizz-parcours.js"
+          node tests/v38-native-groups.cjs
+          node --check quizz-parcours.js
+          node tests/v38-baseline.cjs . ${{ matrix.profile }} K 65 ${{ matrix.seed }} > reports/v37/candidate.json
+          cp reports/v37/candidate.json reports/v38/candidate.json
+      - name: Report all semantic gaps without weakening the original gate
+        run: |
+          set -euo pipefail
+          node <<'NODE' | tee reports/diagnosis.json
+          const fs=require('node:fs');
+          const a=JSON.parse(fs.readFileSync('reports/v37/baseline.json')),b=JSON.parse(fs.readFileSync('reports/v38/baseline.json')),c=JSON.parse(fs.readFileSync('reports/v37/candidate.json'));
+          const src=fs.readFileSync('tests/v38-m2-compare.cjs','utf8');
+          // Evaluate the read-only contrast/window definitions from the exact
+          // semantic recipe, independently of its fail-fast assertions.
+          const start=src.indexOf('const has=(t,p)=>'),end=src.indexOf('const measure=r=>',start);
+          const ws=src.indexOf('const windows=r=>'),we=src.indexOf('const actualDifficulty=r=>',ws);
+          if(start<0||end<=start||ws<0||we<=ws)throw Error('semantic diagnostic anchor');
+          const diag=new Function('base','candidate','const courses=r=>r.timeline.filter(t=>!t.review);const b=courses(base),c=courses(candidate);'+src.slice(start,end)+src.slice(ws,we)+'return {contrasts,windows:{before:windows(base),after:windows(candidate)}};');
+          const metrics=r=>({transfer:r.transfer,unresolved:r.unresolved,objectiveDelay:r.objectiveDelay,missingObjectiveConcepts:r.missingObjectiveConcepts,proofConcepts:r.proofConcepts.length});
+          const comparison=diag(b,c);
+          const lost=Object.entries(comparison.contrasts).flatMap(([s,group])=>Object.entries(group).filter(([,v])=>v.before&&!v.after).map(([k])=>s+':'+k));
+          const lostWindows=Object.keys(comparison.windows.before).filter(k=>comparison.windows.before[k]&&!comparison.windows.after[k]);
+          console.log(JSON.stringify({profile:c.profile,seed:c.seed,exactV37:JSON.stringify(a.events)===JSON.stringify(c.events),v37:metrics(a),v38:metrics(b),fallback:metrics(c),lost,lostWindows,comparison},null,2));
+          NODE
+          status=0
+          for ref in v37 v38; do
+            node tests/v38-m2-compare.cjs "reports/$ref" > "reports/$ref/comparison.json" 2> "reports/$ref/errors.txt" || status=1
+            cat "reports/$ref/errors.txt" "reports/$ref/comparison.json"
+          done
+          exit "$status"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-groups-guided-${{ matrix.profile }}-${{ matrix.seed }}
+          path: reports/
+  durable:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [faible, cible, passe]
+        seed: [47]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: V37 native selection with regrouped objectives and unchanged durable guard
+        run: |
+          set -euo pipefail
+          git show "$V37_REF:quizz-parcours.js" > quizz-parcours.js
+          node tests/v38-native-groups.cjs
+          node --check quizz-parcours.js
+          node tests/v38-durable-reference.cjs ${{ matrix.profile }} ${{ matrix.seed }} 180 default | tee v38-durable-summary.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-groups-durable-${{ matrix.profile }}-${{ matrix.seed }}
+          path: |
+            v38-durable-summary.json
+            v38-durable-detail.json
+  browser:
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install browser
+        run: |
+          python -m pip install playwright==1.51.0
+          python -m playwright install --with-deps ${{ matrix.engine }}
+      - name: Serve public editorial fallback and immutable V36
+        run: |
+          set -euo pipefail
+          git worktree add --detach "$RUNNER_TEMP/v36" 805310d854d4c9e283f8bb0e58a4447d42bd746b
+          (cd "$RUNNER_TEMP/v36" && python scripts/build_catalogue.py && python scripts/build_public_site.py --output "$RUNNER_TEMP/reference/QPJB")
+          git show "$V37_REF:quizz-parcours.js" > quizz-parcours.js
+          node tests/v38-native-groups.cjs
+          python scripts/build_catalogue.py
+          python scripts/build_public_site.py --output "$RUNNER_TEMP/candidate/QPJB"
+          python -m http.server 8765 --bind 127.0.0.1 --directory "$RUNNER_TEMP/candidate" > "$RUNNER_TEMP/v37-http.log" 2>&1 &
+          python -m http.server 8766 --bind 127.0.0.1 --directory "$RUNNER_TEMP/reference" > "$RUNNER_TEMP/v36-http.log" 2>&1 &
+          for port in 8765 8766; do
+            for i in $(seq 1 30); do curl -fsS "http://127.0.0.1:$port/QPJB/quizz.html" -o /dev/null && break; sleep 1; done
+            curl -fsS "http://127.0.0.1:$port/QPJB/quizz.html" -o /dev/null
+          done
+      - name: Original strict button receipt
+        run: python tests/v37-browser.py http://127.0.0.1:8765/QPJB/quizz.html http://127.0.0.1:8766/QPJB/quizz.html ${{ matrix.engine }}
