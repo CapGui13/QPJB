@@ -27,6 +27,8 @@ jobs:
           - {profile: good85, seed: 11}
           - {profile: good85, seed: 47}
           - {profile: fragile, seed: 11}
+          - {profile: good85, seed: 103}
+          - {profile: good90, seed: 11}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -47,13 +49,19 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mode: [drury, fortes, multilandy, dame, cles, michaels]
+        mode: [drury, fortes, multilandy, dame, cles, michaels, plan]
         scenario:
           - {profile: good85, seed: 11}
           - {profile: good85, seed: 47}
         include:
           - mode: all
             scenario: {profile: fragile, seed: 11}
+          - mode: plan
+            scenario: {profile: fragile, seed: 11}
+          - mode: plan
+            scenario: {profile: good85, seed: 103}
+          - mode: plan
+            scenario: {profile: good90, seed: 11}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
