@@ -7,7 +7,7 @@
 const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),assert=require('node:assert/strict');
 const [dir,profile,variant='B',rawLimit='65',rawSeed='11']=process.argv.slice(2),limit=Number(rawLimit),seed=Number(rawSeed);
 assert(Number.isInteger(seed));
-assert(dir&&['same','increase','decrease','fragile','alternating','reviewerror','good80','good85','good90','good85assisted','good85same'].includes(profile)&&['off','B','C','D','E','F','G'].includes(variant));
+assert(dir&&['same','increase','decrease','fragile','alternating','reviewerror','good80','good85','good90','good85assisted','good85same'].includes(profile)&&['off','B','C','D','E','F','G','H'].includes(variant));
 assert(Number.isInteger(limit)&&limit>=1&&limit<=65);
 const html=fs.readFileSync(path.join(dir,'quizz.html'),'utf8');
 const ctx=vm.createContext({console,window:null,structuredClone});ctx.window=ctx;
@@ -27,8 +27,8 @@ const meta=ctx.QPJBPrerequis.byId;
 const cards=ctx.QPJBRevisionsV17.prepare(ctx.QPJBEditorialS1.prepare(raw.exercises,ctx.QPJBPrerequis),meta);
 assert.equal(cards.length,3008);assert.equal(program.length,65);
 const observations=[];
-const m3=ctx.QPJB_COHERENCE_M3,opts={observe:r=>{if(r&&('v38Slot' in r||'v38Recovery' in r||'v38Enrichment' in r||'v38Upgrade' in r||'v38UpgradeDiagnostic' in r||'v38RelevantPractice' in r||'v38RelevantDiagnostic' in r))observations.push(r);},editorialS1V5:ctx.QPJBEditorialS1.ids,coherenceAtomic:ctx.QPJBReprise6D,coherenceM2:ctx.QPJBCoherenceM2,coherenceFullOrder:!!m3,transitionGroups:m3?[{simple:m3.TEXAS_ELEMENTARY,complex:m3.TEXAS},{simple:m3.STAYMAN_SIMPLE,complex:m3.STAYMAN_FOURTH}]:[]};
-const P=ctx.QPJBParcours,flags=variant==='off'?{}:{difficultyV37:true,difficultyV37Calendar:true,...(['C','D','E','F'].includes(variant)?{difficultyV38:true}:{}),...(variant==='D'?{difficultyV38Enrichment:true}:{}),...(variant==='E'?{difficultyV38Upgrade:true}:{}),...(variant==='F'?{difficultyV38DecisionUpgrade:true}:{}),...(variant==='G'?{difficultyV38RelevantPractice:true}:{})};
+const m3=ctx.QPJB_COHERENCE_M3,opts={observe:r=>{if(r&&('v38Slot' in r||'v38Recovery' in r||'v38Enrichment' in r||'v38Upgrade' in r||'v38UpgradeDiagnostic' in r||'v38RelevantPractice' in r||'v38RelevantDiagnostic' in r||'v38FocusSlot' in r||'v38FocusSummary' in r))observations.push(r);},editorialS1V5:ctx.QPJBEditorialS1.ids,coherenceAtomic:ctx.QPJBReprise6D,coherenceM2:ctx.QPJBCoherenceM2,coherenceFullOrder:!!m3,transitionGroups:m3?[{simple:m3.TEXAS_ELEMENTARY,complex:m3.TEXAS},{simple:m3.STAYMAN_SIMPLE,complex:m3.STAYMAN_FOURTH}]:[]};
+const P=ctx.QPJBParcours,flags=variant==='off'?{}:{difficultyV37:true,difficultyV37Calendar:true,...(['C','D','E','F'].includes(variant)?{difficultyV38:true}:{}),...(variant==='D'?{difficultyV38Enrichment:true}:{}),...(variant==='E'?{difficultyV38Upgrade:true}:{}),...(variant==='F'?{difficultyV38DecisionUpgrade:true}:{}),...(variant==='G'?{difficultyV38RelevantPractice:true}:{}),...(variant==='H'?{difficultyV38FocusedLesson:true}:{})};
 const api=ctx.QPJBRevisionsV17.create(P,cards,meta,{...opts,...flags});
 let s=api.empty(),seen=new Set(),presented=new Set(),attempted=new Set(),proof=new Map(),rows=[],events=[],rev=0,early=0,transfer=0,checks=0,objectiveDelay=0,objectiveExact=0,objectiveCount=0,recovered=0,unresolved=new Set();
 const checkpoints=[2,3,5,10,20,65],weak=a=>a.result!=='correct'||a.assisted||a.hadFreeError;
@@ -56,6 +56,7 @@ while(s.course.completed<limit||api.reviewDue(s)){
  const scheduled=program[Math.min(n-1,64)];
  const objectiveConcepts=new Set(scheduled.g.filter(g=>['objectif','transition'].includes(g[0])).flatMap(g=>g[1]).filter(id=>meta[id]).map(id=>meta[id].concept));
  const allScheduled=new Set(scheduled.g.flatMap(g=>g[1]));
+ const activeGoalIds=new Set(scheduled.g.filter(g=>['objectif','transition','réinvestissement','transfert'].includes(g[0])&&!/^report_S/.test(g[2])).flatMap(g=>g[1]));
  const previousAnswers=new Map([...successHistory].map(([c,a])=>[c,a.slice()]));
  const priorSeen=new Map(lastSeen);
  const trace={review,n,after:review?s.course.completed:null,objective:review?'Révision du bloc précédent':scheduled.o,groups:review?[]:scheduled.g.map(g=>({kind:g[0],label:g[2],concepts:[...new Set(g[1].filter(id=>meta[id]).map(id=>meta[id].concept))]})),pace:typeof P.difficultyPace==='function'?P.difficultyPace(s.course,flags):null,questions:[]};
@@ -68,7 +69,7 @@ while(s.course.completed<limit||api.reviewDue(s)){
   const knownSessions=new Set(aBefore.filter(x=>x.correct&&!x.assisted).map(x=>x.n));
   const last=priorSeen.get(c)||null;
   const context=ctx.QPJBAuctionNotesV17.displayContext(q,ctx.QPJBEditorialS1.displayContext(q));
-  trace.questions.push({q:i+1,id:q.id,theme:q.theme,concept:c,difficulty:q.difficulty,stage:meta[q.id].stage,requires:meta[q.id].requires,answer:q.answer,auction:ctx.QPJBAuctionNotesV17.displayAuction({...q,displayContext:context}),context:context||'',explain:q.explain,hand:q.hand,h:q.h,shape:q.shape,family:q.caseFamily||q.id,result:wrong?'wrong':'correct',assisted,previousLesson:last,lessonsSince:last==null?null:n-last,priorAutonomousFamilies:knownFamilies.size,priorAutonomousLessons:knownSessions.size,priorWeakCount:aBefore.filter(x=>!x.correct||x.assisted).length,scheduledId:allScheduled.has(q.id),objectiveConcept:objectiveConcepts.has(c)});
+  trace.questions.push({q:i+1,id:q.id,theme:q.theme,concept:c,difficulty:q.difficulty,stage:meta[q.id].stage,requires:meta[q.id].requires,answer:q.answer,auction:ctx.QPJBAuctionNotesV17.displayAuction({...q,displayContext:context}),context:context||'',explain:q.explain,hand:q.hand,h:q.h,shape:q.shape,family:q.caseFamily||q.id,result:wrong?'wrong':'correct',assisted,previousLesson:last,lessonsSince:last==null?null:n-last,priorAutonomousFamilies:knownFamilies.size,priorAutonomousLessons:knownSessions.size,priorWeakCount:aBefore.filter(x=>!x.correct||x.assisted).length,scheduledId:allScheduled.has(q.id),activeGoalId:activeGoalIds.has(q.id),objectiveConcept:objectiveConcepts.has(c)});
   assert(api.record(s,q,wrong?'wrong':'correct',i,bid,assisted,false));
   if(!review){lastSeen.set(c,n);const a=successHistory.get(c)||[];a.push({n,correct:!wrong,assisted,family:q.caseFamily||q.id});successHistory.set(c,a);}
   if(!wrong&&!assisted)autonomous++;
