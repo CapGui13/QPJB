@@ -2212,12 +2212,16 @@ return Object.freeze({schema,mode:'T',choose});
     // Preserve every explicit reserved contrast, exact recall, weak concept,
     // group membership and sequence/answer. New variant must pass all native
     // eligibility gates at the same state (no inferred/same-lesson mastery).
-    if(options.difficultyV38===true&&options.difficultyV38Upgrade===true&&
+    // M3-D: alternative experiment, based on the existing V23 decision clusters
+    // rather than identical literal auction strings. Never leave the planned
+    // eligible pool, alter a reserved contrast or replace an explicit recall.
+    const v38DecisionUpgrade=options.difficultyV38DecisionUpgrade===true;
+    if(options.difficultyV38===true&&(options.difficultyV38Upgrade===true||v38DecisionUpgrade)&&
        options.difficultyV38Enrichment!==true&&program&&s>=4&&final.length===limit&&
        pace.effective>=2&&pace.independent>=8&&pace.independent<10){
       const budget=pace.effective>=3?2:1,groups=program.g;
       const membership=q=>groups.map(g=>Number(g[1].includes(q.id))).join('');
-      const signature=q=>JSON.stringify([q.theme,mOf(q).concept,mOf(q).stage,q.auction,bid(q),openingPass(q),membership(q)]);
+      const signature=q=>JSON.stringify([q.theme,mOf(q).concept,mOf(q).stage,v38DecisionUpgrade?decision(q):q.auction,bid(q),openingPass(q),membership(q)]);
       const cleanProof=c=>{
         const h=e.localHistory.get(c)||[];
         if(!h.length||h.at(-1).weak||e.localFragility.has(c)||e.weakConcept[c])return null;
@@ -2233,12 +2237,14 @@ return Object.freeze({schema,mode:'T',choose});
           const q=v.exercise,c=mOf(q).concept,max=cleanProof(c);
           return !upgraded.has(i)&&!protectedIds.has(q.id)&&!v38ReservedIds.has(selected[i]?.exercise.id)&&
             fresh(q)&&!due(q)&&!weak(q)&&v.reason!=='rappel_erreur_aide'&&v.reason!=='renforcement_lacune'&&
+            (!v38DecisionUpgrade||(decision(q)!==null&&!lessonGoals.has(q.id)&&!calendarEarly.has(q.id)))&&
             q.difficulty<=3&&max!==null&&q.difficulty<=max;
         }).sort((a,b)=>a.v.exercise.difficulty-b.v.exercise.difficulty||a.i-b.i);
         let done=false;
         for(const {v,i} of eligibleSlots){
           const old=v.exercise,sig=signature(old);
-          const candidates=v38NativePool.filter(q=>q.difficulty===old.difficulty+1&&signature(q)===sig&&
+          const candidates=(v38DecisionUpgrade?pool:v38NativePool).filter(q=>q.difficulty===old.difficulty+1&&signature(q)===sig&&
+            (!v38DecisionUpgrade||!lessonGoals.has(q.id))&&
             fresh(q)&&novelFamily(q)&&!weak(q)&&!due(q)&&!usedIds.has(q.id)&&!usedFamilies.has(family(q))&&
             // Never introduce an additional accelerated calendar exception.
             !calendarEarly.has(q.id)&&!evaluate(q,state,e).reasons.length)
@@ -2250,11 +2256,13 @@ return Object.freeze({schema,mode:'T',choose});
             final=trial;upgraded.add(i);done=true;
             reportDecision({session:s+1,v38Upgrade:true,oldId:old.id,id:q.id,
               concept:mOf(q).concept,oldDifficulty:old.difficulty,difficulty:q.difficulty,
-              previousMaximum:cleanProof(mOf(q).concept)});
+              previousMaximum:cleanProof(mOf(q).concept),mode:v38DecisionUpgrade?'decision':'literal',
+              oldDecision:decision(old),newDecision:decision(q)});
             break;
           }
           if(done)break;
         }
+        if(v38DecisionUpgrade)reportDecision({session:s+1,v38UpgradeDiagnostic:true,eligibleSlots:eligibleSlots.length,upgraded:done});
         if(!done)break;
       }
     }
