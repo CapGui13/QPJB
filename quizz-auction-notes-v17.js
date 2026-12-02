@@ -594,7 +594,68 @@ const v38M4H=new Set(["SEF-N140-1","SEF-V3-103-3","SEF-V3-105-3","SEF-V3-108-1",
 // inventory. No fixed intent, alternative agreement or competitive
 // vulnerability is removed. The 4SA card D-086 already displays its trump.
 const v38M4I=new Set(["SEF-V486-026","SEF-V486-027","SEF-V486-029","SEF-V487-003","SEF-V487-004","SEF-V487-005","SEF-L03-005","SEF-L04-003","SEF-L04-004","SEF-L29-004","SEF-L33-003","SEF-L40-002","SEF-Q26-M2-014","SEF-Q26-M6-001","SEF-Q26-M6-009","SEF-Q26-M6-010","V1-M5-003","V2-M3-025","V2-M3-026","V2-M3-028","V2-M3-029","V2-M3-031","V2-M3-032","SEF-Q400-D-001","SEF-Q400-D-002","SEF-Q400-D-004","SEF-Q400-D-005","SEF-Q400-D-009","SEF-Q400-D-010","SEF-Q400-D-011","SEF-Q400-D-012","SEF-Q400-D-013","SEF-Q400-D-014","SEF-Q400-D-017","SEF-Q400-D-018","SEF-Q400-D-022","SEF-Q400-D-023","SEF-Q400-D-024","SEF-Q400-D-031","SEF-Q400-D-032","SEF-Q400-D-071","SEF-Q400-D-072","SEF-Q400-D-073","SEF-Q400-D-079","SEF-Q400-D-080","SEF-Q400-D-081","SEF-Q400-D-082","SEF-Q400-D-083","SEF-Q400-D-084","SEF-Q400-D-086","SEF-Q400-D-097","SEF-Q400-D-098","SEF-Q400-D-100","SEF-Q685-D-005","SEF-Q685-D-006","SEF-Q685-D-029","SEF-Q685-D-031","SEF-Q685-D-122","SEF-Q685-D-134"]);
+// M4-J: 55 previously unchanged cards verified against the M4-I
+// effective catalogue. Retain the agreed trump and Blackwood identity in
+// truncated auctions, the explicit HLD valuation assumption, and vulnerability.
+const v38M4J=Object.freeze({
+  "SEF-V45-018": "",
+  "SEF-V49-005": "",
+  "SEF-L05-024": "",
+  "SEF-Q26-M1-008": "",
+  "SEF-Q26-M1-009": "",
+  "SEF-Q26-M6-002": "",
+  "SEF-Q26-M6-003": "",
+  "SEF-Q26-M6-005": "",
+  "V1-M5-005": "",
+  "V1-M6-001": "",
+  "V2-M1-013": "",
+  "V2-M1-021": "",
+  "V2-M1-022": "",
+  "SEF-Q400-A-100": "",
+  "SEF-Q400-D-006": "",
+  "SEF-Q400-D-015": "",
+  "SEF-Q400-D-016": "",
+  "SEF-Q400-D-019": "",
+  "SEF-Q400-D-020": "",
+  "SEF-Q400-D-077": "",
+  "SEF-Q685-A-127": "",
+  "SEF-Q685-D-007": "",
+  "SEF-Q685-D-017": "",
+  "SEF-Q685-D-121": "",
+  "SEF-Q685-D-153": "",
+  "SEF-L06-004": "",
+  "SEF-L06-017": "",
+  "SEF-L06-021": "",
+  "SEF-L07-008": "",
+  "SEF-L06-018": "",
+  "SEF-L06-026": "",
+  "SEF-Q26-M1-014": "",
+  "SEF-V474-004": "Atout Pique agréé. 4SA Blackwood.",
+  "SEF-V474-005": "Atout Pique agréé. 4SA Blackwood.",
+  "SEF-V474-006": "Atout Pique agréé. 4SA Blackwood.",
+  "SEF-V474-007": "Atout Pique agréé. 4SA Blackwood.",
+  "SEF-V474-008": "Atout Cœur agréé. 4SA Blackwood.",
+  "SEF-V474-009": "Atout Cœur agréé. 4SA Blackwood.",
+  "SEF-V474-010": "Atout Cœur agréé. 4SA Blackwood.",
+  "SEF-Q685-D-129": "Atout Pique agréé. 4SA Blackwood.",
+  "SEF-Q685-D-130": "Atout Pique agréé. 4SA Blackwood.",
+  "SEF-Q685-D-131": "Atout Pique agréé. 4SA Blackwood.",
+  "SEF-Q685-D-132": "Atout Pique agréé. 4SA Blackwood.",
+  "V1-M6-006": "Atout Pique agréé. 4SA Blackwood.",
+  "SEF-Q685-A-131": "Calcul HLD brut, sans décote des honneurs courts.",
+  "SEF-Q685-A-132": "Calcul HLD brut, sans décote des honneurs courts.",
+  "SEF-Q685-A-133": "Calcul HLD brut, sans décote des honneurs courts.",
+  "SEF-Q685-A-134": "Calcul HLD brut, sans décote des honneurs courts.",
+  "SEF-Q685-A-135": "Calcul HLD brut, sans décote des honneurs courts.",
+  "SEF-Q685-A-136": "Calcul HLD brut, sans décote des honneurs courts.",
+  "SEF-Q685-A-137": "Calcul HLD brut, sans décote des honneurs courts.",
+  "SEF-Q685-A-138": "Calcul HLD brut, sans décote des honneurs courts.",
+  "SEF-Q685-A-139": "Calcul HLD brut, sans décote des honneurs courts.",
+  "V2-M1-045": "Vulnérabilité favorable.",
+  "V2-M1-046": "Vulnérabilité favorable."
+});
 function displayContext(q,original){
+ if(Object.hasOwn(v38M4J,q.id))return v38M4J[q.id];
  if(v38M4I.has(q.id))return '';
  if(v38M4H.has(q.id))return '';
  if(Object.hasOwn(v38M4G,q.id))return v38M4G[q.id];
