@@ -1,4 +1,4 @@
-name: QPJB V38 - recette de livraison S61
+name: QPJB V38 - contrôle budget fragile sur parcours guidé
 on:
   pull_request:
     branches: [main]
@@ -42,8 +42,8 @@ jobs:
         run: |
           node --check quizz-parcours.js
           mkdir -p v38-comparison
-          node tests/v38-baseline.cjs "$GITHUB_WORKSPACE" ${{ matrix.profile }} B 65 ${{ matrix.seed }} > v38-comparison/baseline.json
-          node tests/v38-baseline.cjs "$GITHUB_WORKSPACE" ${{ matrix.profile }} K 65 ${{ matrix.seed }} > v38-comparison/candidate.json
+          node tests/v38-baseline.cjs "$GITHUB_WORKSPACE" ${{ matrix.profile }} K 65 ${{ matrix.seed }} > v38-comparison/baseline.json
+          node tests/v38-baseline.cjs "$GITHUB_WORKSPACE" ${{ matrix.profile }} L 65 ${{ matrix.seed }} > v38-comparison/candidate.json
           node tests/v38-m2-compare.cjs v38-comparison > v38-comparison/comparison.json
           cat v38-comparison/comparison.json
       - uses: actions/upload-artifact@v4
