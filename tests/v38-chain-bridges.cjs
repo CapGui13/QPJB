@@ -2,7 +2,7 @@
 // Candidate laboratory only. Patches a temporary copy of the exact current V38
 // engine. Never relax evaluate(), proof thresholds, calendar or lesson size.
 const fs=require('node:fs'),assert=require('node:assert/strict');
-const modes=['drury','fortes','multilandy','dame','cles','michaels','all','plan','plan-balanced','balance62','plan-protected','queen','plan-queen','plan-slack','plan-slack-no-balance','same-concept','contrast-local'];
+const modes=['drury','fortes','multilandy','dame','cles','michaels','all','plan','plan-balanced','balance62','plan-protected','queen','plan-queen','plan-slack','plan-slack-no-balance','same-concept','contrast-local','coverage-local'];
 // Editorial hypothesis only: an explicit queen ask with a five-level
 // trump rejection available is a direct convention, no harder than the
 // existing D3 positive response with a side king. The higher-level
@@ -107,7 +107,7 @@ function patch(src,mode){
     // The target must be truly eligible and the displaced decision secure.
     if(program&&final.length===limit&&totalRecent>=20&&rate<=.20&&pace.requested>0){
       const mode=MODE_TOKEN,c=q=>mOf(q).concept,has=p=>final.some(v=>p(v.exercise));
-      const enabled=k=>mode==='all'||mode==='same-concept'||mode==='contrast-local'||mode===k;
+      const enabled=k=>mode==='all'||mode==='same-concept'||mode==='contrast-local'||mode==='coverage-local'||mode===k;
       const prior=p=>exercises.some(q=>p(q)&&e.seen.get(c(q))?.has(q.id));
       const proofCount=k=>new Set((e.proofs.get(k)||[]).map(p=>p.session)).size;
       const is=(k,re)=>q=>c(q)===k&&re.test(bid(q));
@@ -153,7 +153,7 @@ function patch(src,mode){
         for(const k of ['chelem.cles','chelem.controles'])if(!has(q=>c(q)===k))
           rules.push({p:q=>c(q)===k&&lessonGoals.has(q.id)});
       }
-      const local=mode==='same-concept'||mode==='contrast-local';
+      const local=mode==='same-concept'||mode==='contrast-local'||mode==='coverage-local';
       let swapped=false;
       for(const rule of rules){
         const source=[...new Map([...pool,...exercises.filter(q=>(rule.extra||[]).includes(q.id))].map(q=>[q.id,q])).values()];
@@ -167,13 +167,39 @@ function patch(src,mode){
           diagnostic.inPool=source.filter(rule.p).length;
           diagnostic.calendar=source.filter(q=>rule.p(q)&&!calendarEarly.has(q.id)).length;
           diagnostic.eligible=source.filter(q=>rule.p(q)&&!calendarEarly.has(q.id)&&evaluate(q,state,e,options).eligible).length;
+          // Distinguish an absent pool candidate from an actually unavailable
+          // exercise. This is diagnostic only: never bypass the native gate.
+          if(mode==='coverage-local'){
+            diagnostic.catalogueEligible=0;
+            diagnostic.catalogueEligibleOutsideSource=0;
+            diagnostic.catalogueReasons={};
+            diagnostic.catalogueIds=[];
+            for(const q of matched){
+              const gate=evaluate(q,state,e,options);
+              if(gate.eligible&&!calendarEarly.has(q.id)){
+                diagnostic.catalogueEligible++;
+                const inSource=source.some(v=>v.id===q.id);
+                if(!inSource)diagnostic.catalogueEligibleOutsideSource++;
+                diagnostic.catalogueIds.push({id:q.id,difficulty:q.difficulty,inSource,fresh:fresh(q),novel:novelFamily(q)});
+              }else{
+                const reasons=gate.eligible?['calendarEarly']:gate.reasons||['unknown'];
+                for(const why of reasons)diagnostic.catalogueReasons[why]=(diagnostic.catalogueReasons[why]||0)+1;
+              }
+            }
+          }
         }
         const blocked=why=>{if(diagnostic)diagnostic.donors[why]=(diagnostic.donors[why]||0)+1;return false;};
         alternatives.sort((a,b)=>a.difficulty-b.difficulty||score(b,classify(b))-score(a,classify(a))||a.id.localeCompare(b.id));
         for(const q of alternatives){
           const indices=final.map((v,i)=>({v,i})).filter(({v})=>{
             const old=v.exercise,k=c(old),h=e.localHistory.get(k)||[],clean=h.slice(h.findLastIndex(x=>x.weak)+1).filter(x=>!x.weak&&!x.skipped);
-            if(local&&k!==c(q))return blocked('different-concept');
+            if(local&&k!==c(q)){
+              if(mode!=='coverage-local')return blocked('different-concept');
+              // A new concept may replace only a surplus instance of an
+              // already represented concept. No concept coverage is lost.
+              if(!final.some(x=>x!==v&&c(x.exercise)===k))return blocked('unique-concept');
+              if(old.theme!==q.theme)return blocked('different-theme');
+            }
             if(weak(old)||bad(old)||due(old)||e.localFragility.has(k)||v38ReservedIds.has(old.id)||v.reason==='rappel_erreur_aide'||calendarEarly.has(old.id))return blocked('protected-recovery');
             if(openingPass(old)!==openingPass(q))return blocked('opening-pass');
             if(local){
@@ -182,7 +208,7 @@ function patch(src,mode){
               if(!repeated&&!(last&&!last.weak&&s-last.session<=3))return blocked('nonredundant-decision');
               const groups=program.g.filter(g=>['objectif','transition','réinvestissement','transfert'].includes(g[0])&&!/^report_S/.test(g[2])&&g[1].includes(old.id));
               if(groups.some(g=>!g[1].includes(q.id)&&!final.some(x=>x!==v&&g[1].includes(x.exercise.id))))return blocked('unique-current-group');
-              if(mode==='contrast-local'){
+              if(mode==='contrast-local'||mode==='coverage-local'){
                 // Same concept AND same difficulty. Replace only a redundant
                 // decision or a recent autonomous exact success. No changes
                 // to eligibility, review, recovery or mastery proofs.
@@ -191,7 +217,7 @@ function patch(src,mode){
                 if(!repeated&&!(exact&&!exact.weak&&s-exact.session<=3))return blocked('no-recent-exact-success');
               }
             }else if(lessonGoals.has(old.id))return blocked('current-goal');
-            if(mode!=='contrast-local'&&(oldConcept(old)>5||new Set(clean.map(x=>x.session)).size<2||new Set(clean.map(x=>x.family)).size<3))return blocked('donor-proof');
+            if(mode!=='contrast-local'&&mode!=='coverage-local'&&(oldConcept(old)>5||new Set(clean.map(x=>x.session)).size<2||new Set(clean.map(x=>x.family)).size<3))return blocked('donor-proof');
             if(rules.some(r=>r.p(old)))return blocked('other-target');
             if(diagnostic)diagnostic.donors.usable=(diagnostic.donors.usable||0)+1;
             return true;

@@ -8,7 +8,7 @@ const {patch}=require('./v38-chain-bridges.cjs');
 const [dir,profile,variant='K',rawLimit='65',seed='11']=process.argv.slice(2);
 assert(dir&&variant==='K'&&rawLimit==='65','fixed-history uses native K/65');
 const model=process.env.QPJB_ERROR_MODEL||'positional';
-const modes=['plan-balanced','plan-slack-no-balance','same-concept','contrast-local','balance62'];
+const modes=['plan-balanced','plan-slack-no-balance','same-concept','contrast-local','coverage-local','balance62'];
 const html=fs.readFileSync(path.join(dir,'quizz.html'),'utf8');
 const sources=[...html.matchAll(/<script src="\.\/([^"?]+)[^"]*"/g)].map(m=>({name:m[1],src:fs.readFileSync(path.join(dir,m[1]),'utf8')}));
 const raw=JSON.parse(html.match(/<script id="training-data" type="application\/json">([\s\S]*?)<\/script>/)[1]);
@@ -71,7 +71,7 @@ const audit={
     assert.equal(bridges.length,1,'one same-concept exchange');
     for(const b of bridges)assert.equal(f.meta[b.id].concept,f.meta[b.oldId].concept,'within concept');
    }
-   if(mode==='same-concept'||mode==='contrast-local'){assert.equal(lostConcepts.length,0,'local concept preservation');assert.equal(lostGroups.length,0,'local group preservation');assert.equal(lostDebt.length,0,'local debt preservation');}
+   if(mode==='same-concept'||mode==='contrast-local'||mode==='coverage-local'){assert.equal(lostConcepts.length,0,'local concept preservation');assert.equal(lostGroups.length,0,'local group preservation');assert.equal(lostDebt.length,0,'local debt preservation');}
    rows.push({mode,lesson:n,added,removed,addedConcepts:concepts(added),removedConcepts:concepts(removed),lostConcepts,lostGroups,lostDebt,bridges,proposed,diagnostics,orderChanged:JSON.stringify(ids)!==JSON.stringify(next)});
   }
  },
@@ -86,7 +86,13 @@ const audit={
   for(const row of rows)for(const d of row.diagnostics){
    for(const concept of d.concepts.length?d.concepts:['unknown']){
     const k=row.mode+'|'+concept;
-    const t=blockers[k]||={rules:0,noSource:0,noEligible:0,noFresh:0,donors:{}};
+    const t=blockers[k]||={rules:0,noSource:0,noEligible:0,noFresh:0,noCatalogueEligible:0,eligibleOutsideSource:0,noSourceButCatalogueEligible:0,catalogueReasons:{},donors:{}};
+    if(typeof d.catalogueEligible==='number'){
+     if(!d.catalogueEligible)t.noCatalogueEligible++;
+     if(d.catalogueEligibleOutsideSource)t.eligibleOutsideSource++;
+     if(!d.inPool&&d.catalogueEligible)t.noSourceButCatalogueEligible++;
+     for(const [why,n] of Object.entries(d.catalogueReasons||{}))t.catalogueReasons[why]=(t.catalogueReasons[why]||0)+n;
+    }
     t.rules++;
     if(!d.inPool)t.noSource++;
     else if(!d.eligible)t.noEligible++;
