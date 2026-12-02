@@ -2,9 +2,34 @@
 // Candidate laboratory only. Patches a temporary copy of the exact current V38
 // engine. Never relax evaluate(), proof thresholds, calendar or lesson size.
 const fs=require('node:fs'),assert=require('node:assert/strict');
-const modes=['drury','fortes','multilandy','dame','cles','michaels','all','plan','plan-balanced','balance62'];
+const modes=['drury','fortes','multilandy','dame','cles','michaels','all','plan','plan-balanced','balance62','plan-protected'];
 function patch(src,mode){
   assert(modes.includes(mode),'unknown chain '+mode);
+  if(mode==='plan-protected'){
+    const planned=patch(src,'plan-balanced');
+    const start='        // V38: test one deferred curricular objective inside the native goal budget.';
+    const end='        let goalCount=selected.filter(v=>activeGroups.some(g=>g[1].includes(v.exercise.id))).length;';
+    const recall="        const recallIds=new Set(program.g.filter(g=>g[0]==='rappel').flatMap(g=>g[1]));";
+    const i=planned.indexOf(start),j=planned.indexOf(end,i);
+    assert(i>=0&&j>i&&planned.split(recall).length===2,'native group anchors');
+    let bridge=planned.slice(i,j);
+    const balanceStart=bridge.indexOf('          if(s===61){');
+    const balanceEnd=bridge.indexOf('          if(s===62)',balanceStart);
+    assert(balanceStart>=0&&balanceEnd>balanceStart,'S62 balancing block');
+    const balance=bridge.slice(balanceStart,balanceEnd);
+    bridge=bridge.slice(0,balanceStart)+bridge.slice(balanceEnd);
+    const budget="            if(selected.length<limit-3&&selected.filter(v=>activeGroups.some(g=>g[1].includes(v.exercise.id))).length<room){";
+    assert.equal(bridge.split(budget).length,2,'bridge budget');
+    bridge=bridge.replace(budget,"            if(selected.length<limit-2&&(goalCount>=goalLimit||!activeGroups.some(g=>pool.some(q=>g[1].includes(q.id)&&!ids.has(q.id)&&!families.has(family(q)))))){");
+    bridge=bridge.replace("                activeGroups=[['transition',alternatives.map(q=>q.id),'v38_pont_differe'],...activeGroups];\n","");
+    bridge=bridge.replace("            const room=focusWindow?0:(profile==='weak'?3:profile==='middle'?4:5);\n","");
+    bridge=bridge.replace("mode:'plan'","mode:'plan-protected'");
+    // Preserve S62 curriculum balance before selection. Defer the extra
+    // bridge until after native current objectives and native recoveries.
+    const before="        if(totalRecent>=20&&rate<=.20&&pace.requested>0){\n          const c=q=>mOf(q).concept;\n"+balance+"        }\n";
+    return (planned.slice(0,i)+before+planned.slice(j)).replace(recall,bridge+recall);
+  }
+
   if(mode==='plan-balanced'){
     const planned=patch(src,'plan'),old="          if(s===61){\n            for(const k of ['chelem.cles','chelem.controles']){\n              if(!selected.some(v=>c(v.exercise)===k))groups.push([...lessonGoals].filter(id=>exercises.some(q=>q.id===id&&c(q)===k)));\n            }\n          }";
     assert.equal(planned.split(old).length,2,'S62 goal balance anchor');
