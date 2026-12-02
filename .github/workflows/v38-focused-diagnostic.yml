@@ -4,6 +4,10 @@ on:
     branches: ['v38/diagnostic-cible']
     paths:
       - '.github/workflows/v38-focused-diagnostic.yml'
+  pull_request:
+    branches: ['v38/coherence-pedagogique']
+    paths:
+      - '.github/workflows/v38-focused-diagnostic.yml'
   workflow_dispatch:
 permissions:
   contents: read
