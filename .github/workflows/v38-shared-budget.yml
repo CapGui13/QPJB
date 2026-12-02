@@ -1,0 +1,97 @@
+name: QPJB V38 - contrastes dans le budget natif
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'tests/fragile-v38-shared-budget.cjs'
+      - '.github/workflows/v38-shared-budget.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  raw:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [autonome, intermediaire, faible, cible, aide, passe]
+        seed: [47, 103]
+        mode: [after-remediation, shared-budget]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Apply candidate in temporary checkout
+        run: |
+          node tests/fragile-v38-shared-budget.cjs ${{ matrix.mode }}
+          node --check quizz-parcours.js
+      - name: Compare raw learning model with V37 at S180
+        run: |
+          set -o pipefail
+          node tests/v38-durable-reference.cjs ${{ matrix.profile }} ${{ matrix.seed }} 180 default | tee v38-durable-summary.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shared-raw-${{ matrix.mode }}-${{ matrix.profile }}-${{ matrix.seed }}
+          path: |
+            v38-durable-summary.json
+            v38-durable-detail.json
+  guided:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [after-remediation, shared-budget]
+        scenario:
+          - {profile: same, seed: 11}
+          - {profile: increase, seed: 11}
+          - {profile: decrease, seed: 11}
+          - {profile: good80, seed: 11}
+          - {profile: good85, seed: 11}
+          - {profile: good85, seed: 47}
+          - {profile: good85, seed: 103}
+          - {profile: good90, seed: 11}
+          - {profile: good85same, seed: 11}
+          - {profile: good85assisted, seed: 11}
+          - {profile: fragile, seed: 11}
+          - {profile: alternating, seed: 11}
+          - {profile: reviewerror, seed: 11}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Capture V37 and full V38 references
+        run: |
+          set -euo pipefail
+          git worktree add --detach "$RUNNER_TEMP/v37" 9a192ed2c9f9171f8028d18e9feacbc656403d4d
+          mkdir -p v38-shared/v37 v38-shared/full
+          node tests/v38-baseline.cjs "$RUNNER_TEMP/v37" ${{ matrix.scenario.profile }} B 65 ${{ matrix.scenario.seed }} > v38-shared/v37/baseline.json
+          node tests/v38-baseline.cjs "$GITHUB_WORKSPACE" ${{ matrix.scenario.profile }} K 65 ${{ matrix.scenario.seed }} > v38-shared/full/baseline.json
+      - name: Apply candidate in temporary checkout
+        run: |
+          node tests/fragile-v38-shared-budget.cjs ${{ matrix.mode }}
+          node --check quizz-parcours.js
+      - name: Validate guided curriculum against both references
+        run: |
+          set -euo pipefail
+          node tests/v38-baseline.cjs "$GITHUB_WORKSPACE" ${{ matrix.scenario.profile }} K 65 ${{ matrix.scenario.seed }} > v38-shared/v37/candidate.json
+          cp v38-shared/v37/candidate.json v38-shared/full/candidate.json
+          status=0
+          for ref in v37 full; do
+            node tests/v38-m2-compare.cjs "v38-shared/$ref" > "v38-shared/$ref/comparison.json" 2> "v38-shared/$ref/errors.txt" || status=1
+            cat "v38-shared/$ref/errors.txt" "v38-shared/$ref/comparison.json"
+          done
+          exit "$status"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shared-guided-${{ matrix.mode }}-${{ matrix.scenario.profile }}-${{ matrix.scenario.seed }}
+          path: v38-shared/
