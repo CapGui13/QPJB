@@ -1218,6 +1218,15 @@ return Object.freeze({schema,mode:'T',choose});
     const ahead=q=>aheadConcepts.has(metadata(q).concept)&&!e.seen.has(metadata(q).concept)&&metadata(q).stage<=1&&q.difficulty<=3&&metadata(q).requires.every(r=>(paceProofs.get(r.concept)?.size||0)>=r.minExposure);
     const program=options.programme65!==false&&s<65&&limit===10?PROGRAMME65[s]:null;
     const pastProgram=program?PROGRAMME65.slice(0,s):[];
+    // V38 composition experiment: stable nonperfect pupils requesting a
+    // faster pace should receive a more substantial current lesson, not
+    // just higher numerical weights for the same generic fillers.
+    // Keep V37 pace/calendar, native eligibility and all reserved contrasts.
+    const focusedPace=options.difficultyV38FocusedLesson===true&&program&&s>=5&&
+      options.difficultyV37Pause!==true&&pace.requested>=2
+      ?difficultyPace(state,{...options,difficultyV38:true}):null;
+    const focusedLesson=!!focusedPace&&focusedPace.calendarReady&&focusedPace.effective>=2&&
+      focusedPace.independent>=8&&focusedPace.independent<10;
     const recentTen=(state.journal||[]).filter(ev=>ev.mode==='parcours'&&ev.session>s-10&&ev.session<=s);
     const solidRecent=recentTen.length===10&&recentTen.every(ev=>ev.answers.length===10&&ev.answers.every(a=>!weakAnswer(a))); 
     // One introductory bridge in the preceding lesson, only for a clean trajectory.
@@ -1949,7 +1958,10 @@ return Object.freeze({schema,mode:'T',choose});
         }
         const focusWindow=s>=5&&s<20;
         const advancedFocus=s>=20&&s<64&&profile==='strong'&&solidRecent;
-        const goalLimit=focusWindow?(profile==='weak'?4:profile==='middle'?6:7):(advancedFocus?6:profile==='weak'?3:profile==='middle'?4:5);
+        const nativeGoalLimit=focusWindow?(profile==='weak'?4:profile==='middle'?6:7):(advancedFocus?6:profile==='weak'?3:profile==='middle'?4:5);
+        // Keep the existing early goals; later lessons get two more
+        // current-purpose slots, subject to the actual eligible catalogue.
+        const goalLimit=focusedLesson?Math.max(nativeGoalLimit,7):nativeGoalLimit;
         // One explicit bridge to the next lesson; prerequisites still enforced.
         if(s===10){const alternatives=pool.filter(q=>mOf(q).concept==='fit.2sa'&&bid(q)==='2SA'&&fresh(q)&&novelFamily(q)); if(e.seen.has('fit.2sa')){if(!choose(alternatives,null,null,true))choose(pool.filter(q=>q.id==='SEF-PN26-M1-022'),null,null,true);}else choose(pool.filter(q=>q.id==='SEF-PN26-M1-022'),null,null,true);}
         // S12: teach opposing decisions, not several copies of a refusal.
@@ -2008,7 +2020,15 @@ return Object.freeze({schema,mode:'T',choose});
         const eligibleFor=g=>pool.filter(q=>g[1].includes(q.id));
         const countGroup=g=>selected.filter(v=>g[1].includes(v.exercise.id)).length;
         // A group never consumes the entire deck just because it has many IDs.
-        for(let pass=0;pass<((focusWindow||advancedFocus)?4:2)&&goalCount<goalLimit;pass++){
+        const focusedBefore=goalCount;
+        const focusedGroups=new Set(activeGroups.flatMap(g=>g[1]));
+        const currentDistinct=q=>{
+          const k=decision(q);
+          return !k||!selected.some(v=>mOf(v.exercise).concept===mOf(q).concept&&decision(v.exercise)===k);
+        };
+        const focusedReady=q=>!ids.has(q.id)&&!families.has(family(q))&&currentDistinct(q)&&
+          !weak(q)&&!due(q)&&!e.localFragility.has(mOf(q).concept);
+        for(let pass=0;pass<((focusWindow||advancedFocus||focusedLesson)?4:2)&&goalCount<goalLimit;pass++){
           for(const g of activeGroups){
             if(selected.length>=limit||goalCount>=goalLimit)break;
             if(countGroup(g)>pass)continue;
@@ -2041,7 +2061,14 @@ return Object.freeze({schema,mode:'T',choose});
               const needsProof=q=>!concepts[mOf(q).concept]&&new Set((e.proofs.get(mOf(q).concept)||[]).map(p=>p.session)).size<2&&oldConcept(q)>=3;
               if(ready.length&&ready.every(q=>recent(q)&&!needsProof(q))&&other)continue;
             }
-            if(choose(contrastGroup,null,null,true))goalCount++;
+            // The first pass preserves coverage of each planned group.
+            // Additional focused slots favour different decisions, never
+            // fill the deck with repeated variants of the same situation.
+            if(focusedLesson&&pass>=2){
+              if(selected.length>=limit-2)continue;
+              const ready=contrastGroup.filter(focusedReady);
+              if(choose(ready,null,null,true))goalCount++;
+            }else if(choose(contrastGroup,null,null,true))goalCount++;
           }
         }
         // V24: before unrelated recoveries, try remaining distinct current-theme objectives.
@@ -2072,6 +2099,29 @@ return Object.freeze({schema,mode:'T',choose});
           ![...(e.seen.get('chelem.quantitatif')||[])].some(id=>exercises.some(q=>q.id===id&&bid(q)==='5SA'))&&
           !selected.some(v=>mOf(v.exercise).concept==='chelem.quantitatif'&&bid(v.exercise)==='5SA')){
           choose(pool.filter(q=>mOf(q).concept==='chelem.quantitatif'&&bid(q)==='5SA'&&q.difficulty===3),null,null,true);
+        }
+        // Use remaining current-purpose places before generic filler.
+        // Preserve at least two uncommitted places for the previous-lesson
+        // recoveries, scheduled recall and foundational spaced retrieval.
+        if(focusedLesson){
+          let currentCount=selected.filter(v=>focusedGroups.has(v.exercise.id)).length;
+          const beforeFill=currentCount;
+          while(currentCount<goalLimit&&selected.length<limit-2){
+            const ready=pool.filter(q=>focusedGroups.has(q.id)&&focusedReady(q)&&novelFamily(q));
+            // First try a distinct eligible decision from an objective or
+            // transition. The declared reinvestment/transfers remain valid.
+            const core=ready.filter(q=>activeGroups.some(g=>['objectif','transition'].includes(g[0])&&g[1].includes(q.id)));
+            const n=selected.length;
+            v38Reserving=true;
+            const chosen=choose(core,null,null,true)||choose(ready,null,null,true);
+            v38Reserving=false;
+            if(!chosen)break;
+            currentCount++;
+            reportDecision({session:s+1,v38FocusSlot:true,id:selected[n].exercise.id,concept:mOf(selected[n].exercise).concept,
+              difficulty:selected[n].exercise.difficulty});
+          }
+          reportDecision({session:s+1,v38FocusSummary:true,goalLimit,nativeGoalLimit,initial:focusedBefore,
+            beforeFill,after:currentCount,remaining:limit-selected.length});
         }
         // At most two explicit previous-lesson recoveries; missing prerequisites
         // remain missing, and no same-session answer can unlock a question.
