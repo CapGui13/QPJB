@@ -888,7 +888,7 @@ function fadeSwap(doSwap) {
 
 // Les dossiers portent directement la numérotation affichée (1-01, 1-02, …, 2-01, 2-02, …).
 function seanceDisplayName(folder) {
-  return folder;
+  return folder.replace(/^(Séance \d+-\d+) Aix$/i, '$1');
 }
 
 // Même classement pour l'accueil et les flèches de navigation.
