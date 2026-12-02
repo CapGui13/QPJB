@@ -64,6 +64,9 @@ jobs:
           if [[ "$MODE" == foundation-* ]]; then
             node --check tests/v38-chain-foundation.cjs
             node tests/v38-chain-foundation.cjs patch "$MODE"
+            # Verify actual VM preparation and one native lesson before the
+            # full candidate replay. Do not waive catalogue or eligibility guards.
+            node "$RECIPE" . ${{ matrix.scenario.profile }} K 1 ${{ matrix.scenario.seed }} > reports/preflight.json
           else
             node tests/v38-chain-bridges.cjs patch "$MODE"
           fi

@@ -29,16 +29,16 @@ function validate(){
 function change(file,fn){const src=fs.readFileSync(file,'utf8'),next=fn(src);assert.notEqual(src,next,file+' unchanged');fs.writeFileSync(file,next);}
 function patch(mode){
  assert(['foundation-card','foundation-spaced'].includes(mode));validate();
- change('quizz.html',html=>{
-  const anchor=/<script id="training-data" type="application\/json">([\s\S]*?)<\/script>/;
-  const m=html.match(anchor);assert(m,'catalogue anchor');
-  const data=JSON.parse(m[1]);assert.equal(data.exercises.length,3000);
-  assert(!data.exercises.some(q=>q.id===id||q.caseFamily===card.caseFamily));
-  const reference=data.exercises.find(q=>q.id===original);
-  assert(reference&&reference.difficulty===3&&reference.theme===card.theme,'reference case');
-  data.exercises.push(card);assert.equal(data.exercises.length,3001);
-  return html.replace(m[0],()=>m[0].replace(m[1],()=>JSON.stringify(data)));
- });
+ // Preserve the frozen raw catalogue and the S1 editor's exact 3000-card
+ // guard. The experimental question enters only in the candidate recipe,
+ // between the existing S1 preparation and revision preparation.
+ const html=fs.readFileSync('quizz.html','utf8');
+ const m=html.match(/<script id="training-data" type="application\/json">([\s\S]*?)<\/script>/);
+ assert(m,'catalogue anchor');
+ const data=JSON.parse(m[1]);assert.equal(data.exercises.length,3000);
+ assert(!data.exercises.some(q=>q.id===id||q.caseFamily===card.caseFamily));
+ const reference=data.exercises.find(q=>q.id===original);
+ assert(reference&&reference.difficulty===3&&reference.theme===card.theme,'reference case');
  change('quizz-prerequis.js',src=>{
   const m=src.match(/return (\{"schema":[\s\S]*?\});\s*\}\);?/);assert(m,'metadata anchor');
   const data=JSON.parse(m[1]),reference=data.byId[original];
@@ -64,9 +64,15 @@ function patch(mode){
  // Exact new catalogue cardinality on the candidate ONLY. Reference runs use
  // the original 3008-card assertion; no other recipe assertion is edited.
  for(const file of ['tests/v38-baseline.cjs','tests/v38-chain-stable-errors.cjs'])change(file,s=>{
+  const prep='const cards=ctx.QPJBRevisionsV17.prepare(ctx.QPJBEditorialS1.prepare(raw.exercises,ctx.QPJBPrerequis),meta);';
+  assert.equal(s.split(prep).length,2,'candidate preparation anchor');
+  const injection='const prepared=ctx.QPJBEditorialS1.prepare(raw.exercises,ctx.QPJBPrerequis);'+
+   'assert.equal(raw.exercises.length,3000);assert(!prepared.some(q=>q.id==='+JSON.stringify(id)+'));'+
+   'const labCard=vm.runInContext('+JSON.stringify('('+JSON.stringify(card)+')')+',ctx);'+
+   'const cards=ctx.QPJBRevisionsV17.prepare([...prepared,labCard],meta);';
   const anchor='assert.equal(cards.length,3008);';
   assert.equal(s.split(anchor).length,2,'candidate count anchor');
-  return s.replace(anchor,'assert.equal(cards.length,3009);assert(cards.some(q=>q.id==='+JSON.stringify(id)+'));');
+  return s.replace(prep,injection).replace(anchor,'assert.equal(cards.length,3009);assert(cards.some(q=>q.id==='+JSON.stringify(id)+'));');
  });
 }
 function report(a,b){
