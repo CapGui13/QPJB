@@ -1,0 +1,74 @@
+name: QPJB V38 - six chaines pedagogiques isolees
+on:
+  push:
+    branches: ['v38/chaines-pedagogiques']
+    paths:
+      - 'tests/v38-chain-bridges.cjs'
+      - '.github/workflows/v38-chain-bridges.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: v38-chain-bridges
+  cancel-in-progress: true
+jobs:
+  baseline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {profile: good85, seed: 11}
+          - {profile: good85, seed: 47}
+          - {profile: fragile, seed: 11}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Replay current V38 without any experimental patch
+        run: |
+          mkdir -p reports
+          node tests/v38-baseline.cjs . ${{ matrix.profile }} K 65 ${{ matrix.seed }} > reports/baseline.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: chain-baseline-${{ matrix.profile }}-${{ matrix.seed }}
+          path: reports/baseline.json
+  candidate:
+    needs: baseline
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [drury, fortes, multilandy, dame, cles, michaels]
+        scenario:
+          - {profile: good85, seed: 11}
+          - {profile: good85, seed: 47}
+        include:
+          - mode: all
+            scenario: {profile: fragile, seed: 11}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: chain-baseline-${{ matrix.scenario.profile }}-${{ matrix.scenario.seed }}
+          path: reports
+      - name: Apply isolated temporary patch
+        run: |
+          node tests/v38-chain-bridges.cjs patch ${{ matrix.mode }}
+          node --check quizz-parcours.js
+      - name: Replay exact public module set and check invariants
+        run: |
+          node tests/v38-baseline.cjs . ${{ matrix.scenario.profile }} K 65 ${{ matrix.scenario.seed }} > reports/candidate.json
+          node tests/v38-chain-bridges.cjs report ${{ matrix.mode }} reports/baseline.json reports/candidate.json | tee reports/comparison.json
+        shell: bash
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: chain-${{ matrix.mode }}-${{ matrix.scenario.profile }}-${{ matrix.scenario.seed }}
+          path: reports/
