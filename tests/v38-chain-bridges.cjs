@@ -2,9 +2,35 @@
 // Candidate laboratory only. Patches a temporary copy of the exact current V38
 // engine. Never relax evaluate(), proof thresholds, calendar or lesson size.
 const fs=require('node:fs'),assert=require('node:assert/strict');
-const modes=['drury','fortes','multilandy','dame','cles','michaels','all','plan','plan-balanced','balance62','plan-protected'];
+const modes=['drury','fortes','multilandy','dame','cles','michaels','all','plan','plan-balanced','balance62','plan-protected','queen','plan-queen'];
+// Editorial hypothesis only: an explicit queen ask with a five-level
+// trump rejection available is a direct convention, no harder than the
+// existing D3 positive response with a side king. The higher-level
+// forced-small-slam case and 5SA king asks retain their difficulty.
+// Never change the prerequisite metadata or an answer/hand/auction.
+function patchCatalogue(html,mode){
+  if(!['queen','plan-queen'].includes(mode))return html;
+  const ids=new Set(['SEF-V474-004','SEF-V474-005','SEF-V474-006','SEF-V474-007','SEF-V474-008','SEF-V474-009','SEF-Q400-D-095','SEF-Q400-D-096','SEF-Q685-D-129','SEF-Q685-D-130','SEF-Q685-D-131','SEF-Q685-D-132']);
+  const anchor=/<script id="training-data" type="application\/json">([\s\S]*?)<\/script>/;
+  const m=html.match(anchor);assert(m,'catalogue anchor');
+  const data=JSON.parse(m[1]);let changed=0;
+  for(const q of data.exercises){
+    if(!ids.has(q.id))continue;
+    assert.equal(q.difficulty,4,q.id+' original difficulty');
+    assert(q.auction.some(b=>/question (?:à la )?Dame/i.test(b)),q.id+' explicit queen ask');
+    const before=JSON.stringify({...q,difficulty:undefined,difficultyReason:undefined});
+    q.difficulty=3;
+    q.difficultyReason='Question à la Dame explicitement annoncée ; réponse directe au palier disponible, sans calcul de grand chelem. '+q.difficultyReason;
+    assert.equal(JSON.stringify({...q,difficulty:undefined,difficultyReason:undefined}),before,q.id+' unexpected catalogue change');
+    changed++;
+  }
+  assert.equal(changed,ids.size,'all comparable simple queen asks');
+  return html.replace(m[0],()=>m[0].replace(m[1],()=>JSON.stringify(data)));
+}
 function patch(src,mode){
   assert(modes.includes(mode),'unknown chain '+mode);
+  if(mode==='queen')return src;
+  if(mode==='plan-queen')return patch(src,'plan-balanced');
   if(mode==='plan-protected'){
     const planned=patch(src,'plan-balanced');
     const start='        // V38: test one deferred curricular objective inside the native goal budget.';
@@ -177,6 +203,7 @@ if(require.main===module){
   if(command==='patch'){
     const [mode,file='quizz-parcours.js']=args;
     fs.writeFileSync(file,patch(fs.readFileSync(file,'utf8'),mode));
+    if(['queen','plan-queen'].includes(mode))fs.writeFileSync('quizz.html',patchCatalogue(fs.readFileSync('quizz.html','utf8'),mode));
   }else if(command==='report'){
     const [mode,base,candidate]=args;
     const a=JSON.parse(fs.readFileSync(base,'utf8')),b=JSON.parse(fs.readFileSync(candidate,'utf8'));
@@ -184,4 +211,4 @@ if(require.main===module){
     if(!result.accepted)process.exitCode=1;
   }else throw Error('usage: patch MODE [file] | report MODE baseline.json candidate.json');
 }
-module.exports={patch,report,modes};
+module.exports={patch,patchCatalogue,report,modes};
