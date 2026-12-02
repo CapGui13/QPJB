@@ -96,6 +96,16 @@ for(const o of upgrades){
 }
 for(const t of c)assert(upgrades.filter(o=>o.session===t.n).length<=2,'upgrade budget exceeded');
 
+const relevant=observations.filter(o=>o.v38RelevantPractice);
+for(const o of relevant){
+ assert(o.proofFamilies>=2&&o.proofSessions>=2,'mastered decision not evidenced across sessions');
+ assert(o.oldAge<=3&&o.oldDifficulty<=2&&o.difficulty>o.oldDifficulty&&o.difficulty<=3,'invalid relevant-practice replacement');
+ const t=c[o.session-1],q=t.questions.find(q=>q.id===o.id);
+ assert(q&&q.concept===o.concept&&q.priorAutonomousLessons>=1&&q.objectiveConcept,'replacement not a current evidenced objective');
+ assert(!t.questions.some(q=>q.id===o.oldId),'redundant exercise still presented');
+ assert(o.oldConcept!==o.concept,'same objective not protected');
+}
+for(const t of c)assert(relevant.filter(o=>o.session===t.n).length<=1,'relevant-practice budget exceeded');
 const blocked=observations.filter(o=>o.covered===false);
 console.log(JSON.stringify({profile:base.profile,seed:base.seed,baseline:measure(base),candidate:measure(candidate),contrasts,actualDifficulty:{before:actualDifficulty(base),after:actualDifficulty(candidate)},windows:{before:windows(base),after:windows(candidate)},
- selectionDiagnostics:{observed:observations.length,blocked:blocked.map(o=>({session:o.session,slot:o.v38Slot,nativeCount:o.nativeCount,eligible:o.eligible,blocked:o.blocked})),recoveries:observations.filter(o=>o.v38Recovery),upgradeDiagnostics:observations.filter(o=>o.v38UpgradeDiagnostic)}},null,2));
+ selectionDiagnostics:{observed:observations.length,blocked:blocked.map(o=>({session:o.session,slot:o.v38Slot,nativeCount:o.nativeCount,eligible:o.eligible,blocked:o.blocked})),recoveries:observations.filter(o=>o.v38Recovery),upgradeDiagnostics:observations.filter(o=>o.v38UpgradeDiagnostic),relevantPractice:relevant,relevantDiagnostics:observations.filter(o=>o.v38RelevantDiagnostic)}},null,2));
