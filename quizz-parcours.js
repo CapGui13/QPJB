@@ -2294,6 +2294,8 @@ return Object.freeze({schema,mode:'T',choose});
           return new Set(h.map(a=>a.session)).size>=2&&new Set(h.map(a=>a.family)).size>=2;
         };
         const goalConcepts=new Set(exercises.filter(q=>lessonGoals.has(q.id)).map(q=>mOf(q).concept));
+        const objectiveIds=new Set(program.g.filter(g=>['objectif','transition'].includes(g[0])&&!/^report_S/.test(g[2])).flatMap(g=>g[1]));
+        const objectiveConcepts=new Set(exercises.filter(q=>objectiveIds.has(q.id)).map(q=>mOf(q).concept));
         const redundant=final.map((v,i)=>({v,i})).filter(({v,i})=>{
           const q=v.exercise,c=mOf(q).concept;
           return q.difficulty<=2&&decision(q)&&!goalConcepts.has(c)&&!currentIds.has(q.id)&&
@@ -2309,7 +2311,7 @@ return Object.freeze({schema,mode:'T',choose});
           const old=v.exercise;
           const choices=pool.filter(q=>{
             const c=mOf(q).concept;
-            if(!goalConcepts.has(c)||!lessonGoals.has(q.id)||!isNewDecision(q)||!distinctDecision(q)||
+            if(!objectiveConcepts.has(c)||!objectiveIds.has(q.id)||!isNewDecision(q)||!distinctDecision(q)||
                !fresh(q)||!novelFamily(q)||weak(q)||due(q)||e.localFragility.has(c)||
                occupied.has(q.id)||occupiedFamilies.has(family(q))||calendarEarly.has(q.id)||
                q.difficulty<=old.difficulty||q.difficulty>3||evaluate(q,state,e).reasons.length)return false;
