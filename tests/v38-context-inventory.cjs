@@ -3,7 +3,7 @@
 const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),assert=require('node:assert/strict');
 const [reference,candidate,outDir]=process.argv.slice(2);
 assert(reference&&candidate&&outDir);
-function load(dir,preFinal=false){
+function load(dir,preFinal=false,beforeCourseReview=false){
  const html=fs.readFileSync(path.join(dir,'quizz.html'),'utf8'),ctx=vm.createContext({console,window:null,structuredClone});ctx.window=ctx;
  for(const m of html.matchAll(/<script src="\.\/([^"?]+)[^"]*"/g))vm.runInContext(fs.readFileSync(path.join(dir,m[1]),'utf8'),ctx,{filename:m[1]});
  const raw=JSON.parse(html.match(/<script id="training-data" type="application\/json">([\s\S]*?)<\/script>/)[1]);
@@ -12,7 +12,7 @@ function load(dir,preFinal=false){
  assert.equal(cards.length,3008);assert.equal(new Set(cards.map(q=>q.id)).size,3008);
  return cards.map(q=>{
   const api=ctx.QPJBAuctionNotesV17;
-  const displayContext=(preFinal?api.displayContextBeforeFinal:api.displayContext)(q,ctx.QPJBEditorialS1.displayContext(q))||'';
+  const displayContext=(preFinal?api.displayContextBeforeFinal:beforeCourseReview?api.displayContextBeforeCourseReview:api.displayContext)(q,ctx.QPJBEditorialS1.displayContext(q))||'';
   const displayAuction=(preFinal?api.displayAuctionBeforeFinal:api.displayAuction)({...q,displayContext});
   const flags=[];
   if(/\b\d+\s*H(?:LD|L)?\b|quatre (?:Piques|Cœurs|Carreaux|Trèfles)|cinq (?:Piques|Cœurs|Carreaux|Trèfles)|main (?:régulière|irrégulière)/i.test(displayContext))flags.push('visible-hand-repeated');
@@ -95,7 +95,7 @@ assert(changes.every(r=>r.before&&r.after===(m4jMap.has(r.id)?m4jMap.get(r.id):m
 // Consolidated review: preserve all earlier assertions above. The fingerprint
 // was calculated independently from the validated M4-J catalogue artifact
 // 15561928996, applying the reviewed per-card context and note decisions.
-const preFinal=after,final=load(candidate);
+const preFinal=after,final=load(candidate,false,true);
 const preById=new Map(preFinal.map(q=>[q.id,q]));
 const referenceById=new Map(before.map(q=>[q.id,q]));
 const finalDelta=[];
@@ -124,6 +124,60 @@ for(const q of before){
 assert.equal(changes.length,1274);
 assert.equal(changes.filter(r=>r.before!==r.after).length,1260);
 assert.equal(changes.filter(r=>r.before&&!r.after).length,837);
+// Preserve the historical snapshot above; independently assert the eight reviewed
+// edits and that no other field or card changed in the effective public catalogue.
+const courseReviewExpected={
+  "SEF-V419-001": {
+    "before": "Troisième position, à vulnérabilité favorable. Vous privilégiez une ouverture tactique lorsqu’elle est justifiée par une bonne couleur d’entame.",
+    "after": "Vulnérabilité favorable."
+  },
+  "SEF-V486-007": {
+    "before": "Vous estimez votre ouverture insuffisante pour accepter la proposition.",
+    "after": ""
+  },
+  "SEF-L27-004": {
+    "before": "Votre partenaire a ouvert de 3SA barrage, avec une mineure septième maîtresse sans que vous sachiez laquelle. Vous n'avez que 4 H, très peu de levées extérieures et souhaitez quitter 3SA pour une partielle mineure. Quelle annonce permet à l'ouvreur de passer s'il possède les Trèfles ou de corriger en Carreau ?",
+    "after": "3SA Gambling."
+  },
+  "V1-M5-006": {
+    "before": "Sans perspective de chelem.",
+    "after": ""
+  },
+  "V2-M3-042": {
+    "before": "La manche est acquise.",
+    "after": ""
+  },
+  "SEF-Q400-A-099": {
+    "before": "Vous estimez votre ouverture insuffisante pour accepter.",
+    "after": ""
+  },
+  "SEF-Q685-A-143": {
+    "before": "Vous souhaitez conclure à la manche majeure, sans exploration de chelem.",
+    "after": ""
+  },
+  "SEF-Q685-D-011": {
+    "before": "L’ouvreur est minimum ; le bilan exclut le chelem.",
+    "after": "L’ouvreur est minimum."
+  }
+};
+const actual=load(candidate);
+const historicById=new Map(final.map(q=>[q.id,q]));
+const courseDelta=[];
+for(const q of actual){
+ const prior=historicById.get(q.id);
+ assert(prior,q.id);
+ const {displayContext:oldContext,flags:oldFlags,...oldRest}=prior;
+ const {displayContext:newContext,flags:newFlags,...newRest}=q;
+ assert.deepEqual(newRest,oldRest,q.id+' unexpected non-context change');
+ if(oldContext!==newContext)courseDelta.push({id:q.id,before:oldContext,after:newContext});
+}
+assert.deepEqual(Object.fromEntries(courseDelta.map(({id,...r})=>[id,r])),courseReviewExpected);
+assert.equal(actual.filter(q=>q.displayContext).length,715);
+after=actual;changes.length=0;
+for(const q of before){
+ const p=actual.find(r=>r.id===q.id);
+ if(q.displayContext!==p.displayContext||JSON.stringify(q.displayAuction)!==JSON.stringify(p.displayAuction))changes.push({id:q.id,before:q.displayContext,after:p.displayContext,beforeAuction:q.displayAuction,afterAuction:p.displayAuction});
+}
 const summary={count:after.length,nonemptyBefore:before.filter(q=>q.displayContext).length,nonemptyAfter:after.filter(q=>q.displayContext).length,visibleNotes:after.filter(q=>q.displayAuction.some(a=>/\([^)]*\)/.test(a))).length,flags:Object.fromEntries([...new Set(after.flatMap(q=>q.flags))].map(f=>[f,after.filter(q=>q.flags.includes(f)).length])),changes,warning:'Flags are review candidates, never editorial verdicts.'};
 fs.mkdirSync(outDir,{recursive:true});
 fs.writeFileSync(path.join(outDir,'catalogue-before.json'),JSON.stringify(before,null,2));

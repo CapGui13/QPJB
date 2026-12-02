@@ -1317,8 +1317,22 @@ const v38M4FinalPriorNotes=Object.freeze({
   }
 });
 const v38M4FinalRedundantSeat=new Set(["SEF-L35-002","SEF-L35-003","SEF-L35-005","SEF-L38-003","SEF-L38-004","SEF-L38-005","SEF-L42-004","SEF-L45-001","SEF-Q26-M4-001","SEF-Q26-M4-002","SEF-Q26-M4-003","SEF-Q26-M4-004","V1-M3-002","V1-M3-003","V1-M3-004","SEF-Q400-C-020","SEF-Q400-C-021","SEF-Q400-C-022","SEF-Q400-C-023","SEF-Q400-C-024","SEF-Q400-C-025","SEF-Q685-C-018","SEF-Q685-C-019","SEF-Q685-C-020","SEF-Q685-C-021","SEF-Q685-C-022","SEF-Q685-C-023","SEF-Q685-C-024","SEF-Q685-C-025","SEF-Q685-C-026","SEF-Q685-C-027","SEF-Q685-D-093"]);
-function displayContext(q,original){
+// V38 relecture des parcours B : uniquement les indices validés sur carte entière.
+const v38CourseReviewContexts=Object.freeze({
+  "SEF-Q400-A-099": "",
+  "SEF-V486-007": "",
+  "SEF-Q685-A-143": "",
+  "SEF-V419-001": "Vulnérabilité favorable.",
+  "V2-M3-042": "",
+  "SEF-Q685-D-011": "L’ouvreur est minimum.",
+  "V1-M5-006": "",
+  "SEF-L27-004": "3SA Gambling."
+});
+function displayContextBeforeCourseReview(q,original){
  return Object.hasOwn(v38M4FinalContexts,q.id)?v38M4FinalContexts[q.id]:displayContextBeforeFinal(q,original);
+}
+function displayContext(q,original){
+ return Object.hasOwn(v38CourseReviewContexts,q.id)?v38CourseReviewContexts[q.id]:displayContextBeforeCourseReview(q,original);
 }
 function displayAuction(q){
  const calls=Object.hasOwn(v38M4FinalContexts,q.id)?q.auction.map((a,i)=>{
@@ -1332,6 +1346,6 @@ function displayAuction(q){
    return a;
  });
 }
-return {visibleNote,displayAuction,displayContext,displayContextBeforeFinal,displayAuctionBeforeFinal};
+return {visibleNote,displayAuction,displayContext,displayContextBeforeFinal,displayAuctionBeforeFinal,displayContextBeforeCourseReview};
 
 });
