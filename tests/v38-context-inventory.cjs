@@ -168,7 +168,10 @@ for(const q of actual){
  assert(prior,q.id);
  const {displayContext:oldContext,flags:oldFlags,...oldRest}=prior;
  const {displayContext:newContext,flags:newFlags,...newRest}=q;
- assert.deepEqual(newRest,oldRest,q.id+' unexpected non-context change');
+ // Both inventories come from independent VM realms. Compare their complete
+ // JSON data in the host realm, not the prototypes of their nested arrays.
+ // This preserves the exact non-context field comparison, including auction.
+ assert.deepEqual(JSON.parse(JSON.stringify(newRest)),JSON.parse(JSON.stringify(oldRest)),q.id+' unexpected non-context change');
  if(oldContext!==newContext)courseDelta.push({id:q.id,before:oldContext,after:newContext});
 }
 assert.deepEqual(Object.fromEntries(courseDelta.map(({id,...r})=>[id,r])),courseReviewExpected);
