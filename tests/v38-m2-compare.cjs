@@ -127,6 +127,16 @@ const composition=r=>{
  return {early:summary(ts.slice(5,20)),middle:summary(ts.slice(20,55)),late:summary(ts.slice(55)),
   recentBasicOutsideGoals:qs.filter(q=>!q.activeGoalId&&q.difficulty<=2&&q.priorAutonomousFamilies>=3&&q.priorAutonomousLessons>=2&&q.lessonsSince!==null&&q.lessonsSince<=3).length};
 };
+const repairs=observations.filter(o=>o.v38EditorialRepair);
+const repairIds={50:{old:'V2-M1-002',ids:['SEF-V483-006','SEF-V483-008','SEF-V483-009','SEF-V483-014','SEF-Q400-D-077','SEF-Q685-D-112']},61:{old:'SEF-C-010',ids:['SEF-V4-104-1','SEF-Q400-B-075','SEF-Q400-B-100','SEF-V480-003','SEF-Q400-D-014','SEF-Q685-D-009']}};
+for(const o of repairs){
+ const rule=repairIds[o.session],t=c[o.session-1];
+ assert(rule&&o.oldId===rule.old&&rule.ids.includes(o.id),'unreviewed editorial repair');
+ assert(o.proofSessions>=2&&o.proofFamilies>=2,'insufficient recovered decision evidence');
+ assert(t.questions.some(q=>q.id===o.id&&q.scheduledId),'repair outside scheduled lesson');
+ assert(!t.questions.some(q=>q.id===o.oldId),'replaced exercise still present');
+}
+for(const t of c)assert(repairs.filter(o=>o.session===t.n).length<=1,'editorial repair quota');
 const blocked=observations.filter(o=>o.covered===false);
 console.log(JSON.stringify({profile:base.profile,seed:base.seed,baseline:measure(base),candidate:measure(candidate),contrasts,actualDifficulty:{before:actualDifficulty(base),after:actualDifficulty(candidate)},windows:{before:windows(base),after:windows(candidate)},
- selectionDiagnostics:{observed:observations.length,blocked:blocked.map(o=>({session:o.session,slot:o.v38Slot,nativeCount:o.nativeCount,eligible:o.eligible,blocked:o.blocked})),recoveries:observations.filter(o=>o.v38Recovery),upgradeDiagnostics:observations.filter(o=>o.v38UpgradeDiagnostic),relevantPractice:relevant,relevantDiagnostics:observations.filter(o=>o.v38RelevantDiagnostic),focusedLessons:focus,focusedSlots:focusSlots,composition:{before:composition(base),after:composition(candidate)}}},null,2));
+ selectionDiagnostics:{observed:observations.length,blocked:blocked.map(o=>({session:o.session,slot:o.v38Slot,nativeCount:o.nativeCount,eligible:o.eligible,blocked:o.blocked})),recoveries:observations.filter(o=>o.v38Recovery),upgradeDiagnostics:observations.filter(o=>o.v38UpgradeDiagnostic),relevantPractice:relevant,relevantDiagnostics:observations.filter(o=>o.v38RelevantDiagnostic),focusedLessons:focus,focusedSlots:focusSlots,editorialRepairs:repairs,composition:{before:composition(base),after:composition(candidate)}}},null,2));
