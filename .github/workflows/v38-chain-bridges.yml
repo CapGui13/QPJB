@@ -1,4 +1,4 @@
-name: QPJB V38 - six chaines pedagogiques isolees
+name: QPJB V38 - chaines pedagogiques et budget natif
 on:
   push:
     branches: ['v38/chaines-pedagogiques']
@@ -11,77 +11,49 @@ on:
       - 'tests/v38-chain-bridges.cjs'
       - '.github/workflows/v38-chain-bridges.yml'
   workflow_dispatch:
+    inputs:
+      mode:
+        description: Candidate to compare
+        type: choice
+        default: plan-balanced
+        options: [plan-balanced, plan, balance62, drury, fortes, multilandy, dame, cles, michaels, all]
 permissions:
   contents: read
 concurrency:
   group: v38-chain-bridges
   cancel-in-progress: true
 jobs:
-  baseline:
+  compare:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
         include:
           - {profile: good85, seed: 11}
           - {profile: good85, seed: 47}
-          - {profile: fragile, seed: 11}
           - {profile: good85, seed: 103}
           - {profile: good90, seed: 11}
+          - {profile: fragile, seed: 11}
+    env:
+      MODE: ${{ inputs.mode || 'plan-balanced' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Replay current V38 without any experimental patch
+      - name: Replay unmodified V38 then temporary candidate
+        shell: bash
         run: |
+          set -euo pipefail
           mkdir -p reports
           node tests/v38-baseline.cjs . ${{ matrix.profile }} K 65 ${{ matrix.seed }} > reports/baseline.json
-      - uses: actions/upload-artifact@v4
-        with:
-          name: chain-baseline-${{ matrix.profile }}-${{ matrix.seed }}
-          path: reports/baseline.json
-  candidate:
-    needs: baseline
-    runs-on: ubuntu-latest
-    timeout-minutes: 25
-    strategy:
-      fail-fast: false
-      matrix:
-        mode: [drury, fortes, multilandy, dame, cles, michaels, plan]
-        scenario:
-          - {profile: good85, seed: 11}
-          - {profile: good85, seed: 47}
-        include:
-          - mode: all
-            scenario: {profile: fragile, seed: 11}
-          - mode: plan
-            scenario: {profile: fragile, seed: 11}
-          - mode: plan
-            scenario: {profile: good85, seed: 103}
-          - mode: plan
-            scenario: {profile: good90, seed: 11}
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-      - uses: actions/download-artifact@v4
-        with:
-          name: chain-baseline-${{ matrix.scenario.profile }}-${{ matrix.scenario.seed }}
-          path: reports
-      - name: Apply isolated temporary patch
-        run: |
-          node tests/v38-chain-bridges.cjs patch ${{ matrix.mode }}
+          node tests/v38-chain-bridges.cjs patch "$MODE"
           node --check quizz-parcours.js
-      - name: Replay exact public module set and check invariants
-        run: |
-          node tests/v38-baseline.cjs . ${{ matrix.scenario.profile }} K 65 ${{ matrix.scenario.seed }} > reports/candidate.json
-          node tests/v38-chain-bridges.cjs report ${{ matrix.mode }} reports/baseline.json reports/candidate.json | tee reports/comparison.json
-        shell: bash
+          node tests/v38-baseline.cjs . ${{ matrix.profile }} K 65 ${{ matrix.seed }} > reports/candidate.json
+          node tests/v38-chain-bridges.cjs report "$MODE" reports/baseline.json reports/candidate.json | tee reports/comparison.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: chain-${{ matrix.mode }}-${{ matrix.scenario.profile }}-${{ matrix.scenario.seed }}
+          name: chain-${{ env.MODE }}-${{ matrix.profile }}-${{ matrix.seed }}
           path: reports/
