@@ -137,6 +137,12 @@ for(const o of repairs){
  assert(!t.questions.some(q=>q.id===o.oldId),'replaced exercise still present');
 }
 for(const t of c)assert(repairs.filter(o=>o.session===t.n).length<=1,'editorial repair quota');
+const fragileBudget=observations.filter(o=>o.v38FragileBudgetSummary);
+for(const o of fragileBudget)assert(o.totalRecent>=20&&o.rate>=.70&&o.added<=1,'fragile contrast budget invariant');
+if(candidate.variant==='L'&&['same','increase','decrease','good80','good85','good90','good85same','good85assisted','alternating','reviewerror'].includes(candidate.profile)){
+ assert.equal(fragileBudget.length,0,'unexpected fragile-budget activation on non-target profile');
+ assert.deepEqual(candidate.events,base.events,'non-target trajectory changed');
+}
 const blocked=observations.filter(o=>o.covered===false);
 console.log(JSON.stringify({profile:base.profile,seed:base.seed,baseline:measure(base),candidate:measure(candidate),contrasts,actualDifficulty:{before:actualDifficulty(base),after:actualDifficulty(candidate)},windows:{before:windows(base),after:windows(candidate)},
- selectionDiagnostics:{observed:observations.length,blocked:blocked.map(o=>({session:o.session,slot:o.v38Slot,nativeCount:o.nativeCount,eligible:o.eligible,blocked:o.blocked})),recoveries:observations.filter(o=>o.v38Recovery),upgradeDiagnostics:observations.filter(o=>o.v38UpgradeDiagnostic),relevantPractice:relevant,relevantDiagnostics:observations.filter(o=>o.v38RelevantDiagnostic),focusedLessons:focus,focusedSlots:focusSlots,editorialRepairs:repairs,composition:{before:composition(base),after:composition(candidate)}}},null,2));
+ selectionDiagnostics:{observed:observations.length,blocked:blocked.map(o=>({session:o.session,slot:o.v38Slot,nativeCount:o.nativeCount,eligible:o.eligible,blocked:o.blocked})),recoveries:observations.filter(o=>o.v38Recovery),upgradeDiagnostics:observations.filter(o=>o.v38UpgradeDiagnostic),relevantPractice:relevant,relevantDiagnostics:observations.filter(o=>o.v38RelevantDiagnostic),focusedLessons:focus,focusedSlots:focusSlots,editorialRepairs:repairs,fragileBudget,fragileDeferred:observations.filter(o=>o.v38FragileDeferred),composition:{before:composition(base),after:composition(candidate)}}},null,2));
