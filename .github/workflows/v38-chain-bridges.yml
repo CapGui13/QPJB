@@ -4,11 +4,13 @@ on:
     branches: ['v38/chaines-pedagogiques']
     paths:
       - 'tests/v38-chain-bridges.cjs'
+      - 'tests/v38-chain-stable-errors.cjs'
       - '.github/workflows/v38-chain-bridges.yml'
   pull_request:
     branches: ['v38/coherence-pedagogique']
     paths:
       - 'tests/v38-chain-bridges.cjs'
+      - 'tests/v38-chain-stable-errors.cjs'
       - '.github/workflows/v38-chain-bridges.yml'
   workflow_dispatch:
     inputs:
@@ -16,7 +18,7 @@ on:
         description: Candidate to compare
         type: choice
         default: plan-balanced
-        options: [plan-balanced, plan, balance62, drury, fortes, multilandy, dame, cles, michaels, all]
+        options: [plan-balanced, plan-protected, queen, plan-queen, plan, balance62, drury, fortes, multilandy, dame, cles, michaels, all]
 permissions:
   contents: read
 concurrency:
@@ -30,13 +32,19 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {profile: good85, seed: 11}
-          - {profile: good85, seed: 47}
-          - {profile: good85, seed: 103}
-          - {profile: good90, seed: 11}
-          - {profile: fragile, seed: 11}
+          - {profile: good85, seed: 11, model: positional}
+          - {profile: good85, seed: 47, model: positional}
+          - {profile: good85, seed: 103, model: positional}
+          - {profile: good90, seed: 11, model: positional}
+          - {profile: fragile, seed: 11, model: positional}
+          - {profile: good85, seed: 11, model: item}
+          - {profile: good85, seed: 47, model: item}
+          - {profile: good85, seed: 47, model: concept}
+          - {profile: good85, seed: 103, model: concept}
+          - {profile: good90, seed: 103, model: item}
     env:
       MODE: ${{ inputs.mode || 'plan-balanced' }}
+      QPJB_ERROR_MODEL: ${{ matrix.model }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -47,13 +55,15 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p reports
-          node tests/v38-baseline.cjs . ${{ matrix.profile }} K 65 ${{ matrix.seed }} > reports/baseline.json
+          RECIPE=tests/v38-baseline.cjs
+          if [ "$QPJB_ERROR_MODEL" != positional ]; then RECIPE=tests/v38-chain-stable-errors.cjs; fi
+          node "$RECIPE" . ${{ matrix.profile }} K 65 ${{ matrix.seed }} > reports/baseline.json
           node tests/v38-chain-bridges.cjs patch "$MODE"
           node --check quizz-parcours.js
-          node tests/v38-baseline.cjs . ${{ matrix.profile }} K 65 ${{ matrix.seed }} > reports/candidate.json
+          node "$RECIPE" . ${{ matrix.profile }} K 65 ${{ matrix.seed }} > reports/candidate.json
           node tests/v38-chain-bridges.cjs report "$MODE" reports/baseline.json reports/candidate.json | tee reports/comparison.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: chain-${{ env.MODE }}-${{ matrix.profile }}-${{ matrix.seed }}
+          name: chain-${{ env.MODE }}-${{ matrix.model }}-${{ matrix.profile }}-${{ matrix.seed }}
           path: reports/
