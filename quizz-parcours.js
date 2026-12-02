@@ -2190,6 +2190,26 @@ return Object.freeze({schema,mode:'T',choose});
         }
       }
     }
+    // S48: contrast the invitation with the game-only decision on 1SA.
+    // These individually checked siblings both have 16 H / 4SA in the
+    // initial deck. Replace the Q400 sibling with its 15 H / 3SA variant
+    // only when the independent invitation remains and no guard is lost.
+    if(program&&s===47&&final.length===limit){
+      const idx=final.findIndex(v=>v.exercise.id==='SEF-Q400-D-072');
+      const old=final[idx]?.exercise;
+      const q=exercises.find(v=>v.id==='SEF-Q400-D-073');
+      if(old&&q&&final.some(v=>v.exercise.id==='SEF-V44-013')&&
+         !weak(old)&&!due(old)&&!bad(old)&&!e.localFragility.has(mOf(old).concept)&&
+         !v38ReservedIds.has(old.id)&&final[idx].reason!=='rappel_erreur_aide'&&
+         fresh(q)&&novelFamily(q)&&!calendarEarly.has(q.id)&&evaluate(q,state,e,options).eligible&&
+         openingPass(q)===openingPass(old)&&!final.some((v,i)=>i!==idx&&(v.exercise.id===q.id||family(v.exercise)===family(q)))){
+        const trial=final.map((v,i)=>i===idx?{...v,exercise:q,kind:e.seen.has(mOf(q).concept)?'revision':'nouveau',reason:e.seen.has(mOf(q).concept)?'rappel_nouvelle_situation':'nouveau_qcm'}:v);
+        const ordered=logicalOrder(trial,state).map(v=>v.exercise);
+        if(new Set(ordered.map(v=>family(v))).size===limit&&passOrderOK(ordered,s)&&learningOrderOK(ordered,state)){
+          final=trial;reportDecision({session:s+1,v38CourseReview:true,oldId:old.id,id:q.id});
+        }
+      }
+    }
     // V38 release: the individually reviewed S61 misplaced reminder.
     // K validated in run 46862933584; S50 did not trigger and is omitted.
     // No blanket score/quota changes. Only replace the specific recent
