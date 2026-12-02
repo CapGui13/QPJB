@@ -88,12 +88,14 @@ const upgrades=observations.filter(o=>o.v38Upgrade);
 for(const o of upgrades){
  assert.equal(o.difficulty,o.oldDifficulty+1,'invalid upgrade increment');
  assert(o.previousMaximum>=o.oldDifficulty,'upgrade without lower-level proof');
+ if(o.mode==='decision')assert(o.oldDecision&&o.oldDecision===o.newDecision,'decision not equivalent');
  const lesson=c[o.session-1];
  assert(lesson.questions.some(q=>q.id===o.id&&q.concept===o.concept&&q.difficulty===o.difficulty),'upgrade not presented');
  assert(!lesson.questions.some(q=>q.id===o.oldId),'replaced card still present');
+ if(o.mode==='decision'){const q=lesson.questions.find(q=>q.id===o.id);assert(q.priorAutonomousFamilies>=2&&q.priorAutonomousLessons>=2,'upgrade without distributed autonomous evidence');}
 }
 for(const t of c)assert(upgrades.filter(o=>o.session===t.n).length<=2,'upgrade budget exceeded');
 
 const blocked=observations.filter(o=>o.covered===false);
 console.log(JSON.stringify({profile:base.profile,seed:base.seed,baseline:measure(base),candidate:measure(candidate),contrasts,actualDifficulty:{before:actualDifficulty(base),after:actualDifficulty(candidate)},windows:{before:windows(base),after:windows(candidate)},
- selectionDiagnostics:{observed:observations.length,blocked:blocked.map(o=>({session:o.session,slot:o.v38Slot,nativeCount:o.nativeCount,eligible:o.eligible,blocked:o.blocked})),recoveries:observations.filter(o=>o.v38Recovery)}},null,2));
+ selectionDiagnostics:{observed:observations.length,blocked:blocked.map(o=>({session:o.session,slot:o.v38Slot,nativeCount:o.nativeCount,eligible:o.eligible,blocked:o.blocked})),recoveries:observations.filter(o=>o.v38Recovery),upgradeDiagnostics:observations.filter(o=>o.v38UpgradeDiagnostic)}},null,2));
