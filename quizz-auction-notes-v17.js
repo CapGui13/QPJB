@@ -654,7 +654,7 @@ const v38M4J=Object.freeze({
   "V2-M1-045": "Vulnérabilité favorable.",
   "V2-M1-046": "Vulnérabilité favorable."
 });
-function displayContext(q,original){
+function displayContextBeforeFinal(q,original){
  if(Object.hasOwn(v38M4J,q.id))return v38M4J[q.id];
  if(v38M4I.has(q.id))return '';
  if(v38M4H.has(q.id))return '';
@@ -664,7 +664,674 @@ function displayContext(q,original){
  const t=legacyDisplayContext(q,original);
  return v38M4Exact.has(t)||v38M4DExact.has(t)?'':(v38M4F.get(t)??v38M4E.get(t)??t);
 }
-function displayAuction(q){return q.auction.map((a,i)=>{const m=String(a).match(/^(.*?)\s*\(([^()]*)\)\s*$/);if(!m)return a;const n=q.id==='SEF-L35-001'&&i===0&&m[1].trim()==='Vous : Passe'?'':visibleNote(a,q.auction,i,q.displayContext||'');return m[1].trim()+(n?' ('+n+')':'');});}
-return {visibleNote,displayAuction,displayContext};
+function displayAuctionBeforeFinal(q){return q.auction.map((a,i)=>{const m=String(a).match(/^(.*?)\s*\(([^()]*)\)\s*$/);if(!m)return a;const n=q.id==='SEF-L35-001'&&i===0&&m[1].trim()==='Vous : Passe'?'':visibleNote(a,q.auction,i,q.displayContext||'');return m[1].trim()+(n?' ('+n+')':'');});}
+// V38 M4 consolidated review, pinned to validated M4-J catalogue (artifact 15561928996).
+// Only explicit reviewed IDs; no runtime keyword-based deletion.
+// The exact pre-final annotation snapshot prevents a context edit from
+// accidentally revealing a formerly hidden note or hiding an external fact.
+const v38M4FinalContexts=Object.freeze({
+  "SEF-N051-2": "",
+  "SEF-N056-1": "",
+  "SEF-V3-036-2": "",
+  "SEF-V4-047-1": "",
+  "SEF-V4-099-1": "",
+  "SEF-V4-105-2": "",
+  "SEF-V4-105-1": "",
+  "SEF-V44-002": "",
+  "SEF-V45-027": "",
+  "SEF-V45-032": "",
+  "SEF-V45-034": "",
+  "SEF-V49-030": "",
+  "SEF-V49-031": "",
+  "SEF-V410-023": "",
+  "SEF-V410-024": "",
+  "SEF-V410-025": "",
+  "SEF-V410-027": "",
+  "SEF-V411-014": "",
+  "SEF-V411-015": "",
+  "SEF-V412-017": "",
+  "SEF-V413-010": "",
+  "SEF-V413-011": "",
+  "SEF-V418-005": "",
+  "SEF-V418-007": "",
+  "SEF-V419-007": "",
+  "SEF-V420-011": "",
+  "SEF-V421-008": "",
+  "SEF-V421-010": "",
+  "SEF-V422-001": "",
+  "SEF-V422-002": "",
+  "SEF-V471-006": "",
+  "SEF-V472-005": "",
+  "SEF-V477-004": "",
+  "SEF-V477-008": "",
+  "SEF-V481-013": "",
+  "SEF-V481-014": "",
+  "SEF-V481-015": "",
+  "SEF-V481-016": "",
+  "SEF-V483-016": "",
+  "SEF-V487-002": "",
+  "SEF-C2-006": "",
+  "SEF-L01-C-04": "",
+  "SEF-L02-E-06": "",
+  "SEF-L02-E-08": "",
+  "SEF-L02-E-15": "",
+  "SEF-L06-007": "",
+  "SEF-L03-021": "",
+  "SEF-L03-024": "",
+  "SEF-L07-015": "",
+  "SEF-L08-020": "",
+  "SEF-L09-028": "",
+  "SEF-L10-005": "",
+  "SEF-L03-028": "",
+  "SEF-L05-013": "",
+  "SEF-L08-026": "",
+  "SEF-L13-003": "",
+  "SEF-L13-012": "",
+  "SEF-L13-016": "",
+  "SEF-L13-019": "",
+  "SEF-L15-004": "",
+  "SEF-L15-005": "",
+  "SEF-L15-009": "",
+  "SEF-L16-008": "",
+  "SEF-L19-006": "",
+  "SEF-L19-007": "",
+  "SEF-L20-005": "",
+  "SEF-L21-001": "",
+  "SEF-L21-004": "",
+  "SEF-L22-005": "",
+  "SEF-L22-006": "",
+  "SEF-L23-002": "",
+  "SEF-L28-002": "",
+  "SEF-L28-006": "",
+  "SEF-L29-001": "",
+  "SEF-L30-001": "",
+  "SEF-L30-003": "",
+  "SEF-L32-001": "",
+  "SEF-L32-002": "",
+  "SEF-L35-003": "",
+  "SEF-L35-004": "",
+  "SEF-L36-001": "",
+  "SEF-L36-002": "",
+  "SEF-L36-003": "",
+  "SEF-L36-004": "",
+  "SEF-L39-003": "",
+  "SEF-L40-003": "",
+  "SEF-L40-004": "",
+  "SEF-L41-003": "",
+  "SEF-L44-002": "",
+  "V2-M4-023": "",
+  "V2-M6-043": "",
+  "V2-M3-014": "",
+  "V2-M3-015": "",
+  "V2-M3-016": "",
+  "V2-M3-027": "",
+  "V2-M4-021": "",
+  "V2-M4-022": "",
+  "V2-M4-024": "",
+  "V2-M4-027": "",
+  "V2-M4-028": "",
+  "V2-M4-039": "",
+  "V2-M5-010": "",
+  "V2-M5-011": "",
+  "V2-M5-031": "",
+  "V2-M6-038": "",
+  "SEF-Q26-M3-007": "",
+  "SEF-Q26-M2-001": "",
+  "SEF-Q26-M2-002": "",
+  "SEF-Q26-M2-003": "",
+  "SEF-Q26-M2-016": "",
+  "SEF-Q26-M2-017": "",
+  "SEF-Q26-M4-001": "",
+  "SEF-Q26-M4-002": "",
+  "SEF-Q26-M5-010": "",
+  "SEF-Q26-M6-006": "",
+  "V1-M1-002": "",
+  "V1-M1-003": "",
+  "V1-M1-004": "",
+  "V1-M3-002": "",
+  "V1-M3-003": "",
+  "V1-M4-001": "",
+  "V1-M4-002": "",
+  "V1-M4-003": "",
+  "V1-M4-005": "",
+  "V1-M4-006": "",
+  "V1-M4-007": "",
+  "SEF-PN26-M1-015": "",
+  "SEF-PN26-M1-030": "",
+  "SEF-PN26-M1-035": "",
+  "SEF-Q400-C-063": "",
+  "SEF-Q400-C-076": "",
+  "SEF-Q400-C-096": "",
+  "SEF-Q400-D-008": "",
+  "SEF-Q400-D-039": "",
+  "SEF-Q400-D-048": "",
+  "SEF-Q400-D-049": "",
+  "SEF-Q400-D-051": "",
+  "SEF-Q400-D-059": "",
+  "SEF-Q400-D-067": "",
+  "SEF-Q400-D-068": "",
+  "SEF-Q400-D-074": "",
+  "SEF-Q400-D-075": "",
+  "SEF-Q400-D-076": "",
+  "SEF-Q400-D-078": "",
+  "SEF-Q400-D-093": "",
+  "SEF-Q685-B-167": "",
+  "SEF-Q685-D-003": "",
+  "SEF-Q685-D-015": "",
+  "SEF-Q685-D-016": "",
+  "SEF-Q685-D-043": "",
+  "SEF-Q685-D-047": "",
+  "SEF-Q685-D-048": "",
+  "SEF-Q685-D-053": "",
+  "SEF-Q685-D-055": "",
+  "SEF-Q685-D-056": "",
+  "SEF-Q685-D-057": "",
+  "SEF-Q685-D-058": "",
+  "SEF-Q685-D-069": "",
+  "SEF-Q685-D-087": "",
+  "SEF-Q685-D-088": "",
+  "SEF-Q685-D-089": "",
+  "SEF-Q685-D-090": "",
+  "SEF-Q685-D-091": "",
+  "SEF-Q685-D-094": "",
+  "SEF-Q685-D-095": "",
+  "SEF-Q685-D-096": "",
+  "SEF-Q685-D-097": "",
+  "SEF-Q685-D-106": "",
+  "SEF-Q685-D-107": "",
+  "SEF-Q685-D-110": "",
+  "SEF-Q685-D-111": "",
+  "SEF-Q685-D-112": "",
+  "SEF-Q685-D-113": "",
+  "SEF-Q685-D-116": "",
+  "SEF-Q685-D-117": "",
+  "SEF-Q685-D-120": "",
+  "SEF-Q685-D-136": "",
+  "SEF-Q685-D-166": "",
+  "SEF-V3-038-2": "Vulnérabilité favorable.",
+  "SEF-V3-040-4": "Vulnérabilité favorable.",
+  "SEF-V3-104-4": "Vulnérabilité favorable.",
+  "SEF-V3-107-1": "Vulnérabilité favorable.",
+  "SEF-V3-107-2": "Vulnérabilité favorable.",
+  "SEF-V4-026-4": "Vulnérabilité favorable.",
+  "SEF-V4-030-1": "Vulnérabilité favorable.",
+  "SEF-V4-034-4": "Vulnérabilité favorable.",
+  "SEF-V4-038-4": "Vulnérabilité favorable.",
+  "SEF-V4-042-1": "Vulnérabilité favorable.",
+  "SEF-V44-048": "Vulnérabilité favorable.",
+  "SEF-V44-049": "Vulnérabilité favorable.",
+  "SEF-V478-004": "Vulnérabilité favorable.",
+  "SEF-V486-013": "Vulnérabilité favorable.",
+  "SEF-C2-007": "Vulnérabilité favorable.",
+  "SEF-L08-027": "Vulnérabilité favorable.",
+  "SEF-L09-018": "Vulnérabilité favorable.",
+  "SEF-L09-019": "Vulnérabilité favorable.",
+  "SEF-Q26-M5-002": "Vulnérabilité favorable.",
+  "SEF-Q26-M5-007": "Vulnérabilité favorable.",
+  "V2-M4-015": "Vulnérabilité favorable.",
+  "V2-M4-016": "Vulnérabilité favorable.",
+  "V2-M5-013": "Vulnérabilité favorable.",
+  "V2-M5-019": "Vulnérabilité favorable.",
+  "V2-M5-020": "Vulnérabilité favorable.",
+  "SEF-PN26-M1-013": "Vulnérabilité favorable.",
+  "SEF-PN26-M1-014": "Vulnérabilité favorable.",
+  "SEF-Q400-C-033": "Vulnérabilité favorable.",
+  "SEF-Q400-C-074": "Vulnérabilité favorable.",
+  "SEF-Q400-C-077": "Vulnérabilité favorable.",
+  "SEF-Q400-C-075": "Vulnérabilité favorable.",
+  "SEF-Q685-C-104": "Vulnérabilité favorable.",
+  "SEF-Q685-C-017": "Vulnérabilité favorable.",
+  "SEF-Q685-C-103": "Vulnérabilité favorable.",
+  "SEF-Q685-D-039": "Vulnérabilité favorable.",
+  "SEF-Q685-D-040": "Vulnérabilité favorable.",
+  "SEF-Q685-D-077": "Vulnérabilité favorable.",
+  "SEF-Q685-D-078": "Vulnérabilité favorable.",
+  "SEF-Q685-D-079": "Vulnérabilité favorable.",
+  "SEF-Q685-D-080": "Vulnérabilité favorable.",
+  "SEF-Q685-D-086": "Vulnérabilité favorable.",
+  "SEF-Q685-D-175": "Vulnérabilité favorable.",
+  "SEF-V3-093-3": "Vous êtes donneur en première position, non vulnérable contre vulnérables.",
+  "SEF-V3-095-2": "Vous êtes donneur en première position, non vulnérable contre vulnérables.",
+  "SEF-V3-100-2": "Vous êtes donneur en première position, non vulnérable contre vulnérables.",
+  "SEF-Q26-M5-005": "Vous êtes donneur en première position, non vulnérable contre vulnérables.",
+  "V2-M5-015": "Vous êtes donneur en première position, non vulnérable contre vulnérables.",
+  "V2-M5-016": "Vous êtes donneur en première position, non vulnérable contre vulnérables.",
+  "SEF-V4-050-2": "Tournoi par paires. Vulnérabilité défavorable.",
+  "SEF-V44-043": "Vulnérabilité favorable. Contre d’appel adverse.",
+  "SEF-V422-003": "Vulnérabilité favorable. Contre d’appel adverse.",
+  "SEF-V44-044": "Vulnérabilité favorable. Contre d’appel adverse.",
+  "SEF-V426-006": "Vulnérabilité favorable. Contre d’appel adverse.",
+  "SEF-V472-002": "Vulnérabilité favorable. Contre d’appel adverse.",
+  "SEF-V45-029": "Vous êtes non vulnérable.",
+  "V2-M4-004": "Vous êtes non vulnérable.",
+  "V2-M5-023": "Vous êtes non vulnérable.",
+  "V2-M5-024": "Vous êtes non vulnérable.",
+  "SEF-Q400-D-042": "Vous êtes non vulnérable.",
+  "SEF-Q400-D-043": "Vous êtes non vulnérable.",
+  "SEF-Q400-D-046": "Vous êtes non vulnérable.",
+  "SEF-Q685-D-037": "Vous êtes non vulnérable.",
+  "SEF-Q685-D-044": "Vous êtes non vulnérable.",
+  "SEF-V413-012": "Contre d’appel.",
+  "SEF-V421-006": "Contre d’appel.",
+  "SEF-V424-007": "Contre d’appel.",
+  "SEF-V470-004": "Contre d’appel.",
+  "SEF-V472-001": "Contre d’appel.",
+  "SEF-V472-003": "Contre d’appel.",
+  "SEF-V472-004": "Contre d’appel.",
+  "SEF-V472-006": "Contre d’appel.",
+  "SEF-L42-002": "Contre d’appel.",
+  "V2-M5-002": "Contre d’appel.",
+  "SEF-V420-010": "Intervention naturelle.",
+  "SEF-V425-006": "Intervention naturelle.",
+  "SEF-L13-009": "Intervention naturelle.",
+  "SEF-L16-006": "Intervention naturelle.",
+  "V2-M5-012": "Intervention naturelle.",
+  "SEF-C2-003": "Tous non vulnérables. 1SA adverse : 15–17 H.",
+  "SEF-V470-007": "Ouverture adverse de 2♥ faible. Tous non vulnérables.",
+  "SEF-V470-008": "Ouverture adverse de 2♥ faible. Tous non vulnérables.",
+  "SEF-V470-009": "Ouverture adverse de 2♥ faible. Tous non vulnérables.",
+  "SEF-V470-010": "Ouverture adverse de 2♥ faible. Tous non vulnérables.",
+  "SEF-Q400-C-011": "Ouverture adverse de 2♥ faible. Tous non vulnérables.",
+  "SEF-Q400-C-012": "Ouverture adverse de 2♥ faible. Tous non vulnérables.",
+  "SEF-Q400-C-013": "Ouverture adverse de 2♥ faible. Tous non vulnérables.",
+  "SEF-Q400-C-029": "Ouverture adverse de 2♥ faible. Tous non vulnérables.",
+  "SEF-Q400-C-084": "Ouverture adverse de 2♥ faible. Tous non vulnérables.",
+  "SEF-Q400-C-085": "Ouverture adverse de 2♥ faible. Tous non vulnérables.",
+  "SEF-V470-011": "Ouverture adverse de 2♠ faible. Tous non vulnérables.",
+  "SEF-V473-008": "Vulnérabilité favorable. Intervention naturelle.",
+  "SEF-Q400-D-054": "Vulnérabilité favorable. Intervention naturelle.",
+  "SEF-V474-001": "Atout Pique agréé. 4SA Blackwood. Contrôles vérifiés. Vous souhaitez pouvoir vous arrêter à 5♠.",
+  "SEF-Q685-D-125": "Atout Pique agréé. 4SA Blackwood. Contrôles vérifiés. Vous souhaitez pouvoir vous arrêter à 5♠.",
+  "SEF-V474-002": "Atout Cœur agréé. 4SA Blackwood. Vous souhaitez pouvoir vous arrêter à 5♥.",
+  "SEF-V474-003": "Atout Cœur agréé. 4SA Blackwood. Contrôles vérifiés. Vous acceptez de jouer au moins le petit chelem.",
+  "SEF-V476-005": "Ouverture adverse de 2♥ faible. Contre d’appel du partenaire.",
+  "SEF-V478-001": "Si vous décidez de surenchérir, raisonnez selon la loi des atouts.",
+  "SEF-V478-005": "Si vous décidez de surenchérir, raisonnez selon la loi des atouts.",
+  "SEF-V478-002": "Tournoi par paires. Vulnérabilité favorable.",
+  "SEF-Q26-M5-008": "Tournoi par paires. Vulnérabilité favorable.",
+  "SEF-V478-006": "Vulnérabilité défavorable. Vous décidez de surenchérir.",
+  "SEF-V478-008": "Vulnérabilité favorable. Appliquez uniquement le repère des atouts garantis.",
+  "V2-M5-039": "Vulnérabilité favorable. Appliquez uniquement le repère des atouts garantis.",
+  "V2-M5-040": "Vulnérabilité favorable. Appliquez uniquement le repère des atouts garantis.",
+  "SEF-V479-004": "1SA adverse : 15–17 H.",
+  "SEF-V479-007": "1SA adverse : 15–17 H.",
+  "SEF-V479-009": "1SA adverse : 15–17 H.",
+  "SEF-V479-016": "1SA adverse : 15–17 H.",
+  "SEF-L14-001": "1SA adverse : 15–17 H.",
+  "SEF-V479-008": "Vous acceptez de jouer 3♥ mais souhaitez pouvoir vous arrêter à 2♠.",
+  "SEF-V485-002": "Vous n’avez pas passé d’entrée. Vulnérabilité favorable.",
+  "SEF-Q400-C-018": "Vous n’avez pas passé d’entrée. Vulnérabilité favorable.",
+  "SEF-V485-011": "Vous n’avez pas passé d’entrée. Vulnérabilité défavorable.",
+  "SEF-V486-010": "Vous souhaitez proposer la manche à Sans-Atout comme alternative à 4♠.",
+  "SEF-V486-012": "Tous non vulnérables.",
+  "SEF-V486-015": "Tous non vulnérables.",
+  "SEF-V486-022": "Tous non vulnérables.",
+  "SEF-L10-018": "Tous non vulnérables.",
+  "SEF-Q26-M2-004": "Tous non vulnérables.",
+  "V1-M4-004": "Tous non vulnérables.",
+  "V2-M1-017": "Tous non vulnérables.",
+  "V2-M1-018": "Tous non vulnérables.",
+  "V2-M4-002": "Tous non vulnérables.",
+  "V2-M4-007": "Tous non vulnérables.",
+  "V2-M4-011": "Tous non vulnérables.",
+  "V2-M4-012": "Tous non vulnérables.",
+  "V2-M4-019": "Tous non vulnérables.",
+  "V2-M4-020": "Tous non vulnérables.",
+  "SEF-Q685-C-100": "Tous non vulnérables.",
+  "SEF-Q685-C-105": "Tous non vulnérables.",
+  "SEF-Q685-C-106": "Tous non vulnérables.",
+  "SEF-Q685-C-107": "Tous non vulnérables.",
+  "SEF-Q685-C-161": "Tous non vulnérables.",
+  "SEF-Q685-D-038": "Tous non vulnérables.",
+  "SEF-Q685-D-041": "Tous non vulnérables.",
+  "SEF-V487-001": "Vous n’avez pas passé d’entrée.",
+  "V2-M4-033": "Vous n’avez pas passé d’entrée.",
+  "V2-M4-034": "Vous n’avez pas passé d’entrée.",
+  "SEF-L01-B-05": "Hypothèse : 4♥ agrée les Piques et montre un contrôle Cœur.",
+  "SEF-L01-E-03": "Les deux camps sont vulnérables.",
+  "SEF-L02-E-09": "Atout Pique agréé. 4SA Blackwood. Contrôles extérieurs vérifiés.",
+  "SEF-L02-E-10": "Atout Pique agréé. 4SA Blackwood. Contrôles extérieurs vérifiés.",
+  "SEF-L02-E-16": "Atout Pique agréé. 4SA Blackwood. Contrôles extérieurs vérifiés.",
+  "V1-M6-003": "Atout Pique agréé. 4SA Blackwood. Contrôles extérieurs vérifiés.",
+  "SEF-L02-E-17": "Atout Pique agréé. 4SA Blackwood. Contrôles vérifiés. Vous souhaitez explorer le grand chelem sans l’imposer.",
+  "SEF-Q685-D-126": "Atout Pique agréé. 4SA Blackwood. Contrôles vérifiés. Vous souhaitez explorer le grand chelem sans l’imposer.",
+  "SEF-L02-E-18": "Atout Cœur agréé. 4SA Blackwood. Fit huitième. Contrôles extérieurs vérifiés. Le bilan préalable exclut le chelem sans la Dame d’atout.",
+  "SEF-L02-E-19": "Atout Cœur agréé. 4SA Blackwood. Fit huitième. Contrôles extérieurs vérifiés. Le bilan préalable exclut le grand chelem.",
+  "SEF-L05-014": "1SA adverse naturel : 15–17 H. Tous non vulnérables. Vous n’avez pas passé d’entrée. Accord Landyk du parcours QPJB.",
+  "SEF-Q26-M5-004": "1SA adverse naturel : 15–17 H. Tous non vulnérables. Vous n’avez pas passé d’entrée. Accord Landyk du parcours QPJB.",
+  "V1-M3-005": "1SA adverse naturel : 15–17 H. Tous non vulnérables. Vous n’avez pas passé d’entrée. Accord Landyk du parcours QPJB.",
+  "V1-M3-006": "1SA adverse naturel : 15–17 H. Tous non vulnérables. Vous n’avez pas passé d’entrée. Accord Landyk du parcours QPJB.",
+  "V1-M3-007": "1SA adverse naturel : 15–17 H. Tous non vulnérables. Vous n’avez pas passé d’entrée. Accord Landyk du parcours QPJB.",
+  "SEF-Q400-C-099": "1SA adverse naturel : 15–17 H. Tous non vulnérables. Vous n’avez pas passé d’entrée. Accord Landyk du parcours QPJB.",
+  "SEF-Q400-C-100": "1SA adverse naturel : 15–17 H. Tous non vulnérables. Vous n’avez pas passé d’entrée. Accord Landyk du parcours QPJB.",
+  "SEF-L10-021": "Tous non vulnérables. Vous privilégiez une intervention naturelle.",
+  "SEF-L04-029": "Vulnérabilité favorable. Intervention du partenaire : Michaël précisé Cœurs–Trèfles.",
+  "SEF-L05-022": "SEF 2024 sans Walsh.",
+  "SEF-L09-023": "Vulnérabilité défavorable.",
+  "SEF-Q26-M5-006": "Vulnérabilité défavorable.",
+  "SEF-Q685-C-006": "Vulnérabilité défavorable.",
+  "SEF-Q685-C-076": "Vulnérabilité défavorable.",
+  "SEF-Q685-C-014": "Vulnérabilité défavorable.",
+  "SEF-Q685-C-101": "Vulnérabilité défavorable.",
+  "SEF-Q685-C-102": "Vulnérabilité défavorable.",
+  "SEF-L10-013": "Vous êtes non vulnérable. Appliquez uniquement le repère de la loi des atouts.",
+  "SEF-L09-003": "Tous non vulnérables. Contre d’appel adverse.",
+  "SEF-L09-015": "Tous non vulnérables. Intervention naturelle.",
+  "SEF-L13-007": "Contre d’appel adverse. Accord mixed raise.",
+  "SEF-L14-015": "Contre d’appel adverse. Accord mixed raise.",
+  "SEF-L13-010": "Vous n’avez pas passé d’entrée. Contre d’appel adverse.",
+  "SEF-L28-007": "Vous n’avez pas passé d’entrée. Contre d’appel adverse.",
+  "SEF-L13-015": "Vous souhaitez explorer le chelem.",
+  "SEF-L31-004": "Vous souhaitez explorer le chelem.",
+  "SEF-L39-004": "Vous souhaitez explorer le chelem.",
+  "SEF-L43-003": "Vous souhaitez explorer le chelem.",
+  "SEF-L13-018": "Vous souhaitez explorer le grand chelem sans l’imposer.",
+  "SEF-L14-002": "Grille Lévy du parcours QPJB.",
+  "SEF-L16-007": "Accord : Spoutnik peut cacher un fit fort.",
+  "SEF-L17-010": "Vous souhaitez imposer la manche.",
+  "SEF-L20-004": "Ouverture adverse de 2♥ faible.",
+  "SEF-L21-002": "Vous souhaitez décrire prioritairement votre soutien mineur.",
+  "SEF-L23-003": "Vous souhaitez pénaliser le camp adverse.",
+  "SEF-L23-004": "Vous souhaitez jouer votre propre manche plutôt que chercher une pénalité.",
+  "SEF-L24-006": "Contre d’appel adverse.",
+  "SEF-L27-006": "Variante Rubensohl du parcours QPJB.",
+  "SEF-L29-002": "Vous souhaitez proposer naturellement la manche à Sans-Atout.",
+  "SEF-L32-005": "Atout Pique agréé. 4SA Blackwood. La chicane Carreau a été reconnue utile.",
+  "SEF-L38-004": "1SA d’intervention : 16–18 HL.",
+  "SEF-L38-005": "1SA d’intervention : 16–18 HL.",
+  "V1-M3-004": "1SA d’intervention : 16–18 HL.",
+  "V2-M4-037": "1SA d’intervention : 16–18 HL.",
+  "V2-M4-038": "1SA d’intervention : 16–18 HL.",
+  "SEF-L39-005": "Intervention adverse de 2♠ faible naturelle.",
+  "V2-M5-005": "Intervention adverse de 2♠ faible naturelle.",
+  "SEF-Q26-M2-008": "Le partenaire impose la manche.",
+  "SEF-Q26-M2-009": "Le partenaire impose la manche.",
+  "SEF-Q26-M4-004": "Tous non vulnérables. Choisissez parmi les enchères actives.",
+  "SEF-Q26-M4-005": "Vous êtes vulnérable, les adversaires non vulnérables.",
+  "V2-M4-017": "Vous êtes vulnérable, les adversaires non vulnérables.",
+  "V2-M4-018": "Vous êtes vulnérable, les adversaires non vulnérables.",
+  "SEF-Q26-M5-003": "Intervention adverse naturelle à 1SA.",
+  "SEF-Q26-M6-011": "Jugez selon la zone régulière annoncée, sans réévaluation particulière.",
+  "SEF-Q26-M6-012": "Jugez selon la zone régulière annoncée, sans réévaluation particulière.",
+  "V1-M2-002": "Convention 4♦ sur 2SA du parcours QPJB.",
+  "V1-M5-006": "Sans perspective de chelem.",
+  "SEF-Q685-D-012": "Sans perspective de chelem.",
+  "V1-M6-002": "Le bilan préalable exclut le chelem.",
+  "V2-M6-027": "Le bilan préalable exclut le chelem.",
+  "V2-M6-028": "Le bilan préalable exclut le chelem.",
+  "V1-M6-004": "Atout Pique agréé. 4SA Blackwood. Contrôles vérifiés. Le bilan de levées justifie le petit chelem avec quatre clés et la Dame.",
+  "V1-M6-005": "Atout Pique agréé. 4SA Blackwood. Contrôles extérieurs vérifiés. Les enchères antérieures établissent au moins une clé chez le partenaire. Vous envisagez le grand chelem.",
+  "V2-M3-013": "Le partenaire n’a pas passé d’entrée.",
+  "V2-M3-035": "Vulnérabilité favorable. Vous avez ouvert en première position avec la règle des 20.",
+  "V2-M3-040": "La manche est acquise.",
+  "V2-M3-041": "La manche est acquise.",
+  "V2-M3-042": "La manche est acquise.",
+  "V2-M4-029": "Ouverture adverse de 2♠ faible.",
+  "V2-M4-031": "Ouverture adverse de 2♠ faible.",
+  "V2-M4-032": "Ouverture adverse de 2♠ faible.",
+  "V2-M5-009": "Vous jugez que votre main ne justifie pas une invitation.",
+  "V2-M6-039": "Atout Pique agréé. 4SA Blackwood. Contrôles extérieurs vérifiés. Les enchères antérieures situent exactement une clé chez le partenaire. Le bilan justifie le petit chelem avec quatre clés et la Dame ; avec toutes les clés et la Dame, une recherche du grand reste utile.",
+  "V2-M6-040": "Atout Pique agréé. 4SA Blackwood. Contrôles extérieurs vérifiés. Les enchères antérieures situent exactement une clé chez le partenaire. Le bilan justifie le petit chelem avec quatre clés et la Dame ; avec toutes les clés et la Dame, une recherche du grand reste utile.",
+  "V2-M6-041": "Atout Pique agréé. 4SA Blackwood. Contrôles extérieurs vérifiés. Une éventuelle chicane Carreau a été reconnue utile par les enchères antérieures.",
+  "V2-M6-042": "Atout Pique agréé. 4SA Blackwood. Contrôles extérieurs vérifiés. Une éventuelle chicane Carreau a été reconnue utile par les enchères antérieures.",
+  "SEF-PN26-M1-025": "Vulnérabilité favorable. Première position.",
+  "SEF-Q685-D-032": "Vulnérabilité favorable. Première position.",
+  "SEF-Q400-A-090": "Vous souhaitez vérifier les compléments dans votre deuxième couleur.",
+  "SEF-Q400-A-099": "Vous estimez votre ouverture insuffisante pour accepter.",
+  "SEF-Q685-A-140": "Vous estimez votre ouverture insuffisante pour accepter.",
+  "SEF-Q400-B-051": "Vous cherchez la meilleure manche, sans ambition de chelem.",
+  "SEF-Q685-B-164": "Vous cherchez la meilleure manche, sans ambition de chelem.",
+  "SEF-Q400-C-097": "1SA adverse naturel : 16–18 HL. Tous non vulnérables. Vous n’avez pas passé d’entrée.",
+  "SEF-Q400-C-098": "1SA adverse naturel : 16–18 HL. Tous non vulnérables. Vous n’avez pas passé d’entrée.",
+  "SEF-Q400-D-069": "2SA adverse : bicolore mineur.",
+  "SEF-Q400-D-070": "2SA adverse : bicolore mineur.",
+  "SEF-Q400-D-094": "Contrôles vérifiés. Vous souhaitez pouvoir vous arrêter à 5♠.",
+  "SEF-Q400-D-099": "Vous souhaitez proposer le grand chelem sans l’imposer.",
+  "SEF-Q685-A-143": "Vous souhaitez conclure à la manche majeure, sans exploration de chelem.",
+  "SEF-Q685-A-145": "Vous souhaitez conclure à la manche majeure, sans exploration de chelem.",
+  "SEF-Q685-C-151": "Tous non vulnérables. Vous n’avez pas passé d’entrée. Intervention naturelle à 1SA.",
+  "SEF-Q685-C-155": "Tous non vulnérables. Vous n’avez pas passé d’entrée. Intervention naturelle à 1SA.",
+  "SEF-Q685-C-170": "Tous non vulnérables. Vous n’avez pas passé d’entrée. Intervention naturelle à 1SA.",
+  "SEF-Q685-C-152": "Tous non vulnérables. Vous n’avez pas passé d’entrée. Intervention naturelle à 1SA.",
+  "SEF-Q685-C-153": "Tous non vulnérables. Vous n’avez pas passé d’entrée. Intervention naturelle à 1SA.",
+  "SEF-Q685-C-154": "Tous non vulnérables. Vous n’avez pas passé d’entrée. Intervention naturelle à 1SA.",
+  "SEF-Q685-C-156": "Vulnérabilité favorable. Vous n’avez pas passé d’entrée. Intervention naturelle à 1SA.",
+  "SEF-Q685-D-011": "L’ouvreur est minimum ; le bilan exclut le chelem.",
+  "SEF-Q685-D-013": "Sans ambition de chelem.",
+  "SEF-Q685-D-114": "Vous souhaitez poursuivre les contrôles avant le Blackwood.",
+  "SEF-Q685-D-115": "Vous souhaitez poursuivre les contrôles avant le Blackwood.",
+  "SEF-Q685-D-124": "Force combinée et contrôles vérifiés.",
+  "SEF-Q685-D-127": "Atout Cœur agréé. 4SA Blackwood. Fit huitième, contrôles vérifiés. Le bilan préalable exclut le chelem sans la Dame d’atout.",
+  "SEF-Q685-D-128": "Atout Cœur agréé. 4SA Blackwood. Fit huitième, contrôles vérifiés. Le bilan préalable justifie le petit chelem avec les cinq clés et la Dame, mais exclut le grand.",
+  "SEF-Q685-D-133": "Atout Pique agréé. 4SA Blackwood."
+});
+const v38M4FinalPriorNotes=Object.freeze({
+  "SEF-V45-032": {
+    "1": "naturel"
+  },
+  "SEF-V45-034": {
+    "1": "naturel"
+  },
+  "SEF-C2-006": {
+    "1": "naturel"
+  },
+  "SEF-V481-013": {
+    "1": "naturel"
+  },
+  "SEF-V481-014": {
+    "1": "naturel"
+  },
+  "SEF-V481-015": {
+    "1": "naturel"
+  },
+  "SEF-V481-016": {
+    "1": "naturel"
+  },
+  "SEF-L01-C-04": {
+    "1": "naturel"
+  },
+  "SEF-L06-007": {
+    "1": "naturel"
+  },
+  "SEF-L16-006": {
+    "1": "naturel"
+  },
+  "SEF-L16-007": {
+    "1": "naturel"
+  },
+  "SEF-Q26-M2-001": {
+    "1": "naturel"
+  },
+  "SEF-Q26-M2-002": {
+    "1": "naturel"
+  },
+  "SEF-Q26-M2-003": {
+    "1": "naturel"
+  },
+  "V1-M4-001": {
+    "1": "naturel"
+  },
+  "V1-M4-002": {
+    "1": "naturel"
+  },
+  "V2-M5-031": {
+    "1": "naturel"
+  },
+  "V2-M6-043": {
+    "1": "naturel"
+  },
+  "SEF-Q400-D-051": {
+    "1": "naturel"
+  },
+  "SEF-Q400-D-054": {
+    "1": "naturel"
+  },
+  "SEF-Q400-D-059": {
+    "1": "naturel"
+  },
+  "SEF-Q685-D-069": {
+    "1": "naturel"
+  },
+  "SEF-V485-002": {
+    "1": "d’appel"
+  },
+  "SEF-V485-011": {
+    "1": "d’appel"
+  },
+  "SEF-L14-015": {
+    "1": "d’appel"
+  },
+  "SEF-V486-022": {
+    "1": "Landy, les deux majeures"
+  },
+  "SEF-L21-004": {
+    "1": "Landy, les deux majeures"
+  },
+  "SEF-L02-E-06": {
+    "4": "contrôle par As ou Roi dans sa couleur d’ouverture Carreau"
+  },
+  "SEF-L02-E-18": {
+    "0": "Atout Cœur agréé"
+  },
+  "SEF-L02-E-19": {
+    "0": "Atout Cœur agréé"
+  },
+  "SEF-L19-006": {
+    "1": "Michaël précisé : cinq Cœurs et cinq Trèfles au moins"
+  },
+  "SEF-L19-007": {
+    "1": "Landy : les deux majeures"
+  },
+  "SEF-L22-005": {
+    "1": "intervention naturelle"
+  },
+  "SEF-L22-006": {
+    "1": "intervention naturelle"
+  },
+  "SEF-L27-006": {
+    "1": "intervention naturelle"
+  },
+  "SEF-L36-001": {
+    "1": "intervention naturelle"
+  },
+  "SEF-L36-002": {
+    "1": "intervention naturelle"
+  },
+  "SEF-L23-003": {
+    "1": "artificiel : une mineure cinquième et une majeure quatrième"
+  },
+  "SEF-L23-004": {
+    "1": "artificiel : une mineure cinquième et une majeure quatrième"
+  },
+  "SEF-L24-006": {
+    "1": "d'appel"
+  },
+  "SEF-L28-007": {
+    "1": "d'appel"
+  },
+  "SEF-L29-002": {
+    "1": "d'appel"
+  },
+  "SEF-L42-002": {
+    "1": "d'appel"
+  },
+  "V2-M5-002": {
+    "1": "d'appel"
+  },
+  "SEF-L35-003": {
+    "0": "à gauche",
+    "2": "à droite"
+  },
+  "SEF-L38-004": {
+    "0": "à gauche",
+    "2": "à droite"
+  },
+  "SEF-L38-005": {
+    "0": "à gauche",
+    "2": "à droite"
+  },
+  "SEF-Q26-M4-001": {
+    "0": "à gauche",
+    "2": "à droite"
+  },
+  "SEF-Q26-M4-002": {
+    "0": "à gauche",
+    "2": "à droite"
+  },
+  "SEF-Q26-M4-004": {
+    "0": "à gauche"
+  },
+  "V1-M3-002": {
+    "0": "à gauche",
+    "2": "à droite"
+  },
+  "V1-M3-003": {
+    "0": "à gauche",
+    "2": "à droite"
+  },
+  "V1-M3-004": {
+    "0": "à gauche",
+    "2": "à droite"
+  },
+  "SEF-L36-004": {
+    "1": "Michaël précisé, au moins cinq Cœurs et cinq Piques"
+  },
+  "V1-M4-003": {
+    "1": "Michaël précisé : au moins cinq Cœurs et cinq Piques"
+  },
+  "V1-M4-004": {
+    "1": "bicolore mineur ♣ et ♦, au moins 5–5"
+  },
+  "V1-M4-005": {
+    "1": "bicolore mineur ♣ et ♦, au moins 5–5"
+  },
+  "V1-M4-006": {
+    "2": "soutien simple naturel"
+  },
+  "V1-M4-007": {
+    "2": "soutien simple naturel"
+  },
+  "V1-M6-003": {
+    "0": "Atout Pique agréé"
+  },
+  "SEF-Q400-D-094": {
+    "0": "Atout Pique agréé"
+  },
+  "SEF-Q685-D-057": {
+    "1": "bicolore mineure–majeure"
+  },
+  "SEF-Q685-D-058": {
+    "1": "bicolore mineure–majeure"
+  },
+  "SEF-Q685-D-094": {
+    "1": "bicolore mineur ♣ et ♦"
+  },
+  "SEF-Q685-D-095": {
+    "1": "bicolore mineur ♣ et ♦"
+  },
+  "SEF-Q685-D-096": {
+    "1": "Michaël précisé : ♠ + ♣"
+  },
+  "SEF-Q685-D-097": {
+    "1": "Michaël précisé : cinq Cœurs et cinq Piques au moins"
+  }
+});
+const v38M4FinalRedundantSeat=new Set(["SEF-L35-002","SEF-L35-003","SEF-L35-005","SEF-L38-003","SEF-L38-004","SEF-L38-005","SEF-L42-004","SEF-L45-001","SEF-Q26-M4-001","SEF-Q26-M4-002","SEF-Q26-M4-003","SEF-Q26-M4-004","V1-M3-002","V1-M3-003","V1-M3-004","SEF-Q400-C-020","SEF-Q400-C-021","SEF-Q400-C-022","SEF-Q400-C-023","SEF-Q400-C-024","SEF-Q400-C-025","SEF-Q685-C-018","SEF-Q685-C-019","SEF-Q685-C-020","SEF-Q685-C-021","SEF-Q685-C-022","SEF-Q685-C-023","SEF-Q685-C-024","SEF-Q685-C-025","SEF-Q685-C-026","SEF-Q685-C-027","SEF-Q685-D-093"]);
+function displayContext(q,original){
+ return Object.hasOwn(v38M4FinalContexts,q.id)?v38M4FinalContexts[q.id]:displayContextBeforeFinal(q,original);
+}
+function displayAuction(q){
+ const calls=Object.hasOwn(v38M4FinalContexts,q.id)?q.auction.map((a,i)=>{
+   const m=String(a).match(/^(.*?)\s*\(([^()]*)\)\s*$/);
+   const v=v38M4FinalPriorNotes[q.id]?.[i];
+   return m?m[1].trim()+(v?' ('+v+')':''):a;
+ }):displayAuctionBeforeFinal(q);
+ return calls.map(a=>{
+   if(v38M4FinalRedundantSeat.has(q.id))return a.replace(/ \(à (droite|gauche)\)$/,'');
+   if(q.id==='SEF-Q400-B-052')return a.replace(/ \(Texas Trèfle fitté, accord QPJB\)$/,'');
+   return a;
+ });
+}
+return {visibleNote,displayAuction,displayContext,displayContextBeforeFinal,displayAuctionBeforeFinal};
 
 });
