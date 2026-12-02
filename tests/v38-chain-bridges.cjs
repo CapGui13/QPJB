@@ -2,7 +2,7 @@
 // Candidate laboratory only. Patches a temporary copy of the exact current V38
 // engine. Never relax evaluate(), proof thresholds, calendar or lesson size.
 const fs=require('node:fs'),assert=require('node:assert/strict');
-const modes=['drury','fortes','multilandy','dame','cles','michaels','all','plan','plan-balanced','balance62','plan-protected','queen','plan-queen','plan-slack','plan-slack-no-balance'];
+const modes=['drury','fortes','multilandy','dame','cles','michaels','all','plan','plan-balanced','balance62','plan-protected','queen','plan-queen','plan-slack','plan-slack-no-balance','same-concept'];
 // Editorial hypothesis only: an explicit queen ask with a five-level
 // trump rejection available is a direct convention, no harder than the
 // existing D3 positive response with a side king. The higher-level
@@ -107,7 +107,7 @@ function patch(src,mode){
     // The target must be truly eligible and the displaced decision secure.
     if(program&&final.length===limit&&totalRecent>=20&&rate<=.20&&pace.requested>0){
       const mode=MODE_TOKEN,c=q=>mOf(q).concept,has=p=>final.some(v=>p(v.exercise));
-      const enabled=k=>mode==='all'||mode===k;
+      const enabled=k=>mode==='all'||mode==='same-concept'||mode===k;
       const prior=p=>exercises.some(q=>p(q)&&e.seen.get(c(q))?.has(q.id));
       const proofCount=k=>new Set((e.proofs.get(k)||[]).map(p=>p.session)).size;
       const is=(k,re)=>q=>c(q)===k&&re.test(bid(q));
@@ -163,7 +163,15 @@ function patch(src,mode){
           const indices=final.map((v,i)=>({v,i})).filter(({v})=>{
             const old=v.exercise,k=c(old),h=e.localHistory.get(k)||[],clean=h.slice(h.findLastIndex(x=>x.weak)+1).filter(x=>!x.weak&&!x.skipped);
             if(weak(old)||bad(old)||due(old)||e.localFragility.has(k)||v38ReservedIds.has(old.id)||v.reason==='rappel_erreur_aide'||openingPass(old)!==openingPass(q)||calendarEarly.has(old.id))return false;
-            if(lessonGoals.has(old.id))return false;
+            if(mode==='same-concept'){
+              // Preserve concepts, explicit groups and error recovery.
+              if(k!==c(q))return false;
+              const key=decision(old),last=key&&lastDecision.get(key);
+              const repeated=key&&final.some(x=>x!==v&&decision(x.exercise)===key);
+              if(!repeated&&!(last&&!last.weak&&s-last.session<=3))return false;
+              const groups=program.g.filter(g=>['objectif','transition','réinvestissement','transfert'].includes(g[0])&&!/^report_S/.test(g[2])&&g[1].includes(old.id));
+              if(groups.some(g=>!g[1].includes(q.id)&&!final.some(x=>x!==v&&g[1].includes(x.exercise.id))))return false;
+            }else if(lessonGoals.has(old.id))return false;
             if(oldConcept(old)>5||new Set(clean.map(x=>x.session)).size<2||new Set(clean.map(x=>x.family)).size<3)return false;
             return !rules.some(r=>r.p(old));
           });

@@ -5,12 +5,14 @@ on:
     paths:
       - 'tests/v38-chain-bridges.cjs'
       - 'tests/v38-chain-stable-errors.cjs'
+      - 'tests/v38-chain-fixed-history.cjs'
       - '.github/workflows/v38-chain-bridges.yml'
   pull_request:
     branches: ['v38/coherence-pedagogique']
     paths:
       - 'tests/v38-chain-bridges.cjs'
       - 'tests/v38-chain-stable-errors.cjs'
+      - 'tests/v38-chain-fixed-history.cjs'
       - '.github/workflows/v38-chain-bridges.yml'
   workflow_dispatch:
     inputs:
@@ -18,7 +20,7 @@ on:
         description: Candidate to compare
         type: choice
         default: plan-balanced
-        options: [plan-slack, plan-slack-no-balance, plan-balanced, plan-protected, queen, plan-queen, plan, balance62, drury, fortes, multilandy, dame, cles, michaels, all]
+        options: [same-concept, fixed-history, plan-slack, plan-slack-no-balance, plan-balanced, plan-protected, queen, plan-queen, plan, balance62, drury, fortes, multilandy, dame, cles, michaels, all]
 permissions:
   contents: read
 concurrency:
@@ -31,7 +33,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mode: ${{ fromJSON(inputs.mode && format('["{0}"]', inputs.mode) || '["plan-slack","plan-slack-no-balance","balance62"]') }}
+        mode: ${{ fromJSON(inputs.mode && format('["{0}"]', inputs.mode) || '["same-concept","fixed-history"]') }}
         scenario:
           - {profile: good85, seed: 11, model: positional}
           - {profile: good85, seed: 47, model: positional}
@@ -57,6 +59,11 @@ jobs:
           set -euo pipefail
           mkdir -p reports
           node --check tests/v38-chain-bridges.cjs
+          if [ "$MODE" = fixed-history ]; then
+            node --check tests/v38-chain-fixed-history.cjs
+            QPJB_FIXED_REPORT=reports/fixed-history.json node tests/v38-chain-fixed-history.cjs . ${{ matrix.scenario.profile }} K 65 ${{ matrix.scenario.seed }} > reports/baseline.json
+            exit 0
+          fi
           RECIPE=tests/v38-baseline.cjs
           if [ "$QPJB_ERROR_MODEL" != positional ]; then RECIPE=tests/v38-chain-stable-errors.cjs; fi
           node "$RECIPE" . ${{ matrix.scenario.profile }} K 65 ${{ matrix.scenario.seed }} > reports/baseline.json
