@@ -1,0 +1,38 @@
+name: QPJB V38 - comparaison durable du candidat final
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'quizz-parcours.js'
+      - 'tests/v38-durable-reference.cjs'
+      - '.github/workflows/v38-durable-reference.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [autonome, intermediaire, faible, cible, aide, passe]
+        seed: [47, 103]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Compare raw durable model to published V37
+        run: |
+          set -o pipefail
+          node tests/v38-durable-reference.cjs ${{ matrix.profile }} ${{ matrix.seed }} 180 default | tee v38-durable-summary.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v38-durable-${{ matrix.profile }}-${{ matrix.seed }}
+          path: |
+            v38-durable-summary.json
+            v38-durable-detail.json

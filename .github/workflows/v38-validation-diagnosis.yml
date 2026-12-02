@@ -1,0 +1,84 @@
+name: QPJB V38 - diagnostic final des recettes rouges
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'tests/v38-browser-diagnosis.py'
+      - 'tests/v38-durable-diagnosis.cjs'
+      - '.github/workflows/v38-validation-diagnosis.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+        version: [v37, v38]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install browser
+        run: |
+          python -m pip install playwright==1.51.0
+          python -m playwright install --with-deps ${{ matrix.engine }}
+      - name: Serve pinned V36 and compared version
+        run: |
+          set -euo pipefail
+          git worktree add --detach "$RUNNER_TEMP/v36" 805310d854d4c9e283f8bb0e58a4447d42bd746b
+          (cd "$RUNNER_TEMP/v36" && python scripts/build_catalogue.py && python scripts/build_public_site.py --output "$RUNNER_TEMP/reference/QPJB")
+          if [ "${{ matrix.version }}" = v37 ]; then
+            git worktree add --detach "$RUNNER_TEMP/v37" 9a192ed2c9f9171f8028d18e9feacbc656403d4d
+            (cd "$RUNNER_TEMP/v37" && python scripts/build_catalogue.py && python scripts/build_public_site.py --output "$RUNNER_TEMP/candidate/QPJB")
+          else
+            python scripts/build_catalogue.py
+            python scripts/build_public_site.py --output "$RUNNER_TEMP/candidate/QPJB"
+          fi
+          python -m http.server 8765 --bind 127.0.0.1 --directory "$RUNNER_TEMP/candidate" > "$RUNNER_TEMP/v37-http.log" 2>&1 &
+          python -m http.server 8766 --bind 127.0.0.1 --directory "$RUNNER_TEMP/reference" > "$RUNNER_TEMP/v36-http.log" 2>&1 &
+          for port in 8765 8766; do
+            for i in $(seq 1 30); do curl -fsS "http://127.0.0.1:$port/QPJB/quizz.html" -o /dev/null && break; sleep 1; done
+            curl -fsS "http://127.0.0.1:$port/QPJB/quizz.html" -o /dev/null
+          done
+      - name: Native receipt, collecting all snapshot differences
+        run: |
+          set -o pipefail
+          python tests/v38-browser-diagnosis.py http://127.0.0.1:8765/QPJB/quizz.html http://127.0.0.1:8766/QPJB/quizz.html ${{ matrix.engine }} | tee browser-diagnosis.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: browser-${{ matrix.engine }}-${{ matrix.version }}
+          path: browser-diagnosis.log
+  durable:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [faible, cible, passe]
+        mode: [engine-only, other-only]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Isolate source bundles on failed profile
+        run: |
+          set -o pipefail
+          node tests/v38-durable-diagnosis.cjs ${{ matrix.profile }} 47 ${{ matrix.mode }} | tee v38-diagnosis-summary.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: durable-${{ matrix.profile }}-${{ matrix.mode }}
+          path: |
+            v38-diagnosis-summary.json
+            v38-diagnosis-detail.json

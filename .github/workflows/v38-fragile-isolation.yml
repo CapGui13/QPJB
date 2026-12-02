@@ -1,0 +1,72 @@
+name: QPJB V38 - isolation et remédiation ciblée
+# Campagne historique : exécution manuelle uniquement, source épinglée.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  raw:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [autonome, intermediaire, faible, cible, aide, passe]
+        seed: [47, 103]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: 67f37b37dc25fe8dccb439d891f2c3d62a25383f
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Four controlled comparisons through S180
+        run: node tests/fragile-v38-isolation.cjs raw ${{ matrix.profile }} ${{ matrix.seed }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: isolation-raw-${{ matrix.profile }}-${{ matrix.seed }}
+          path: v38-isolation/
+  guided:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {profile: same, seed: 11}
+          - {profile: increase, seed: 11}
+          - {profile: decrease, seed: 11}
+          - {profile: good80, seed: 11}
+          - {profile: good85, seed: 11}
+          - {profile: good85, seed: 47}
+          - {profile: good85, seed: 103}
+          - {profile: good90, seed: 11}
+          - {profile: good85same, seed: 11}
+          - {profile: good85assisted, seed: 11}
+          - {profile: fragile, seed: 11}
+          - {profile: alternating, seed: 11}
+          - {profile: reviewerror, seed: 11}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Replay guided baseline and targeted test through S65
+        run: |
+          set -euo pipefail
+          mkdir -p v38-isolation
+          node tests/v38-baseline.cjs "$GITHUB_WORKSPACE" ${{ matrix.profile }} K 65 ${{ matrix.seed }} > v38-isolation/baseline.json
+          node tests/fragile-v38-isolation.cjs patch
+          node --check quizz-parcours.js
+          node tests/v38-baseline.cjs "$GITHUB_WORKSPACE" ${{ matrix.profile }} K 65 ${{ matrix.seed }} > v38-isolation/candidate.json 2>v38-isolation/interventions.log
+          node tests/fragile-v38-isolation.cjs guided-check ${{ matrix.profile }}
+          node tests/v38-m2-compare.cjs v38-isolation > v38-isolation/comparison.json
+          cat v38-isolation/interventions.log v38-isolation/comparison.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: isolation-guided-${{ matrix.profile }}-${{ matrix.seed }}
+          path: v38-isolation/
