@@ -101,3 +101,15 @@ Les 16 jobs comparatifs de 47088227997 et les 11 jobs d'intégration de 47088094
 | Pertes de groupes communs | 1 | 0 |
 
 Aucune introduction prématurée du Stayman/Texas contré sur les huit nouveaux parcours. Mais les 7 pertes de rappels explicites et la perte d'un groupe commun sont des régressions à corriger, même si les tests techniques sont verts. Les chiffres de groupes bloqués ne sont pas directement comparables entre programmes : le report change les groupes du cours. Le score original recule légèrement. La quatrième passe reste candidate, non approuvée ; ne pas la publier ni s'en servir comme base de corrections ultérieures avant arbitrage. Référence de repli : troisième passe 6bf2fd506039bccf96bc62a046e53f89d974a330. Prochaine action : isoler les occurrences supprimées, préserver les rappels admissibles et les groupes communs, puis rendre ces pertes bloquantes dans la recette.
+
+## Quatrième passe corrigée — garde-fou de non-régression
+Analyse des artefacts du run 47088227997 : les sept rappels perdus dans les historiques précédents correspondent à :
+- C15 SEF-L37-004 (weak50, good85, assisted, medium70) : rectification Texas mineur ;
+- C21 V2-M3-020 (weak50, medium70) : réponse au bicolore cher ;
+- C36 SEF-Q685-D-031 (good85) : décision après ouverture forte.
+Le groupe commun perdu est C22 g5 du profil weak50 (SEF-V3-091-1 évincé par SEF-Q400-C-072).
+Le garde-fou compare les deux sélections à historique identique et refuse la nouvelle lorsqu'elle perd un rappel admissible, un groupe exact commun ou sa représentation décisionnelle, si l'ancien deck est compatible avec le verrou de première introduction. En cas de conflit entre ce verrou et les garde-fous, l'événement est signalé par l'observateur ; le test est désormais bloquant. Les observations des sélections rejetées ne sont pas publiées comme décisions retenues.
+Moteur 7009af0f242272b2e98dc37e68576c2186d40a97 ; tests renforcés 43ed7ca537ed9711586ad04aa8f12eeac2ea9967. Comparaisons 47089708546, intégration 47089684157.
+
+### Arbitrage des quatorze groupes non déplacés
+Dans l'historique parfait du candidat de la deuxième passe (artefact 15709720109), C36 g0 est effectivement repris C37, C40 g4 C56, C46 g5 C52, C51 g7 C65 et C53 g7 C64. Les neuf autres n'ont pas d'ID exact rencontré jusqu'à C65 : C50 g5/g6, C51 g6, C52 g7/g8/g9/g10, C53 g6/g8. Ils ne sont pas considérés comme corrigés. Leurs raisons natives sont difficulté-fondation et difficulté-indépendante. Sans preuves suffisantes, maintenir leur caractère conditionnel et ne pas autoriser artificiellement ces niveaux. Une future passe de pertinence des rappels devra rechercher de vraies occasions espacées de travailler les variantes élémentaires avant les suites avancées. Ne pas déplacer en masse les groupes vers C63–65 déjà consacrés à des synthèses.
