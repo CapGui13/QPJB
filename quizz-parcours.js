@@ -2453,6 +2453,32 @@ return Object.freeze({schema,mode:'T',choose});
     }
     const best=beam[0];return best.cost<original.cost?best.seq.map(i=>deck[i]):deck;
   }
+  // Apply once, immediately after constructing a new course. Preserve the
+  // selected IDs, reasons, observed history and native theme skill recurrence.
+  function spaceFreshCourse(state,exercises,options={},byId=new Map(exercises.map(q=>[q.id,q]))){
+    const active=state.active;
+    if(!active)return [];
+    const ids=active.ids,deck=ids.map(id=>byId.get(id));
+    if(options.coherenceFullOrder!==true||options.v42Spacing===false||options.v40Relevance===false||
+       state.completed<3||state.completed>=65||active.createdAt!==state.completed||active.index!==0||
+       Object.keys(active.answers||{}).length||active.mode==='consolidation'||deck.some(q=>!q)||
+       !Array.isArray(active.selection)||active.selection.length!==ids.length)return deck;
+    const historical=active.orderReferenceIds||ids;
+    const proposed=v42SpacingOrder(deck,state).map(q=>q.id);
+    if(!proposed.some((id,i)=>id!==ids[i])||!validOrderReference(historical,proposed)||
+       !passOrderOK(proposed.map(id=>byId.get(id)),state.completed)||!learningOrderOK(proposed.map(id=>byId.get(id)),state))return deck;
+    const changed=changedOrderThemes(historical,proposed,byId);
+    const base=Object.fromEntries(changed.map(t=>[t,state.skills[t]?{...state.skills[t]}:null]));
+    if(changed.length&&!validSkillBase(base,state.completed))return deck;
+    const choices=new Map(active.selection.map(x=>[x.id,x]));
+    if(proposed.some(id=>!choices.has(id)))return deck;
+    active.ids=proposed;
+    active.selection=proposed.map(id=>choices.get(id));
+    delete active.orderReferenceIds;delete active.orderSkillBase;delete active.orderSkillRecordedIds;
+    if(proposed.some((id,i)=>id!==historical[i]))active.orderReferenceIds=historical.slice();
+    if(changed.length){active.orderSkillBase=base;active.orderSkillRecordedIds=[];}
+    return proposed.map(id=>byId.get(id));
+  }
   function start(state,exercises,options={}){
     const byId=new Map(exercises.map(x=>[x.id,x]));
     const editorialReady=editorialS1Ready(state,byId,options);
@@ -2471,13 +2497,13 @@ return Object.freeze({schema,mode:'T',choose});
     if(editorialReady&&!Object.keys(state.entries||{}).length&&!(state.journal||[]).length){
       state.active={ids:editorialS1Ids.slice(),index:0,answers:{},createdAt:0,
         selection:editorialS1Ids.map(id=>({id,kind:'nouveau',reason:'equilibre_ouvertures'}))};
-      return state.active.ids.map(id=>byId.get(id));
+      return spaceFreshCourse(state,exercises,options,byId);
     }
     if(earlyDeck){
       state.active={ids:earlyDeck.slice(),index:0,answers:{},createdAt:state.completed,
         selection:earlyDeck.map(id=>({id,kind:Object.hasOwn(state.entries||{},id)?'revision':'nouveau',
           reason:Object.hasOwn(state.entries||{},id)?'rappel_question':'nouveau_qcm'}))};
-      return state.active.ids.map(id=>byId.get(id));
+      return spaceFreshCourse(state,exercises,options,byId);
     }
     let chosen=select(exercises,state,10,options);
     if(!chosen.length)return [];
@@ -2514,23 +2540,6 @@ return Object.freeze({schema,mode:'T',choose});
         }
       }catch(_){ /* Repli historique : aucun nouvel ordre ni état partiel. */ }
     }
-    // Only the candidate UI path and courses 4–12; the first three courses,
-    // revision planning and an already started session remain untouched.
-    if(options.coherenceFullOrder===true&&options.v42Spacing!==false&&options.v40Relevance!==false&&state.completed>=3&&state.completed<=11){
-      const ids=chosen.map(x=>x.id),historical=orderReferenceIds||ids;
-      const proposed=v42SpacingOrder(ids.map(id=>byId.get(id)),state).map(q=>q.id);
-      if(proposed.some((id,i)=>id!==ids[i])&&validOrderReference(historical,proposed)&&
-        passOrderOK(proposed.map(id=>byId.get(id)),state.completed)&&learningOrderOK(proposed.map(id=>byId.get(id)),state)){
-        const changed=changedOrderThemes(historical,proposed,byId);
-        const base=Object.fromEntries(changed.map(t=>[t,state.skills[t]?{...state.skills[t]}:null]));
-        if(!changed.length||validSkillBase(base,state.completed)){
-          const choices=new Map(chosen.map(x=>[x.id,x]));
-          chosen=proposed.map(id=>choices.get(id));
-          orderReferenceIds=proposed.some((id,i)=>id!==historical[i])?historical:null;
-          orderSkillBase=changed.length?base:null;
-        }
-      }
-    }
     state.active={ids:chosen.map(x=>x.id),index:0,answers:{},
       createdAt:state.completed,selection:chosen.map(x=>({
         id:x.id,kind:x.kind,reason:x.reason
@@ -2540,7 +2549,7 @@ return Object.freeze({schema,mode:'T',choose});
       state.active.orderSkillBase=orderSkillBase;
       state.active.orderSkillRecordedIds=[];
     }
-    return state.active.ids.map(id=>byId.get(id));
+    return spaceFreshCourse(state,exercises,options,byId);
   }
   // Read-only study preview: exact same selector options and inactive state.
   // Caller must explicitly report quiz status; unknown/active contexts fail closed.
@@ -2919,5 +2928,5 @@ return Object.freeze({schema,mode:'T',choose});
     return {session:state.completed+1,completed:state.completed,unlocked:available.length,
       practiced:topicsDone.size,seen:attempted.size,active:!!state.active};
   }
-  return {eligibility,adaptiveDiagnostics,difficultyPace,createForTests:fixture=>{if(!fixture||fixture.schema!=='QPJB_PREREQUIS_V1'||Object.keys(fixture.byId||{}).some(id=>/^SEF-/i.test(id)))throw Error('Fixtures only; production IDs forbidden');return factory(fixture,sessionPlan)},VERSION,ROADMAP,INTRO,audit3000Revision:audit3000Enabled?AUDIT3000_REVISION:null,audit3000Risk:()=>Object.keys(AUDIT3000_RISK),MICRO_LABELS,microKey,weaknesses,AXIS_LABELS,AXIS_AUDIT,axisKey,axisWeaknesses,DASH_LABELS,dashboard,focusLabel,consolidationPlan,startConsolidation,startSupplemental604,empty,load,select,start,studySuggestions,record,move,finish,adjustDifficulty,exportProgress,importProgress,selectionDiagnostics,SELECTION_REASONS,summary,levelFor};
+  return {eligibility,adaptiveDiagnostics,difficultyPace,createForTests:fixture=>{if(!fixture||fixture.schema!=='QPJB_PREREQUIS_V1'||Object.keys(fixture.byId||{}).some(id=>/^SEF-/i.test(id)))throw Error('Fixtures only; production IDs forbidden');return factory(fixture,sessionPlan)},VERSION,ROADMAP,INTRO,audit3000Revision:audit3000Enabled?AUDIT3000_REVISION:null,audit3000Risk:()=>Object.keys(AUDIT3000_RISK),MICRO_LABELS,microKey,weaknesses,AXIS_LABELS,AXIS_AUDIT,axisKey,axisWeaknesses,DASH_LABELS,dashboard,focusLabel,consolidationPlan,startConsolidation,startSupplemental604,empty,load,select,start,spaceFreshCourse,studySuggestions,record,move,finish,adjustDifficulty,exportProgress,importProgress,selectionDiagnostics,SELECTION_REASONS,summary,levelFor};
 });
