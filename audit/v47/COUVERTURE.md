@@ -1,0 +1,48 @@
+# V47 — couverture pédagogique, première passe et diagnostic des prérequis
+
+Référence V46 : 9e9c2b43f9676d8930ef8482869b3d38459aa399. Moteur V44 original e59eb8c7d2f48b4b1bedb0168ec70ccd0e011e2b.
+Première passe validée : https://github.com/CapGui13/QPJB/actions/runs/47084955631 (commit aeb78b5dd606c4818796ebd01ecb5f46e641402e) et intégration https://github.com/CapGui13/QPJB/actions/runs/47085114655 (6711eede41eae40f096787c35088391606bfaadb). Les deux exécutions sont vertes.
+
+## Mesure
+Un groupe est une liste d'IDs du programme (objectif, transition, réinvestissement, transfert) hors report explicite. La couverture exacte exige un ID du groupe. La couverture décisionnelle compte une correspondance concept/stade/réponse/séquence normalisée : indicateur de transfert potentiel, pas preuve de maîtrise ou d'équivalence pédagogique complète.
+
+| Indicateur | 8 historiques originaux | 8 historiques candidat |
+|---|---:|---:|
+| Cours comparés à historique identique | 520 | 520 |
+| Groupes exacts avant | 1956 | 1952 |
+| Groupes exacts après | 2033 | 2046 |
+| Groupes décisionnels avant | 1995 | 1990 |
+| Groupes décisionnels après | 2074 | 2087 |
+| Cours modifiés | 69 | 87 |
+| Remplacements | 75 | 92 |
+
+Chaque comparaison préserve les groupes exacts et décisionnels déjà présents, les rappels explicites et le nombre de familles distinctes. Les nouveaux IDs sont admissibles sans dérogation au calendrier. C1–C3 et les révisions inchangés à historique identique. 1248 reprises après la troisième réponse validées sur 16 parcours. Les seuils de difficulté et les contrôles éditoriaux/UI restent verts dans l'intégration.
+
+## Diagnostic indépendant des 285 groupes-cours-profils non couverts et bloqués sur les huit historiques de référence
+Les causes peuvent se cumuler. 217 groupes ont au moins un candidat bloqué par difficulty-foundation, 205 par difficulty-independent, 138 par exposure. 616 groupes non représentés disposaient d'au moins un candidat éligible selon la porte native (avant filtres de composition) ; après la première passe, il en reste 537. Ces chiffres ne justifient pas de supprimer les rappels ou de forcer toutes les listes.
+
+24 groupes sont bloqués sur les huit profils (indices de groupes zéro-indexés, premier ID):
+- C17 g2 SEF-V3-065-3
+- C20 g1 SEF-L15-001
+- C21 g4 SEF-V3-099-3
+- C22 g1 SEF-V486-001
+- C33 g1 SEF-V45-003
+- C36 g0 SEF-V475-009
+- C38 g3 SEF-V45-016
+- C40 g4 SEF-V486-029
+- C46 g5 SEF-L38-003
+- C47 g1 SEF-V473-009, g2 SEF-V473-010, g3 SEF-L09-029, g4 SEF-L19-001
+- C50 g5 SEF-V45-057, g6 SEF-V45-058
+- C51 g6 SEF-L13-004, g7 SEF-L20-002
+- C52 g7 SEF-V474-001, g8 SEF-L02-E-17, g9 SEF-L02-E-18, g10 SEF-L02-E-19
+- C53 g6 SEF-V474-004, g7 SEF-V474-005, g8 SEF-L41-005
+
+La première exposition et la preuve de réussite indépendante ne sont pas interchangeables. Un groupe peut exiger plusieurs cours distincts alors que le programme l'a prévu trop tôt. Ne pas diminuer les seuils pour faire passer les tests.
+
+## Deuxième passe — report dynamique
+Le candidat ajoute la récupération au maximum d'un objectif/transition manqué au cours des huit derniers cours complets, après priorité aux objectifs actuels et uniquement si le candidat est désormais admissible. La dette est reconstruite depuis les réponses réelles (hors abandons), sans ajouter de champ persistant. Les groupes explicitement reportés et les cours 1–3 sont exclus ; aucun rattrapage de ce type lors des deux dernières synthèses. Les objectifs déjà représentés, y compris les groupes reportés, les rappels d'erreurs et les premières expositions sont protégés. Le plafond de substitutions reste identique (1 pour fragile/prudent, 2 sinon). Les raisons couverture_v47 et report_v47 sont persistables.
+
+Contrôle séparé à effectuer sur le candidat avec report : run 47085777286, intégration 47085744377. Tant que les résultats ne sont pas confirmés, considérer cette seconde passe comme candidate, non comme validée.
+
+## Limites
+Le diagnostic est dérivé de huit profils synthétiques seed 11. La couverture exacte ne mesure pas tous les sous-objectifs à l'intérieur d'un groupe ni toutes les équivalences sémantiques. Les causes structurelles et les anticipations volontaires des anciennes versions doivent être arbitrées par cours ; le report dynamique ne résout pas toutes les contradictions de calendrier. Aucun changement de métadonnée, difficulté catalogue, texte, sauvegarde ou version publique. Aucun QCM supprimé. Les 701 anomalies des agents ne sont pas toutes corrigées par cette passe.
