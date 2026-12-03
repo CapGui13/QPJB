@@ -784,6 +784,16 @@ return Object.freeze({schema,mode:'T',choose});
     if(['SEF-028-2','SEF-028-1','SEF-N048-3','SEF-N048-1','SEF-N053-2','SEF-N053-1','SEF-C-006'].includes(q.id)&&
       majorThree(q)&&q.difficulty<=2&&m.concept==='majeur.soutien'&&m.minSession===1)
       return {...m,stage:0,requires:m.requires.filter(r=>r.concept!=='majeur.soutien')};
+    // V39: align only the explicitly scheduled S7/S8 elementary Stayman
+    // cases with their lesson calendar (completed courses, zero-based).
+    // Keep stage, actual exposure requirements and difficulty gates intact.
+    const v39Calendar={
+      'SEF-V3-011-1':6,'SEF-V3-013-4':6,'SEF-V416-007':6,
+      'SEF-V3-005-1':7,'SEF-V3-002-1':7,'SEF-V3-006-3':7,'SEF-Q400-B-033':7
+    }[q.id];
+    if(v39Calendar!==undefined&&q.difficulty<=3&&
+       ['sa1.stayman.reponse','sa1.stayman.suite'].includes(m.concept)&&m.minSession>v39Calendar)
+      return {...m,minSession:v39Calendar};
     return m;
   }
   function evidence(state,exercises){
@@ -1731,6 +1741,23 @@ return Object.freeze({schema,mode:'T',choose});
         const goalLimit=focusWindow?(profile==='weak'?4:profile==='middle'?6:7):(advancedFocus?6:profile==='weak'?3:profile==='middle'?4:5);
         // One explicit bridge to the next lesson; prerequisites still enforced.
         if(s===10){const alternatives=pool.filter(q=>mOf(q).concept==='fit.2sa'&&bid(q)==='2SA'&&fresh(q)&&novelFamily(q)); if(e.seen.has('fit.2sa')){if(!choose(alternatives,null,null,true))choose(pool.filter(q=>q.id==='SEF-PN26-M1-022'),null,null,true);}else choose(pool.filter(q=>q.id==='SEF-PN26-M1-022'),null,null,true);}
+        // V39: reserve actual decisions before a generic group fills the deck.
+        // The native pool, independent-family checks and error recalls remain in force.
+        if(options.v39EarlyReview!==false&&[6,7,10].includes(s)){
+          const preferenceIds=['SEF-V412-006','SEF-V413-001','SEF-V418-001','SEF-V420-006'];
+          const priorities=s===6?[
+            q=>lessonGoals.has(q.id)&&mOf(q).concept==='sa1.stayman.reponse'&&bid(q)==='2♦',
+            q=>lessonGoals.has(q.id)&&mOf(q).concept==='sa1.stayman.reponse'&&/^2[♥♠]$/.test(bid(q))
+          ]:s===7?[
+            q=>lessonGoals.has(q.id)&&mOf(q).concept==='sa1.stayman.suite'&&/^4[♥♠]$/.test(bid(q)),
+            q=>lessonGoals.has(q.id)&&mOf(q).concept==='sa1.stayman.suite'&&/^(2SA|3SA)$/.test(bid(q))
+          ]:[q=>preferenceIds.includes(q.id)];
+          for(const match of priorities){
+            if(selected.length>=goalLimit)break;
+            if(!selected.some(v=>match(v.exercise)))
+              choose(pool.filter(q=>match(q)&&!calendarEarly.has(q.id)&&q.difficulty<=3&&novelFamily(q)),null,null,true);
+          }
+        }
         // S12: teach opposing decisions, not several copies of a refusal.
         if(s===11){
           const slots=[
@@ -1965,11 +1992,11 @@ return Object.freeze({schema,mode:'T',choose});
         }
       }
     }
-    // V39 S1–10: repair missing decisions at identical history, after native
+    // V39 S1–12: repair missing decisions at identical history, after native
     // selection. Never reserve extra slots or widen the eligible pool.
     // Preserve native error recalls, all existing target contrasts, and the
     // last representative of every active objective group.
-    if(program&&s>=1&&s<=7&&final.length===limit&&limit===10&&options.v39EarlyReview!==false){
+    if(program&&s>=1&&s<=10&&final.length===limit&&limit===10&&options.v39EarlyReview!==false){
       const c=q=>mOf(q).concept;
       const is=(concept,re)=>q=>c(q)===concept&&re.test(bid(q));
       const firstSA=q=>c(q)==='sa1.seuil'&&q.auction[0]?.startsWith('Partenaire : 1SA')&&q.shape[0]<4&&q.shape[1]<4;
@@ -1977,7 +2004,8 @@ return Object.freeze({schema,mode:'T',choose});
         2:[['fit insuffisant',is('majeur.soutien',/^Passe$/)],['soutien simple',is('majeur.soutien',/^2[♥♠]$/)],['soutien invitant',is('majeur.soutien',/^3[♥♠]$/)],['2SA fitté',is('fit.2sa',/^2SA$/)]],
         3:[['Passe sur 1SA',q=>firstSA(q)&&bid(q)==='Passe'],['invitation 2SA',q=>firstSA(q)&&bid(q)==='2SA'],['manche 3SA',q=>firstSA(q)&&bid(q)==='3SA'],['ouvreur minimum',q=>q.id==='SEF-EDITORIAL-S4-V16-MIN'],['ouvreur maximum',q=>q.id==='SEF-EDITORIAL-S4-V16-MAX']],
         6:[['Stayman sans majeure',is('sa1.stayman.reponse',/^2♦$/)],['Stayman une majeure',is('sa1.stayman.reponse',/^2[♥♠]$/)]],
-        7:[['Stayman conclusion fittée',is('sa1.stayman.suite',/^4[♥♠]$/)],['Stayman conclusion sans fit',is('sa1.stayman.suite',/^(2SA|3SA)$/)]]
+        7:[['Stayman conclusion fittée',is('sa1.stayman.suite',/^4[♥♠]$/)],['Stayman conclusion sans fit',is('sa1.stayman.suite',/^(2SA|3SA)$/)]],
+        10:[['préférence après bicolore économique',q=>['SEF-V412-006','SEF-V413-001','SEF-V418-001','SEF-V420-006'].includes(q.id)]]
       }[s]||[];
       const activeGroups=program.g.filter(g=>['objectif','transition','réinvestissement','transfert'].includes(g[0])&&!/^report_S/.test(g[2]));
       const safeRecent=q=>{
@@ -1998,7 +2026,7 @@ return Object.freeze({schema,mode:'T',choose});
       const protectedDonor=v=>v.reason==='rappel_erreur_aide'||v.reason==='renforcement_lacune'||v.reason==='transfert_contexte'||weak(v.exercise)||bad(v.exercise)||due(v.exercise);
       const replace=(label,match,extra=false)=>{
         if(!extra&&count(final,match))return;
-        const eligible=pool.filter(q=>match(q)&&lessonGoals.has(q.id)&&!final.some(v=>v.exercise.id===q.id)&&!calendarEarly.has(q.id)&&q.difficulty<=3&&novelFamily(q));
+        const eligible=pool.filter(q=>match(q)&&(lessonGoals.has(q.id)||s===10)&&!final.some(v=>v.exercise.id===q.id)&&!calendarEarly.has(q.id)&&q.difficulty<=3&&novelFamily(q));
         const donors=final.map((v,i)=>({v,i,q:v.exercise})).filter(({v,q})=>{
           if(protectedDonor(v)||calendarEarly.has(q.id)||goals.some(([,m])=>m(q)&&count(final,m)===1))return false;
           const repeated=count(final,x=>k(x)===k(q))>1;
