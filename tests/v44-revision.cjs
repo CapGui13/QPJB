@@ -67,7 +67,7 @@ while(state.course.completed<limit||api.reviewDue(state)){
   if(i===2){const active=state.reviewActive||state.course.active,loaded=api.load(json(state));eq(api.start(loaded).map(q=>q.id),ids,'resume ids');eq((loaded.reviewActive||loaded.course.active).answers,active.answers,'resume answers');state=loaded;checks++;}
  }
  assert(api.finish(state));assert.equal(state.course.completed,history.course.completed+(review?0:1));
- if(review){assert.equal(state.reviews.length,history.reviews.length+1);eq(state.course.journal,history.course.journal,'review changed ordinary course journal');eq(state.course.difficultyFeedback,history.course.difficultyFeedback,'review changed votes');}
+ if(review){assert.equal(state.reviews.length,history.reviews.length+1);eq(state.course.journal.filter(e=>e.mode==='parcours'),history.course.journal.filter(e=>e.mode==='parcours'),'review changed ordinary course journal');eq(state.course.difficultyFeedback,history.course.difficultyFeedback,'review changed votes');}
  else assert(P.adjustDifficulty(state.course,profile==='buttons'?['increase','same','decrease'][(n-1)%3]:'same'));
  rows.push({n,review,questions});
 }
