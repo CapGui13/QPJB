@@ -86,3 +86,18 @@ Les indices sont zéro-indexés. Les groupes originaux demeurent dans le program
 Séparément, la première découverte de sa1.stayman.contre / sa1.texas.contre est interdite avant C27 dans le sélecteur des cours, conformément au cours dédié. Les cartes déjà rencontrées restent possibles pour la remédiation. Aucune modification de la porte native evaluate, du catalogue ou de la sauvegarde. Les cours entamés ne sont pas reconstruits. Les quatorze autres groupes du diagnostic structurel (notamment les suites avancées de Blackwood/Splinter) nécessitent encore un arbitrage ; pas de décalage massif vers une synthèse déjà chargée.
 
 Tests 47088227997 (16 comparaisons, référence run 47087039727) et 47088094085 (intégration) : lancés, résultats à vérifier. Les tests comparent la couverture exacte du programme original en plus du nouveau calendrier, consignent les pertes de groupes communs et rappels explicites, vérifient le verrou de première introduction, les nouvelles cartes éligibles, le replay original, C1–C3, les révisions et la reprise de sauvegarde. Une amélioration obtenue uniquement en changeant le dénominateur ne constitue pas un gain.
+
+## Quatrième passe — résultats et décision de non-validation pédagogique
+Les 16 jobs comparatifs de 47088227997 et les 11 jobs d'intégration de 47088094085 sont verts. Les tests de calendrier enregistrent certaines pertes sans en faire des assertions bloquantes : le statut vert n'est donc pas une validation pédagogique.
+
+| Indicateur à historique identique | 8 historiques précédents | 8 historiques candidat |
+|---|---:|---:|
+| Cours modifiés | 56 | 50 |
+| Remplacements | 91 | 77 |
+| Couverture exacte du programme original | 2079 → 2073 | 2085 → 2079 |
+| Couverture exacte du programme recalé | 2102 → 2114 | 2109 → 2120 |
+| Groupes non représentés bloqués (programme différent) | 281 → 211 | 277 → 209 |
+| Rappels explicites perdus, hors cartes désormais interdites | 7 | 6 |
+| Pertes de groupes communs | 1 | 0 |
+
+Aucune introduction prématurée du Stayman/Texas contré sur les huit nouveaux parcours. Mais les 7 pertes de rappels explicites et la perte d'un groupe commun sont des régressions à corriger, même si les tests techniques sont verts. Les chiffres de groupes bloqués ne sont pas directement comparables entre programmes : le report change les groupes du cours. Le score original recule légèrement. La quatrième passe reste candidate, non approuvée ; ne pas la publier ni s'en servir comme base de corrections ultérieures avant arbitrage. Référence de repli : troisième passe 6bf2fd506039bccf96bc62a046e53f89d974a330. Prochaine action : isoler les occurrences supprimées, préserver les rappels admissibles et les groupes communs, puis rendre ces pertes bloquantes dans la recette.
