@@ -295,7 +295,7 @@ return Object.freeze({schema,mode:'T',choose});
   const SELECTION_REASONS=[
     'equilibre_ouvertures','nouveau_qcm','rappel_erreur_aide',
     'rappel_nouvelle_situation','rappel_question','complement_catalogue','renforcement_lacune','transfert_contexte',
-    'contraste_v39','pertinence_v40','rappel_transfert_v40','couverture_v47','report_v47','preparation_v47'
+    'contraste_v39','pertinence_v40','rappel_transfert_v40','couverture_v47','report_v47','preparation_v47','pertinence_v48'
   ];
   const validSelection=(item,id)=>item&&item.id===id&&
     ['nouveau','revision'].includes(item.kind)&&SELECTION_REASONS.includes(item.reason);
@@ -1321,7 +1321,104 @@ return Object.freeze({schema,mode:'T',choose});
   // Calendar changes are tentative at identical history. Preserve explicit
   // remediation and every already represented group common to both curricula.
   // If a safe historical deck exists, reject a regressing calendar proposal.
+  // V48: repeated correct answers are evidence for a particular decision,
+  // not for an entire concept. Separate obvious opening passes from threshold
+  // cases; do not merge convention meanings or different suit sequences.
+  function v48RecallKey(q){
+    const c=metadata(q)?.concept,base=v47Decision(q);
+    if(c==='ouv.passe')return base+'|'+(q.h<=5?'franc':q.h<=8?'faible':q.h<=10?'limite':'frontiere');
+    if(c==='ouv.mineure'||c==='ouv.majeure'){
+      const sh=q.shape||[];
+      return base+'|'+JSON.stringify([q.h<=13?'minimum':q.h<=17?'moyen':'fort',sh[0]>=5,sh[1]>=5,Math.sign((sh[2]||0)-(sh[3]||0)),Math.min(...sh)<=1]);
+    }
+    if(c==='sa1.seuil')return base+'|'+JSON.stringify([q.h,Math.max(...(q.shape||[]))>=5]);
+    return base;
+  }
+  function v48RecallEvidence(state,exercises){
+    const byId=new Map(exercises.map(q=>[q.id,q])),map=new Map(),s=state.completed;
+    for(const ev of state.journal||[]){
+      if(ev.mode!=='parcours'||ev.session>s)continue;
+      for(const a of ev.answers||[]){
+        const q=byId.get(a.id);if(!q)continue;
+        const k=v48RecallKey(q);
+        if(!map.has(k))map.set(k,[]);
+        map.get(k).push({id:q.id,session:ev.session,family:family(q),weak:weakAnswer(a)});
+      }
+    }
+    return map;
+  }
+  function v48RecallStatus(q,state,history){
+    const rows=history.get(v48RecallKey(q))||[];
+    const clean=rows.slice(rows.findLastIndex(r=>r.weak)+1);
+    const sessions=new Set(clean.map(r=>r.session)),families=new Set(clean.map(r=>r.family));
+    const age=clean.length?state.completed-clean.at(-1).session+1:999;
+    return {successes:clean.length,sessions:sessions.size,families:families.size,age,
+      stable:clean.length>=3&&sessions.size>=2&&families.size>=2&&age<=4};
+  }
+  function v48Improve(chosen,exercises,state,options){
+    const s=state.completed;
+    if(options.v48Relevance===false||!v47CalendarEnabled(options)||s<3||s>=63||chosen.length!==10)return chosen;
+    const e=evidence(state,exercises),pace=difficultyPace(state);
+    const errorRate=e.recent.length?e.recent.filter(x=>weakAnswer(x.a)).length/e.recent.length:1;
+    if(errorRate>=.5||pace.effective<0)return chosen;
+    const byId=new Map(exercises.map(q=>[q.id,q])),history=v48RecallEvidence(state,exercises);
+    const current=v47Groups(s,options),original=v47Groups(s,{...options,v47Calendar:false});
+    const debts=v47DeferredGroups(state,exercises,options);
+    const allGroups=[...current,...original,...debts].map(g=>({ids:new Set(g.ids),keys:new Set(g.ids.map(id=>byId.get(id)).filter(Boolean).map(v47Decision))}));
+    const currentIds=new Set(current.flatMap(g=>g.ids)),currentKeys=new Set([...currentIds].map(id=>byId.get(id)).filter(Boolean).map(v47Decision));
+    const scheduled=new Set(v47Program(options).slice(0,s+1).flatMap(p=>p.g.filter(g=>!/^report_S/.test(g[2])).flatMap(g=>g[1])));
+    const safeReasons=new Set(['nouveau_qcm','rappel_nouvelle_situation','rappel_question','complement_catalogue','equilibre_ouvertures','pertinence_v40']);
+    const native=eligiblePool(exercises,state,e,options).filter(q=>scheduled.has(q.id)&&v47CalendarAllowed(q,state,options)&&evaluate(q,state,e).eligible&&q.difficulty<=3);
+    const status=q=>v48RecallStatus(q,state,history);
+    const weakConcept=q=>e.weakConcept[metadata(q).concept]||e.localFragility.has(metadata(q).concept);
+    const protectedEntry=q=>state.entries?.[q.id]&&weakAnswer(state.entries[q.id]);
+    const covered=(arr,g,exact)=>arr.some(v=>g.ids.has(v.id)||!exact&&g.keys.has(v47Decision(byId.get(v.id))));
+    let final=chosen.slice();
+    const budget=errorRate>=.2?1:2;
+    for(let round=0;round<budget;round++){
+      const selected=final.map(v=>byId.get(v.id)),selectedKeys=new Set(selected.map(v48RecallKey));
+      const donors=final.map((v,i)=>({v,i,q:byId.get(v.id)})).filter(({v,q})=>{
+        if(!safeReasons.has(v.reason)||q.difficulty>2||weakConcept(q)||protectedEntry(q)||!status(q).stable)return false;
+        // Never displace a group-specific task or a possible contrast of
+        // thresholds merely because a different decision in its concept succeeded.
+        if(currentIds.has(q.id)||currentKeys.has(v47Decision(q)))return false;
+        if(!/^(ouv\.|mineur\.base|majeur\.base|majeur\.soutien|sa1\.seuil$|red\.base$)/.test(metadata(q).concept))return false;
+        return true;
+      }).sort((a,b)=>a.q.difficulty-b.q.difficulty||status(b.q).successes-status(a.q).successes||a.i-b.i);
+      const prep=v47PreparationTargets(state,exercises,selected,options,e,native);
+      const prepIds=new Set(prep.flatMap(p=>p.ids));
+      const candidates=native.filter(q=>!selected.some(v=>v.id===q.id||family(v)===family(q))&&
+        !selectedKeys.has(v48RecallKey(q))&&!Object.hasOwn(e.lastFamily,family(q))&&!protectedEntry(q)&&
+        !status(q).stable&&(currentIds.has(q.id)||prepIds.has(q.id)));
+      const rank=q=>(currentIds.has(q.id)?200:0)+(prepIds.has(q.id)?100:0)+(!e.seen.has(metadata(q).concept)?50:0)+q.difficulty*5;
+      candidates.sort((a,b)=>rank(b)-rank(a)||a.id.localeCompare(b.id));
+      let changed=false;
+      for(const d of donors){
+        for(const q of candidates){
+          if(q.difficulty<d.q.difficulty)continue;
+          const trial=final.map((v,i)=>i===d.i?{id:q.id,kind:Object.hasOwn(state.entries||{},q.id)?'revision':'nouveau',reason:'pertinence_v48'}:v);
+          if(allGroups.some(g=>covered(final,g,true)&&!covered(trial,g,true)||covered(final,g,false)&&!covered(trial,g,false)))continue;
+          const cards=trial.map(v=>byId.get(v.id));
+          const oldCards=final.map(v=>byId.get(v.id));
+          if(new Set(cards.map(family)).size<new Set(oldCards.map(family)).size||cards.filter(openingPass).length>oldCards.filter(openingPass).length)continue;
+          const ordered=logicalOrder(trial.map(v=>({...v,exercise:byId.get(v.id)})),state).map(v=>v.exercise);
+          if(!passOrderOK(ordered,s)||!learningOrderOK(ordered,state))continue;
+          if(typeof options.observe==='function')options.observe({session:s+1,v48Relevance:true,oldId:d.q.id,id:q.id,evidence:status(d.q),target:currentIds.has(q.id)?'objectif':'preparation'});
+          final=trial;changed=true;break;
+        }
+        if(changed)break;
+      }
+      if(!changed)break;
+    }
+    if(final.every((v,i)=>v.id===chosen[i].id))return chosen;
+    return logicalOrder(final.map(v=>({...v,exercise:byId.get(v.id)})),state).map(v=>({id:v.id,kind:v.kind,reason:v.reason}));
+  }
   function select(exercises,state,n=10,options={}){
+    const chosen=selectV47(exercises,state,n,options);
+    return n===10?v48Improve(chosen,exercises,state,options):chosen;
+  }
+  function selectV47(exercises,state,n=10,options={}){
+
     if(!v47CalendarEnabled(options)||state.completed<3||state.completed>=65||n!==10)
       return selectCore(exercises,state,n,options);
     const byId=new Map(exercises.map(q=>[q.id,q]));
@@ -3182,5 +3279,5 @@ return Object.freeze({schema,mode:'T',choose});
     return {session:state.completed+1,completed:state.completed,unlocked:available.length,
       practiced:topicsDone.size,seen:attempted.size,active:!!state.active};
   }
-  return {eligibility,v47CoverageReceipt,v47DeferredGroups,v47PreparationTargets,v47CalendarAllowed,adaptiveDiagnostics,difficultyPace,createForTests:fixture=>{if(!fixture||fixture.schema!=='QPJB_PREREQUIS_V1'||Object.keys(fixture.byId||{}).some(id=>/^SEF-/i.test(id)))throw Error('Fixtures only; production IDs forbidden');return factory(fixture,sessionPlan)},VERSION,ROADMAP,INTRO,audit3000Revision:audit3000Enabled?AUDIT3000_REVISION:null,audit3000Risk:()=>Object.keys(AUDIT3000_RISK),MICRO_LABELS,microKey,weaknesses,AXIS_LABELS,AXIS_AUDIT,axisKey,axisWeaknesses,DASH_LABELS,dashboard,focusLabel,consolidationPlan,startConsolidation,startSupplemental604,empty,load,select,start,spaceFreshCourse,studySuggestions,record,move,finish,adjustDifficulty,exportProgress,importProgress,selectionDiagnostics,SELECTION_REASONS,summary,levelFor};
+  return {eligibility,v48RecallKey,v48RecallEvidence,v48RecallStatus,v47CoverageReceipt,v47DeferredGroups,v47PreparationTargets,v47CalendarAllowed,adaptiveDiagnostics,difficultyPace,createForTests:fixture=>{if(!fixture||fixture.schema!=='QPJB_PREREQUIS_V1'||Object.keys(fixture.byId||{}).some(id=>/^SEF-/i.test(id)))throw Error('Fixtures only; production IDs forbidden');return factory(fixture,sessionPlan)},VERSION,ROADMAP,INTRO,audit3000Revision:audit3000Enabled?AUDIT3000_REVISION:null,audit3000Risk:()=>Object.keys(AUDIT3000_RISK),MICRO_LABELS,microKey,weaknesses,AXIS_LABELS,AXIS_AUDIT,axisKey,axisWeaknesses,DASH_LABELS,dashboard,focusLabel,consolidationPlan,startConsolidation,startSupplemental604,empty,load,select,start,spaceFreshCourse,studySuggestions,record,move,finish,adjustDifficulty,exportProgress,importProgress,selectionDiagnostics,SELECTION_REASONS,summary,levelFor};
 });
