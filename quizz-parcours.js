@@ -2241,6 +2241,9 @@ return Object.freeze({schema,mode:'T',choose});
       const budgets=profile==='weak'||prudent?1:2;
       const deferred=options.v47Deferred===false?[]:v47DeferredGroups(state,exercises);
       let recovered=false;
+      const debtExact=(arr,g)=>arr.some(v=>g.ids.includes(v.exercise.id));
+      const debtKeys=new Map(deferred.map(g=>[g,new Set(g.ids.map(id=>byId.get(id)).filter(Boolean).map(v47Decision))]));
+      const debtRepresented=(arr,g)=>arr.some(v=>debtKeys.get(g).has(v47Decision(v.exercise)));
       for(let round=0;round<budgets;round++){
         const targets=groups.map((g,i)=>({g,i,cards:pool.filter(q=>matches[i].has(q.id)&&!calendarEarly.has(q.id))}))
           .filter(t=>!represented(final,t.i)&&t.cards.length&&t.g.timing!=='apres_trois_cas')
@@ -2267,6 +2270,7 @@ return Object.freeze({schema,mode:'T',choose});
               if(q.difficulty>Math.max(3,old.difficulty)||prudent&&q.difficulty>old.difficulty||profile==='weak'&&q.difficulty>3)continue;
               const trial=final.map((v,i)=>i===d.i?{exercise:q,kind:fresh(q)?'nouveau':'revision',reason:target.deferred?'report_v47':'couverture_v47'}:v);
               if(groups.some((_,i)=>exact(final,i)&&!exact(trial,i)||represented(final,i)&&!represented(trial,i)))continue;
+              if(deferred.some(g=>debtExact(final,g)&&!debtExact(trial,g)||debtRepresented(final,g)&&!debtRepresented(trial,g)))continue;
               if(!target.deferred&&coveredCount(trial)<=coveredCount(final))continue;
               const cards=trial.map(v=>v.exercise);
               if(new Set(cards.map(q=>q.id)).size!==limit||new Set(cards.map(family)).size<new Set(final.map(v=>family(v.exercise))).size)continue;
