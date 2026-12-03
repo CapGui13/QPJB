@@ -21,9 +21,9 @@
   "reviewedCount": 320,
   "limitations": [
     "Analyse qualitative du dossier L07 (320 occurrences, 132 IDs distincts) et de ses compteurs historiques antérieurs au cours, non pas re-simulation de l'éligibilité individuelle à la position. Une réussite ne démontre pas la maîtrise ; les réponses assistées et révisions sont distinctes. Les alternatives listées existent dans le dossier mais sont explicitement non vérifiées sur le même historique ; aucune substitution appliquée.",
-    "Le rapport intégral reviewerror a été inspecté pour les erreurs en révision jusqu'à C25 ; pour les autres profils, preuves historiques issues du dossier préparé, sans récupération intégrale des journaux de révision de chacun. Pas de preuve d'absence exhaustive d'erreur non retravaillée hors reviewerror.",
+    "Rapports intégraux des huit profils V44 contrôlés pour les erreurs en révision jusqu'à C25 inclus (dernière révision précédant la fin de L07). Aucun échec sur les huit concepts des groupes objectifs C25–C28 à ces révisions ; cela ne préjuge pas des révisions ultérieures ni de la maîtrise. Les historiques d'occurrences proviennent du dossier L07.",
     "L'activation exacte des extensions conditionnelles et la sémantique interne de minSession n'ont pas été rejouées ; les anomalies de calendrier se fondent sur la programmation des groupes C25-C27 et l'historique de la décision, non sur une preuve de violation du prédicat moteur.",
-    "Pas de validation automatique par le moteur ni d'exécution de tests de code ; vérification structurelle du présent rapport avant commit (32 × 10, 132 IDs distincts, 22 occurrences alertées, une finding par verdict anomalie)."
+    "Pas de validation automatique par le moteur ni d'exécution de tests de code. Vérification structurelle du rapport : 32 × 10, 132 IDs distincts, 22 occurrences alertées, une finding par verdict anomalie. Contrôle croisé après premier commit : empreinte FNV-1a 32 bits identique (2985794336) entre dossier et rapport pour les 320 clés cours/profil/position/ID/concept, résultats, quatre compteurs historiques et alertes triées."
   ],
   "source": {
     "issue": 697,
@@ -37,7 +37,42 @@
     "reviewerrorArtifactId": 15702645233,
     "seed": 11,
     "alerts": 22,
-    "distinctCards": 132
+    "distinctCards": 132,
+    "profileArtifacts": {
+      "assisted": 15702660482,
+      "buttons": 15702312428,
+      "good85": 15703595088,
+      "medium70": 15702740447,
+      "nearperfect": 15701594445,
+      "perfect": 15701594411,
+      "reviewerror": 15702645233,
+      "weak50": 15701828772
+    },
+    "revisionChecks": {
+      "throughCourse": 25,
+      "htmlHashesMatch": true,
+      "wrongByProfile": {
+        "assisted": 0,
+        "buttons": 5,
+        "good85": 8,
+        "medium70": 15,
+        "nearperfect": 0,
+        "perfect": 0,
+        "reviewerror": 5,
+        "weak50": 25
+      },
+      "wrongOnObjectiveConcepts": 0,
+      "objectiveConcepts": [
+        "competitif.2sa_fitte",
+        "competitif.truscott",
+        "apres_inter.base",
+        "red.competitif",
+        "sa1.stayman.contre",
+        "sa1.texas.contre",
+        "sa2.stayman.suite",
+        "sa2.texas.suite"
+      ]
+    }
   },
   "summary": {
     "verdicts": {
@@ -6717,7 +6752,7 @@
     },
     {
       "kind": "revision",
-      "observation": "Rapport intégral reviewerror, hash V44 identique : après C5 erreur SEF-009-1 (ouv.mineure), reprise de l'ID ensuite ; après C10 SEF-N041-2 (mineur.base), reprise ensuite ; après C15 SEF-043-1 (red.bicolore), reprise ensuite ; après C20 SEF-N092-1 (sa1.seuil), reprise ensuite ; après C25 SEF-027-1 (majeur.soutien), reprise exacte C27 P4 correcte. Pas d'erreur de révision portant spécifiquement sur les concepts nouveaux C25-C28 avant la fin de ce lot dans ce profil.",
+      "observation": "Rapport intégral reviewerror, hash V44 identique : après C5 erreur SEF-009-1 (ouv.mineure), reprise de l'ID ensuite ; après C10 SEF-N041-2 (mineur.base), reprise ensuite ; après C15 SEF-043-1 (red.bicolore), reprise ensuite ; après C20 SEF-N092-1 (sa1.seuil), reprise ensuite ; après C25 SEF-027-1 (majeur.soutien), reprise exacte C27 P4 correcte. Pas d'erreur de révision portant spécifiquement sur les concepts nouveaux C25-C28 avant la fin de ce lot dans ce profil. Contrôle complémentaire des huit rapports complets : erreurs en révision jusqu'à C25 par profil assisted 0, buttons 5, good85 8, medium70 15, nearperfect 0, perfect 0, reviewerror 5, weak50 25 ; aucune sur les huit concepts des groupes objectifs C25–C28, y compris apres_inter.base. Aucun rattrapage manquant n'est donc établi pour les objectifs du lot dans cette fenêtre. Les erreurs portant sur d'autres concepts n'ont pas été assimilées à des lacunes de L07.",
       "recommendation": "Ne pas faire du retrait des rappels un objectif absolu ; vérifier la récupération d'erreurs par décision et les révisions suivantes avant de conclure à une lacune."
     },
     {
