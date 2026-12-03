@@ -96,11 +96,15 @@ def pace(p):
 
 def feedback(p, choice, requested=None, effective=None):
     n=state(p)["course"]["completed"]
-    expected=p.evaluate("""choice=>{
+    expected=p.evaluate(r"""choice=>{
       const s=QPJBPilotV17.getState();
       const raw=JSON.parse(document.getElementById('training-data').textContent).exercises;
       const ex=QPJBRevisionsV17.prepare(QPJBEditorialS1.prepare(raw,QPJBPrerequis),QPJBPrerequis.byId);
-      const api=QPJBRevisionsV17.create(QPJBParcours,ex,QPJBPrerequis.byId,coherenceOptions());
+      const source=Array.from(document.scripts).map(x=>x.textContent).find(x=>x.includes('function coherenceOptions()'));
+      const match=source?.match(/function coherenceOptions\(\)\{[\s\S]*?\n\}/);
+      if(!match)throw Error('Missing actual UI option source');
+      const options=(0,eval)('('+match[0]+')()');
+      const api=QPJBRevisionsV17.create(QPJBParcours,ex,QPJBPrerequis.byId,options);
       const copy=api.load(JSON.stringify(s));
       if(!QPJBParcours.adjustDifficulty(copy.course,choice))throw Error('Rejected independent vote');
       return {ids:api.start(copy).map(q=>q.id),review:!!copy.reviewActive};
