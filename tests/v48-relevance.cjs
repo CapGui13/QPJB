@@ -50,7 +50,20 @@ while(state.course.completed<limit||api.reviewDue(state)){
   if(contrastAdded.length){
    assert.equal(contrastAdded.length,1);
    const q=byId.get(contrastAdded[0]);
-   if(n===5){
+   // Independently verify the explicit approved donor/target constraints.
+   const extra=[{"course":5,"old":"SEF-N005-3","targets":["SEF-N011-2"],"min":3,"delta":0},{"course":12,"old":"SEF-Q400-A-033","targets":["SEF-V4-009-1","SEF-Q400-A-095"],"min":2,"delta":1,"current":true},{"course":30,"old":"SEF-V4-105-2","targets":["SEF-V4-103-1","SEF-Q685-B-149","SEF-Q26-M6-008"],"witness":"SEF-V4-099-2","delta":1},{"course":48,"old":"SEF-Q400-D-072","targets":["SEF-Q400-D-073"],"witness":"SEF-V44-013","delta":0},{"course":48,"old":"SEF-004-1","targets":["SEF-Q685-B-007","SEF-Q685-B-084","SEF-N021-1","SEF-N021-2","V2-M1-002"],"min":3,"delta":1},{"course":48,"old":"SEF-005-1","targets":["SEF-Q685-B-007","SEF-Q685-B-084","SEF-N021-2","SEF-N021-1","V2-M1-002"],"min":3,"delta":1},{"course":55,"old":"SEF-007-1","targets":["SEF-V44-003","SEF-Q400-A-020","SEF-L33-005"],"min":3,"delta":0},{"course":55,"old":"SEF-Q685-A-009","targets":["SEF-Q685-A-011","SEF-Q26-M1-002","SEF-Q26-M1-001","SEF-Q400-A-004","SEF-Q685-A-013"],"min":3,"delta":0},{"course":55,"old":"SEF-Q400-A-005","targets":["SEF-Q685-A-011","SEF-Q685-A-013"],"min":3,"delta":0}].find(r=>r.course===n&&removed.includes(r.old)&&r.targets.includes(q.id));
+   if(extra){
+    contrastRemoved=[extra.old];
+    const donor=byId.get(extra.old),concept=meta[donor.id].concept;
+    assert(q.difficulty>=donor.difficulty&&q.difficulty<=donor.difficulty+extra.delta);
+    assert(!cards.some(v=>meta[v.id]?.concept===concept&&before.course.entries[v.id]&&weak(before.course.entries[v.id])&&before.course.entries[v.id].lastSession>=before.course.completed-5),'extra contrast must preserve recent weaknesses');
+    if(extra.witness){
+     assert(oldIds.includes(extra.witness)&&ids.includes(extra.witness),'duplicate witness lost');
+    }else{
+     const past=[...history.values()].flat().filter(r=>meta[r.id]?.concept===concept&&byId.get(r.id).answer===donor.answer);
+     assert(past.length>=extra.min&&past.every(r=>!r.weak)&&new Set(past.map(r=>r.family)).size>=2&&new Set(past.map(r=>r.session)).size>=2,'insufficient clean evidence for extended contrast');
+    }
+   }else if(n===5){
     contrastRemoved=removed.filter(id=>id==='SEF-N022-1');
     assert.equal(contrastRemoved.length,1);
     assert(['SEF-Q26-M1-002','SEF-Q26-M1-001','SEF-Q400-A-004','SEF-Q400-A-005','SEF-Q400-A-006'].includes(q.id));
@@ -65,9 +78,9 @@ while(state.course.completed<limit||api.reviewDue(state)){
     assert.equal(contrastRemoved.length,1);
     assert.equal(pair.filter(id=>ids.includes(id)).length,1);
    }
-   assert.equal(q.difficulty,byId.get(contrastRemoved[0]).difficulty);
+   if(!extra)assert.equal(q.difficulty,byId.get(contrastRemoved[0]).difficulty);
    if(n===13){assert.equal(meta[q.id].concept,'sa2.stayman.reponse');assert(['3♦','3♥','3SA'].includes(q.answer));assert(!oldDeck.some(v=>meta[v.id].concept===meta[q.id].concept&&v.answer===q.answer));}
-   if(n===30)assert.equal(q.id,'SEF-Q400-B-077');
+   if(n===30&&!extra)assert.equal(q.id,'SEF-Q400-B-077');
    if(n===49)assert.equal(q.id,'SEF-V483-006');
   }
   for(const id of removed){

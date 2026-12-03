@@ -1484,6 +1484,40 @@ return Object.freeze({schema,mode:'T',choose});
         }
       }
     }
+    // Audited contrast extension: keep a useful retrieval or a duplicate witness,
+    // never infer mastery from a single success or from a related convention.
+    const extraContrasts=[{"course":5,"old":"SEF-N005-3","targets":["SEF-N011-2"],"min":3,"delta":0,"tag":"mineure_proche"},{"course":12,"old":"SEF-Q400-A-033","targets":["SEF-V4-009-1","SEF-Q400-A-095"],"min":2,"delta":1,"current":true,"tag":"essai_plutot_que_reponse_mineure"},{"course":30,"old":"SEF-V4-105-2","targets":["SEF-V4-103-1","SEF-Q685-B-149","SEF-Q26-M6-008"],"witness":"SEF-V4-099-2","delta":1,"tag":"drury_seuil_ou_position"},{"course":48,"old":"SEF-Q400-D-072","targets":["SEF-Q400-D-073"],"witness":"SEF-V44-013","delta":0,"tag":"quantitatif_15_contre_16"},{"course":48,"old":"SEF-004-1","targets":["SEF-Q685-B-007","SEF-Q685-B-084","SEF-N021-1","SEF-N021-2","V2-M1-002"],"min":3,"delta":1,"tag":"2sa_mineure_cinquieme"},{"course":48,"old":"SEF-005-1","targets":["SEF-Q685-B-007","SEF-Q685-B-084","SEF-N021-2","SEF-N021-1","V2-M1-002"],"min":3,"delta":1,"tag":"2sa_mineure_cinquieme"},{"course":55,"old":"SEF-007-1","targets":["SEF-V44-003","SEF-Q400-A-020","SEF-L33-005"],"min":3,"delta":0,"tag":"ouverture_majeure_seuil_barrage"},{"course":55,"old":"SEF-Q685-A-009","targets":["SEF-Q685-A-011","SEF-Q26-M1-002","SEF-Q26-M1-001","SEF-Q400-A-004","SEF-Q685-A-013"],"min":3,"delta":0,"tag":"passe_courte_seuil"},{"course":55,"old":"SEF-Q400-A-005","targets":["SEF-Q685-A-011","SEF-Q685-A-013"],"min":3,"delta":0,"tag":"passe_distribution"}];
+    if(errorRate<.2&&!final.some(v=>v.reason==='contraste_v48')&&final.filter(v=>v.reason==='pertinence_v48').length<budget){
+      const selected=final.map(v=>byId.get(v.id));
+      for(const rule of extraContrasts.filter(r=>r.course===s+1)){
+        const donor=final.find(v=>v.id===rule.old&&safeReasons.has(v.reason)),old=donor&&byId.get(donor.id);
+        if(!old||weakConcept(old)||protectedEntry(old)||recentFailure.has(v48RecallKey(old)))continue;
+        const concept=metadata(old).concept;
+        const hasRecentWeak=exercises.some(q=>metadata(q)?.concept===concept&&state.entries?.[q.id]&&weakAnswer(state.entries[q.id])&&state.entries[q.id].lastSession>=s-5);
+        if(hasRecentWeak)continue;
+        if(rule.witness){
+          const witness=selected.find(q=>q.id===rule.witness);
+          if(!witness||weakConcept(witness)||protectedEntry(witness)||recentFailure.has(v48RecallKey(witness)))continue;
+        }else{
+          const past=[...history.values()].flat().filter(r=>metadata(byId.get(r.id))?.concept===concept&&bid(byId.get(r.id))===bid(old));
+          if(past.some(r=>r.weak)||past.length<rule.min||new Set(past.map(r=>r.family)).size<2||new Set(past.map(r=>r.session)).size<2)continue;
+        }
+        let done=false;
+        for(const id of rule.targets){
+          const q=native.find(v=>v.id===id);
+          if(!q||q.difficulty<old.difficulty||q.difficulty>old.difficulty+rule.delta||rule.current&&!currentIds.has(q.id)||selected.some(v=>v.id===q.id||family(v)===family(q))||Object.hasOwn(e.lastFamily,family(q))||protectedEntry(q)||weakConcept(q))continue;
+          const trial=final.map(v=>v.id===old.id?{id:q.id,kind:'nouveau',reason:'contraste_v48'}:v);
+          if(allGroups.some(g=>covered(final,g,true)&&!covered(trial,g,true)||covered(final,g,false)&&!covered(trial,g,false)))continue;
+          const trialCards=trial.map(v=>byId.get(v.id));
+          if(new Set(trialCards.map(family)).size<new Set(selected.map(family)).size||trialCards.filter(openingPass).length>selected.filter(openingPass).length)continue;
+          const ordered=logicalOrder(trial.map(v=>({...v,exercise:byId.get(v.id)})),state).map(v=>v.exercise);
+          if(!passOrderOK(ordered,s)||!learningOrderOK(ordered,state))continue;
+          if(typeof options.observe==='function')options.observe({session:s+1,v48Contrast:true,oldId:old.id,id:q.id,reason:rule.tag});
+          final=trial;done=true;break;
+        }
+        if(done)break;
+      }
+    }
     if(final.every((v,i)=>v.id===chosen[i].id))return chosen;
     return logicalOrder(final.map(v=>({...v,exercise:byId.get(v.id)})),state).map(v=>({id:v.id,kind:v.kind,reason:v.reason}));
   }
