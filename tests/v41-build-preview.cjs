@@ -2,7 +2,7 @@
 // Build a diagnostic preview from a single checked-out revision. No production files are changed.
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),assert=require('node:assert/strict'),cp=require('node:child_process');
 const [root='.',out='preview',version='V41']=process.argv.slice(2);
-assert(/^V(?:41|42|44)$/.test(version));
+assert(/^V(?:41|42|44|45)$/.test(version));
 const commit=cp.execFileSync('git',['-C',root,'rev-parse','HEAD'],{encoding:'utf8'}).trim();
 assert(/^[a-f0-9]{40}$/.test(commit));
 const hash=s=>crypto.createHash('sha256').update(s).digest('hex');
