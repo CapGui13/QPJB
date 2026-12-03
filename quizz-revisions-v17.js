@@ -3086,7 +3086,7 @@ function create(P,ex,meta,opts={}){
   if(s.course.completed>=65)return [];
   const k=s.course.completed;const planned=PLAN.decks[k];
   if(planned&&(k===0||clean(s))&&(opts.v40Relevance===false||k<3||k>11)){const d=planned.map(id=>byId.get(id));const invalid=d.filter(q=>!q||!P.eligibility(q,s.course,ex).eligible);if(invalid.length)throw Error('S'+(k+1)+' ineligible '+JSON.stringify(invalid.map(q=>[q?.id,q&&P.eligibility(q,s.course,ex).reasons])));
-   s.course.active={ids:planned.slice(),index:0,answers:{},createdAt:k,selection:planned.map(id=>({id,kind:Object.hasOwn(s.course.entries,id)?'revision':'nouveau',reason:Object.hasOwn(s.course.entries,id)?'rappel_question':'nouveau_qcm'}))};return d;}
+   s.course.active={ids:planned.slice(),index:0,answers:{},createdAt:k,selection:planned.map(id=>({id,kind:Object.hasOwn(s.course.entries,id)?'revision':'nouveau',reason:Object.hasOwn(s.course.entries,id)?'rappel_question':'nouveau_qcm'}))};return typeof P.spaceFreshCourse==='function'?P.spaceFreshCourse(s.course,ex,opts,byId):d;}
   const lastReview=s.reviews.at(-1);
   const pause=opts.difficultyV37===true&&lastReview?.after===s.course.completed&&lastReview.answers.some(weak);
   return P.start(s.course,ex,pause?{...opts,difficultyV37Pause:true}:opts);
