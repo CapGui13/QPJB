@@ -3002,6 +3002,11 @@ function prepare(ex,meta,editorialOptions={}){
   if(!row||editorialOptions.v49Editorial===false)return q;
   if(q.explain!==row.before)throw Error('V49 explanation baseline mismatch '+q.id);
   return {...q,explain:row.after};
+ }).map(q=>{
+  // The seven V39 calendar exceptions belong to the prepared guided catalogue.
+  // Never mark the raw card, change its enumerable contents or change shared metadata.
+  if(!['SEF-V3-011-1','SEF-V3-013-4','SEF-V416-007','SEF-V3-005-1','SEF-V3-002-1','SEF-V3-006-3','SEF-Q400-B-033'].includes(q.id))return q;
+  return Object.defineProperty({...q},Symbol.for('QPJB.guidedStaymanV39'),{value:true,enumerable:false});
  });
 }
 function create(P,ex,meta,opts={}){

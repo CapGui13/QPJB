@@ -84,11 +84,38 @@ jobs:
           const fs=require('node:fs'),assert=require('node:assert/strict');
           const html=fs.readFileSync('quizz.html','utf8'),sw=fs.readFileSync('service-worker.js','utf8');
           for(const file of ['quizz-parcours.js','quizz-revisions-v17.js','quizz-auction-notes-v17.js']){
-            const url=file+'?v=51-20261203';
+            const url=file+'?v=51-20261203-r2';
             assert(html.includes('src="./'+url+'"'));assert(sw.includes("BASE + '"+url+"'"));
           }
-          assert(sw.includes("const CACHE = 'qpjb-v124'"));
+          assert(sw.includes("const CACHE = 'qpjb-v125'"));
           assert(html.includes('return {v50Curriculum:true,v50Spacing:true,difficultyV37:true'));
           assert(!html.includes('v52ReviewFollowup:true'));
           console.log('PASS cache and release flags');
           JS
+  raw-scope:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {profile: cible, seed: 11, horizon: 180, mode: default}
+          - {profile: cible, seed: 47, horizon: 180, mode: default}
+          - {profile: cible, seed: 103, horizon: 180, mode: default}
+          - {profile: passe, seed: 11, horizon: 180, mode: default}
+          - {profile: passe, seed: 103, horizon: 180, mode: default}
+          - {profile: intermediaire, seed: 11, horizon: 180, mode: default}
+          - {profile: intermediaire, seed: 47, horizon: 65, mode: half}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tests/v51-guided-scope.cjs
+      - run: node tests/v51-raw-parity.cjs ${{ matrix.profile }} ${{ matrix.seed }} ${{ matrix.horizon }} ${{ matrix.mode }} | tee parity.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: raw-scope-${{ matrix.profile }}-${{ matrix.seed }}-${{ matrix.mode }}
+          path: parity.json

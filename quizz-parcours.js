@@ -792,7 +792,7 @@ return Object.freeze({schema,mode:'T',choose});
       'SEF-V3-011-1':6,'SEF-V3-013-4':6,'SEF-V416-007':6,
       'SEF-V3-005-1':7,'SEF-V3-002-1':7,'SEF-V3-006-3':7,'SEF-Q400-B-033':7
     }[q.id];
-    if(v39Calendar!==undefined&&q.difficulty<=3&&
+    if(q[Symbol.for('QPJB.guidedStaymanV39')]===true&&v39Calendar!==undefined&&q.difficulty<=3&&
        ['sa1.stayman.reponse','sa1.stayman.suite'].includes(m.concept)&&m.minSession>v39Calendar)
       return {...m,minSession:v39Calendar};
     return m;
@@ -2148,7 +2148,7 @@ return Object.freeze({schema,mode:'T',choose});
         if(s===10){const alternatives=pool.filter(q=>mOf(q).concept==='fit.2sa'&&bid(q)==='2SA'&&fresh(q)&&novelFamily(q)); if(e.seen.has('fit.2sa')){if(!choose(alternatives,null,null,true))choose(pool.filter(q=>q.id==='SEF-PN26-M1-022'),null,null,true);}else choose(pool.filter(q=>q.id==='SEF-PN26-M1-022'),null,null,true);}
         // V39: reserve actual decisions before a generic group fills the deck.
         // The native pool, independent-family checks and error recalls remain in force.
-        if(options.v39EarlyReview!==false&&[6,7,10].includes(s)){
+        if((options.v39EarlyReview===true||options.coherenceFullOrder===true&&options.v39EarlyReview!==false)&&[6,7,10].includes(s)){
           const preferenceIds=['SEF-V412-006','SEF-V413-001','SEF-V418-001','SEF-V420-006'];
           const priorities=s===6?[
             q=>lessonGoals.has(q.id)&&mOf(q).concept==='sa1.stayman.reponse'&&bid(q)==='2♦',
@@ -2401,7 +2401,7 @@ return Object.freeze({schema,mode:'T',choose});
     // selection. Never reserve extra slots or widen the eligible pool.
     // Preserve native error recalls, all existing target contrasts, and the
     // last representative of every active objective group.
-    if(program&&s>=1&&s<=10&&final.length===limit&&limit===10&&options.v39EarlyReview!==false){
+    if(program&&s>=1&&s<=10&&final.length===limit&&limit===10&&(options.v39EarlyReview===true||options.coherenceFullOrder===true&&options.v39EarlyReview!==false)){
       const c=q=>mOf(q).concept;
       const is=(concept,re)=>q=>c(q)===concept&&re.test(bid(q));
       const firstSA=q=>c(q)==='sa1.seuil'&&q.auction[0]?.startsWith('Partenaire : 1SA')&&q.shape[0]<4&&q.shape[1]<4;
@@ -2458,7 +2458,7 @@ return Object.freeze({schema,mode:'T',choose});
     // V40 pilot: course S4–S12 only. Prioritize a different reasoning task,
     // not just a different hand. Work at the same native eligibility/history.
     // Keep an actual unresolved mistake; a weak concept alone is too broad.
-    if(program&&s>=3&&s<=11&&limit===10&&final.length===limit&&options.v40Relevance!==false&&profile!=='weak'&&!prudent){
+    if(program&&s>=3&&s<=11&&limit===10&&final.length===limit&&(options.v40Relevance===true||options.coherenceFullOrder===true&&options.v40Relevance!==false)&&profile!=='weak'&&!prudent){
       const c=q=>mOf(q).concept;
       const key=q=>{
         const co=c(q),a=bid(q),o=opener(q);
