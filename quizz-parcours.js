@@ -1549,18 +1549,19 @@ return Object.freeze({schema,mode:'T',choose});
     const map=new Map(exercises.map(q=>[q.id,q])),oldIds=new Set(old.map(x=>x.id)),nextIds=new Set(candidate.map(x=>x.id));
     const keySet=deck=>new Set(deck.map(x=>v47Decision(map.get(x.id))));
     const oldKeys=keySet(old),nextKeys=keySet(candidate),s=state.completed;
-    const groups=v47Groups(s,oldOptions).filter(g=>!(s===48&&g.ids.length===1&&g.ids[0]==='V2-M5-038'));
-    const protectedReasons=new Set(['rappel_erreur_aide','renforcement_lacune','transfert_contexte','rappel_transfert_v40']);
+    const groups=[...v47Groups(s,oldOptions),...v47Groups(s,{...oldOptions,v47Calendar:false}),...v47DeferredGroups(state,exercises,oldOptions)].filter(g=>!(s===48&&g.origin===undefined&&g.ids.length===1&&g.ids[0]==='V2-M5-038'));
+    const protectedReasons=new Set(['rappel_erreur_aide','renforcement_lacune','transfert_contexte','rappel_transfert_v40','couverture_v47','report_v47','preparation_v47','contraste_v39','contraste_v48']);
     const lost=old.filter(x=>!nextIds.has(x.id)&&(protectedReasons.has(x.reason)||state.entries?.[x.id]&&weakAnswer(state.entries[x.id])));
     const lostGroups=groups.filter(g=>{
       const keys=g.ids.map(id=>map.get(id)).filter(Boolean).map(v47Decision);
       return g.ids.some(id=>oldIds.has(id))&&!g.ids.some(id=>nextIds.has(id))||keys.some(k=>oldKeys.has(k))&&!keys.some(k=>nextKeys.has(k));
     });
-    const unsafe=old.length!==candidate.length||lost.length||lostGroups.length||
+    const invalid=candidate.filter(x=>!oldIds.has(x.id)&&(!eligibility(map.get(x.id),state,exercises).eligible||!v47CalendarAllowed(map.get(x.id),state,options)));
+    const unsafe=old.length!==candidate.length||nextIds.size!==candidate.length||lost.length||lostGroups.length||invalid.length||
       new Set(candidate.map(x=>family(map.get(x.id)))).size<new Set(old.map(x=>family(map.get(x.id)))).size;
     const observe=typeof options.observe==='function'?options.observe:()=>{};
     for(const ev of (unsafe?oldEvents:newEvents))observe(ev);
-    if(unsafe)observe({session:s+1,v50CurriculumGuard:true,lost:lost.map(x=>x.id),groups:lostGroups.map(g=>g.index)});
+    if(unsafe)observe({session:s+1,v50CurriculumGuard:true,lost:lost.map(x=>x.id),groups:lostGroups.map(g=>({index:g.index,origin:g.origin})),invalid:invalid.map(x=>x.id)});
     return unsafe?old:candidate;
   }
   function selectV47(exercises,state,n=10,options={}){

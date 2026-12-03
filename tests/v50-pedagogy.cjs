@@ -27,10 +27,11 @@ for(const expected of reference.rows){
   const a=P.v50SpacingMetrics(md),b=P.v50SpacingMetrics(nd);
   for(const k of Object.keys(a))assert(b[k]<=a[k],'spacing regression C'+n+' '+k);
   const oldSet=new Set(ids(od)),newSet=new Set(ids(nd)),removed=ids(od).filter(id=>!newSet.has(id)),added=ids(nd).filter(id=>!oldSet.has(id));
-  const protectedReasons=new Set(['rappel_erreur_aide','renforcement_lacune','transfert_contexte','rappel_transfert_v40']);
+  const protectedReasons=new Set(['rappel_erreur_aide','renforcement_lacune','transfert_contexte','rappel_transfert_v40','couverture_v47','report_v47','preparation_v47','contraste_v39','contraste_v48']);
   for(const x of old.course.active.selection)if(protectedReasons.has(x.reason))assert(newSet.has(x.id),'lost explicit recall C'+n);
   for(const id of added)assert(P.eligibility(byId.get(id),old.course,cards).eligible,'native gate C'+n+' '+id);
   if(removed.length){
+   for(const g of P.v47DeferredGroups(state.course,cards,baseOpts))if(g.ids.some(id=>oldSet.has(id)))assert(g.ids.some(id=>newSet.has(id)),'lost deferred group C'+n);
    const prior=P.v47CoverageReceipt(state.course,cards,od,baseOpts),after=P.v47CoverageReceipt(state.course,cards,nd,baseOpts);
    for(let i=0;i<prior.length;i++){
     if(n===49&&prior[i].ids.length===1&&prior[i].ids[0]==='V2-M5-038')continue;
