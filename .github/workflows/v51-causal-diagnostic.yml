@@ -1,0 +1,93 @@
+name: QPJB V51 - diagnostic causal des regressions
+on:
+  push:
+    branches: ['v51/diagnostic-regressions']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {id: 'historical-reference', args: 'pair intermediaire 47 20'}
+          - {id: 'published-sensitivity', args: 'published-sensitivity-pair intermediaire 47 65'}
+          - {id: 'sensitivity', args: 'sensitivity-pair intermediaire 47 65'}
+          - {id: 'semantic-cible-47', args: 'semantic-pair cible 47 65'}
+          - {id: 'semantic-faible-103', args: 'semantic-pair faible 103 65'}
+          - {id: 'semantic-aide-11', args: 'semantic-pair aide 11 65'}
+          - {id: 'published-intermediaire-11', args: 'published-pair intermediaire 11 180'}
+          - {id: 'published-cible-11', args: 'published-pair cible 11 180'}
+          - {id: 'published-cible-103', args: 'published-pair cible 103 180'}
+          - {id: 'historical-faible-11', args: 'pair faible 11 180'}
+          - {id: 'published-passe-11', args: 'published-pair passe 11 180'}
+          - {id: 'historical-intermediaire-11', args: 'pair intermediaire 11 180'}
+          - {id: 'historical-cible-47', args: 'pair cible 47 180'}
+          - {id: 'historical-aide-103', args: 'pair aide 103 180'}
+          - {id: 'v38-passe-103', args: 'passe 103 180 default'}
+          - {id: 'v38-cible-47', args: 'cible 47 180 default'}
+          - {id: 'v38-cible-103', args: 'cible 103 180 default'}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Replay same failed diagnostic on published and candidate
+        env:
+          CASE: ${{ matrix.id }}
+          ARGS: ${{ matrix.args }}
+        run: |
+          set -euo pipefail
+          git worktree add --detach "$RUNNER_TEMP/public" 557d139c53b11d269610486e7ee99304ea6d05f1
+          mkdir results
+          script=tests/durable-m6-campaign.cjs
+          [[ "$CASE" != v38-* ]] || script=tests/v38-durable-reference.cjs
+          for variant in public candidate; do
+            root="$GITHUB_WORKSPACE"
+            [[ "$variant" != public ]] || root="$RUNNER_TEMP/public"
+            rc=0
+            (cd "$root" && node "$script" $ARGS) > "results/$variant.json" || rc=$?
+            echo "$rc" > "results/$variant.exit"
+            [[ "$rc" == 0 || "$rc" == 2 ]] || exit "$rc"
+          done
+          node tests/v51-compare-alerts.cjs results > results/comparison.json
+          cat results/comparison.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: causal-${{ matrix.id }}
+          path: results/
+  difficulty:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [same, increase, decrease, fragile, alternating, reviewerror]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Compare exact public and candidate with legacy V37 instrumentation
+        env:
+          PROFILE: ${{ matrix.profile }}
+        run: |
+          set -euo pipefail
+          git worktree add --detach "$RUNNER_TEMP/public" 557d139c53b11d269610486e7ee99304ea6d05f1
+          mkdir results
+          node tests/v37-difficulty-long.cjs "$RUNNER_TEMP/public" "$PROFILE" B 65 > results/public.json
+          node tests/v37-difficulty-long.cjs . "$PROFILE" B 65 > results/candidate.json
+          node -e "const a=require('./results/public.json'),b=require('./results/candidate.json');console.log(JSON.stringify({profile:a.profile,transfer:[a.transfer,b.transfer],recovered:[a.recovered,b.recovered],unresolved:[a.unresolved,b.unresolved],objectiveDelay:[a.objectiveDelay,b.objectiveDelay],lostProof:a.proofConcepts.filter(x=>!b.proofConcepts.includes(x)),exact:JSON.stringify(a.events)===JSON.stringify(b.events)},null,2))" | tee results/comparison.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: causal-difficulty-${{ matrix.profile }}
+          path: results/
