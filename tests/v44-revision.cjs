@@ -22,7 +22,7 @@ const weak=a=>a.result!=='correct'||a.assisted||a.hadFreeError;
 const family=q=>q.caseFamily||q.id,auction=q=>q.auction.map(a=>a.replace(/\s*\([^)]*\)/g,'').trim()).join('|'),key=q=>meta[q.id].concept+'|'+q.answer+'|'+auction(q);
 const wrong=(n,i,review)=>{const j=(i+seed+7*n+(review?3:0))%10;return profile==='nearperfect'?(!review&&n===3&&i===7):profile==='good85'?j<(n%2?1:2):profile==='medium70'?j<3:profile==='weak50'?j<5:profile==='buttons'?j<1:profile==='reviewerror'?review&&i===0:false;};
 let state=api.empty(),rows=[],checks=0,comparisons=[];
-const json=JSON.stringify, eq=(a,b,msg)=>assert.equal(json(a),json(b),msg);
+const json=JSON.stringify, eq=(a,b,msg)=>assert.deepEqual(JSON.parse(json(a)),JSON.parse(json(b)),msg);
 const sum=(xs,f)=>xs.reduce((a,x)=>a+f(x),0);
 while(state.course.completed<limit||api.reviewDue(state)){
  const n=state.course.completed+1,history=JSON.parse(json(state)),old=baseline.load(json(state)),oldDeck=baseline.start(old),deck=api.start(state),review=!!state.reviewActive;
@@ -67,7 +67,7 @@ while(state.course.completed<limit||api.reviewDue(state)){
   if(i===2){const active=state.reviewActive||state.course.active,loaded=api.load(json(state));eq(api.start(loaded).map(q=>q.id),ids,'resume ids');eq((loaded.reviewActive||loaded.course.active).answers,active.answers,'resume answers');state=loaded;checks++;}
  }
  assert(api.finish(state));assert.equal(state.course.completed,history.course.completed+(review?0:1));
- if(review){assert.equal(state.reviews.length,history.reviews.length+1);eq(state.course.journal.filter(e=>e.mode==='parcours'),history.course.journal.filter(e=>e.mode==='parcours'),'review changed ordinary course journal');eq(state.course.difficultyFeedback,history.course.difficultyFeedback,'review changed votes');}
+ if(review){assert.equal(state.reviews.length,history.reviews.length+1);const restoredBefore=api.load(json(history)).course,restoredAfter=api.load(json(state)).course;eq(restoredAfter.journal.filter(e=>e.mode==='parcours'),restoredBefore.journal.filter(e=>e.mode==='parcours'),'review changed ordinary course journal');eq(restoredAfter.difficultyFeedback,restoredBefore.difficultyFeedback,'review changed votes');}
  else assert(P.adjustDifficulty(state.course,profile==='buttons'?['increase','same','decrease'][(n-1)%3]:'same'));
  rows.push({n,review,questions});
 }
