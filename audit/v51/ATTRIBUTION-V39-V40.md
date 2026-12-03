@@ -1,0 +1,7 @@
+# Attribution V39/V40 — expérience sans modification fonctionnelle
+
+Run causal 47110100809 : 23 exécutions, 55 alertes communes, 5 disparues, 10 nouvelles dans les 17 cas du laboratoire (occurrences, non causes uniques). Référence publique 557d139c53b11d269610486e7ee99304ea6d05f1. La recette de publication #723 reste bloquée.
+
+Le laboratoire appelle le moteur sans options guidées, tandis que les deux règles V39/V40 sont activées par défaut et les sept dates Stayman V39 sont inconditionnelles. Tester les huit combinaisons de ces trois facteurs dans sept scénarios représentatifs des nouvelles alertes (56 comparaisons). Le masque désactive seulement les blocs spécifiés dans la copie en mémoire; le programme, catalogue brut, profils, graines, modèle et gardes natifs ne changent pas. Une trajectoire identique lorsque les trois blocs sont neutralisés démontrerait une attribution au périmètre de ces blocs, pas leur innocuité dans le vrai parcours.
+
+Six autres simulations utilisent les véritables options lues dans les deux pages HTML et le même protocole V37. La précédente comparaison V37 B n'activait pas les options V50 ; ces mesures sont nécessaires avant de décider. Ce sont des comparaisons longitudinales, pas des preuves causales à historique identique dans l'interface guidée. Aucun test de publication n'est assoupli. Aucun changement de moteur, aucune fusion. Les résultats d'alerte restent affichés explicitement dans les artefacts même si l'exécution du diagnostic réussit.

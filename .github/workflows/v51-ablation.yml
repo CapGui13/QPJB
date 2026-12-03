@@ -1,0 +1,71 @@
+name: QPJB V51 - attribution ciblee V39 V40
+on:
+  push:
+    branches: ['v51/diagnostic-regressions']
+    paths: ['tests/v51-ablation.cjs','tests/v51-guided-real.cjs','.github/workflows/v51-ablation.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  raw-ablation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {profile: 'cible', seed: 11, horizon: 180, mode: 'default'}
+          - {profile: 'cible', seed: 47, horizon: 180, mode: 'default'}
+          - {profile: 'cible', seed: 103, horizon: 180, mode: 'default'}
+          - {profile: 'passe', seed: 11, horizon: 180, mode: 'default'}
+          - {profile: 'passe', seed: 103, horizon: 180, mode: 'default'}
+          - {profile: 'intermediaire', seed: 11, horizon: 180, mode: 'default'}
+          - {profile: 'intermediaire', seed: 47, horizon: 65, mode: 'half'}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check tests/v51-ablation.cjs
+      - name: Eight combinations, same history policy and native pair guards
+        run: |
+          set -euo pipefail
+          mkdir ablation
+          node tests/v51-ablation.cjs ${{ matrix.profile }} ${{ matrix.seed }} ${{ matrix.horizon }} ${{ matrix.mode }} > ablation/summary.json
+          node -e "const r=require('./ablation/summary.json');console.log(JSON.stringify({name:r.name,seed:r.seed,mode:r.mode,rows:r.rows.map(x=>({mask:x.mask,disabled:x.disabled,exact:x.exact,violations:x.violations,alerts:x.checkpoints.flatMap(c=>c.review.map(k=>[c.session,k])),checkpoints:x.checkpoints}))},null,2))"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ablation-${{ matrix.profile }}-${{ matrix.seed }}-${{ matrix.mode }}
+          path: ablation/
+  guided-real:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [same, increase, decrease, fragile, alternating, reviewerror]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Actual options of both guided interfaces
+        env:
+          PROFILE: ${{ matrix.profile }}
+        run: |
+          set -euo pipefail
+          git worktree add --detach "$RUNNER_TEMP/public" 557d139c53b11d269610486e7ee99304ea6d05f1
+          mkdir results
+          node tests/v51-guided-real.cjs "$RUNNER_TEMP/public" "$PROFILE" B 65 > results/public.json
+          node tests/v51-guided-real.cjs . "$PROFILE" B 65 > results/candidate.json
+          node -e "const a=require('./results/public.json'),b=require('./results/candidate.json');console.log(JSON.stringify({profile:a.profile,transfer:[a.transfer,b.transfer],recovered:[a.recovered,b.recovered],unresolved:[a.unresolved,b.unresolved],objectiveDelay:[a.objectiveDelay,b.objectiveDelay],lostProof:a.proofConcepts.filter(x=>!b.proofConcepts.includes(x)),newProof:b.proofConcepts.filter(x=>!a.proofConcepts.includes(x)),lostPresented:a.presented.filter(x=>!b.presented.includes(x)),exact:JSON.stringify(a.events)===JSON.stringify(b.events)},null,2))" | tee results/comparison.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: guided-real-${{ matrix.profile }}
+          path: results/
