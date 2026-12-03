@@ -2417,6 +2417,42 @@ return Object.freeze({schema,mode:'T',choose});
     const e=evidence(state,exercises);
     return deck.every(id=>byId.has(id)&&evaluate(byId.get(id),state,e).eligible)?deck:null;
   }
+  // V42 pilot: reorder only a fresh ten-card course, preserving prerequisites,
+  // membership and the historical skill recurrence. Never touch saved decks.
+  function v42SpacingOrder(deck,state){
+    if(deck.length!==10)return deck;
+    const features=deck.map(q=>({concept:metadata(q)?.concept||'',pattern:decisionPattern(q),
+      auction:(q.auction||[]).length?JSON.stringify(q.auction.map(v=>String(v).replace(/\s+/g,' ').trim())):'',
+      answer:bid(q),theme:q.theme}));
+    const required=learningPairs(deck,state).map(([a,b])=>[deck.findIndex(q=>q.id===a),deck.findIndex(q=>q.id===b)]);
+    const add=(seq,i)=>{
+      const f=features[i];let cost=0,answers=0,triples=0;
+      for(let d=1;d<=Math.min(seq.length,3);d++){
+        const l=features[seq[seq.length-d]];
+        if(f.auction&&f.auction===l.auction)cost+=[0,180,65,20][d];
+        if(f.pattern&&f.pattern===l.pattern)cost+=[0,140,50,15][d];
+        if(f.concept&&f.concept===l.concept)cost+=[0,45,12,4][d];
+        if(f.answer===l.answer){cost+=[0,500,35,8][d];if(d===1)answers++;}
+      }
+      if(seq.length>=2&&f.theme===features[seq.at(-1)].theme&&f.theme===features[seq.at(-2)].theme){cost+=100;triples++;}
+      return {cost,answers,triples};
+    };
+    const original=deck.reduce((a,_,i)=>{const v=add(a.seq,i);return {seq:[...a.seq,i],cost:a.cost+v.cost,answers:a.answers+v.answers,triples:a.triples+v.triples};},{seq:[],cost:0,answers:0,triples:0});
+    let beam=[{seq:[],mask:0,cost:0,answers:0,triples:0,move:0}];
+    for(let pos=0;pos<deck.length;pos++){
+      const next=[];
+      for(const node of beam)for(let i=0;i<deck.length;i++){
+        if((node.mask&(1<<i))||required.some(([a,b])=>b===i&&!(node.mask&(1<<a))))continue;
+        const v=add(node.seq,i);
+        if(node.answers+v.answers>original.answers||node.triples+v.triples>original.triples)continue;
+        next.push({seq:[...node.seq,i],mask:node.mask|(1<<i),cost:node.cost+v.cost,answers:node.answers+v.answers,triples:node.triples+v.triples,move:node.move+Math.abs(i-pos)});
+      }
+      if(!next.length)return deck;
+      next.sort((a,b)=>a.cost-b.cost||a.move-b.move||a.seq.join(',').localeCompare(b.seq.join(',')));
+      beam=next.slice(0,128);
+    }
+    const best=beam[0];return best.cost<original.cost?best.seq.map(i=>deck[i]):deck;
+  }
   function start(state,exercises,options={}){
     const byId=new Map(exercises.map(x=>[x.id,x]));
     const editorialReady=editorialS1Ready(state,byId,options);
@@ -2477,6 +2513,23 @@ return Object.freeze({schema,mode:'T',choose});
           orderReferenceIds=historical;
         }
       }catch(_){ /* Repli historique : aucun nouvel ordre ni état partiel. */ }
+    }
+    // Only the candidate UI path and courses 4–12; the first three courses,
+    // revision planning and an already started session remain untouched.
+    if(options.coherenceFullOrder===true&&options.v42Spacing!==false&&options.v40Relevance!==false&&state.completed>=3&&state.completed<=11){
+      const ids=chosen.map(x=>x.id),historical=orderReferenceIds||ids;
+      const proposed=v42SpacingOrder(ids.map(id=>byId.get(id)),state).map(q=>q.id);
+      if(proposed.some((id,i)=>id!==ids[i])&&validOrderReference(historical,proposed)&&
+        passOrderOK(proposed.map(id=>byId.get(id)),state.completed)&&learningOrderOK(proposed.map(id=>byId.get(id)),state)){
+        const changed=changedOrderThemes(historical,proposed,byId);
+        const base=Object.fromEntries(changed.map(t=>[t,state.skills[t]?{...state.skills[t]}:null]));
+        if(!changed.length||validSkillBase(base,state.completed)){
+          const choices=new Map(chosen.map(x=>[x.id,x]));
+          chosen=proposed.map(id=>choices.get(id));
+          orderReferenceIds=proposed.some((id,i)=>id!==historical[i])?historical:null;
+          orderSkillBase=changed.length?base:null;
+        }
+      }
     }
     state.active={ids:chosen.map(x=>x.id),index:0,answers:{},
       createdAt:state.completed,selection:chosen.map(x=>({
