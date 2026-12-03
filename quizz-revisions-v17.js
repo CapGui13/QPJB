@@ -2978,7 +2978,9 @@ const editorialV36={
   "context": "Vous souhaitez demander à l’ouvreur de préciser sa force par un relais conventionnel, sans fixer le contrat."
  }
 };
-function prepare(ex,meta){
+// V49: exact, reviewed text-only corrections; retain previous fixture for regression checks.
+const editorialV49=Object.freeze({"SEF-V49-022":{"before":"Fit ♥ au moins neuvième : 6 H + 1 L + 1 D + 2 (9e atout) = 10 HLD → Passe, sans essai de manche.","after":"Fit Cœur au moins neuvième : 6 H + 1 D (doubleton Pique) + 2 pour le neuvième atout = 9 HLD. Passe, sans essai de manche. Ne pas recompter la longueur d’atout."},"SEF-Q685-C-027":{"before":"13 H réguliers face à 1SA d’intervention (16–18 HL), sans quatre Piques à rechercher par 2♦ Texas impossible → 3SA naturel.","after":"13 H réguliers face à 1SA d’intervention (16–18 HL). La force de manche est atteinte et vous n’avez pas de majeure quatrième à rechercher : 3SA naturel."},"SEF-Q685-C-055":{"before":"1 H, deux Cœurs et aucun arrêt Pique → Passe, faute de force pour un changement de couleur ou un Contre constructif.","after":"1 H et deux Cœurs seulement : ni fit majeur ni force pour un changement de couleur ou un Contre constructif. Passe."},"SEF-Q685-B-070":{"before":"11 H + 1 L = 12 HL, cinq ♥ face à 12–14 H → 2♣ Roudi : trois ♥ et force en cas de fit. 2♥ serait faible ; 2SA ne rechercherait pas le fit.","after":"11 H + 1 L = 12 HL et cinq Cœurs. 2♣ Roudi demande si l’ouvreur possède trois Cœurs et, en cas de soutien, s’il est minimum ou maximum. 2♥ serait faible ; 2SA ne rechercherait pas le fit."},"SEF-Q685-B-133":{"before":"12 H + 1 L = 13 HL, cinq ♥ face à 12–14 H → 2♣ Roudi : trois ♥ et force en cas de soutien. Même après 1♦, 2♣ est artificiel.","after":"12 H + 1 L = 13 HL et cinq Cœurs. 2♣ Roudi demande si l’ouvreur possède trois Cœurs et, en cas de soutien, s’il est minimum ou maximum. Même après 1♦, 2♣ est artificiel."},"SEF-Q400-D-016":{"before":"13 H et ♦AR complètent l’arrêt ♠ annoncé ; pas de soutien troisième à ♥ → 3SA.","after":"13 H face à la redemande de 2SA : le partenaire annonce l’arrêt Pique et nie trois Cœurs. Les As et Roi de Carreau apportent des levées dans leur propre couleur. Sans fit Cœur, concluez à 3SA."},"SEF-V413-009":{"before":"10 H, quatre ♠ et deux ♥ → 1♠ naturel forcing un tour après Passe du n°3, pour rechercher le fit. À distinguer de (1♣)–1♦–(1♥), où la longueur de ♠ intervient dans le traitement enseigné.","after":"10 H, quatre Piques et deux Cœurs. Après l’intervention de votre partenaire et le Passe du n°3, 1♠ est naturel et forcing un tour : vous recherchez le fit Pique."}});
+function prepare(ex,meta,editorialOptions={}){
  const prev=ex.find(q=>q.id==='SEF-EDITORIAL-S1-V5-04');if(!prev)throw Error('Missing V14 source');
  const variant={...prev,id:KEY,caseFamily:'editorial-s1-v15-20h',hand:[['A','D','4'],...prev.hand.slice(1).map(a=>a.slice())],h:20,answer:'2SA',choices:['1♦','1♥','1SA','2SA'],explain:'20 H réguliers, sans majeure cinquième : ouverture de 2SA (20–21 H).'};
  meta[KEY]={concept:'ouv.sa2',minSession:0,stage:0,requires:[]};
@@ -2995,7 +2997,17 @@ function prepare(ex,meta){
  const edits={"SEF-V44-052":{"hand":[["A","D","7","6","5"],["A","9"],["R","2"],["D","V","8","6"]],"h":16,"choices":["3♣","3♦","3♠","4♠"],"explain":"16 H, cinq Piques et quatre Trèfles DV86. Sur le soutien à 2♠, 3♣ est un essai ciblé à Trèfle : recherche de compléments utiles."},"SEF-V44-023":{"answer":"2SA","explain":"10 H + 1 D = 11 HLD, fit Pique 4–4. 2SA est l’essai généralisé de manche, forcing un tour ; 3♠ direct n’est pas une invitation."},"SEF-V49-041":{"answer":"2SA","explain":"11 H, quatre Cœurs et main 4-3-3-3 : 11 HLD. 2SA est l’essai généralisé de manche après le soutien de l’ouvreur ; 3♥ direct n’est pas propositionnel."},"SEF-V411-009":{"answer":"2SA","explain":"10 H + 1 D = 11 HLD, fit Pique 4–4. 2SA est l’essai généralisé de manche ; 3♠ direct n’est pas une invitation."},"SEF-V412-001":{"hand":[["R","D","3","2"],["R","D","V","8","6"],["A","6"],["10","3"]],"h":15,"explain":"15 H + 1 L + 2 D = 18 HLD, quatre Piques. Soutien à saut à 3♠ (17–19 HLD)."},"SEF-N023-1":{"explain":"6 H + 1 L = 7 HL : force insuffisante pour une ouverture au palier de un. Passe."},"SEF-V44-050":{"answer":"2SA","choices":["Passe","2SA","3♥","4♥"],"explain":"15 H et fit Cœur établi. 2SA : essai généralisé de manche ; 3♥ direct est préventif. Les deux gros honneurs à Trèfle rendent un essai ciblé dans cette couleur moins informatif."},"SEF-V44-051":{"answer":"2SA","choices":["Passe","2SA","3♥","4♥"],"explain":"15 H et fit Cœur établi. 2SA : essai généralisé de manche ; 3♥ direct est préventif. Les deux gros honneurs à Carreau rendent un essai ciblé dans cette couleur moins informatif."},"SEF-Q400-A-089":{"answer":"2SA","choices":["Passe","2SA","3♠","4♠"],"explain":"15 H et fit Pique établi. 2SA : essai généralisé de manche ; 3♠ direct est préventif. Les deux gros honneurs à Trèfle rendent un essai ciblé dans cette couleur moins informatif."},"SEF-Q685-D-010":{"hand":[["A","V","8","6"],["8","4"],["A","D","9","7","5"],["V","7"]],"h":12,"explain":"12 H, cinq Carreaux, deux Cœurs et pas d’arrêt Trèfle. 2♦ décrit la longueur Carreau après la quatrième couleur forcing ; répéter les quatre Piques serait moins descriptif."},"V2-M3-034":{"hand":[["V","8","3"],["R","D","4"],["9","8","3"],["9","7","5","4"]],"h":6,"explain":"6 HLD, soutien minimum et trois petits Carreaux dans la couleur de l’essai. 3♠ refuse la manche."}};
  const additions=[{"id":"SEF-EDITORIAL-S4-V16-MIN","theme":"sa","hand":[["R","D","7"],["A","8","3"],["D","9","2"],["R","V","8","4"]],"shape":[3,3,3,4],"h":15,"answer":"Passe","choices":["Passe","3♣","3♦","3SA"],"auction":["Vous : 1SA","Partenaire : 2SA"],"context":"Les adversaires passent. Quelle est votre enchère ?","explain":"15 H, minimum de l’ouverture de 1SA. Sur 2SA naturel, Passe refuse la proposition de manche.","difficulty":1,"caseFamily":"sef-editorial-s4-v16-min"},{"id":"SEF-EDITORIAL-S4-V16-MAX","theme":"sa","hand":[["10","7","5"],["A","R","5"],["A","5","4"],["A","D","6","2"]],"shape":[3,3,3,4],"h":17,"answer":"3SA","choices":["Passe","3♣","3♦","3SA"],"auction":["Vous : 1SA","Partenaire : 2SA"],"context":"Les adversaires passent. Quelle est votre enchère ?","explain":"17 H, maximum de l’ouverture de 1SA. Sur 2SA naturel, 3SA accepte la proposition de manche.","difficulty":1,"caseFamily":"sef-editorial-s4-v16-max"}];
  for(const q of additions)meta[q.id]={concept:"sa1.seuil",stage:0,minSession:3,requires:[{concept:"ouv.sa1",minExposure:1}]};
- return [...ex,variant,...additions].map(q=>edits[q.id]?{...q,...edits[q.id]}:q).map(q=>q.id==='SEF-Q400-B-033'?{...q,auction:q.auction.map(normCall)}:q).map(q=>Object.prototype.hasOwnProperty.call(editorialV29,q.id)?{...q,explain:editorialV29[q.id]}:q).map(q=>Object.prototype.hasOwnProperty.call(editorialV30,q.id)?{...q,...editorialV30[q.id]}:q).map(q=>Object.prototype.hasOwnProperty.call(editorialV31,q.id)?{...q,...editorialV31[q.id]}:q).map(q=>Object.prototype.hasOwnProperty.call(editorialV32,q.id)?{...q,...editorialV32[q.id]}:q).map(q=>Object.prototype.hasOwnProperty.call(editorialV33,q.id)?{...q,...editorialV33[q.id]}:q).map(q=>Object.prototype.hasOwnProperty.call(editorialV35,q.id)?{...q,explain:editorialV35[q.id]}:q).map(q=>Object.prototype.hasOwnProperty.call(editorialV36,q.id)?{...q,...editorialV36[q.id]}:q);
+ return [...ex,variant,...additions].map(q=>edits[q.id]?{...q,...edits[q.id]}:q).map(q=>q.id==='SEF-Q400-B-033'?{...q,auction:q.auction.map(normCall)}:q).map(q=>Object.prototype.hasOwnProperty.call(editorialV29,q.id)?{...q,explain:editorialV29[q.id]}:q).map(q=>Object.prototype.hasOwnProperty.call(editorialV30,q.id)?{...q,...editorialV30[q.id]}:q).map(q=>Object.prototype.hasOwnProperty.call(editorialV31,q.id)?{...q,...editorialV31[q.id]}:q).map(q=>Object.prototype.hasOwnProperty.call(editorialV32,q.id)?{...q,...editorialV32[q.id]}:q).map(q=>Object.prototype.hasOwnProperty.call(editorialV33,q.id)?{...q,...editorialV33[q.id]}:q).map(q=>Object.prototype.hasOwnProperty.call(editorialV35,q.id)?{...q,explain:editorialV35[q.id]}:q).map(q=>Object.prototype.hasOwnProperty.call(editorialV36,q.id)?{...q,...editorialV36[q.id]}:q).map(q=>{
+  const row=Object.hasOwn(editorialV49,q.id)?editorialV49[q.id]:null;
+  if(!row||editorialOptions.v49Editorial===false)return q;
+  if(q.explain!==row.before)throw Error('V49 explanation baseline mismatch '+q.id);
+  return {...q,explain:row.after};
+ }).map(q=>{
+  // The seven V39 calendar exceptions belong to the prepared guided catalogue.
+  // Never mark the raw card, change its enumerable contents or change shared metadata.
+  if(!['SEF-V3-011-1','SEF-V3-013-4','SEF-V416-007','SEF-V3-005-1','SEF-V3-002-1','SEF-V3-006-3','SEF-Q400-B-033'].includes(q.id))return q;
+  return Object.defineProperty({...q},Symbol.for('QPJB.guidedStaymanV39'),{value:true,enumerable:false});
+ });
 }
 function create(P,ex,meta,opts={}){
  const byId=new Map(ex.map(q=>[q.id,q]));const byConcept=new Map();for(const q of ex){const c=meta[q.id]?.concept;if(!c)continue;if(!byConcept.has(c))byConcept.set(c,[]);byConcept.get(c).push(q)}
@@ -3034,32 +3046,138 @@ function create(P,ex,meta,opts={}){
  const reviewDue=s=>milestone(s)&&!legacyIncomplete(s);
  const position=s=>s.course.completed+1+Math.floor(s.course.completed/5)-(reviewDue(s)?1:0);
  const clean=s=>s.legacyThrough===0&&lessons(s).length===s.course.completed&&lessons(s).every(e=>e.answers.length===10&&e.answers.every(a=>!weak(a)))&&s.reviews.every(e=>e.answers.every(a=>!weak(a)))&&!s.course.difficultyAdjustment&&(!opts.difficultyV37||!(s.course.difficultyFeedback||[]).some(f=>f.choice!=='same'));
- function revisionPlan(s){
+ function revisionPlanCore(s,enhanced=false){
   const n=s.course.completed, block=lessons(s).filter(e=>e.session>n-5&&e.session<=n);
   if(block.length!==5||block.some(e=>e.answers.length!==10))throw Error('Five real completed lessons required for revision '+n);
   const sources=block.flatMap(e=>e.answers.map(a=>({a,q:byId.get(a.id),session:e.session}))).filter(x=>x.q&&meta[x.q.id]);
   const seen=new Set(lessons(s).flatMap(e=>e.answers.map(a=>a.id)).concat(s.reviews.flatMap(e=>e.answers.map(a=>a.id))));
   const seenFamilies=new Set([...seen].map(id=>byId.get(id)).filter(Boolean).map(family));
   const firstClean=n===5&&clean(s);
+  const decision=q=>meta[q.id].concept+'|'+q.answer+'|'+auction(q);
+  const weakDecisions=new Set(sources.filter(x=>weak(x.a)).map(x=>decision(x.q)));
+  const weakConcepts=new Set(sources.filter(x=>weak(x.a)).map(x=>meta[x.q.id].concept));
+  const coveredDecision=new Set(),coveredWeakConcept=new Set();
+  const v40=n<=10&&opts.v40Relevance!==false;
   const picked=[], usedId=new Set(),usedFamily=new Set(),usedHand=new Set(),usedConcept={},usedAnswer={},usedTheme={},usedSession={},usedSource=new Set();
   // Strict equivalent: identical concept, answer, and exact auction after omission of parenthetical convention hints.
   // If no unseen equivalent is available, a known taught example remains eligible. No new subtopic inferred from concept alone.
   const candidates=[];
-  for(const src of sources){const m=meta[src.q.id];for(const q of byConcept.get(m.concept)||[]){const qm=meta[q.id];if(q.answer!==src.q.answer||auction(q)!==auction(src.q)||q.difficulty>src.q.difficulty||qm.stage>m.stage)continue;
+  for(const src of sources){const m=meta[src.q.id];for(const q of byConcept.get(m.concept)||[]){const qm=meta[q.id];
+    const exact=q.answer===src.q.answer&&auction(q)===auction(src.q);
+    const role=x=>(x.auction||[]).filter(t=>!/^Adversaire\s*:\s*Passe/.test(t)).map(t=>t.split(':')[0].trim()).join('|');
+    const start=x=>(x.auction||[]).find(t=>!/^Adversaire\s*:\s*Passe/.test(t))?.match(/:\s*([1-7](?:SA|[♣♦♥♠]))/)?.[1]||'';
+    const compatible=role(q)===role(src.q)&&(
+      start(q)===start(src.q)||(/^1[♥♠]$/.test(start(q))&&/^1[♥♠]$/.test(start(src.q)))||
+      (/^1[♣♦]$/.test(start(q))&&/^1[♣♦]$/.test(start(src.q))));
+    const contrast=v40&&!weak(src.a)&&compatible&&qm.stage===m.stage&&q.difficulty<=Math.min(3,src.q.difficulty+1);
+    // For demonstrated successes only: same taught concept, same auction and
+    // stage, possibly a different decision or one higher difficulty level.
+    const extra=enhanced&&!weak(src.a)&&auction(q)===auction(src.q)&&qm.stage===m.stage&&q.difficulty<=Math.min(5,src.q.difficulty+1);
+    const maxDifficulty=extra?Math.min(5,src.q.difficulty+1):v40&&!weak(src.a)?Math.min(3,src.q.difficulty+1):src.q.difficulty;
+    if((!exact&&!contrast&&!extra)||q.difficulty>maxDifficulty||qm.stage>m.stage)continue;
     if(qm.requires.some(r=>!m.requires.some(t=>t.concept===r.concept&&t.minExposure>=r.minExposure)&&q.id!==src.q.id&&!(firstClean&&src.session===1&&m.concept==='ouv.sa2'&&r.concept==='ouv.sa1')))continue;
     candidates.push({q,src,concept:m.concept});}}
   const eligible=new Map();const ok=q=>{if(!eligible.has(q.id))eligible.set(q.id,P.eligibility(q,s.course,ex,opts).eligible);return eligible.get(q.id)};
   for(let i=0;i<10;i++){
-   const last=picked.at(-1),ranked=candidates.filter(x=>!usedId.has(x.q.id)&&!usedHand.has(hand(x.q))&&(usedSession[x.src.session]||0)<2&&(!firstClean||x.src.session!==1||(['2SA','1♦'].includes(x.q.answer)&&!picked.some(y=>y.src.session===1&&y.q.answer===x.q.answer)))).map(x=>{
+   const last=picked.at(-1),ranked=candidates.filter(x=>!usedId.has(x.q.id)&&!usedHand.has(hand(x.q))&&(usedSession[x.src.session]||0)<2&&(!firstClean||v40||x.src.session!==1||(['2SA','1♦'].includes(x.q.answer)&&!picked.some(y=>y.src.session===1&&y.q.answer===x.q.answer)))).map(x=>{
     const {q,src,concept}=x;const errors=sources.filter(z=>meta[z.q.id].concept===concept&&weak(z.a)).length;
     // Coverage of every lesson dominates the second choice from a lesson; errors are prioritized within this balance.
     const score=(firstClean&&src.session===3&&concept==='fit.2sa'?130:0)+(firstClean&&src.session===3&&usedConcept[concept]?-100:0)+(n===5&&clean(s)&&src.session===1&&q.theme==='ouv'&&['2SA','1♦'].includes(q.answer)?75:0)+(n===5&&src.session>1&&q.theme==='ouv'?-160:0)+(usedSession[src.session]||0)*-110+(usedConcept[concept]||0)*-65+(usedAnswer[q.answer]||0)*-32+(usedTheme[q.theme]||0)*-8+(usedSource.has(src.q.id)?-22:0)+(usedFamily.has(family(q))?-1000:0)+(seen.has(q.id)?-35:24)+(seenFamilies.has(family(q))?-10:14)+(last?.concept===concept?-55:0)+(last?.q.answer===q.answer?-24:0)+(weak(src.a)?48:0)+Math.min(errors,3)*10;
-    return {...x,score};}).sort((a,b)=>b.score-a.score||a.q.id.localeCompare(b.q.id)||a.src.session-b.src.session);
-   const best=ranked.find(x=>!usedFamily.has(family(x.q))&&ok(x.q))||ranked.find(x=>ok(x.q));if(!best)throw Error('Insufficient eligible revision examples '+n);
-   const {q,src,concept}=best;picked.push(best);usedId.add(q.id);usedHand.add(hand(q));usedFamily.add(family(q));usedSource.add(src.q.id);for(const [obj,k] of [[usedConcept,concept],[usedAnswer,q.answer],[usedTheme,q.theme],[usedSession,src.session]])obj[k]=(obj[k]||0)+1;
+    const variation=v40?(
+      (!seen.has(q.id)?200:-280)+(!seenFamilies.has(family(q))?60:0)+
+      (!weak(src.a)&&q.answer!==src.q.answer?100:0)+
+      (!weak(src.a)&&q.difficulty>src.q.difficulty?100:0)+
+      (!weak(src.a)&&q.difficulty===1&&q.answer==='Passe'&&q.h<=5?-180:0)+
+      (weak(src.a)?100:0)-
+      (picked.some(y=>y.concept===concept&&y.q.answer===q.answer)?180:0)):0;
+    const priority=enhanced?(
+      (weakDecisions.has(decision(q))&&!coveredDecision.has(decision(q))?700:0)+
+      (weakConcepts.has(concept)&&!coveredWeakConcept.has(concept)?350:0)+
+      (!seen.has(q.id)?100:-150)+(!seenFamilies.has(family(q))?55:0)+
+      (!weak(src.a)&&q.answer!==src.q.answer?45:0)+
+      (!weak(src.a)&&q.difficulty>src.q.difficulty?30:0)-
+      (picked.some(y=>decision(y.q)===decision(q))?130:0)):0;
+    return {...x,score:score+variation+priority};}).sort((a,b)=>b.score-a.score||a.q.id.localeCompare(b.q.id)||a.src.session-b.src.session);
+   const best=(enhanced?ranked.find(x=>!usedFamily.has(family(x.q))&&ok(x.q)):null)||
+     (v40?ranked.find(x=>!seen.has(x.q.id)&&!usedFamily.has(family(x.q))&&ok(x.q)):null)||
+     ranked.find(x=>!usedFamily.has(family(x.q))&&ok(x.q))||ranked.find(x=>ok(x.q));if(!best)throw Error('Insufficient eligible revision examples '+n);
+   const {q,src,concept}=best;coveredDecision.add(decision(q));coveredWeakConcept.add(concept);picked.push(best);usedId.add(q.id);usedHand.add(hand(q));usedFamily.add(family(q));usedSource.add(src.q.id);for(const [obj,k] of [[usedConcept,concept],[usedAnswer,q.answer],[usedTheme,q.theme],[usedSession,src.session]])obj[k]=(obj[k]||0)+1;
   }
   picked.sort((a,b)=>a.src.session-b.src.session||(firstClean&&a.src.session===1?Number(b.q.answer==='2SA')-Number(a.q.answer==='2SA'):0));
   return {after:n,ids:picked.map(x=>x.q.id),sources:picked.map(x=>({lesson:x.src.session,id:x.src.q.id,concept:x.concept,weak:weak(x.src.a)})),answers:{},index:0};
+ }
+ // Compare on exactly the same history. A candidate may never trade away
+ // coverage of actual errors, taught lessons, diversity or novelty.
+ function revisionPlan(s){
+  const original=revisionPlanCore(s);
+  if(opts.v44Revision===false||opts.v40Relevance===false||opts.coherenceFullOrder!==true)return original;
+  const n=s.course.completed,block=lessons(s).filter(e=>e.session>n-5&&e.session<=n);
+  const src=block.flatMap(e=>e.answers).filter(a=>byId.has(a.id));
+  const seen=new Set(lessons(s).flatMap(e=>e.answers.map(a=>a.id)).concat(s.reviews.flatMap(e=>e.answers.map(a=>a.id))));
+  const seenFamilies=new Set([...seen].map(id=>byId.get(id)).filter(Boolean).map(family));
+  const key=q=>meta[q.id].concept+'|'+q.answer+'|'+auction(q);
+  const weakKeys=new Set(src.filter(weak).map(a=>key(byId.get(a.id))));
+  const weakConcepts=new Set(src.filter(weak).map(a=>meta[a.id].concept));
+  const metrics=p=>{
+   const qs=p.ids.map(id=>byId.get(id)),keys=new Set(qs.map(key)),cs=new Set(qs.map(q=>meta[q.id].concept));
+   return {weakDecision:[...weakKeys].filter(k=>keys.has(k)).length,weakConcept:[...weakConcepts].filter(k=>cs.has(k)).length,
+    uniqueDecision:keys.size,uniqueConcept:cs.size,unseen:qs.filter(q=>!seen.has(q.id)).length,
+    unseenFamily:new Set(qs.filter(q=>!seenFamilies.has(family(q))).map(family)).size,
+    uniqueFamily:new Set(qs.map(family)).size,weakSource:p.sources.filter(x=>x.weak).length};
+  };
+  const old=metrics(original);let proposed;
+  try{proposed=revisionPlanCore(s,true);}catch(err){if(!/Insufficient eligible revision examples/.test(String(err)))throw err;return original;}
+  const next=metrics(proposed);
+  const improves=Object.keys(old).every(k=>next[k]>=old[k])&&Object.keys(old).some(k=>next[k]>old[k]);
+  // Revision exercises are already taught and individually eligible; interleave
+  // source lessons rather than reveal the decision through consecutive examples.
+  // Keep the original result when no strictly safer order can be found.
+  function space(chosen){
+  const qs=chosen.ids.map(id=>byId.get(id));
+  const distance=(seq,i)=>{
+   let answers=0,concepts=0,auctions=0,lesson=0;
+   for(let d=1;d<=Math.min(3,seq.length);d++){
+    const j=seq[seq.length-d],w=4-d;
+    if(d===1&&qs[i].answer===qs[j].answer)answers++;
+    if(meta[qs[i].id].concept===meta[qs[j].id].concept)concepts+=w;
+    if(auction(qs[i])&&auction(qs[i])===auction(qs[j]))auctions+=w;
+    if(d===1&&chosen.sources[i].lesson===chosen.sources[j].lesson)lesson++;
+   }
+   return {answers,concepts,auctions,lesson};
+  };
+  const zero={answers:0,concepts:0,auctions:0,lesson:0};
+  const extend=(a,i)=>{const d=distance(a.seq,i);return {seq:[...a.seq,i],mask:a.mask|(1<<i),...Object.fromEntries(Object.keys(zero).map(k=>[k,a[k]+d[k]])),move:a.move+Math.abs(a.seq.length-i)};};
+  const init={seq:[],mask:0,...zero,move:0},initial=qs.reduce((a,_,i)=>extend(a,i),init);
+  const cost=x=>x.answers*500+x.concepts*40+x.auctions*80+x.lesson*12;
+  let beam=[init];
+  for(let i=0;i<qs.length;i++){
+   const next=[];
+   for(const a of beam)for(let j=0;j<qs.length;j++)if(!(a.mask&(1<<j))){
+    const v=extend(a,j);if(Object.keys(zero).every(k=>v[k]<=initial[k]))next.push(v);
+   }
+   if(!next.length)return chosen;
+   next.sort((a,b)=>cost(a)-cost(b)||a.move-b.move||a.seq.join(',').localeCompare(b.seq.join(',')));
+   beam=next.slice(0,128);
+  }
+  const best=beam[0];if(cost(best)>=cost(initial))return chosen;
+  return {...chosen,ids:best.seq.map(i=>chosen.ids[i]),sources:best.seq.map(i=>chosen.sources[i])};
+  }
+  const spacing=p=>{
+   const qs=p.ids.map(id=>byId.get(id));let answers=0,concepts=0,auctions=0,lesson=0;
+   for(let i=0;i<qs.length;i++)for(let d=1;d<=Math.min(3,i);d++){
+    const j=i-d,w=4-d;
+    if(d===1&&qs[i].answer===qs[j].answer)answers++;
+    if(meta[qs[i].id].concept===meta[qs[j].id].concept)concepts+=w;
+    if(auction(qs[i])&&auction(qs[i])===auction(qs[j]))auctions+=w;
+    if(d===1&&p.sources[i].lesson===p.sources[j].lesson)lesson++;
+   }
+   return {answers,concepts,auctions,lesson};
+  };
+  if(improves){
+   const candidate=space(proposed),a=spacing(original),b=spacing(candidate);
+   if(Object.keys(a).every(k=>b[k]<=a[k]))return candidate;
+  }
+  return space(original);
  }
  function start(s){
   if(s.reviewActive)return s.reviewActive.ids.map(id=>byId.get(id));
@@ -3068,8 +3186,8 @@ function create(P,ex,meta,opts={}){
   if(reviewDue(s)){s.reviewActive=revisionPlan(s);return s.reviewActive.ids.map(id=>byId.get(id));}
   if(s.course.completed>=65)return [];
   const k=s.course.completed;const planned=PLAN.decks[k];
-  if(planned&&(k===0||clean(s))){const d=planned.map(id=>byId.get(id));const invalid=d.filter(q=>!q||!P.eligibility(q,s.course,ex).eligible);if(invalid.length)throw Error('S'+(k+1)+' ineligible '+JSON.stringify(invalid.map(q=>[q?.id,q&&P.eligibility(q,s.course,ex).reasons])));
-   s.course.active={ids:planned.slice(),index:0,answers:{},createdAt:k,selection:planned.map(id=>({id,kind:Object.hasOwn(s.course.entries,id)?'revision':'nouveau',reason:Object.hasOwn(s.course.entries,id)?'rappel_question':'nouveau_qcm'}))};return d;}
+  if(planned&&(k===0||clean(s))&&(opts.v40Relevance===false||k<3||k>11)){const d=planned.map(id=>byId.get(id));const invalid=d.filter(q=>!q||!P.eligibility(q,s.course,ex).eligible);if(invalid.length)throw Error('S'+(k+1)+' ineligible '+JSON.stringify(invalid.map(q=>[q?.id,q&&P.eligibility(q,s.course,ex).reasons])));
+   s.course.active={ids:planned.slice(),index:0,answers:{},createdAt:k,selection:planned.map(id=>({id,kind:Object.hasOwn(s.course.entries,id)?'revision':'nouveau',reason:Object.hasOwn(s.course.entries,id)?'rappel_question':'nouveau_qcm'}))};return typeof P.spaceFreshCourse==='function'?P.spaceFreshCourse(s.course,ex,opts,byId):d;}
   const lastReview=s.reviews.at(-1);
   const pause=opts.difficultyV37===true&&lastReview?.after===s.course.completed&&lastReview.answers.some(weak);
   return P.start(s.course,ex,pause?{...opts,difficultyV37Pause:true}:opts);

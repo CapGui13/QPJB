@@ -45,9 +45,19 @@ jobs:
             for i in $(seq 1 30); do curl -fsS "http://127.0.0.1:$port/QPJB/quizz.html" -o /dev/null && break; sleep 1; done
             curl -fsS "http://127.0.0.1:$port/QPJB/quizz.html" -o /dev/null
           done
-      - name: Actual UI buttons, preference, export and migration
+      - name: Historical V37 exact UI metrics
         if: matrix.receipt == 'buttons'
-        run: python tests/v37-browser.py http://127.0.0.1:8765/QPJB/quizz.html http://127.0.0.1:8766/QPJB/quizz.html ${{ matrix.engine }}
+        run: |
+          set -euo pipefail
+          git worktree add --detach "$RUNNER_TEMP/v37" 9a192ed2c9f9171f8028d18e9feacbc656403d4d
+          (cd "$RUNNER_TEMP/v37" && python scripts/build_catalogue.py && python scripts/build_public_site.py --output "$RUNNER_TEMP/historical/QPJB")
+          python -m http.server 8767 --bind 127.0.0.1 --directory "$RUNNER_TEMP/historical" > "$RUNNER_TEMP/v37-historical.log" 2>&1 &
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8767/QPJB/quizz.html -o /dev/null && break; sleep 1; done
+          curl -fsS http://127.0.0.1:8767/QPJB/quizz.html -o /dev/null
+          python "$RUNNER_TEMP/v37/tests/v37-browser.py" http://127.0.0.1:8767/QPJB/quizz.html http://127.0.0.1:8766/QPJB/quizz.html ${{ matrix.engine }}
+      - name: Current UI buttons, native selection, export and migration
+        if: matrix.receipt == 'buttons'
+        run: python tests/v42-browser.py http://127.0.0.1:8765/QPJB/quizz.html http://127.0.0.1:8766/QPJB/quizz.html ${{ matrix.engine }}
       - name: Full native standard and error recovery (800 questions)
         if: matrix.receipt == 'standard'
         run: python tests/v36-browser.py http://127.0.0.1:8765/QPJB/quizz.html ${{ matrix.engine }} V37

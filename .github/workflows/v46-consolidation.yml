@@ -1,0 +1,39 @@
+name: QPJB V46 - consolidation des 16 audits
+on:
+  push:
+    branches: ['v46/consolidation-audit']
+    paths: ['audit/v46/inputs.json','tests/v46-consolidate.py','.github/workflows/v46-consolidation.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  receipt:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 47074892196
+          github-token: ${{ github.token }}
+          name: v45-dossiers-pedagogiques
+          path: dossiers
+      - name: Fetch immutable audit commits (data only)
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json,subprocess
+          p=json.load(open('audit/v46/inputs.json'))
+          for row in p['lots']:
+              subprocess.run(['git','fetch','--no-tags','origin',row['sha']],check=True)
+              subprocess.run(['git','cat-file','-e',row['sha']+'^{commit}'],check=True)
+          PY
+      - name: Independent coverage and source receipt
+        run: python tests/v46-consolidate.py dossiers consolidated
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v46-consolidation
+          path: consolidated/

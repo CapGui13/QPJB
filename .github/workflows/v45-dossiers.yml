@@ -1,0 +1,42 @@
+name: QPJB V45 - dossiers pedagogiques
+on:
+  push:
+    branches: ['v45/pre-audit']
+    paths: ['tests/v45-pedagogical-dossiers.cjs','.github/workflows/v45-dossiers.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  dossiers:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 47072153018
+          github-token: ${{ github.token }}
+          name: v44-preview
+          path: reference/preview
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 47072153018
+          github-token: ${{ github.token }}
+          pattern: v44-result-*
+          path: reference/results
+      - name: Build exact evidence dossiers
+        run: |
+          set -euo pipefail
+          node --check tests/v45-pedagogical-dossiers.cjs
+          html=$(find reference/preview -maxdepth 1 -name 'QPJB_V44_TEST_*.html' -print -quit)
+          mapfile -t reports < <(find reference/results -name '*.json' | sort)
+          test "${#reports[@]}" -eq 8
+          node tests/v45-pedagogical-dossiers.cjs "$html" dossiers "${reports[@]}"
+          test "$(find dossiers -name 'L*.json' | wc -l)" -eq 16
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v45-dossiers-pedagogiques
+          path: dossiers/

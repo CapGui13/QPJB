@@ -1331,8 +1331,12 @@ const v38CourseReviewContexts=Object.freeze({
 function displayContextBeforeCourseReview(q,original){
  return Object.hasOwn(v38M4FinalContexts,q.id)?v38M4FinalContexts[q.id]:displayContextBeforeFinal(q,original);
 }
-function displayContext(q,original){
- return Object.hasOwn(v38CourseReviewContexts,q.id)?v38CourseReviewContexts[q.id]:displayContextBeforeCourseReview(q,original);
+// V49: only the three visible, non-discriminating HLD clauses.
+const v49Contexts=Object.freeze({"SEF-V412-001":{"before":"En appliquant la grille de points HLD sans décote du Roi second, quelle est votre redemande ?","after":""},"SEF-Q685-A-136":{"before":"Calcul HLD brut, sans décote des honneurs courts.","after":""},"SEF-Q685-A-137":{"before":"Calcul HLD brut, sans décote des honneurs courts.","after":""}});
+function displayContext(q,original,options={}){
+ const prior=Object.hasOwn(v38CourseReviewContexts,q.id)?v38CourseReviewContexts[q.id]:displayContextBeforeCourseReview(q,original);
+ const row=Object.hasOwn(v49Contexts,q.id)?v49Contexts[q.id]:null;
+ return options.v49Editorial!==false&&row&&prior===row.before?row.after:prior;
 }
 function displayAuction(q){
  const calls=Object.hasOwn(v38M4FinalContexts,q.id)?q.auction.map((a,i)=>{

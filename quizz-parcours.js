@@ -294,7 +294,8 @@ return Object.freeze({schema,mode:'T',choose});
   // poids, de l'éligibilité, de la notation ou des corrigés.
   const SELECTION_REASONS=[
     'equilibre_ouvertures','nouveau_qcm','rappel_erreur_aide',
-    'rappel_nouvelle_situation','rappel_question','complement_catalogue','renforcement_lacune','transfert_contexte'
+    'rappel_nouvelle_situation','rappel_question','complement_catalogue','renforcement_lacune','transfert_contexte',
+    'contraste_v39','pertinence_v40','rappel_transfert_v40','couverture_v47','report_v47','preparation_v47','pertinence_v48','contraste_v48'
   ];
   const validSelection=(item,id)=>item&&item.id===id&&
     ['nouveau','revision'].includes(item.kind)&&SELECTION_REASONS.includes(item.reason);
@@ -784,6 +785,16 @@ return Object.freeze({schema,mode:'T',choose});
     if(['SEF-028-2','SEF-028-1','SEF-N048-3','SEF-N048-1','SEF-N053-2','SEF-N053-1','SEF-C-006'].includes(q.id)&&
       majorThree(q)&&q.difficulty<=2&&m.concept==='majeur.soutien'&&m.minSession===1)
       return {...m,stage:0,requires:m.requires.filter(r=>r.concept!=='majeur.soutien')};
+    // V39: align only the explicitly scheduled S7/S8 elementary Stayman
+    // cases with their lesson calendar (completed courses, zero-based).
+    // Keep stage, actual exposure requirements and difficulty gates intact.
+    const v39Calendar={
+      'SEF-V3-011-1':6,'SEF-V3-013-4':6,'SEF-V416-007':6,
+      'SEF-V3-005-1':7,'SEF-V3-002-1':7,'SEF-V3-006-3':7,'SEF-Q400-B-033':7
+    }[q.id];
+    if(q[Symbol.for('QPJB.guidedStaymanV39')]===true&&v39Calendar!==undefined&&q.difficulty<=3&&
+       ['sa1.stayman.reponse','sa1.stayman.suite'].includes(m.concept)&&m.minSession>v39Calendar)
+      return {...m,minSession:v39Calendar};
     return m;
   }
   function evidence(state,exercises){
@@ -1177,24 +1188,428 @@ return Object.freeze({schema,mode:'T',choose});
     const effective=requested>0?(independent===10?requested:independent>=8?Math.min(1,requested):0):requested;
     return {requested,effective,independent,lookahead:effective>0?Math.min(3,effective):0};
   }
+  // V47: explicit curriculum coverage. The exact ID groups are authoritative;
+  // matching concept/auction/answer is reported separately, never mistaken for
+  // a complete proof of an equivalent teaching decision.
+  // V47 calendar correction: distinguish conditional advanced groups from
+  // the core of their original course. Preserve every ID and the original
+  // schedule for historical comparisons. Destinations are ordinary courses.
+  // C47 cue-bids are explicitly scheduled in the competitive synthesis C63.
+  const V47_REPORTS=[
+    [17,2,18],[20,1,21],[21,4,22],[22,1,23],
+    [33,1,36],[38,3,39],
+    [47,1,63],[47,2,63],[47,3,63],[47,4,63]
+  ];
+  const V47_SCHEDULE=PROGRAMME65.map(p=>({...p,g:p.g.map(g=>[g[0],g[1].slice(),g[2]])}));
+  for(const [from,index,to] of V47_REPORTS){
+    const g=V47_SCHEDULE[from-1].g[index];
+    g[2]='report_S'+to;
+    const dest=V47_SCHEDULE[to-1].g;
+    // Do not duplicate an existing contrast slot if the destination
+    // already contains some of its exact cards.
+    const overlap=dest.find(h=>['objectif','transition','réinvestissement','transfert'].includes(h[0])&&h[1].length&&h[1].every(id=>g[1].includes(id)));
+    if(overlap)overlap[1]=[...new Set([...overlap[1],...g[1]])];
+    else dest.push(['objectif',g[1].slice(),'apres_exposition']);
+  }
+  function v47CalendarEnabled(options){
+    return options?.coherenceFullOrder===true&&options.v40Relevance!==false&&options.v47Coverage!==false&&options.v47Calendar!==false;
+  }
+  // V50 candidate curriculum: correct teaching roles, not native concept keys
+  // or prerequisite evidence. All old card IDs remain in the programme.
+  const V50_SCHEDULE=V47_SCHEDULE.map(p=>({...p,g:p.g.map(g=>[g[0],g[1].slice(),g[2]])}));
+  const searchMajor=['SEF-042-2','SEF-Q400-A-064','SEF-Q685-A-114','SEF-Q685-A-116','SEF-Q685-A-117'];
+  const economic=V50_SCHEDULE[10].g[0];
+  economic[1]=economic[1].filter(id=>!searchMajor.includes(id));
+  V50_SCHEDULE[10].g.push(['transition',searchMajor,'initial']);
+  V50_SCHEDULE[13].g[0][1].push('SEF-Q26-M2-006');
+  // A 2/1 auto-forcing rebid is not interchangeable with the initial
+  // reverse at the two level. Keep the advanced contrast conditional.
+  V50_SCHEDULE[19].g.push(['objectif',['SEF-V424-003'],'apres_exposition']);
+  V50_SCHEDULE[48].g[0][0]='rappel';
+  function v50TeachingRole(q,course){
+    if(course===11&&searchMajor.includes(q.id))return 'recherche_majeure_sans_5_4';
+    if(course===14&&q.id==='SEF-Q26-M2-006')return 'texas_mineur_fort';
+    if(course===20&&q.id==='SEF-V424-003')return 'bicolore_cher_apres_2_sur_1';
+    if(course===49&&q.id==='V2-M5-038')return 'rappel_michaels';
+    return null;
+  }
+  const v47Program=options=>v47CalendarEnabled(options)?(options.v50Curriculum===true?V50_SCHEDULE:V47_SCHEDULE):PROGRAMME65;
+  // Do not introduce the opposed-SA convention before C27, including via
+  // legacy V27 lookahead. Existing attempted cards remain available for
+  // remediation; an in-progress course is never reconstructed.
+  function v47CalendarAllowed(q,state,options){
+    if(!v47CalendarEnabled(options)||state.completed>=26)return true;
+    const c=metadata(q)?.concept;
+    if(!['sa1.stayman.contre','sa1.texas.contre'].includes(c))return true;
+    return Object.hasOwn(state.entries||{},q.id);
+  }
+  function v47Groups(s,options={}){
+    return (v47Program(options)[s]?.g||[]).map((g,i)=>({index:i,role:g[0],ids:g[1],timing:g[2]}))
+      .filter(g=>['objectif','transition','réinvestissement','transfert'].includes(g.role)&&!/^report_S/.test(g.timing));
+  }
+  function v47Decision(q){
+    return JSON.stringify([metadata(q)?.concept,metadata(q)?.stage,bid(q),
+      (q.auction||[]).map(a=>a.replace(/\s*\([^)]*\)/g,'').trim())]);
+  }
+  // A missed initial/transition group may become admissible later.
+  // Derive the debt from actual past ordinary attempts, not the current
+  // answers or a claimed mastery status. No persistent debt schema.
+  function v47DeferredGroups(state,exercises,options={}){
+    const s=state.completed,byId=new Map(exercises.map(q=>[q.id,q]));
+    if(s<4||s>=63)return [];
+    const journal=(state.journal||[]).filter(ev=>ev.mode==='parcours'&&ev.session<=s);
+    const complete=new Set(journal.filter(ev=>ev.answers?.length===10).map(ev=>ev.session));
+    const attempted=new Set(journal.flatMap(ev=>ev.answers.filter(a=>a.result!=='skipped').map(a=>a.id)));
+    const keys=new Set([...attempted].map(id=>byId.get(id)).filter(Boolean).map(v47Decision));
+    const debts=[];
+    for(let i=Math.max(3,s-8);i<s;i++){
+      if(!complete.has(i+1))continue; // do not reconstruct missing history
+      for(const g of v47Groups(i,options)){
+        if(!['objectif','transition'].includes(g.role)||g.timing==='apres_trois_cas')continue;
+        const qs=g.ids.map(id=>byId.get(id)).filter(Boolean);
+        if(!qs.length||qs.some(q=>attempted.has(q.id)||keys.has(v47Decision(q))))continue;
+        debts.push({...g,origin:i+1});
+      }
+    }
+    return debts;
+  }
+  // Preparation addresses actual native blockers of imminent advanced
+  // groups. Never advance an untaught concept or widen a native gate.
+  function v47PreparationTargets(state,exercises,deck,options={},ev=null,eligible=null){
+    const s=state.completed;if(s<15||s>=62)return [];
+    const e=ev||evidence(state,exercises),byId=new Map(exercises.map(q=>[q.id,q]));
+    const pool=eligible||eligiblePool(exercises,state,e,options);
+    const scheduled=new Set(v47Program(options).slice(0,s+1).flatMap(p=>p.g.filter(g=>!/^report_S/.test(g[2])).flatMap(g=>g[1])));
+    const selected=deck.map(q=>typeof q==='string'?byId.get(q):q).filter(Boolean);
+    const selectedConcepts=new Set(selected.map(q=>metadata(q).concept));
+    const selectedIds=new Set(selected.map(q=>q.id)),selectedFamilies=new Set(selected.map(family));
+    const results=[];
+    for(let i=s+1;i<Math.min(65,s+4);i++)for(const g of v47Groups(i,options)){
+      if(!['objectif','transition'].includes(g.role))continue;
+      const targets=g.ids.map(id=>byId.get(id)).filter(Boolean);
+      if(!targets.length||targets.some(q=>evaluate(q,state,e,options).eligible))continue;
+      for(const target of targets){
+        const m=metadata(target),reasons=evaluate(target,state,e,options).reasons;
+        // Calendar-only blocks do not justify adding a preparatory exercise.
+        const exposures=reasons.filter(r=>r.startsWith('exposure:')).map(r=>r.split(':')[1]);
+        const lower=(e.byConcept.get(m.concept)||[]).filter(q=>q.difficulty<target.difficulty);
+        const proofKeys=lower.length?[m.concept]:m.requires.map(r=>r.concept);
+        const proof=proofKeys.flatMap(c=>(e.proofs.get(c)||[]).filter(r=>r.difficulty<target.difficulty));
+        const proofFamilies=new Set(proof.map(r=>r.family));
+        const proofSessions=new Set(proof.map(r=>r.session));
+        const needsProof=reasons.includes('difficulty-independent')||reasons.includes('difficulty-foundation');
+        const keys=new Set([...exposures,...(needsProof?proofKeys:[])]);
+        for(const c of keys){
+          if(!e.seen.has(c)||selectedConcepts.has(c)||e.weakConcept[c]||e.localFragility.has(c))continue;
+          // Exposure needs a new ID. Independent practice needs a different
+          // session and preferably a new family, rather than a second
+          // question in a course that already exercises the concept.
+          const cards=pool.filter(q=>{
+            if(metadata(q).concept!==c||q.difficulty>3||!scheduled.has(q.id)||selectedIds.has(q.id)||selectedFamilies.has(family(q)))return false;
+            if(!evaluate(q,state,e).eligible)return false;
+            if(exposures.includes(c)&&!e.seen.get(c).has(q.id))return true;
+            if(!needsProof||!proofKeys.includes(c)||q.difficulty>=target.difficulty)return false;
+            if(!proofFamilies.has(family(q)))return true;
+            const available=new Set(pool.filter(x=>metadata(x).concept===c&&x.difficulty<target.difficulty&&scheduled.has(x.id)).map(family));
+            return proofSessions.size<(target.difficulty===5?3:2)&&available.size<=proofFamilies.size;
+          });
+          if(cards.length)results.push({course:i+1,index:g.index,concept:c,targetId:target.id,reasons,ids:cards.map(q=>q.id)});
+        }
+      }
+    }
+    const unique=new Map();
+    for(const r of results){const k=r.concept;if(!unique.has(k))unique.set(k,r);else{const old=unique.get(k);if(old.course===r.course&&old.index===r.index)old.ids=[...new Set([...old.ids,...r.ids])];}}
+    return [...unique.values()];
+  }
+  function v47CoverageReceipt(state,exercises,deck,options={}){
+    const s=state.completed,e=evidence(state,exercises),byId=new Map(exercises.map(q=>[q.id,q]));
+    const nativePool=new Set(eligiblePool(exercises,state,e,options).map(q=>q.id));
+    const calendarPool=new Set(exercises.filter(q=>nativePool.has(q.id)&&v47CalendarAllowed(q,state,options)).map(q=>q.id));
+    const selected=new Set(deck.map(q=>typeof q==='string'?q:q.id));
+    const keys=new Set([...selected].map(id=>byId.get(id)).filter(Boolean).map(v47Decision));
+    return v47Groups(s,options).map(g=>{
+      const cards=g.ids.map(id=>byId.get(id)).filter(Boolean);
+      const exact=cards.filter(q=>selected.has(q.id)).map(q=>q.id);
+      const equivalent=cards.filter(q=>keys.has(v47Decision(q))).map(q=>q.id);
+      const eligible=cards.filter(q=>nativePool.has(q.id)).map(q=>q.id);
+      const blocked=cards.filter(q=>!nativePool.has(q.id)).map(q=>({id:q.id,reasons:evaluate(q,state,e,options).reasons.length?
+        evaluate(q,state,e,options).reasons:['native-pool-exclusion']}));
+      return {...g,exact,equivalent,eligible,calendarEligible:eligible.filter(id=>calendarPool.has(id)),calendarBlocked:eligible.filter(id=>!calendarPool.has(id)),blocked,missingIds:g.ids.filter(id=>!byId.has(id))};
+    });
+  }
+  // Calendar changes are tentative at identical history. Preserve explicit
+  // remediation and every already represented group common to both curricula.
+  // If a safe historical deck exists, reject a regressing calendar proposal.
+  // V48: repeated correct answers are evidence for a particular decision,
+  // not for an entire concept. Separate obvious opening passes from threshold
+  // cases; do not merge convention meanings or different suit sequences.
+  function v48RecallKey(q){
+    const c=metadata(q)?.concept,base=v47Decision(q);
+    if(c==='ouv.passe')return base+'|'+(q.h<=5?'franc':q.h<=8?'faible':q.h<=10?'limite':'frontiere');
+    if(c==='ouv.mineure'||c==='ouv.majeure'){
+      const sh=q.shape||[];
+      return base+'|'+JSON.stringify([q.h<=13?'minimum':q.h<=17?'moyen':'fort',sh[0]>=5,sh[1]>=5,Math.sign((sh[2]||0)-(sh[3]||0)),Math.min(...sh)<=1]);
+    }
+    if(c==='sa1.seuil')return base+'|'+JSON.stringify([q.h,Math.max(...(q.shape||[]))>=5]);
+    return base;
+  }
+  function v48RecallEvidence(state,exercises){
+    const byId=new Map(exercises.map(q=>[q.id,q])),map=new Map(),s=state.completed;
+    for(const ev of state.journal||[]){
+      if(ev.mode!=='parcours'||ev.session>s)continue;
+      for(const a of ev.answers||[]){
+        const q=byId.get(a.id);if(!q)continue;
+        const k=v48RecallKey(q);
+        if(!map.has(k))map.set(k,[]);
+        map.get(k).push({id:q.id,session:ev.session,family:family(q),weak:weakAnswer(a)});
+      }
+    }
+    return map;
+  }
+  function v48RecallStatus(q,state,history){
+    const rows=history.get(v48RecallKey(q))||[];
+    const clean=rows.slice(rows.findLastIndex(r=>r.weak)+1);
+    const sessions=new Set(clean.map(r=>r.session)),families=new Set(clean.map(r=>r.family));
+    const age=clean.length?state.completed-clean.at(-1).session+1:999;
+    return {successes:clean.length,sessions:sessions.size,families:families.size,age,lastSession:clean.at(-1)?.session??-1,
+      stable:clean.length>=3&&sessions.size>=2&&families.size>=2&&age<=4};
+  }
+  function v48Improve(chosen,exercises,state,options){
+    const s=state.completed;
+    if(options.v48Relevance===false||!v47CalendarEnabled(options)||s<3||s>=63||chosen.length!==10)return chosen;
+    const e=evidence(state,exercises),pace=difficultyPace(state);
+    const errorRate=e.recent.length?e.recent.filter(x=>weakAnswer(x.a)).length/e.recent.length:1;
+    if(errorRate>=.5||pace.effective<0)return chosen;
+    const byId=new Map(exercises.map(q=>[q.id,q])),history=v48RecallEvidence(state,exercises);
+    const current=v47Groups(s,options),original=v47Groups(s,{...options,v47Calendar:false});
+    const debts=v47DeferredGroups(state,exercises,options);
+    const allGroups=[...current,...original,...debts].map(g=>({ids:new Set(g.ids),keys:new Set(g.ids.map(id=>byId.get(id)).filter(Boolean).map(v47Decision))}));
+    const currentIds=new Set(current.flatMap(g=>g.ids)),currentKeys=new Set([...currentIds].map(id=>byId.get(id)).filter(Boolean).map(v47Decision));
+    const scheduled=new Set(v47Program(options).slice(0,s+1).flatMap(p=>p.g.filter(g=>!/^report_S/.test(g[2])).flatMap(g=>g[1])));
+    const safeReasons=new Set(['nouveau_qcm','rappel_nouvelle_situation','rappel_question','complement_catalogue','equilibre_ouvertures','pertinence_v40']);
+    const native=eligiblePool(exercises,state,e,options).filter(q=>scheduled.has(q.id)&&v47CalendarAllowed(q,state,options)&&evaluate(q,state,e).eligible&&q.difficulty<=3);
+    const status=q=>v48RecallStatus(q,state,history);
+    const weakConcept=q=>e.weakConcept[metadata(q).concept]||e.localFragility.has(metadata(q).concept);
+    const protectedEntry=q=>state.entries?.[q.id]&&weakAnswer(state.entries[q.id]);
+    // Consolidation/review responses are not autonomous mastery evidence.
+    // Recent unresolved failures on the same decision nevertheless prevent
+    // suppressing its elementary retrieval.
+    const recentFailure=new Map();
+    for(const q of exercises){
+      const r=state.entries?.[q.id];
+      if(r&&weakAnswer(r)&&r.lastSession>=s-5){
+        const k=v48RecallKey(q);recentFailure.set(k,Math.max(recentFailure.get(k)??-1,r.lastSession));
+      }
+    }
+    const unresolved=q=>(recentFailure.get(v48RecallKey(q))??-1)>=status(q).lastSession-1;
+    const covered=(arr,g,exact)=>arr.some(v=>g.ids.has(v.id)||!exact&&g.keys.has(v47Decision(byId.get(v.id))));
+    let final=chosen.slice();
+    const budget=errorRate>=.2?1:2;
+    for(let round=0;round<budget;round++){
+      const selected=final.map(v=>byId.get(v.id)),selectedKeys=new Set(selected.map(v48RecallKey));
+      const donors=final.map((v,i)=>({v,i,q:byId.get(v.id)})).filter(({v,q})=>{
+        if(!safeReasons.has(v.reason)||q.difficulty>2||weakConcept(q)||protectedEntry(q)||!status(q).stable||unresolved(q))return false;
+        // Never displace a group-specific task or a possible contrast of
+        // thresholds merely because a different decision in its concept succeeded.
+        if(currentIds.has(q.id)||currentKeys.has(v47Decision(q)))return false;
+        if(!/^(ouv\.|mineur\.base|majeur\.base|majeur\.soutien|sa1\.seuil$|red\.base$)/.test(metadata(q).concept))return false;
+        return true;
+      }).sort((a,b)=>a.q.difficulty-b.q.difficulty||status(b.q).successes-status(a.q).successes||a.i-b.i);
+      const prep=v47PreparationTargets(state,exercises,selected,options,e,native);
+      const prepIds=new Set(prep.flatMap(p=>p.ids));
+      const candidates=native.filter(q=>!selected.some(v=>v.id===q.id||family(v)===family(q))&&
+        !selectedKeys.has(v48RecallKey(q))&&!Object.hasOwn(e.lastFamily,family(q))&&!protectedEntry(q)&&
+        !status(q).stable&&(currentIds.has(q.id)||prepIds.has(q.id)));
+      const rank=q=>(currentIds.has(q.id)?200:0)+(prepIds.has(q.id)?100:0)+(!e.seen.has(metadata(q).concept)?50:0)+q.difficulty*5;
+      candidates.sort((a,b)=>rank(b)-rank(a)||a.id.localeCompare(b.id));
+      let changed=false;
+      for(const d of donors){
+        for(const q of candidates){
+          if(q.difficulty<d.q.difficulty)continue;
+          const trial=final.map((v,i)=>i===d.i?{id:q.id,kind:Object.hasOwn(state.entries||{},q.id)?'revision':'nouveau',reason:'pertinence_v48'}:v);
+          if(allGroups.some(g=>covered(final,g,true)&&!covered(trial,g,true)||covered(final,g,false)&&!covered(trial,g,false)))continue;
+          const cards=trial.map(v=>byId.get(v.id));
+          const oldCards=final.map(v=>byId.get(v.id));
+          if(new Set(cards.map(family)).size<new Set(oldCards.map(family)).size||cards.filter(openingPass).length>oldCards.filter(openingPass).length)continue;
+          const ordered=logicalOrder(trial.map(v=>({...v,exercise:byId.get(v.id)})),state).map(v=>v.exercise);
+          if(!passOrderOK(ordered,s)||!learningOrderOK(ordered,state))continue;
+          if(typeof options.observe==='function')options.observe({session:s+1,v48Relevance:true,oldId:d.q.id,id:q.id,evidence:status(d.q),target:currentIds.has(q.id)?'objectif':'preparation'});
+          final=trial;changed=true;break;
+        }
+        if(changed)break;
+      }
+      if(!changed)break;
+    }
+    // C5: keep the opening-pass retrieval, but practise a genuine threshold.
+    // Two clean examples support a contrast, not a declaration of mastery.
+    if(s===4&&errorRate<.2&&final.filter(v=>v.reason==='pertinence_v48').length<budget){
+      const donor=final.find(v=>v.id==='SEF-N022-1'&&safeReasons.has(v.reason));
+      const old=donor&&byId.get(donor.id);
+      if(old&&!weakConcept(old)&&!protectedEntry(old)){
+        const past=[...history.values()].flat().filter(r=>metadata(byId.get(r.id))?.concept==='ouv.passe');
+        const recentWeak=exercises.some(q=>metadata(q)?.concept==='ouv.passe'&&state.entries?.[q.id]&&weakAnswer(state.entries[q.id])&&state.entries[q.id].lastSession>=s-5);
+        if(past.every(r=>!r.weak)&&new Set(past.map(r=>r.family)).size>=2&&!recentWeak){
+          const thresholds=['SEF-Q26-M1-002','SEF-Q26-M1-001','SEF-Q400-A-004','SEF-Q400-A-005','SEF-Q400-A-006'];
+          const selected=final.map(v=>byId.get(v.id));
+          for(const id of thresholds){
+            const q=native.find(v=>v.id===id);
+            if(!q||metadata(q).concept!=='ouv.passe'||bid(q)!=='Passe'||q.difficulty!==old.difficulty||q.h<9||Math.max(...q.shape)!==5||selected.some(v=>v.id===q.id||family(v)===family(q))||Object.hasOwn(e.lastFamily,family(q))||protectedEntry(q))continue;
+            const trial=final.map(v=>v.id===old.id?{id:q.id,kind:'nouveau',reason:'contraste_v48'}:v);
+            if(allGroups.some(g=>covered(final,g,true)&&!covered(trial,g,true)||covered(final,g,false)&&!covered(trial,g,false)))continue;
+            const ordered=logicalOrder(trial.map(v=>({...v,exercise:byId.get(v.id)})),state).map(v=>v.exercise);
+            if(!passOrderOK(ordered,s)||!learningOrderOK(ordered,state))continue;
+            if(typeof options.observe==='function')options.observe({session:s+1,v48Contrast:true,oldId:old.id,id:q.id,reason:'passe_seuil_c5'});
+            final=trial;break;
+          }
+        }
+      }
+    }
+    // Three exact duplicate pairs from the V43 qualitative audit.
+    // These are reviewed semantic contrasts, not blanket equivalence classes.
+    // C13: same four spades/three hearts, same Stayman answer, strength irrelevant.
+    // C30: 6 HLD support after a third-seat major, suit mirror; retain the
+    //      10 H near-threshold case and test fourth-seat Drury if available.
+    // C49: Ace of hearts without a diamond control, two indistinguishable
+    //      reasoning tasks; a king control is a genuinely different mechanism.
+    const pairs=[
+      {course:13,ids:['SEF-L43-005','SEF-Q685-B-094'],match:q=>metadata(q).concept==='sa2.stayman.reponse'&&['3♦','3♥','3SA'].includes(bid(q)),reason:'stayman_2sa_contraste'},
+      {course:30,ids:['SEF-V4-099-2','SEF-V4-105-2'],match:q=>q.id==='SEF-Q400-B-077',reason:'drury_quatrieme_position'},
+      {course:49,ids:['SEF-V483-005','SEF-Q400-D-076'],match:q=>q.id==='SEF-V483-006',reason:'controle_roi_vs_as'}
+    ];
+    const pair=pairs.find(p=>p.course===s+1);
+    if(pair&&errorRate<.2&&final.filter(v=>v.reason==='pertinence_v48').length<budget&&pair.ids.every(id=>final.some(v=>v.id===id))){
+      const pairCards=pair.ids.map(id=>byId.get(id));
+      if(pairCards.every(q=>q&&!weakConcept(q)&&!protectedEntry(q)&&!recentFailure.has(v48RecallKey(q)))){
+        const already=final.map(v=>byId.get(v.id));
+        const alternatives=native.filter(q=>pair.match(q)&&currentIds.has(q.id)&&!already.some(v=>v.id===q.id||family(v)===family(q))&&
+          !Object.hasOwn(e.lastFamily,family(q))&&!protectedEntry(q)&&q.difficulty<=3&&
+          (pair.course!==13||!already.some(v=>metadata(v).concept==='sa2.stayman.reponse'&&bid(v)===bid(q)))&&
+          (pair.course!==30||!already.some(v=>metadata(v).concept==='drury.init'&&v.auction.some(a=>a.includes('4e position')))));
+        alternatives.sort((a,b)=>a.difficulty-b.difficulty||a.id.localeCompare(b.id));
+        let done=false;
+        for(const id of pair.ids.slice().reverse()){
+          const donor=final.find(v=>v.id===id);
+          if(!safeReasons.has(donor.reason))continue;
+          for(const q of alternatives){
+            if(q.difficulty!==byId.get(id).difficulty)continue;
+            const trial=final.map(v=>v.id===id?{id:q.id,kind:'nouveau',reason:'contraste_v48'}:v);
+            if(allGroups.some(g=>covered(final,g,true)&&!covered(trial,g,true)||covered(final,g,false)&&!covered(trial,g,false)))continue;
+            const ordered=logicalOrder(trial.map(v=>({...v,exercise:byId.get(v.id)})),state).map(v=>v.exercise);
+            if(!passOrderOK(ordered,s)||!learningOrderOK(ordered,state))continue;
+            if(typeof options.observe==='function')options.observe({session:s+1,v48Contrast:true,pair:pair.ids,oldId:id,id:q.id,reason:pair.reason});
+            final=trial;done=true;break;
+          }
+          if(done)break;
+        }
+      }
+    }
+    // Audited contrast extension: keep a useful retrieval or a duplicate witness,
+    // never infer mastery from a single success or from a related convention.
+    const extraContrasts=[{"course":5,"old":"SEF-N005-3","targets":["SEF-N011-2"],"min":3,"delta":0,"tag":"mineure_proche"},{"course":12,"old":"SEF-Q400-A-033","targets":["SEF-V4-009-1","SEF-Q400-A-095"],"min":2,"delta":1,"current":true,"tag":"essai_plutot_que_reponse_mineure"},{"course":30,"old":"SEF-V4-105-2","targets":["SEF-V4-103-1","SEF-Q685-B-149","SEF-Q26-M6-008"],"witness":"SEF-V4-099-2","delta":1,"tag":"drury_seuil_ou_position"},{"course":48,"old":"SEF-Q400-D-072","targets":["SEF-Q400-D-073"],"witness":"SEF-V44-013","delta":0,"tag":"quantitatif_15_contre_16"},{"course":48,"old":"SEF-004-1","targets":["SEF-Q685-B-007","SEF-Q685-B-084","SEF-N021-1","SEF-N021-2","V2-M1-002"],"min":3,"delta":1,"tag":"2sa_mineure_cinquieme"},{"course":48,"old":"SEF-005-1","targets":["SEF-Q685-B-007","SEF-Q685-B-084","SEF-N021-2","SEF-N021-1","V2-M1-002"],"min":3,"delta":1,"tag":"2sa_mineure_cinquieme"},{"course":55,"old":"SEF-007-1","targets":["SEF-V44-003","SEF-Q400-A-020","SEF-L33-005"],"min":3,"delta":0,"tag":"ouverture_majeure_seuil_barrage"},{"course":55,"old":"SEF-Q685-A-009","targets":["SEF-Q685-A-011","SEF-Q26-M1-002","SEF-Q26-M1-001","SEF-Q400-A-004","SEF-Q685-A-013"],"min":3,"delta":0,"tag":"passe_courte_seuil"},{"course":55,"old":"SEF-Q400-A-005","targets":["SEF-Q685-A-011","SEF-Q685-A-013"],"min":3,"delta":0,"tag":"passe_distribution"}];
+    if(errorRate<.2&&!final.some(v=>v.reason==='contraste_v48')&&final.filter(v=>v.reason==='pertinence_v48').length<budget){
+      const selected=final.map(v=>byId.get(v.id));
+      for(const rule of extraContrasts.filter(r=>r.course===s+1)){
+        const donor=final.find(v=>v.id===rule.old&&safeReasons.has(v.reason)),old=donor&&byId.get(donor.id);
+        if(!old||weakConcept(old)||protectedEntry(old)||recentFailure.has(v48RecallKey(old)))continue;
+        const concept=metadata(old).concept;
+        const hasRecentWeak=exercises.some(q=>metadata(q)?.concept===concept&&state.entries?.[q.id]&&weakAnswer(state.entries[q.id])&&state.entries[q.id].lastSession>=s-5);
+        if(hasRecentWeak)continue;
+        if(rule.witness){
+          const witness=selected.find(q=>q.id===rule.witness);
+          if(!witness||weakConcept(witness)||protectedEntry(witness)||recentFailure.has(v48RecallKey(witness)))continue;
+        }else{
+          const past=[...history.values()].flat().filter(r=>metadata(byId.get(r.id))?.concept===concept&&bid(byId.get(r.id))===bid(old));
+          if(past.some(r=>r.weak)||past.length<rule.min||new Set(past.map(r=>r.family)).size<2||new Set(past.map(r=>r.session)).size<2)continue;
+        }
+        let done=false;
+        for(const id of rule.targets){
+          const q=native.find(v=>v.id===id);
+          if(!q||q.difficulty<old.difficulty||q.difficulty>old.difficulty+rule.delta||rule.current&&!currentIds.has(q.id)||selected.some(v=>v.id===q.id||family(v)===family(q))||Object.hasOwn(e.lastFamily,family(q))||protectedEntry(q)||weakConcept(q))continue;
+          const trial=final.map(v=>v.id===old.id?{id:q.id,kind:'nouveau',reason:'contraste_v48'}:v);
+          if(allGroups.some(g=>covered(final,g,true)&&!covered(trial,g,true)||covered(final,g,false)&&!covered(trial,g,false)))continue;
+          const trialCards=trial.map(v=>byId.get(v.id));
+          if(new Set(trialCards.map(family)).size<new Set(selected.map(family)).size||trialCards.filter(openingPass).length>selected.filter(openingPass).length)continue;
+          const ordered=logicalOrder(trial.map(v=>({...v,exercise:byId.get(v.id)})),state).map(v=>v.exercise);
+          if(!passOrderOK(ordered,s)||!learningOrderOK(ordered,state))continue;
+          if(typeof options.observe==='function')options.observe({session:s+1,v48Contrast:true,oldId:old.id,id:q.id,reason:rule.tag});
+          final=trial;done=true;break;
+        }
+        if(done)break;
+      }
+    }
+    if(final.every((v,i)=>v.id===chosen[i].id))return chosen;
+    return logicalOrder(final.map(v=>({...v,exercise:byId.get(v.id)})),state).map(v=>({id:v.id,kind:v.kind,reason:v.reason}));
+  }
   function select(exercises,state,n=10,options={}){
+    const run=o=>{const chosen=selectV47(exercises,state,n,o);return n===10?v48Improve(chosen,exercises,state,o):chosen;};
+    if(options.v50Curriculum!==true||!v47CalendarEnabled(options)||n!==10||state.completed<10||state.completed>=65)return run(options);
+    const oldEvents=[],newEvents=[],oldOptions={...options,v50Curriculum:false,observe:e=>oldEvents.push(e)};
+    const nextOptions={...options,observe:e=>newEvents.push(e)};
+    const old=run(oldOptions),candidate=run(nextOptions);
+    const map=new Map(exercises.map(q=>[q.id,q])),oldIds=new Set(old.map(x=>x.id)),nextIds=new Set(candidate.map(x=>x.id));
+    const keySet=deck=>new Set(deck.map(x=>v47Decision(map.get(x.id))));
+    const oldKeys=keySet(old),nextKeys=keySet(candidate),s=state.completed;
+    const groups=[...v47Groups(s,oldOptions),...v47Groups(s,{...oldOptions,v47Calendar:false}),...v47DeferredGroups(state,exercises,oldOptions)].filter(g=>!(s===48&&g.origin===undefined&&g.ids.length===1&&g.ids[0]==='V2-M5-038'));
+    const protectedReasons=new Set(['rappel_erreur_aide','renforcement_lacune','transfert_contexte','rappel_transfert_v40','couverture_v47','report_v47','preparation_v47','contraste_v39','contraste_v48']);
+    const lost=old.filter(x=>!nextIds.has(x.id)&&(protectedReasons.has(x.reason)||state.entries?.[x.id]&&weakAnswer(state.entries[x.id])));
+    const lostGroups=groups.filter(g=>{
+      const keys=g.ids.map(id=>map.get(id)).filter(Boolean).map(v47Decision);
+      return g.ids.some(id=>oldIds.has(id))&&!g.ids.some(id=>nextIds.has(id))||keys.some(k=>oldKeys.has(k))&&!keys.some(k=>nextKeys.has(k));
+    });
+    const invalid=candidate.filter(x=>!oldIds.has(x.id)&&(!eligibility(map.get(x.id),state,exercises).eligible||!v47CalendarAllowed(map.get(x.id),state,options)));
+    const unsafe=old.length!==candidate.length||nextIds.size!==candidate.length||lost.length||lostGroups.length||invalid.length||
+      new Set(candidate.map(x=>family(map.get(x.id)))).size<new Set(old.map(x=>family(map.get(x.id)))).size;
+    const observe=typeof options.observe==='function'?options.observe:()=>{};
+    for(const ev of (unsafe?oldEvents:newEvents))observe(ev);
+    if(unsafe)observe({session:s+1,v50CurriculumGuard:true,lost:lost.map(x=>x.id),groups:lostGroups.map(g=>({index:g.index,origin:g.origin})),invalid:invalid.map(x=>x.id)});
+    return unsafe?old:candidate;
+  }
+  function selectV47(exercises,state,n=10,options={}){
+
+    if(!v47CalendarEnabled(options)||state.completed<3||state.completed>=65||n!==10)
+      return selectCore(exercises,state,n,options);
+    const byId=new Map(exercises.map(q=>[q.id,q]));
+    const priorEvents=[],candidateEvents=[];
+    const prior=selectCore(exercises,state,n,{...options,v47Calendar:false,observe:e=>priorEvents.push(e)});
+    const candidate=selectCore(exercises,state,n,{...options,observe:e=>candidateEvents.push(e)});
+    const s=state.completed,oldGroups=v47Groups(s,{...options,v47Calendar:false}),newGroups=v47Groups(s,options);
+    const groupKey=g=>JSON.stringify([g.role,g.ids.slice().sort(),g.timing]);
+    const common=newGroups.filter(g=>oldGroups.some(h=>groupKey(h)===groupKey(g)));
+    const priorIds=new Set(prior.map(x=>x.id)),nextIds=new Set(candidate.map(x=>x.id));
+    const protectedReasons=new Set(['rappel_erreur_aide','renforcement_lacune','transfert_contexte','rappel_transfert_v40']);
+    const protectedLost=prior.filter(x=>protectedReasons.has(x.reason)&&!nextIds.has(x.id)&&v47CalendarAllowed(byId.get(x.id),state,options));
+    const groupLost=common.filter(g=>g.ids.some(id=>priorIds.has(id))&&!g.ids.some(id=>nextIds.has(id)));
+    const lostDecision=common.filter(g=>{
+      const keys=new Set(g.ids.map(id=>byId.get(id)).filter(Boolean).map(v47Decision));
+      return prior.some(x=>keys.has(v47Decision(byId.get(x.id))))&&!candidate.some(x=>keys.has(v47Decision(byId.get(x.id))));
+    });
+    const unsafe=candidate.length!==prior.length||protectedLost.length||groupLost.length||lostDecision.length;
+    const canFallback=prior.every(x=>v47CalendarAllowed(byId.get(x.id),state,options));
+    const fallback=unsafe&&canFallback;
+    const observe=typeof options.observe==='function'?options.observe:()=>{};
+    for(const ev of (fallback?priorEvents:candidateEvents))observe(ev);
+    if(unsafe)observe({session:s+1,v47CalendarGuard:true,fallback,protectedLost:protectedLost.map(x=>x.id),groupLost:groupLost.map(g=>g.index),lostDecision:lostDecision.map(g=>g.index)});
+    return fallback?prior:candidate;
+  }
+  function selectCore(exercises,state,n=10,options={}){
+
     const s=state.completed,limit=clamp(int(n,10),1,20),e=evidence(state,exercises);
     // Candidate #396 : départage après S20, à score et strate pédagogique identiques.
     const durableSelection=s>=20&&durable?.schema==='QPJB_DURABLE_INTEGRATION_V1'
       ?durable.prepareSelection({history:state,exercises,metadataById:prerequis.byId,nowMs:Date.now()}):null;
-    let pool=eligiblePool(exercises,state,e,options);
+    let pool=eligiblePool(exercises,state,e,options).filter(q=>v47CalendarAllowed(q,state,options));
     const pace=options.difficultyV37===true&&s>0?difficultyPace(state):{effective:0,lookahead:0};
     if(options.difficultyV37Pause===true&&pace.effective>0){pace.effective=0;pace.lookahead=0;}
     const accelerated=pace.effective>0,prudent=pace.effective<0;
     // Only the *program composition* window moves, never eligibility or mastery.
-    const upcoming=accelerated?PROGRAMME65.slice(s+1,Math.min(65,s+1+pace.lookahead)):[];
+    const upcoming=accelerated?v47Program(options).slice(s+1,Math.min(65,s+1+pace.lookahead)):[];
     const aheadIds=new Set(upcoming.flatMap(p=>p.g.filter(g=>['objectif','transition'].includes(g[0])).flatMap(g=>g[1])));
     const aheadConcepts=new Set(exercises.filter(q=>aheadIds.has(q.id)).map(q=>metadata(q).concept));
     const calendarEarly=options.difficultyV37Calendar===true?new Set(pool.filter(q=>!evaluate(q,state,e).eligible).map(q=>q.id)):new Set();
     const paceProofs=accelerated?v37ProofIds(state):new Map();
     const ahead=q=>aheadConcepts.has(metadata(q).concept)&&!e.seen.has(metadata(q).concept)&&metadata(q).stage<=1&&q.difficulty<=3&&metadata(q).requires.every(r=>(paceProofs.get(r.concept)?.size||0)>=r.minExposure);
-    const program=options.programme65!==false&&s<65&&limit===10?PROGRAMME65[s]:null;
-    const pastProgram=program?PROGRAMME65.slice(0,s):[];
+    const program=options.programme65!==false&&s<65&&limit===10?v47Program(options)[s]:null;
+    const pastProgram=program?v47Program(options).slice(0,s):[];
     const recentTen=(state.journal||[]).filter(ev=>ev.mode==='parcours'&&ev.session>s-10&&ev.session<=s);
     const solidRecent=recentTen.length===10&&recentTen.every(ev=>ev.answers.length===10&&ev.answers.every(a=>!weakAnswer(a))); 
     // One introductory bridge in the preceding lesson, only for a clean trajectory.
@@ -1225,8 +1640,8 @@ return Object.freeze({schema,mode:'T',choose});
     const v27Ids=pool.filter(q=>v27Focus.includes(metadata(q).concept)).map(q=>q.id);
     // V28: order introductory proofs before the lesson on continuations; never bypass eligibility.
     const v28Groups=solidRecent?({30:[['SEF-V45-001']],31:[['SEF-V45-005']],32:[['SEF-V45-007']],33:[['SEF-Q400-D-032','V1-M5-003','SEF-Q685-D-162']],34:[['V2-M6-019','SEF-V45-008'],['V1-M5-004','V2-M6-020'],['SEF-V475-007','SEF-Q685-D-165']],42:[['SEF-V45-041']],43:[['SEF-V45-047']],44:[['V1-M4-004']],46:[['V1-M4-005'],['V1-M4-003'],['V2-M5-038']],47:[['V2-M5-038','SEF-L09-029']]}[s]||[]):[];
-    const currentIds=new Set([...v28Groups.flat(),...(program?.g.flatMap(g=>g[1])||[]),...v25Extra,...v26Ids,...v27Ids]);
-    const priorIds=new Set(pastProgram.flatMap(p=>p.g.flatMap(g=>g[1])));
+    const currentIds=new Set([...v28Groups.flat(),...(program?.g.filter(g=>!v47CalendarEnabled(options)||!/^report_S/.test(g[2])).flatMap(g=>g[1])||[]),...v25Extra,...v26Ids,...v27Ids]);
+    const priorIds=new Set(pastProgram.flatMap(p=>p.g.filter(g=>!v47CalendarEnabled(options)||!/^report_S/.test(g[2])).flatMap(g=>g[1])));
     const permitted=new Set([...currentIds,...priorIds,...v23Bridge]);
     // The existing first two lessons retain their specific hard constraints.
     // Later lessons may reuse previously scheduled candidates (including
@@ -1731,6 +2146,23 @@ return Object.freeze({schema,mode:'T',choose});
         const goalLimit=focusWindow?(profile==='weak'?4:profile==='middle'?6:7):(advancedFocus?6:profile==='weak'?3:profile==='middle'?4:5);
         // One explicit bridge to the next lesson; prerequisites still enforced.
         if(s===10){const alternatives=pool.filter(q=>mOf(q).concept==='fit.2sa'&&bid(q)==='2SA'&&fresh(q)&&novelFamily(q)); if(e.seen.has('fit.2sa')){if(!choose(alternatives,null,null,true))choose(pool.filter(q=>q.id==='SEF-PN26-M1-022'),null,null,true);}else choose(pool.filter(q=>q.id==='SEF-PN26-M1-022'),null,null,true);}
+        // V39: reserve actual decisions before a generic group fills the deck.
+        // The native pool, independent-family checks and error recalls remain in force.
+        if((options.v39EarlyReview===true||options.coherenceFullOrder===true&&options.v39EarlyReview!==false)&&[6,7,10].includes(s)){
+          const preferenceIds=['SEF-V412-006','SEF-V413-001','SEF-V418-001','SEF-V420-006'];
+          const priorities=s===6?[
+            q=>lessonGoals.has(q.id)&&mOf(q).concept==='sa1.stayman.reponse'&&bid(q)==='2♦',
+            q=>lessonGoals.has(q.id)&&mOf(q).concept==='sa1.stayman.reponse'&&/^2[♥♠]$/.test(bid(q))
+          ]:s===7?[
+            q=>lessonGoals.has(q.id)&&mOf(q).concept==='sa1.stayman.suite'&&/^4[♥♠]$/.test(bid(q)),
+            q=>lessonGoals.has(q.id)&&mOf(q).concept==='sa1.stayman.suite'&&/^(2SA|3SA)$/.test(bid(q))
+          ]:[q=>preferenceIds.includes(q.id)];
+          for(const match of priorities){
+            if(selected.length>=goalLimit)break;
+            if(!selected.some(v=>match(v.exercise)))
+              choose(pool.filter(q=>match(q)&&!calendarEarly.has(q.id)&&q.difficulty<=3&&novelFamily(q)),null,null,true);
+          }
+        }
         // S12: teach opposing decisions, not several copies of a refusal.
         if(s===11){
           const slots=[
@@ -1854,7 +2286,7 @@ return Object.freeze({schema,mode:'T',choose});
         }
         // At most two explicit previous-lesson recoveries; missing prerequisites
         // remain missing, and no same-session answer can unlock a question.
-        const pending=pastProgram.flatMap(p=>p.g.filter(g=>g[0]==='objectif'||g[0]==='transition')).reverse();
+        const pending=pastProgram.flatMap(p=>p.g.filter(g=>(g[0]==='objectif'||g[0]==='transition')&&(!v47CalendarEnabled(options)||!/^report_S/.test(g[2])))).reverse();
         let recovered=0;
         for(const g of pending){
           if(selected.length>=limit-2||recovered>=2)break;
@@ -1963,6 +2395,261 @@ return Object.freeze({schema,mode:'T',choose});
             final=trial;reportDecision({session:s+1,actualId:row.q.id,atomicChoice:proposed});
           }
         }
+      }
+    }
+    // V39 S1–12: repair missing decisions at identical history, after native
+    // selection. Never reserve extra slots or widen the eligible pool.
+    // Preserve native error recalls, all existing target contrasts, and the
+    // last representative of every active objective group.
+    if(program&&s>=1&&s<=10&&final.length===limit&&limit===10&&(options.v39EarlyReview===true||options.coherenceFullOrder===true&&options.v39EarlyReview!==false)){
+      const c=q=>mOf(q).concept;
+      const is=(concept,re)=>q=>c(q)===concept&&re.test(bid(q));
+      const firstSA=q=>c(q)==='sa1.seuil'&&q.auction[0]?.startsWith('Partenaire : 1SA')&&q.shape[0]<4&&q.shape[1]<4;
+      const goals={
+        2:[['fit insuffisant',is('majeur.soutien',/^Passe$/)],['soutien simple',is('majeur.soutien',/^2[♥♠]$/)],['soutien invitant',is('majeur.soutien',/^3[♥♠]$/)],['2SA fitté',is('fit.2sa',/^2SA$/)]],
+        3:[['Passe sur 1SA',q=>firstSA(q)&&bid(q)==='Passe'],['invitation 2SA',q=>firstSA(q)&&bid(q)==='2SA'],['manche 3SA',q=>firstSA(q)&&bid(q)==='3SA'],['ouvreur minimum',q=>q.id==='SEF-EDITORIAL-S4-V16-MIN'],['ouvreur maximum',q=>q.id==='SEF-EDITORIAL-S4-V16-MAX']],
+        6:[['Stayman sans majeure',is('sa1.stayman.reponse',/^2♦$/)],['Stayman une majeure',is('sa1.stayman.reponse',/^2[♥♠]$/)]],
+        7:[['Stayman conclusion fittée',is('sa1.stayman.suite',/^4[♥♠]$/)],['Stayman conclusion sans fit',is('sa1.stayman.suite',/^(2SA|3SA)$/)]],
+        10:[['préférence après bicolore économique',q=>['SEF-V412-006','SEF-V413-001','SEF-V418-001','SEF-V420-006'].includes(q.id)]]
+      }[s]||[];
+      const activeGroups=program.g.filter(g=>['objectif','transition','réinvestissement','transfert'].includes(g[0])&&!/^report_S/.test(g[2]));
+      const safeRecent=q=>{
+        const h=e.localHistory.get(c(q))||[];
+        return q.difficulty<=2&&h.length&&oldConcept(q)<=3&&
+          !h.some(r=>r.weak)&&new Set(h.map(r=>r.session)).size>=2&&new Set(h.map(r=>r.family)).size>=3;
+      };
+      // The exact decision key preserves the role and sequence; S3 support
+      // and S4 natural SA are intentionally suit-independent.
+      const k=q=>{
+        const a=bid(q),co=c(q);
+        if(co==='majeur.soutien')return co+'|'+a.replace(/[♥♠]/,'M');
+        if(co==='sa1.seuil'&&firstSA(q))return co+'|initial|'+a;
+        if(co==='ouv.sa2')return co+'|'+a;
+        return co+'|'+q.auction.join('|')+'|'+a;
+      };
+      const count=(arr,match)=>arr.filter(v=>match(v.exercise)).length;
+      const protectedDonor=v=>v.reason==='rappel_erreur_aide'||v.reason==='renforcement_lacune'||v.reason==='transfert_contexte'||weak(v.exercise)||bad(v.exercise)||due(v.exercise);
+      const replace=(label,match,extra=false)=>{
+        if(!extra&&count(final,match))return;
+        const eligible=pool.filter(q=>match(q)&&(lessonGoals.has(q.id)||s===10)&&!final.some(v=>v.exercise.id===q.id)&&!calendarEarly.has(q.id)&&q.difficulty<=3&&novelFamily(q));
+        const donors=final.map((v,i)=>({v,i,q:v.exercise})).filter(({v,q})=>{
+          if(protectedDonor(v)||calendarEarly.has(q.id)||goals.some(([,m])=>m(q)&&count(final,m)===1))return false;
+          const repeated=count(final,x=>k(x)===k(q))>1;
+          const outside=!lessonGoals.has(q.id)&&safeRecent(q);
+          return repeated||outside;
+        }).sort((a,b)=>Number(lessonGoals.has(a.q.id))-Number(lessonGoals.has(b.q.id))||a.q.difficulty-b.q.difficulty||a.i-b.i);
+        for(const d of donors){
+          for(const q of eligible.slice().sort((a,b)=>score(b,classify(b))-score(a,classify(a))||a.id.localeCompare(b.id))){
+            if(openingPass(q)!==openingPass(d.q)||final.some((v,i)=>i!==d.i&&family(v.exercise)===family(q)))continue;
+            const trial=final.map((v,i)=>i===d.i?{exercise:q,kind:fresh(q)?'nouveau':'revision',reason:'contraste_v39'}:v);
+            if(activeGroups.some(g=>count(final,x=>g[1].includes(x.id))>0&&!count(trial,x=>g[1].includes(x.id))))continue;
+            if(new Set(trial.map(v=>v.exercise.id)).size!==limit||new Set(trial.map(v=>family(v.exercise))).size!==limit)continue;
+            if(!passOrderOK(logicalOrder(trial,state).map(v=>v.exercise),s))continue;
+            final=trial;reportDecision({session:s+1,v39EarlyReview:true,label,oldId:d.q.id,id:q.id});return;
+          }
+        }
+        reportDecision({session:s+1,v39EarlyReview:true,label,deferred:true,eligible:eligible.length,donors:donors.length});
+      };
+      for(const [label,match] of goals)replace(label,match);
+      if(s===4&&count(final,is('red.base',/.*/))<6)replace('redemande supplémentaire',is('red.base',/.*/),true);
+      // S2: the two opening contrasts were intentionally scheduled. Do not
+      // delete them or the first natural responses merely to increase novelty.
+    }
+    // V40 pilot: course S4–S12 only. Prioritize a different reasoning task,
+    // not just a different hand. Work at the same native eligibility/history.
+    // Keep an actual unresolved mistake; a weak concept alone is too broad.
+    if(program&&s>=3&&s<=11&&limit===10&&final.length===limit&&(options.v40Relevance===true||options.coherenceFullOrder===true&&options.v40Relevance!==false)&&profile!=='weak'&&!prudent){
+      const c=q=>mOf(q).concept;
+      const key=q=>{
+        const co=c(q),a=bid(q),o=opener(q);
+        if(co==='sa1.texas'||co==='sa2.texas'){
+          const len=Math.max(q.shape[0],q.shape[1]),hl=q.h+Math.max(0,len-4);
+          const band=co==='sa1.texas'?(hl<=7?'partielle':hl<=10?'invitation':'manche'):'manche';
+          return co+'|'+band;
+        }
+        if(co==='sa1.stayman.suite'||co==='sa2.stayman.suite'){
+          // No major, one major without fit, and two majors are distinct
+          // pieces of information even when the final contract is 3SA.
+          const reply=(q.auction||[]).filter(t=>/^Partenaire\s*:/.test(t)).at(-1)?.match(/:\s*([23](?:SA|[♣♦♥♠]))/)?.[1]||'';
+          const kind=/^[23]♦$/.test(reply)?'aucune':/^[23][♥♠]$/.test(reply)?'une':/^[23]SA$/.test(reply)?'deux':reply;
+          return co+'|'+kind+'|'+a.replace(/[♥♠]/,'M');
+        }
+        if(co==='red.base'&&a==='1SA')return co+'|regulier|1SA';
+        if(co==='red.base'&&a==='2SA')return co+'|regulier|2SA';
+        if(co==='mineur.soutien'&&minorSupport(q))return co+'|'+a[0];
+        if(co==='majeur.base'&&a==='Passe'&&q.h<5)return co+'|Passe-faible';
+        if(co==='ouv.passe')return co+'|'+(q.h<=5?'franc':q.h<=8?'faible':q.h<=10?'limite':'frontiere');
+        if(co==='ouv.sa1'||co==='ouv.sa2')return co+'|'+a;
+        if(co==='sa1.seuil'&&o==='1SA'&&q.auction.length===1){
+          // A threshold or length adjustment is a different reasoning task,
+          // not merely another hand with the same obvious answer.
+          const five=Math.max(q.shape[2],q.shape[3])>=5;
+          if(a==='2SA')return co+'|'+a+'|'+(five?'HL':'H');
+          if(a==='Passe')return co+'|'+a+'|'+(q.h===7||five&&q.h===6?'frontiere':five?'HL':'franc');
+          return co+'|'+a;
+        }
+        return decision(q)!=null?co+'|'+decision(q):decisionPattern(q,'v40');
+      };
+      const repairKey=q=>{
+        const a=bid(q),o=opener(q);
+        if(c(q)==='majeur.base'&&/^1[♥♠]$/.test(o)&&/^2[♣♦♥]$/.test(a)&&a[1]!==o[1])
+          return 'majeur.base|2sur1';
+        return key(q);
+      };
+      const history=new Map(),conceptHistory=new Map(),repairHistory=new Map(),byId=new Map(exercises.map(q=>[q.id,q]));
+      for(const ev of state.journal||[]){
+        if(ev.mode!=='parcours'||ev.session>s)continue;
+        for(const a of ev.answers||[]){
+          const q=byId.get(a.id);if(!q)continue;
+          const row={n:ev.session,weak:weakAnswer(a),q};
+          const k=key(q);if(!history.has(k))history.set(k,[]);history.get(k).push(row);
+          repairHistory.set(repairKey(q),row);
+          const co=c(q);if(!conceptHistory.has(co))conceptHistory.set(co,[]);conceptHistory.get(co).push(row);
+        }
+      }
+      const last=k=>history.get(k)?.at(-1);
+      const unresolved=q=>!!last(key(q))?.weak||bad(q);
+      const recentSuccess=q=>{const x=last(key(q));return !!x&&!x.weak&&s-x.n<4;};
+      const soundConcept=q=>{const h=conceptHistory.get(c(q))||[],i=h.findLastIndex(x=>x.weak),clean=h.slice(i+1);
+        return new Set(clean.map(x=>family(x.q))).size>=2&&new Set(clean.map(x=>x.n)).size>=2;};
+      const basic=q=>q.difficulty<=2&&/^(ouv\.|mineur\.|majeur\.|sa1\.seuil$)/.test(c(q));
+      const trivial=q=>q.difficulty===1&&bid(q)==='Passe'&&q.h<=5;
+      const explicit=v=>v.reason==='rappel_erreur_aide'&&bad(v.exercise);
+      const repairRelevant=q=>repairHistory.get(repairKey(q))?.weak&&
+        !final.some(v=>repairKey(v.exercise)===repairKey(q));
+      const goals=program.g.filter(g=>['objectif','transition','réinvestissement','transfert'].includes(g[0])&&!/^report_S/.test(g[2]));
+      const goalKeys=new Set(exercises.filter(q=>lessonGoals.has(q.id)).map(key));
+      const goal=q=>lessonGoals.has(q.id)||goalKeys.has(key(q))||(s===10&&['SEF-V412-006','SEF-V413-001','SEF-V418-001','SEF-V420-006'].includes(q.id));
+      const hasGoal=(arr,g)=>arr.some(v=>g[1].includes(v.exercise.id));
+      const countKey=(arr,k)=>arr.filter(v=>key(v.exercise)===k).length;
+      const penalty=v=>{
+        const q=v.exercise,k=key(q);
+        if(explicit(v)||unresolved(q))return 0;
+        const duplicate=countKey(final,k)>1;
+        const oldBasic=basic(q)&&(recentSuccess(q)||soundConcept(q)||trivial(q));
+        // A planned transition to 2SA isn't a reason to repeat an already
+        // mastered opening; its role is different from answering 2SA.
+        const staleOpening=s>=3&&q.theme==='ouv'&&recentSuccess(q);
+        return (duplicate?600:0)+(!goal(q)?220:0)+(oldBasic?160:0)+(staleOpening?320:0)+(trivial(q)&&!goal(q)?100:0);
+      };
+      for(let round=0;round<6;round++){
+        const donors=final.map((v,i)=>({v,i,p:penalty(v)})).filter(x=>x.p>=380).sort((a,b)=>b.p-a.p||a.i-b.i);
+        let changed=false;
+        for(const {v,i,p} of donors){
+          const old=v.exercise;
+          const alternatives=pool.filter(q=>(goal(q)||repairRelevant(q))&&!calendarEarly.has(q.id)&&!final.some(x=>x.exercise.id===q.id||family(x.exercise)===family(q))&&
+            !countKey(final,key(q))&&fresh(q)&&novelFamily(q)&&(!recentSuccess(q)||repairRelevant(q))&&(!unresolved(q)||repairRelevant(q))&&q.difficulty<=3&&(!trivial(q)||!basic(q)));
+          alternatives.sort((a,b)=>(v.reason==='renforcement_lacune'?Number(!!repairRelevant(b))-Number(!!repairRelevant(a)):0)||Number(lessonGoals.has(b.id))-Number(lessonGoals.has(a.id))||Number(e.seen.has(c(a)))-Number(e.seen.has(c(b)))||score(b,classify(b))-score(a,classify(a))||a.id.localeCompare(b.id));
+          for(const q of alternatives){
+            // Preserve a distinct explicit learning decision except if it is
+            // an already successful opening transition or a stale basic recall.
+            const trial=final.map((x,j)=>i===j?{exercise:q,kind:repairRelevant(q)?'revision':'nouveau',reason:repairRelevant(q)?'rappel_transfert_v40':'pertinence_v40'}:x);
+            if(goals.some(g=>hasGoal(final,g)&&!hasGoal(trial,g)&&!g[1].some(id=>byId.has(id)&&key(byId.get(id))===key(q))&&
+              !final.some((x,j)=>j!==i&&g[1].some(id=>byId.has(id)&&key(byId.get(id))===key(x.exercise)))&&
+              !(old.theme==='ouv'&&recentSuccess(old)&&g[0]==='transition')))continue;
+            if(s===5&&c(old)==='sa1.texas'&&
+              final.some(x=>c(x.exercise)==='sa1.texas'&&bid(x.exercise)!==bid(old))&&
+              !trial.some(x=>c(x.exercise)==='sa1.texas'&&bid(x.exercise)===bid(old)))continue;
+            if(trial.filter(x=>openingPass(x.exercise)).length>passCap||!passOrderOK(logicalOrder(trial,state).map(x=>x.exercise),s))continue;
+            final=trial;reportDecision({session:s+1,v40Relevance:true,oldId:old.id,id:q.id,penalty:p});changed=true;break;
+          }
+          if(changed)break;
+        }
+        if(!changed)break;
+      }
+    }
+    // V47: recover an uncovered current objective only from the native
+    // filtered pool. Compare one swap at identical history, and preserve
+    // all existing groups, actual remediation, independent first exposures
+    // and difficulty ceilings. No change to eligibility or save schema.
+    if(program&&s>=3&&s<65&&limit===10&&final.length===limit&&options.coherenceFullOrder===true&&options.v40Relevance!==false&&options.v47Coverage!==false){
+      const groups=v47Groups(s,options),byId=new Map(exercises.map(q=>[q.id,q]));
+      const matches=groups.map(g=>new Set(g.ids)),groupKeys=groups.map(g=>new Set(g.ids.map(id=>byId.get(id)).filter(Boolean).map(v47Decision)));
+      const exact=(arr,i)=>arr.some(v=>matches[i].has(v.exercise.id));
+      const represented=(arr,i)=>arr.some(v=>matches[i].has(v.exercise.id)||groupKeys[i].has(v47Decision(v.exercise)));
+      const countDecision=(arr,q)=>arr.filter(v=>v47Decision(v.exercise)===v47Decision(q)).length;
+      const cleanHistory=new Map();
+      for(const ev of state.journal||[])if(ev.mode==='parcours'&&ev.session<=s)for(const a of ev.answers||[]){
+        const q=byId.get(a.id);if(!q)continue;
+        const k=v47Decision(q);if(!cleanHistory.has(k))cleanHistory.set(k,[]);
+        cleanHistory.get(k).push({session:ev.session,family:family(q),weak:weakAnswer(a)});
+      }
+      const stable=q=>{
+        const h=cleanHistory.get(v47Decision(q))||[];
+        const after=h.slice(h.findLastIndex(r=>r.weak)+1);
+        return new Set(after.map(r=>r.session)).size>=2&&new Set(after.map(r=>r.family)).size>=2;
+      };
+      const protectedDonor=v=>{
+        const q=v.exercise;
+        return ['rappel_erreur_aide','renforcement_lacune','transfert_contexte','rappel_transfert_v40'].includes(v.reason)||
+          weak(q)||bad(q)||due(q)||calendarEarly.has(q.id)||ahead(q)||
+          !e.seen.has(mOf(q).concept);
+      };
+      const coveredCount=arr=>groups.filter((_,i)=>exact(arr,i)).length;
+      const donorPriority=v=>{
+        const q=v.exercise,duplicate=countDecision(final,q)>1,offGoal=!lessonGoals.has(q.id)&&!groups.some((_,i)=>groupKeys[i].has(v47Decision(q)));
+        if(protectedDonor(v)||['couverture_v47','report_v47'].includes(v.reason))return -1;
+        if(!duplicate&&!(offGoal&&stable(q)&&q.difficulty<=3))return -1;
+        // A recent independently successful, elementary off-objective
+        // reminder or an actual duplicate is a safer donor than a new task.
+        return (duplicate?300:0)+(offGoal?200:0)+(q.difficulty<=2?50:0);
+      };
+      const budgets=profile==='weak'||prudent?1:2;
+      const deferred=options.v47Deferred===false?[]:v47DeferredGroups(state,exercises,options);
+      let recovered=false,prepared=false;
+      const debtExact=(arr,g)=>arr.some(v=>g.ids.includes(v.exercise.id));
+      const debtKeys=new Map(deferred.map(g=>[g,new Set(g.ids.map(id=>byId.get(id)).filter(Boolean).map(v47Decision))]));
+      const debtRepresented=(arr,g)=>arr.some(v=>debtKeys.get(g).has(v47Decision(v.exercise)));
+      for(let round=0;round<budgets;round++){
+        const targets=groups.map((g,i)=>({g,i,cards:pool.filter(q=>matches[i].has(q.id)&&!calendarEarly.has(q.id))}))
+          .filter(t=>!represented(final,t.i)&&t.cards.length&&t.g.timing!=='apres_trois_cas')
+          .sort((a,b)=>Number(b.g.role==='objectif'||b.g.role==='transition')-Number(a.g.role==='objectif'||a.g.role==='transition')||a.cards.length-b.cards.length||a.i-b.i);
+        // Current objectives take precedence. At most one deferred group
+        // can use the remaining budget, never at the expense of a represented
+        // current group, a protected recall or an independent first exposure.
+        if(!recovered&&deferred.length){
+          const selectedKeys=new Set(final.map(v=>v47Decision(v.exercise)));
+          const past=deferred.filter(g=>!g.ids.some(id=>final.some(v=>v.exercise.id===id)||byId.has(id)&&selectedKeys.has(v47Decision(byId.get(id)))))
+            .map(g=>({g,i:-1,cards:pool.filter(q=>g.ids.includes(q.id)&&!calendarEarly.has(q.id)),deferred:true}))
+            .filter(t=>t.cards.length)
+            .sort((a,b)=>a.g.origin-b.g.origin||a.cards.length-b.cards.length||a.g.index-b.g.index);
+          targets.push(...past);
+        }
+        // Use only a spare substitution after current and deferred objectives.
+        if(!prepared&&options.v47Preparation!==false&&profile!=='weak'&&!prudent){
+          for(const p of v47PreparationTargets(state,exercises,final.map(v=>v.exercise),options,e,pool)){
+            targets.push({g:{index:p.index,role:'preparation'},i:-1,cards:pool.filter(q=>p.ids.includes(q.id)),preparation:p});
+          }
+        }
+        const donors=final.map((v,i)=>({v,i,rank:donorPriority(v)})).filter(d=>d.rank>=0).sort((a,b)=>b.rank-a.rank||a.i-b.i);
+        let accepted=false;
+        for(const target of targets){
+          const candidates=target.cards.filter(q=>!final.some(v=>v.exercise.id===q.id||family(v.exercise)===family(q))&&evaluate(q,state,e).eligible)
+            .sort((a,b)=>Number(novelFamily(b))-Number(novelFamily(a))||a.difficulty-b.difficulty||score(b,classify(b))-score(a,classify(a))||a.id.localeCompare(b.id));
+          for(const d of donors){
+            const old=d.v.exercise;
+            for(const q of candidates){
+              if(q.difficulty>Math.max(3,old.difficulty)||prudent&&q.difficulty>old.difficulty||profile==='weak'&&q.difficulty>3)continue;
+              const trial=final.map((v,i)=>i===d.i?{exercise:q,kind:fresh(q)?'nouveau':'revision',reason:target.preparation?'preparation_v47':target.deferred?'report_v47':'couverture_v47'}:v);
+              if(groups.some((_,i)=>exact(final,i)&&!exact(trial,i)||represented(final,i)&&!represented(trial,i)))continue;
+              if(deferred.some(g=>debtExact(final,g)&&!debtExact(trial,g)||debtRepresented(final,g)&&!debtRepresented(trial,g)))continue;
+              if(!target.deferred&&!target.preparation&&coveredCount(trial)<=coveredCount(final))continue;
+              const cards=trial.map(v=>v.exercise);
+              if(new Set(cards.map(q=>q.id)).size!==limit||new Set(cards.map(family)).size<new Set(final.map(v=>family(v.exercise))).size)continue;
+              if(cards.filter(openingPass).length>passCap||cards.filter(q=>q.difficulty>=4).length>final.filter(v=>v.exercise.difficulty>=4).length)continue;
+              const ordered=logicalOrder(trial,state).map(v=>v.exercise);
+              if(!passOrderOK(ordered,s)||!learningOrderOK(ordered,state))continue;
+              reportDecision({session:s+1,v47Coverage:true,group:target.g.index,role:target.g.role,oldId:old.id,id:q.id,
+                before:coveredCount(final),after:coveredCount(trial),deferredFrom:target.deferred?target.g.origin:null,preparation:target.preparation||null});
+              if(target.deferred)recovered=true;
+              if(target.preparation)prepared=true;
+              final=trial;accepted=true;break;
+            }
+            if(accepted)break;
+          }
+          if(accepted)break;
+        }
+        if(!accepted)break;
       }
     }
     return logicalOrder(final,state).map(v=>({id:v.exercise.id,kind:v.kind,reason:v.reason}));
@@ -2228,6 +2915,136 @@ return Object.freeze({schema,mode:'T',choose});
     const e=evidence(state,exercises);
     return deck.every(id=>byId.has(id)&&evaluate(byId.get(id),state,e).eligible)?deck:null;
   }
+  // V42 pilot: reorder only a fresh ten-card course, preserving prerequisites,
+  // membership and the historical skill recurrence. Never touch saved decks.
+  function v42SpacingOrder(deck,state){
+    if(deck.length!==10)return deck;
+    const features=deck.map(q=>({concept:metadata(q)?.concept||'',pattern:decisionPattern(q),
+      auction:(q.auction||[]).length?JSON.stringify(q.auction.map(v=>String(v).replace(/\s+/g,' ').trim())):'',
+      answer:bid(q),theme:q.theme}));
+    const required=learningPairs(deck,state).map(([a,b])=>[deck.findIndex(q=>q.id===a),deck.findIndex(q=>q.id===b)]);
+    const add=(seq,i)=>{
+      const f=features[i];let cost=0,answers=0,triples=0,auctionNear=0,conceptNear=0;
+      for(let d=1;d<=Math.min(seq.length,3);d++){
+        const l=features[seq[seq.length-d]];
+        if(f.auction&&f.auction===l.auction){cost+=[0,180,65,20][d];auctionNear+=4-d;}
+        if(f.pattern&&f.pattern===l.pattern)cost+=[0,140,50,15][d];
+        if(f.concept&&f.concept===l.concept){cost+=[0,45,12,4][d];conceptNear+=4-d;}
+        if(f.answer===l.answer){cost+=[0,500,35,8][d];if(d===1)answers++;}
+      }
+      if(seq.length>=2&&f.theme===features[seq.at(-1)].theme&&f.theme===features[seq.at(-2)].theme){cost+=100;triples++;}
+      return {cost,answers,triples,auctionNear,conceptNear};
+    };
+    const original=deck.reduce((a,_,i)=>{const v=add(a.seq,i);return {seq:[...a.seq,i],cost:a.cost+v.cost,answers:a.answers+v.answers,triples:a.triples+v.triples,auctionNear:a.auctionNear+v.auctionNear,conceptNear:a.conceptNear+v.conceptNear};},{seq:[],cost:0,answers:0,triples:0,auctionNear:0,conceptNear:0});
+    let beam=[{seq:[],mask:0,cost:0,answers:0,triples:0,auctionNear:0,conceptNear:0,move:0}];
+    for(let pos=0;pos<deck.length;pos++){
+      const next=[];
+      for(const node of beam)for(let i=0;i<deck.length;i++){
+        if((node.mask&(1<<i))||required.some(([a,b])=>b===i&&!(node.mask&(1<<a))))continue;
+        const v=add(node.seq,i);
+        if(node.answers+v.answers>original.answers||node.triples+v.triples>original.triples||node.auctionNear+v.auctionNear>original.auctionNear||node.conceptNear+v.conceptNear>original.conceptNear)continue;
+        next.push({seq:[...node.seq,i],mask:node.mask|(1<<i),cost:node.cost+v.cost,answers:node.answers+v.answers,triples:node.triples+v.triples,auctionNear:node.auctionNear+v.auctionNear,conceptNear:node.conceptNear+v.conceptNear,move:node.move+Math.abs(i-pos)});
+      }
+      if(!next.length)return deck;
+      next.sort((a,b)=>a.cost-b.cost||a.move-b.move||a.seq.join(',').localeCompare(b.seq.join(',')));
+      beam=next.slice(0,128);
+    }
+    const best=beam[0];return best.cost<original.cost?best.seq.map(i=>deck[i]):deck;
+  }
+  // Apply once, immediately after constructing a new course. Preserve the
+  // selected IDs, reasons, observed history and native theme skill recurrence.
+  // V50: compare the decision situation without treating different answers
+  // as identical. Natural suit mirrors only; no equivalence claim for conventions.
+  const v50Pairs=[
+    ['SEF-EDITORIAL-S4-V16-MIN','SEF-EDITORIAL-S4-V16-MAX'],
+    ['SEF-048-1','SEF-050-2'],['SEF-048-1','SEF-Q400-A-062'],
+    ['SEF-Q400-C-007','SEF-Q400-C-008'],['SEF-Q400-C-062','SEF-Q400-C-063'],
+    ['SEF-Q685-B-055','SEF-Q685-B-108'],['V1-M5-004','SEF-V475-007'],
+    ['SEF-Q400-D-005','SEF-L17-001'],['SEF-Q400-D-011','SEF-V480-011'],
+    ['SEF-Q400-D-011','SEF-Q685-D-149'],['SEF-V481-007','SEF-V481-010'],
+    ['SEF-Q685-C-036','SEF-Q685-C-160'],['SEF-L27-004','SEF-Q400-D-038'],
+    ['SEF-Q685-B-072','SEF-N145-1']
+  ].map(p=>p.slice().sort().join('|'));
+  const v50Natural=/^(ouv\.majeure|mineur\.base|mineur\.soutien|majeur\.soutien|majeur\.base|red\.base|red\.bicolore|second\.base|intervenir\.base|apres_inter\.base|reponse_inter\.base|reveil\.base|apres_fit\.base|barrage\.ouverture|barrage\.reponse)$/;
+  function v50Situation(q){
+    const c=metadata(q)?.concept||'',a=q.auction||[];
+    if(!a.length)return '';
+    const seq=a.map(v=>String(v).replace(/[\uFE0E\uFE0F]/g,'').trim().replace(/\s+/g,' ')).join('|');
+    const variants=[seq];
+    if(v50Natural.test(c))for(let mask=1;mask<4;mask++)variants.push(seq.replace(/[♥♠♣♦]/g,k=>({
+      '♥':mask&1?'♠':'♥','♠':mask&1?'♥':'♠','♣':mask&2?'♦':'♣','♦':mask&2?'♣':'♦'
+    })[k]));
+    return c+'|'+variants.sort()[0];
+  }
+  function v50SpacingMetrics(deck){
+    const f=deck.map(q=>({q,answer:bid(q),concept:metadata(q)?.concept||'',pattern:decisionPattern(q),situation:v50Situation(q),
+      auction:(q.auction||[]).length?JSON.stringify(q.auction.map(v=>String(v).replace(/\s+/g,' ').trim())):''}));
+    const m={answers:0,triples:0,auctionNear:0,conceptNear:0,patternNear:0,mirrorNear:0,auditedNear:0};
+    for(let i=0;i<f.length;i++){
+      const a=f[i];
+      if(i>=2&&a.q.theme===f[i-1].q.theme&&a.q.theme===f[i-2].q.theme)m.triples++;
+      for(let d=1;d<=Math.min(3,i);d++){
+        const b=f[i-d],w=4-d;
+        if(d===1&&a.answer===b.answer)m.answers++;
+        if(a.auction&&a.auction===b.auction)m.auctionNear+=w;
+        if(a.concept&&a.concept===b.concept)m.conceptNear+=w;
+        if(a.pattern&&a.pattern===b.pattern)m.patternNear+=w;
+        if(a.situation&&a.situation===b.situation)m.mirrorNear+=w;
+        if(v50Pairs.includes([a.q.id,b.q.id].sort().join('|')))m.auditedNear+=w;
+      }
+    }
+    return m;
+  }
+  function v50SpacingOrder(deck,state){
+    if(deck.length!==10||state.completed<3||state.completed>=65)return deck;
+    const initial=v50SpacingMetrics(deck),keys=Object.keys(initial);
+    const score=m=>12*m.auditedNear+5*m.mirrorNear+2*m.auctionNear+m.conceptNear+m.patternNear;
+    let best=deck.slice(),bestMetrics=initial;
+    // Local permutations are deterministic, cheap and never sacrifice a V42 metric.
+    for(let round=0;round<4;round++){
+      let improved=best,im=bestMetrics;
+      for(let i=0;i<10;i++)for(let j=0;j<10;j++){
+        if(i===j)continue;
+        for(const swap of [false,true]){
+          if(swap&&j<i)continue;
+          const trial=best.slice();
+          if(swap)[trial[i],trial[j]]=[trial[j],trial[i]];
+          else trial.splice(j,0,trial.splice(i,1)[0]);
+          const m=v50SpacingMetrics(trial);
+          if(keys.some(k=>m[k]>initial[k])||score(m)>=score(im)||!passOrderOK(trial,state.completed)||!learningOrderOK(trial,state))continue;
+          improved=trial;im=m;
+        }
+      }
+      if(improved===best)break;
+      best=improved;bestMetrics=im;
+    }
+    return best;
+  }
+  function spaceFreshCourse(state,exercises,options={},byId=new Map(exercises.map(q=>[q.id,q]))){
+    const active=state.active;
+    if(!active)return [];
+    const ids=active.ids,deck=ids.map(id=>byId.get(id));
+    if(options.coherenceFullOrder!==true||options.v42Spacing===false||options.v40Relevance===false||
+       state.completed<3||state.completed>=65||active.createdAt!==state.completed||active.index!==0||
+       Object.keys(active.answers||{}).length||active.mode==='consolidation'||deck.some(q=>!q)||
+       !Array.isArray(active.selection)||active.selection.length!==ids.length)return deck;
+    const historical=active.orderReferenceIds||ids;
+    const spaced=v42SpacingOrder(deck,state);
+    const proposed=(options.v50Spacing===true?v50SpacingOrder(spaced,state):spaced).map(q=>q.id);
+    if(!proposed.some((id,i)=>id!==ids[i])||!validOrderReference(historical,proposed)||
+       !passOrderOK(proposed.map(id=>byId.get(id)),state.completed)||!learningOrderOK(proposed.map(id=>byId.get(id)),state))return deck;
+    const changed=changedOrderThemes(historical,proposed,byId);
+    const base=Object.fromEntries(changed.map(t=>[t,state.skills[t]?{...state.skills[t]}:null]));
+    if(changed.length&&!validSkillBase(base,state.completed))return deck;
+    const choices=new Map(active.selection.map(x=>[x.id,x]));
+    if(proposed.some(id=>!choices.has(id)))return deck;
+    active.ids=proposed;
+    active.selection=proposed.map(id=>choices.get(id));
+    delete active.orderReferenceIds;delete active.orderSkillBase;delete active.orderSkillRecordedIds;
+    if(proposed.some((id,i)=>id!==historical[i]))active.orderReferenceIds=historical.slice();
+    if(changed.length){active.orderSkillBase=base;active.orderSkillRecordedIds=[];}
+    return proposed.map(id=>byId.get(id));
+  }
   function start(state,exercises,options={}){
     const byId=new Map(exercises.map(x=>[x.id,x]));
     const editorialReady=editorialS1Ready(state,byId,options);
@@ -2246,13 +3063,13 @@ return Object.freeze({schema,mode:'T',choose});
     if(editorialReady&&!Object.keys(state.entries||{}).length&&!(state.journal||[]).length){
       state.active={ids:editorialS1Ids.slice(),index:0,answers:{},createdAt:0,
         selection:editorialS1Ids.map(id=>({id,kind:'nouveau',reason:'equilibre_ouvertures'}))};
-      return state.active.ids.map(id=>byId.get(id));
+      return spaceFreshCourse(state,exercises,options,byId);
     }
     if(earlyDeck){
       state.active={ids:earlyDeck.slice(),index:0,answers:{},createdAt:state.completed,
         selection:earlyDeck.map(id=>({id,kind:Object.hasOwn(state.entries||{},id)?'revision':'nouveau',
           reason:Object.hasOwn(state.entries||{},id)?'rappel_question':'nouveau_qcm'}))};
-      return state.active.ids.map(id=>byId.get(id));
+      return spaceFreshCourse(state,exercises,options,byId);
     }
     let chosen=select(exercises,state,10,options);
     if(!chosen.length)return [];
@@ -2298,7 +3115,7 @@ return Object.freeze({schema,mode:'T',choose});
       state.active.orderSkillBase=orderSkillBase;
       state.active.orderSkillRecordedIds=[];
     }
-    return state.active.ids.map(id=>byId.get(id));
+    return spaceFreshCourse(state,exercises,options,byId);
   }
   // Read-only study preview: exact same selector options and inactive state.
   // Caller must explicitly report quiz status; unknown/active contexts fail closed.
@@ -2677,5 +3494,5 @@ return Object.freeze({schema,mode:'T',choose});
     return {session:state.completed+1,completed:state.completed,unlocked:available.length,
       practiced:topicsDone.size,seen:attempted.size,active:!!state.active};
   }
-  return {eligibility,adaptiveDiagnostics,difficultyPace,createForTests:fixture=>{if(!fixture||fixture.schema!=='QPJB_PREREQUIS_V1'||Object.keys(fixture.byId||{}).some(id=>/^SEF-/i.test(id)))throw Error('Fixtures only; production IDs forbidden');return factory(fixture,sessionPlan)},VERSION,ROADMAP,INTRO,audit3000Revision:audit3000Enabled?AUDIT3000_REVISION:null,audit3000Risk:()=>Object.keys(AUDIT3000_RISK),MICRO_LABELS,microKey,weaknesses,AXIS_LABELS,AXIS_AUDIT,axisKey,axisWeaknesses,DASH_LABELS,dashboard,focusLabel,consolidationPlan,startConsolidation,startSupplemental604,empty,load,select,start,studySuggestions,record,move,finish,adjustDifficulty,exportProgress,importProgress,selectionDiagnostics,SELECTION_REASONS,summary,levelFor};
+  return {eligibility,v50TeachingRole,v50SpacingMetrics,v50SpacingOrder,v48RecallKey,v48RecallEvidence,v48RecallStatus,v47CoverageReceipt,v47DeferredGroups,v47PreparationTargets,v47CalendarAllowed,adaptiveDiagnostics,difficultyPace,createForTests:fixture=>{if(!fixture||fixture.schema!=='QPJB_PREREQUIS_V1'||Object.keys(fixture.byId||{}).some(id=>/^SEF-/i.test(id)))throw Error('Fixtures only; production IDs forbidden');return factory(fixture,sessionPlan)},VERSION,ROADMAP,INTRO,audit3000Revision:audit3000Enabled?AUDIT3000_REVISION:null,audit3000Risk:()=>Object.keys(AUDIT3000_RISK),MICRO_LABELS,microKey,weaknesses,AXIS_LABELS,AXIS_AUDIT,axisKey,axisWeaknesses,DASH_LABELS,dashboard,focusLabel,consolidationPlan,startConsolidation,startSupplemental604,empty,load,select,start,spaceFreshCourse,studySuggestions,record,move,finish,adjustDifficulty,exportProgress,importProgress,selectionDiagnostics,SELECTION_REASONS,summary,levelFor};
 });

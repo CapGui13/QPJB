@@ -14,6 +14,7 @@ permissions:
   contents: read
 env:
   V37_REF: 9a192ed2c9f9171f8028d18e9feacbc656403d4d
+  V38_REF: 6b9e0638b3d3d8568ca281402f26f00afaeb2009
 jobs:
   inventory:
     runs-on: ubuntu-latest
@@ -24,17 +25,18 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Exact unchanged selection engine and approved editorial inventory
+      - name: Historical V38 exact parity and current V51 editorial contract
         run: |
           set -euo pipefail
           git worktree add --detach "$RUNNER_TEMP/v37" "$V37_REF"
-          cmp quizz-parcours.js "$RUNNER_TEMP/v37/quizz-parcours.js"
-          cmp quizz-prerequis.js "$RUNNER_TEMP/v37/quizz-prerequis.js"
-          cmp quizz-revisions-v17.js "$RUNNER_TEMP/v37/quizz-revisions-v17.js"
-          cmp quizz-editorial-s1.js "$RUNNER_TEMP/v37/quizz-editorial-s1.js"
-          node tests/v38-context-inventory.cjs "$RUNNER_TEMP/v37" . v38-contexts
-          node tests/editorial-s2-s5.cjs
+          git worktree add --detach "$RUNNER_TEMP/v38" "$V38_REF"
+          for file in quizz-parcours.js quizz-prerequis.js quizz-revisions-v17.js quizz-editorial-s1.js; do
+            cmp "$RUNNER_TEMP/v38/$file" "$RUNNER_TEMP/v37/$file"
+          done
+          node "$RUNNER_TEMP/v38/tests/v38-context-inventory.cjs" "$RUNNER_TEMP/v37" "$RUNNER_TEMP/v38" v38-contexts
+          node "$RUNNER_TEMP/v38/tests/editorial-s2-s5.cjs"
           node tests/quizz-progression-selection-assets.cjs
+          node tests/v42-editorial.cjs current
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -67,13 +69,14 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Replay identical V37 engine against editorial candidate
+      - name: Replay immutable V37 and V38 editorial-only releases
         run: |
           set -euo pipefail
           mkdir -p reports
           git worktree add --detach "$RUNNER_TEMP/v37" "$V37_REF"
+          git worktree add --detach "$RUNNER_TEMP/v38" "$V38_REF"
           node tests/v38-baseline.cjs "$RUNNER_TEMP/v37" ${{ matrix.profile }} B 65 ${{ matrix.seed }} > reports/baseline.json
-          node tests/v38-baseline.cjs . ${{ matrix.profile }} B 65 ${{ matrix.seed }} > reports/candidate.json
+          node tests/v38-baseline.cjs "$RUNNER_TEMP/v38" ${{ matrix.profile }} B 65 ${{ matrix.seed }} > reports/candidate.json
           node tests/v38-editorial-parity.cjs reports/baseline.json reports/candidate.json
       - uses: actions/upload-artifact@v4
         if: always()

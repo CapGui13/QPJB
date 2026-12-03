@@ -1,0 +1,57 @@
+name: QPJB V47 - couverture et eligibility
+on:
+  push:
+    branches: ['v47/couverture-objectifs']
+    paths: ['quizz-parcours.js','tests/v47-*.cjs','.github/workflows/v47-coverage.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: v47-coverage-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [perfect, nearperfect, good85, medium70, weak50, buttons, reviewerror, assisted]
+        mode: [candidate, reference]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check quizz-parcours.js && node --check tests/v47-calendar.cjs
+      - run: node tests/v41-build-preview.cjs . preview V47
+      - uses: actions/download-artifact@v4
+        if: matrix.mode == 'reference'
+        with:
+          run-id: 47087039727
+          github-token: ${{ github.token }}
+          name: v47-prep-candidate-${{ matrix.profile }}
+          path: reference
+      - name: Paired coverage comparison
+        env:
+          PROFILE: ${{ matrix.profile }}
+          MODE: ${{ matrix.mode }}
+        run: |
+          set -euo pipefail
+          mkdir -p results
+          html=$(find preview -maxdepth 1 -name '*.html' -print -quit)
+          args=("$html" "$PROFILE" 65 11 "$MODE")
+          if [ "$MODE" = reference ]; then args+=("reference/$PROFILE-prep-candidate.json"); fi
+          node tests/v47-calendar.cjs "${args[@]}" > "results/$PROFILE-$MODE.json"
+          node -e "console.log(JSON.stringify(require('./results/'+process.env.PROFILE+'-'+process.env.MODE+'.json').summary,null,2))"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v47-calendar-${{ matrix.mode }}-${{ matrix.profile }}
+          path: results/
+      - uses: actions/upload-artifact@v4
+        if: matrix.mode == 'candidate' && matrix.profile == 'perfect'
+        with:
+          name: v47-calendar-preview
+          path: preview/

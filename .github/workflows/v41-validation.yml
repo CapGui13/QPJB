@@ -1,0 +1,50 @@
+name: QPJB V41 - preview identifiable et simulations
+on:
+  push:
+    branches: ['v41/**']
+    paths:
+      - 'tests/v41-*.cjs'
+      - '.github/workflows/v41-validation.yml'
+      - 'quizz*.js'
+      - 'quizz.html'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build exact offline preview
+        run: node tests/v41-build-preview.cjs . preview
+      - name: Test six profiles with actual UI settings
+        run: |
+          set -euo pipefail
+          mkdir -p results
+          html=$(find preview -maxdepth 1 -name '*.html' -print -quit)
+          for profile in perfect nearperfect good85 medium70 weak50 buttons; do
+            node tests/v41-verify.cjs "$html" "$profile" 12 11 > "results/$profile.json"
+          done
+          node - <<'NODE'
+          const fs=require('node:fs');
+          const manifest=JSON.parse(fs.readFileSync('preview/manifest.json'));
+          for(const name of fs.readdirSync('results')){
+            const r=JSON.parse(fs.readFileSync('results/'+name));
+            if(r.htmlSha256!==manifest.htmlSha256)throw Error('Preview mismatch');
+            console.log(r.profile, 'sessions='+r.rows.length, 'resume checks='+r.checks, 'identical planned order='+r.rows.filter(x=>x.identicalOrder).map(x=>x.n).join(','));
+          }
+          NODE
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v41-preview-and-manifest
+          path: preview/
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v41-simulation-results
+          path: results/

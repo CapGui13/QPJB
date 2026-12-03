@@ -1,0 +1,45 @@
+name: QPJB V44 - revision comparee
+on:
+  push:
+    branches: ['v44/**']
+    paths: ['tests/v44-*.cjs','quizz-revisions-v17.js','.github/workflows/v44-validation.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: v44-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [perfect, nearperfect, good85, medium70, weak50, buttons, reviewerror, assisted]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check quizz-revisions-v17.js
+      - run: node tests/v41-build-preview.cjs . preview V44
+      - name: Paired revisions
+        env:
+          PROFILE: ${{ matrix.profile }}
+        run: |
+          set -euo pipefail
+          mkdir -p results
+          html=$(find preview -maxdepth 1 -name '*.html' -print -quit)
+          node tests/v44-revision.cjs "$html" "$PROFILE" 65 11 > "results/$PROFILE.json"
+          node -e "const r=require('./results/'+process.env.PROFILE+'.json');const c=r.comparisons; const k=Object.keys(c[0].before); console.log(JSON.stringify({profile:r.profile,checks:r.checks,reviews:c.length,changed:c.filter(x=>x.changed).length,membershipChanged:c.filter(x=>x.membershipChanged).length,weakAvailable:c.reduce((s,x)=>s+x.weakAvailable,0),weakConceptAvailable:c.reduce((s,x)=>s+x.weakConceptAvailable,0),metrics:Object.fromEntries(k.map(key=>[key,[c.reduce((s,x)=>s+x.before[key],0),c.reduce((s,x)=>s+x.afterMetrics[key],0)]]))},null,2))"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v44-result-${{ matrix.profile }}
+          path: results/
+      - uses: actions/upload-artifact@v4
+        if: matrix.profile == 'perfect' && always()
+        with:
+          name: v44-preview
+          path: preview/

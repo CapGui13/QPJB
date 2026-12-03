@@ -1,0 +1,13 @@
+# V50 — métadonnées et ordre
+
+Base V49 3900a850a339296b3e01fa7b815b475e93686c4c, 27/27 jobs verts (47099566643 et 47099567491).
+Les 16 constats de métadonnées sont groupés en cinq cartes, tous relus sur le catalogue effectif.
+- C11 : SEF-Q400-A-064 (12 H 3-4-3-3) et SEF-042-2 (13 H 4-3-3-3) recherchent une majeure sans vrai bicolore 5-4. Même problème de portée pour SEF-Q685-A-114/A-116/A-117 (première couleur quatrième). Séparer le groupe de transition recherche majeure du groupe véritablement 5-4. Aucun changement de concept natif ni de preuve de prérequis.
+- C14 : SEF-Q26-M2-006, 13 H, six Carreaux, Texas 3♣, rejoint le groupe exact déjà composé de cas faibles et forts. L'éligibilité native reste obligatoire.
+- C20 : SEF-V424-003, 16 H, 5-1-2-5, 1♠–2♦–3♣, est un contraste conditionnel de bicolore cher après 2 sur 1, distinct d'une introduction de bicolore cher classique. Conserver difficulté 4 et prérequis.
+- C49 : V2-M5-038 est un cue-bid contre Michaël, non un contrôle de chelem. Reclasser son groupe singleton en rappel, et préserver les remédiations sur erreur.
+Ces changements sont implémentés dans un calendrier candidat optionnel v50Curriculum. Le moteur compare à historique identique l'ancienne sélection et la nouvelle ; il refuse une perte de rappel protégé, carte échouée, groupe couvert ou famille (sauf le groupe d'objectif C49 explicitement reclassé). Aucun changement de réponse, difficulté, concept natif, sauvegarde ou catalogue.
+
+Les 44 constats d'ordre incluent neuf constats C3 protégés (aucune modification). 35 autres concernent C4, C5, C7, C8, C11, C16, C26, C28, C35, C37, C39, C41, C44, C47, C49, C54, C64. Les séquences exactement identiques, les miroirs naturels sans la réponse et les couples audités explicitement sont pénalisés à faible distance. Les conventions ne sont pas déclarées équivalentes. V50 ne modifie que l'ordre après V42, jamais la composition. Les prérequis d'ordre natifs et les métriques antérieures sont conservés ; l'algorithme revient à l'ordre précédent lorsqu'il ne peut pas faire mieux. Pas de modification de C1-C3, des révisions, consolidations ou reprises. L'option v50Spacing est volontairement distincte du calendrier candidat.
+
+Recette V50 : huit historiques V49 épinglés, 520 cours et 624 reprises au troisième item à tester ; mêmes cartes avant/après la seule correction d'ordre, comparaison des métriques et maintien des rappels et groupes. Le moteur V49 reste activé par défaut ; V50 est en phase de mesure, les options ne sont pas activées dans l'interface et aucune publication n'est effectuée. Les tests à historique identique ne constituent pas une preuve de réussite pédagogique réelle ni une recette de nouvelles trajectoires complètes.
