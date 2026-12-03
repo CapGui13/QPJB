@@ -11,6 +11,7 @@ vm.runInContext(html.match(/function coherenceOptions\(\)\{[\s\S]*?\n\}/)[0],sco
 const raw=JSON.parse(html.match(/<script id="training-data" type="application\/json">([\s\S]*?)<\/script>/)[1]).exercises;
 // V35: use the same prepared catalogue and revision envelope as quizz.html.
 const api=scope.QPJBParcours,ed=scope.QPJBEditorialS1,rev=scope.QPJBRevisionsV17,meta=scope.QPJBPrerequis.byId;
+const previous=rev.prepare(ed.prepare(raw,scope.QPJBPrerequis),meta,{v49Editorial:false}),previousById=new Map(previous.map(q=>[q.id,q]));
 const ex=rev.prepare(ed.prepare(raw,scope.QPJBPrerequis),meta),options={...scope.coherenceOptions(),...(historical?{v39EarlyReview:false,v40Relevance:false,v42Spacing:false}:{})},byId=new Map(ex.map(q=>[q.id,q])),guided=rev.create(api,ex,meta,options);
 // Frozen production V33 deck order (unchanged by the V35 explanation-only release).
 const expected=[["SEF-N023-1","SEF-Q685-B-004","SEF-Q400-A-018","SEF-N012-1","SEF-EDITORIAL-S1-V15-20H","SEF-PN26-M1-001","SEF-EDITORIAL-S1-V5-07","SEF-Q400-A-010","SEF-EDITORIAL-S1-V5-09","SEF-006-1"],["SEF-PN26-M1-002","SEF-PN26-M1-004","SEF-Q400-A-026","SEF-EDITORIAL-S2-V2-04","SEF-022-1","SEF-028-1","SEF-016-1","SEF-EDITORIAL-S2-V2-08","SEF-V410-022","SEF-PN26-M1-005"],["SEF-PN26-M1-021","SEF-PN26-M1-032","SEF-Q400-A-041","SEF-Q400-A-039","SEF-N074-1","SEF-N076-2","SEF-Q26-M1-012","SEF-N045-1","SEF-V44-010","SEF-PN26-M1-022"],["SEF-002-1","SEF-004-1","SEF-V44-003","SEF-Q400-B-007","SEF-Q400-B-008","SEF-Q400-B-010","SEF-N091-3","SEF-Q400-B-015","SEF-EDITORIAL-S4-V16-MIN","SEF-EDITORIAL-S4-V16-MAX"],["SEF-044-1","SEF-N107-2","SEF-Q685-A-100","SEF-N124-1","SEF-048-1","SEF-Q400-A-062","SEF-043-1","SEF-V411-006","SEF-V49-036","SEF-050-2"],["SEF-N082-2","SEF-034-1","SEF-V44-016","SEF-036-1","SEF-039-2","SEF-040-2","SEF-045-1","SEF-V411-003","SEF-Q685-A-113","SEF-049-1"]];
@@ -31,8 +32,8 @@ const v38Context=JSON.parse(read('audit/v38/v36-context-expectations.json'));ass
 const delivered=new Set();let rewritten=0,kept=0,reserved=0;
 for(const lot of manifests)for(const row of lot.results){
  assert(!delivered.has(row.id),'Duplicate delivery '+row.id);delivered.add(row.id);
- assert(byId.has(row.id),'Missing effective card '+row.id);
- const change=deltas.get(row.id);if(change){assert.equal(row.statut,'reserve');assert.equal(change.avant,row.apres);assert.equal(byId.get(row.id).explain,change.apres,row.id+' V36 explanation');if(Object.hasOwn(change,'context')){assert.equal(byId.get(row.id).context,change.context);assert(Object.hasOwn(v38Context,row.id),row.id+' missing V38 display fixture');assert.equal(scope.QPJBAuctionNotesV17.displayContext(byId.get(row.id),ed.displayContext(byId.get(row.id))),v38Context[row.id],row.id+' visible context');}}else assert.equal(byId.get(row.id).explain,row.apres,row.id+' V35 explanation');
+ assert(previousById.has(row.id),'Missing effective card '+row.id);
+ const change=deltas.get(row.id);if(change){assert.equal(row.statut,'reserve');assert.equal(change.avant,row.apres);assert.equal(previousById.get(row.id).explain,change.apres,row.id+' V36 explanation');if(Object.hasOwn(change,'context')){assert.equal(previousById.get(row.id).context,change.context);assert(Object.hasOwn(v38Context,row.id),row.id+' missing V38 display fixture');assert.equal(scope.QPJBAuctionNotesV17.displayContext(previousById.get(row.id),ed.displayContext(previousById.get(row.id)),{v49Editorial:false}),v38Context[row.id],row.id+' visible context');}}else assert.equal(previousById.get(row.id).explain,row.apres,row.id+' V35 explanation');
  if(row.statut==='reformuler'){assert.notEqual(row.avant,row.apres,row.id);rewritten++;}
  else {assert.equal(row.avant,row.apres,row.id);if(row.statut==='conserver')kept++;else {assert.equal(row.statut,'reserve');reserved++;}}
 }
@@ -83,7 +84,7 @@ console.log('PASS real UI neutral feedback, persisted sessions S1–S5, explicit
 // #679: signed diagnostics can survive approved text-only V35 changes, but never
 // another change of hand, context, bid, choices or explanation. Check every alias.
 const rawById=new Map(raw.map(q=>[q.id,q]));let aliasCount=0;
-for(const q of ex){
+for(const q of previous){
  if(!rev.diagnosticAlias(q.id))continue;
  aliasCount++;const original=rawById.get(q.id),row=manifests.flatMap(l=>l.results).find(x=>x.id===q.id);
  assert(original&&row?.statut==='reformuler'&&!deltas.has(q.id),q.id+' alias eligibility');
@@ -97,3 +98,26 @@ assert.equal(aliasCount,2604,'Approved text-only aliases');
 const opening=byId.get('SEF-001-1');const feedback=scope.QPJBProfesseur.feedback({exercise:opening,answer:{result:'wrong',choice:'2SA',assisted:true},history:guided.empty().course});
 assert.equal(feedback.canonical,opening.explain);assert.match(feedback.feedback||feedback.reminder||'',/20–21 H/);
 console.log('PASS 2604 exact signed diagnostic aliases, mutation rejection, current canonical feedback');
+
+// V49 is layered on the unchanged V35/V36 signed baseline, not a rewrite of it.
+const v49=JSON.parse(read('audit/v49/approved-text.json'));
+assert.equal(Object.keys(v49.explanations).length,7);assert.equal(Object.keys(v49.contexts).length,3);
+const changedEx=[],changedContext=[];
+for(const q of ex){
+ const prior=previousById.get(q.id),row=v49.explanations[q.id];assert(prior,q.id);
+ if(row){assert.equal(prior.explain,row.before,q.id);assert.equal(q.explain,row.after,q.id);changedEx.push(q.id);}
+ const {explain:a,...restA}=prior,{explain:b,...restB}=q;
+ assert.equal(json(restA),json(restB),q.id+' nontext data changed');
+ if(!row)assert.equal(a,b,q.id+' unapproved explanation');
+ const priorContext=scope.QPJBAuctionNotesV17.displayContext(prior,ed.displayContext(prior),{v49Editorial:false});
+ const currentContext=scope.QPJBAuctionNotesV17.displayContext(q,ed.displayContext(q));
+ const contextRow=v49.contexts[q.id];
+ if(contextRow){assert.equal(priorContext,contextRow.before,q.id);assert.equal(currentContext,contextRow.after,q.id);changedContext.push(q.id);}
+ else assert.equal(currentContext,priorContext,q.id+' unapproved visible context');
+ if(row&&rev.diagnosticAlias(q.id))assert.equal(ed.diagnosticView(q),q,q.id+' stale alias must not apply');
+}
+assert.deepEqual(changedEx.sort(),Object.keys(v49.explanations).sort());
+assert.deepEqual(changedContext.sort(),Object.keys(v49.contexts).sort());
+for(const id of expected.slice(0,3).flat())assert(!v49.explanations[id]&&!v49.contexts[id],id+' protected historical course');
+assert.equal(byId.get('SEF-V49-022').h,6);assert.equal(byId.get('SEF-V49-022').answer,'Passe');assert.match(byId.get('SEF-V49-022').explain,/9 HLD/);
+console.log('PASS V49 seven exact justification fixes, three visible context fixes, full nontext invariance and protected early courses');
