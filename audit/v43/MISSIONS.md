@@ -1,6 +1,6 @@
 # V43 — préparation des 16 missions indépendantes
 
-Statut : préparé, non lancé. Dépend de la validation complète de V42 et de la fixation de son SHA définitif. Ne pas utiliser une branche en mouvement comme référence.
+Statut : prêt pour l'audit en lecture seule. Base moteur V42 : `68192f1560bf5692fd2c9826a3c96bc419faaba8`. Les six tests comparatifs sur 65 cours et 13 révisions sont verts : https://github.com/CapGui13/QPJB/actions/runs/47018525958. Utiliser les six artefacts `v42-result-*` de cette exécution. Ne pas utiliser une branche en mouvement comme référence. Les anciens contrôles V37/éditoriaux restent des alertes de publication distinctes ; aucun résultat de ces missions n'autorise une publication.
 
 ## Objet
 Évaluer la pertinence des exercices au moment où ils sont présentés, pas simplement leur difficulté affichée. Séparer la sélection de l'ordre. Utiliser les rapports de simulation réels (100 %, presque parfait, 85 %, 70 %, 50 %, boutons de difficulté) et l'historique complet antérieur au lot. Ne jamais supposer que le parcours d'un élève parfait est la référence pour tous.
@@ -45,5 +45,5 @@ Le coordinateur consolide les doublons, détecte les conflits entre lots, et pr�
 ## Conditions d'entrée
 1. V42 : tests sur 65 cours, comparaison à historique identique, invariants de conservation.
 2. Artefacts de simulation disponibles sur la version validée.
-3. Vérifier les anciens contrôles V37/éditoriaux : ne pas masquer les échecs par une simple actualisation de valeurs figées.
+3. Conserver les anciens contrôles V37/éditoriaux comme alertes à résoudre avant publication : ne pas masquer les échecs par une simple actualisation de valeurs figées.
 4. Fixer un SHA et créer une branche de travail par lot. Les missions ne sont pas encore lancées.
