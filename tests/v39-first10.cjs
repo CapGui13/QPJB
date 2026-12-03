@@ -7,7 +7,7 @@
 const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),assert=require('node:assert/strict');
 const [dir,profile,variant='B',rawLimit='65',rawSeed='11']=process.argv.slice(2),limit=Number(rawLimit),seed=Number(rawSeed);
 assert(Number.isInteger(seed));
-assert(dir&&['same','increase','decrease','fragile','alternating','reviewerror','good80','good85','good90','good85assisted','good85same'].includes(profile)&&['off','B','K','L'].includes(variant));
+assert(dir&&['same','increase','decrease','fragile','alternating','reviewerror','good80','good85','good90','good85assisted','good85same','nearperfect'].includes(profile)&&['off','B','K','L'].includes(variant));
 assert(Number.isInteger(limit)&&limit>=1&&limit<=65);
 const html=fs.readFileSync(path.join(dir,'quizz.html'),'utf8');
 const ctx=vm.createContext({console,window:null,structuredClone});ctx.window=ctx;
@@ -27,18 +27,18 @@ const meta=ctx.QPJBPrerequis.byId;
 const cards=ctx.QPJBRevisionsV17.prepare(ctx.QPJBEditorialS1.prepare(raw.exercises,ctx.QPJBPrerequis),meta);
 assert.equal(cards.length,3008);assert.equal(program.length,65);
 const observations=[];
-const m3=ctx.QPJB_COHERENCE_M3,opts={observe:r=>{if(r&&('v39EarlyReview' in r||'v38Slot' in r||'v38Recovery' in r||'v38Enrichment' in r||'v38Upgrade' in r||'v38UpgradeDiagnostic' in r||'v38RelevantPractice' in r||'v38RelevantDiagnostic' in r||'v38FocusSlot' in r||'v38FocusSummary' in r||'v38EditorialRepair' in r||'v38FragileDeferred' in r||'v38FragileBudgetSummary' in r))observations.push(r);},editorialS1V5:ctx.QPJBEditorialS1.ids,coherenceAtomic:ctx.QPJBReprise6D,coherenceM2:ctx.QPJBCoherenceM2,coherenceFullOrder:!!m3,transitionGroups:m3?[{simple:m3.TEXAS_ELEMENTARY,complex:m3.TEXAS},{simple:m3.STAYMAN_SIMPLE,complex:m3.STAYMAN_FOURTH}]:[]};
+const m3=ctx.QPJB_COHERENCE_M3,opts={observe:r=>{if(r&&('v40Relevance' in r||'v39EarlyReview' in r||'v38Slot' in r||'v38Recovery' in r||'v38Enrichment' in r||'v38Upgrade' in r||'v38UpgradeDiagnostic' in r||'v38RelevantPractice' in r||'v38RelevantDiagnostic' in r||'v38FocusSlot' in r||'v38FocusSummary' in r||'v38EditorialRepair' in r||'v38FragileDeferred' in r||'v38FragileBudgetSummary' in r))observations.push(r);},editorialS1V5:ctx.QPJBEditorialS1.ids,coherenceAtomic:ctx.QPJBReprise6D,coherenceM2:ctx.QPJBCoherenceM2,coherenceFullOrder:!!m3,transitionGroups:m3?[{simple:m3.TEXAS_ELEMENTARY,complex:m3.TEXAS},{simple:m3.STAYMAN_SIMPLE,complex:m3.STAYMAN_FOURTH}]:[]};
 const P=ctx.QPJBParcours,flags=variant==='off'?{v38ReleaseRepair:false}:{difficultyV37:true,difficultyV37Calendar:true,...(variant==='B'?{v38ReleaseRepair:false}:{}),...(variant==='L'?{v38FragileBudget:true}:{})};
 const api=ctx.QPJBRevisionsV17.create(P,cards,meta,{...opts,...flags});
 let s=api.empty(),seen=new Set(),presented=new Set(),attempted=new Set(),proof=new Map(),rows=[],events=[],rev=0,early=0,transfer=0,checks=0,objectiveDelay=0,objectiveExact=0,objectiveCount=0,recovered=0,unresolved=new Set();
-const checkpoints=[2,3,5,10,20,65],weak=a=>a.result!=='correct'||a.assisted||a.hadFreeError;
+const checkpoints=[2,3,5,10,12,20,65],weak=a=>a.result!=='correct'||a.assisted||a.hadFreeError;
 const json=JSON.stringify;
 const timeline=[],lastSeen=new Map(),successHistory=new Map();
 const good=profile.startsWith('good');
 const errorsFor=n=>profile==='good80'?2:profile==='good90'?1:n%2===0?2:1;
 const rotatingError=(n,i,review)=>{const first=((n*7+seed+(review?3:0))%10+10)%10;return i===first||(errorsFor(n)===2&&i===(first+4)%10);};
-const choice=n=>profile==='same'||profile==='good85same'?'same':profile==='decrease'?'decrease':profile==='alternating'?['increase','same','decrease'][(n-1)%3]:'increase';
-const wrongAt=(n,i,review)=>good&&profile!=='good85assisted'&&rotatingError(n,i,review)||profile==='fragile'&&i<4||profile==='alternating'&&n%4===0&&i===0||profile==='reviewerror'&&review&&i===0;
+const choice=n=>profile==='same'||profile==='good85same'||profile==='nearperfect'?'same':profile==='decrease'?'decrease':profile==='alternating'?['increase','same','decrease'][(n-1)%3]:'increase';
+const wrongAt=(n,i,review)=>profile==='nearperfect'&&!review&&n===3&&i===7||good&&profile!=='good85assisted'&&rotatingError(n,i,review)||profile==='fragile'&&i<4||profile==='alternating'&&n%4===0&&i===0||profile==='reviewerror'&&review&&i===0;
 while(s.course.completed<limit||api.reviewDue(s)){
  const n=s.course.completed+1,deck=api.start(s),review=!!s.reviewActive;
  assert.equal(deck.length,10,profile+' '+n);assert.equal(new Set(deck.map(q=>q.id)).size,10);
@@ -63,14 +63,14 @@ while(s.course.completed<limit||api.reviewDue(s)){
  let correct=0,autonomous=0;
  for(let i=0;i<10;i++){
   const q=deck[i],wrong=wrongAt(n,i,review),bid=wrong?q.choices.find(x=>x!==q.answer):q.answer,c=meta[q.id].concept;
-  const assisted=profile==='good85assisted'&&rotatingError(n,i,review);
+  const assisted=profile==='good85assisted'&&rotatingError(n,i,review)||profile==='nearperfect'&&(!review&&n===3&&(i===6||i===7)||review&&n===6&&i===4);
   const aBefore=previousAnswers.get(c)||[];
   const knownFamilies=new Set(aBefore.filter(x=>x.correct&&!x.assisted).map(x=>x.family));
   const knownSessions=new Set(aBefore.filter(x=>x.correct&&!x.assisted).map(x=>x.n));
   const last=priorSeen.get(c)||null;
   const context=ctx.QPJBAuctionNotesV17.displayContext(q,ctx.QPJBEditorialS1.displayContext(q));
   trace.questions.push({q:i+1,id:q.id,theme:q.theme,concept:c,difficulty:q.difficulty,stage:meta[q.id].stage,requires:meta[q.id].requires,answer:q.answer,choices:q.choices,auction:ctx.QPJBAuctionNotesV17.displayAuction({...q,displayContext:context}),context:context||'',explain:q.explain,hand:q.hand,h:q.h,shape:q.shape,family:q.caseFamily||q.id,result:wrong?'wrong':'correct',assisted,previousLesson:last,lessonsSince:last==null?null:n-last,priorAutonomousFamilies:knownFamilies.size,priorAutonomousLessons:knownSessions.size,priorWeakCount:aBefore.filter(x=>!x.correct||x.assisted).length,scheduledId:allScheduled.has(q.id),activeGoalId:activeGoalIds.has(q.id),objectiveConcept:objectiveConcepts.has(c)});
-  assert(api.record(s,q,wrong?'wrong':'correct',i,bid,assisted,false));
+  assert(api.record(s,q,wrong?'wrong':'correct',i,bid,assisted,profile==='nearperfect'&&assisted));
   if(!review){lastSeen.set(c,n);const a=successHistory.get(c)||[];a.push({n,correct:!wrong,assisted,family:q.caseFamily||q.id});successHistory.set(c,a);}
   if(!wrong&&!assisted)autonomous++;
   if(!review){presented.add(c);attempted.add(q.id);if(wrong)unresolved.add(q.id);}
