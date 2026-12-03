@@ -15,10 +15,10 @@ let program;
 for(const m of html.matchAll(/<script src="\.\/([^"?]+)[^"]*"/g)){
  let src=fs.readFileSync(path.join(dir,m[1]),'utf8');
  if(m[1]==='quizz-parcours.js'){
-  const anchor='return {eligibility,adaptiveDiagnostics,';
+  const anchor='return {eligibility,';
   assert.equal(src.split(anchor).length,2);
   program=JSON.parse(src.match(/const PROGRAMME65=(\[.*\]);/)[1]);
-  src=src.replace(anchor,'return {batchEligibility:(qs,state,exercises,options)=>{const e=evidence(state,exercises);return qs.map(q=>evaluate(q,state,e,options));},eligibility,adaptiveDiagnostics,');
+  src=src.replace(anchor,'return {batchEligibility:(qs,state,exercises,options)=>{const e=evidence(state,exercises);return qs.map(q=>evaluate(q,state,e,options));},eligibility,');
  }
  vm.runInContext(src,ctx,{filename:m[1]});
 }

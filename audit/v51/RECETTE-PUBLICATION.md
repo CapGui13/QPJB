@@ -1,0 +1,8 @@
+# Recette de publication V51 : première passe
+PR #723, commit initial 3394185bc9a85d1e8d753cd41ddd1999723b317c. Training smoke 47105005791 : verdict TARGETED réussi. Intégrité catalogue 47105005805 : réussi. Recette spécifique 47104968127 : cache, Chromium et WebKit réussis, huit rejeux encore en cours lors du diagnostic.
+
+Autres recettes de PR en échec : V37 et V40 (instrumentation : préfixe exact des exports changé, échec avant le rejeu candidat), durable (même ancre, ou version de ressource codée en dur), V38 (contrat éditorial seul : cmp moteur V37 contre V51, changement intentionnel).
+Correction de l'instrumentation : préfixe unique return {eligibility, conservant tous les exports et le calcul natif. Aucune assertion d'éligibilité ni seuil de réussite modifié. Contrat de ressources : tag versionné réel unique, ordre de dépendances, inclusion publique, cache offline, simulation d'échec et retry maintenus.
+V38 : les obligations de parité stricte sont rejouées sur les SHA réellement livrés V37 9a192ed2 et V38 6b9e0638 ; l'inventaire V38 n'est pas réécrit. Le contrat éditorial courant V42/V49 est contrôlé sur le candidat. Le laboratoire durable reste exécuté contre le vrai candidat, avec ses seuils inchangés. Les tests V37/V40 restent également sur le candidat. Le contrôle V51 exact n'est pas retiré. Toute nouvelle erreur de simulation ou de seuil reste un blocage à analyser, pas une permission de réduire le seuil.
+
+Aucune modification fonctionnelle dans cette passe de réparation des recettes. Aucune fusion.

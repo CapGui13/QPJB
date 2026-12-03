@@ -23,9 +23,9 @@ function engine(sources){
  // Match the exact shared prefix of the old and new exports; keep the
  // assertion that the instrumentation site is unique, and retain every
  // native export. The historical lab still uses the default (off) options.
- const source=sources['quizz-parcours.js'],anchor='return {eligibility,adaptiveDiagnostics,';
+ const source=sources['quizz-parcours.js'],anchor='return {eligibility,';
  assert(source.split(anchor).length===2,'Exact instrumentation anchor; adapt explicitly if engine changes');
- const api=compile(source.replace(anchor,'return {eligibilityBatch:(deck,state,exercises)=>{const e=evidence(state,exercises);return deck.map(q=>evaluate(q,state,e))},eligibility,adaptiveDiagnostics,'),req,Clock);
+ const api=compile(source.replace(anchor,'return {eligibilityBatch:(deck,state,exercises)=>{const e=evidence(state,exercises);return deck.map(q=>evaluate(q,state,e))},eligibility,'),req,Clock);
  return {api,exercises:data(sources['quizz.html']),meta:modules['./quizz-prerequis.js'],clock:ms=>{current=Date.UTC(2026,0,1)+ms}};
 }
 const bid=q=>String(q.answer||'').replace(/[\s\uFE0E\uFE0F]/g,'');
