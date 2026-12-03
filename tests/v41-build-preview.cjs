@@ -19,8 +19,9 @@ html=html.replace(/<link\b[^>]*href="https:\/\/fonts\.(?:googleapis|gstatic)\.co
 // V51 is a candidate-only HTML. The production quizz.html stays unchanged.
 if(version==='V51'){
  const marker='return {difficultyV37:true,difficultyV37Calendar:true,editorialS1V5:';
- assert(html.split(marker).length===2,'missing unique UI options');
- html=html.replace(marker,'return {v50Curriculum:true,v50Spacing:true,difficultyV37:true,difficultyV37Calendar:true,editorialS1V5:');
+ const activeMarker='return {v50Curriculum:true,v50Spacing:true,difficultyV37:true,difficultyV37Calendar:true,editorialS1V5:';
+ if(html.split(marker).length===2)html=html.replace(marker,activeMarker);
+ else assert(html.split(activeMarker).length===2,'missing unique V51 UI options');
  sources['@previewOptions']=hash('v50Curriculum:true,v50Spacing:true');
 }
 const fingerprint=hash(JSON.stringify(sources));
