@@ -3117,10 +3117,10 @@ function create(P,ex,meta,opts={}){
   try{proposed=revisionPlanCore(s,true);}catch(err){if(!/Insufficient eligible revision examples/.test(String(err)))throw err;return original;}
   const next=metrics(proposed);
   const improves=Object.keys(old).every(k=>next[k]>=old[k])&&Object.keys(old).some(k=>next[k]>old[k]);
-  const chosen=improves?proposed:original;
   // Revision exercises are already taught and individually eligible; interleave
   // source lessons rather than reveal the decision through consecutive examples.
   // Keep the original result when no strictly safer order can be found.
+  function space(chosen){
   const qs=chosen.ids.map(id=>byId.get(id));
   const distance=(seq,i)=>{
    let answers=0,concepts=0,auctions=0,lesson=0;
@@ -3149,6 +3149,23 @@ function create(P,ex,meta,opts={}){
   }
   const best=beam[0];if(cost(best)>=cost(initial))return chosen;
   return {...chosen,ids:best.seq.map(i=>chosen.ids[i]),sources:best.seq.map(i=>chosen.sources[i])};
+  }
+  const spacing=p=>{
+   const qs=p.ids.map(id=>byId.get(id));let answers=0,concepts=0,auctions=0,lesson=0;
+   for(let i=0;i<qs.length;i++)for(let d=1;d<=Math.min(3,i);d++){
+    const j=i-d,w=4-d;
+    if(d===1&&qs[i].answer===qs[j].answer)answers++;
+    if(meta[qs[i].id].concept===meta[qs[j].id].concept)concepts+=w;
+    if(auction(qs[i])&&auction(qs[i])===auction(qs[j]))auctions+=w;
+    if(d===1&&p.sources[i].lesson===p.sources[j].lesson)lesson++;
+   }
+   return {answers,concepts,auctions,lesson};
+  };
+  if(improves){
+   const candidate=space(proposed),a=spacing(original),b=spacing(candidate);
+   if(Object.keys(a).every(k=>b[k]<=a[k]))return candidate;
+  }
+  return space(original);
  }
  function start(s){
   if(s.reviewActive)return s.reviewActive.ids.map(id=>byId.get(id));
