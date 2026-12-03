@@ -294,7 +294,8 @@ return Object.freeze({schema,mode:'T',choose});
   // poids, de l'éligibilité, de la notation ou des corrigés.
   const SELECTION_REASONS=[
     'equilibre_ouvertures','nouveau_qcm','rappel_erreur_aide',
-    'rappel_nouvelle_situation','rappel_question','complement_catalogue','renforcement_lacune','transfert_contexte'
+    'rappel_nouvelle_situation','rappel_question','complement_catalogue','renforcement_lacune','transfert_contexte',
+    'contraste_v39','pertinence_v40','rappel_transfert_v40'
   ];
   const validSelection=(item,id)=>item&&item.id===id&&
     ['nouveau','revision'].includes(item.kind)&&SELECTION_REASONS.includes(item.reason);
@@ -2080,13 +2081,20 @@ return Object.freeze({schema,mode:'T',choose});
         }
         return decision(q)!=null?co+'|'+decision(q):decisionPattern(q,'v40');
       };
-      const history=new Map(),conceptHistory=new Map(),byId=new Map(exercises.map(q=>[q.id,q]));
+      const repairKey=q=>{
+        const a=bid(q),o=opener(q);
+        if(c(q)==='majeur.base'&&/^1[♥♠]$/.test(o)&&/^2[♣♦♥]$/.test(a)&&a[1]!==o[1])
+          return 'majeur.base|2sur1';
+        return key(q);
+      };
+      const history=new Map(),conceptHistory=new Map(),repairHistory=new Map(),byId=new Map(exercises.map(q=>[q.id,q]));
       for(const ev of state.journal||[]){
         if(ev.mode!=='parcours'||ev.session>s)continue;
         for(const a of ev.answers||[]){
           const q=byId.get(a.id);if(!q)continue;
           const row={n:ev.session,weak:weakAnswer(a),q};
           const k=key(q);if(!history.has(k))history.set(k,[]);history.get(k).push(row);
+          repairHistory.set(repairKey(q),row);
           const co=c(q);if(!conceptHistory.has(co))conceptHistory.set(co,[]);conceptHistory.get(co).push(row);
         }
       }
@@ -2098,6 +2106,8 @@ return Object.freeze({schema,mode:'T',choose});
       const basic=q=>q.difficulty<=2&&/^(ouv\.|mineur\.|majeur\.|sa1\.seuil$)/.test(c(q));
       const trivial=q=>q.difficulty===1&&bid(q)==='Passe'&&q.h<=5;
       const explicit=v=>v.reason==='rappel_erreur_aide'&&bad(v.exercise);
+      const repairRelevant=q=>repairHistory.get(repairKey(q))?.weak&&
+        !final.some(v=>repairKey(v.exercise)===repairKey(q));
       const goals=program.g.filter(g=>['objectif','transition','réinvestissement','transfert'].includes(g[0])&&!/^report_S/.test(g[2]));
       const goalKeys=new Set(exercises.filter(q=>lessonGoals.has(q.id)).map(key));
       const goal=q=>lessonGoals.has(q.id)||goalKeys.has(key(q))||(s===10&&['SEF-V412-006','SEF-V413-001','SEF-V418-001','SEF-V420-006'].includes(q.id));
@@ -2118,13 +2128,13 @@ return Object.freeze({schema,mode:'T',choose});
         let changed=false;
         for(const {v,i,p} of donors){
           const old=v.exercise;
-          const alternatives=pool.filter(q=>goal(q)&&!calendarEarly.has(q.id)&&!final.some(x=>x.exercise.id===q.id||family(x.exercise)===family(q))&&
-            !countKey(final,key(q))&&fresh(q)&&novelFamily(q)&&!recentSuccess(q)&&!unresolved(q)&&q.difficulty<=3&&(!trivial(q)||!basic(q)));
-          alternatives.sort((a,b)=>Number(lessonGoals.has(b.id))-Number(lessonGoals.has(a.id))||Number(e.seen.has(c(a)))-Number(e.seen.has(c(b)))||score(b,classify(b))-score(a,classify(a))||a.id.localeCompare(b.id));
+          const alternatives=pool.filter(q=>(goal(q)||repairRelevant(q))&&!calendarEarly.has(q.id)&&!final.some(x=>x.exercise.id===q.id||family(x.exercise)===family(q))&&
+            !countKey(final,key(q))&&fresh(q)&&novelFamily(q)&&(!recentSuccess(q)||repairRelevant(q))&&(!unresolved(q)||repairRelevant(q))&&q.difficulty<=3&&(!trivial(q)||!basic(q)));
+          alternatives.sort((a,b)=>(v.reason==='renforcement_lacune'?Number(!!repairRelevant(b))-Number(!!repairRelevant(a)):0)||Number(lessonGoals.has(b.id))-Number(lessonGoals.has(a.id))||Number(e.seen.has(c(a)))-Number(e.seen.has(c(b)))||score(b,classify(b))-score(a,classify(a))||a.id.localeCompare(b.id));
           for(const q of alternatives){
             // Preserve a distinct explicit learning decision except if it is
             // an already successful opening transition or a stale basic recall.
-            const trial=final.map((x,j)=>i===j?{exercise:q,kind:'nouveau',reason:'pertinence_v40'}:x);
+            const trial=final.map((x,j)=>i===j?{exercise:q,kind:repairRelevant(q)?'revision':'nouveau',reason:repairRelevant(q)?'rappel_transfert_v40':'pertinence_v40'}:x);
             if(goals.some(g=>hasGoal(final,g)&&!hasGoal(trial,g)&&!g[1].some(id=>byId.has(id)&&key(byId.get(id))===key(q))&&
               !final.some((x,j)=>j!==i&&g[1].some(id=>byId.has(id)&&key(byId.get(id))===key(x.exercise)))&&
               !(old.theme==='ouv'&&recentSuccess(old)&&g[0]==='transition')))continue;
