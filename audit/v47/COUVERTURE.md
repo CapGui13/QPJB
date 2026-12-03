@@ -113,3 +113,18 @@ Moteur 7009af0f242272b2e98dc37e68576c2186d40a97 ; tests renforcés 43ed7ca537ed9
 
 ### Arbitrage des quatorze groupes non déplacés
 Dans l'historique parfait du candidat de la deuxième passe (artefact 15709720109), C36 g0 est effectivement repris C37, C40 g4 C56, C46 g5 C52, C51 g7 C65 et C53 g7 C64. Les neuf autres n'ont pas d'ID exact rencontré jusqu'à C65 : C50 g5/g6, C51 g6, C52 g7/g8/g9/g10, C53 g6/g8. Ils ne sont pas considérés comme corrigés. Leurs raisons natives sont difficulté-fondation et difficulté-indépendante. Sans preuves suffisantes, maintenir leur caractère conditionnel et ne pas autoriser artificiellement ces niveaux. Une future passe de pertinence des rappels devra rechercher de vraies occasions espacées de travailler les variantes élémentaires avant les suites avancées. Ne pas déplacer en masse les groupes vers C63–65 déjà consacrés à des synthèses.
+
+## Clôture de la correction du calendrier
+Les 16 jobs comparatifs renforcés du run 47089708546 sont réussis (43ed7ca537ed9711586ad04aa8f12eeac2ea9967). Les 11 jobs d'intégration du run 47089684157 sont également réussis (même moteur, 7009af0f242272b2e98dc37e68576c2186d40a97). Les trois premiers cours, les révisions à historique identique, la reprise des sauvegardes, l'éligibilité des nouvelles questions, les boutons et les tests navigateurs sont couverts.
+
+| Indicateur à historique identique | 8 historiques précédents | 8 historiques candidat |
+|---|---:|---:|
+| Cours modifiés | 48 | 46 |
+| Remplacements | 80 | 73 |
+| Couverture exacte du programme initial | 2079 → 2074 | 2078 → 2071 |
+| Couverture exacte du programme recalé | 2102 → 2113 | 2102 → 2113 |
+| Groupes non représentés bloqués (programme différent) | 281 → 211 | 271 → 201 |
+| Rappels explicites admissibles perdus | 0 | 0 |
+| Groupes communs exacts ou décisionnels perdus | 0 | 0 |
+
+Les sept pertes de rappels et la perte d'un groupe commun sont corrigées sur les historiques testés. Aucun Stayman/Texas contré découvert avant C27 dans les huit nouveaux parcours. Le léger recul de couverture du programme initial reste visible : le calendrier modifie certains groupes, et sa couverture n'est pas interchangeable avec celle du programme recalé. Ne pas interpréter la baisse du nombre de groupes bloqués comme 70 déblocages réels. Les neuf groupes avancés non retrouvés dans le parcours parfait de la deuxième passe restent une limite à traiter par la pratique espacée des bases. Pour des historiques non testés, un conflit entre verrou et garde-fou reste possible (signalé par l'observateur). Aucun changement de métadonnée, aucun QCM supprimé, aucune publication. La correction de non-régression du calendrier est validée sur ces simulations ; le bilan pédagogique final dépend de V48–V51.
