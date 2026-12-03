@@ -53,6 +53,10 @@ while(state.course.completed<limit||api.reviewDue(state)){
   const protectedLost=removed.filter(id=>protectedReasons.has(old.course.active.selection.find(x=>x.id===id)?.reason)&&P.v47CalendarAllowed(byId.get(id),before.course,courseOpts));
   const common=c.filter(g=>a.some(x=>groupKey(x)===groupKey(g)));
   const losses=common.filter(g=>g.exact.length&&!d.find(x=>groupKey(x)===groupKey(g))?.exact.length).map(g=>g.index);
+  assert.equal(protectedLost.length,0,'lost admissible explicit recall C'+n+' '+protectedLost.join(','));
+  assert.equal(losses.length,0,'lost common objective C'+n+' '+losses.join(','));
+  const lostEquivalent=common.filter(g=>g.equivalent.length&&!d.find(x=>groupKey(x)===groupKey(g))?.equivalent.length);
+  assert.equal(lostEquivalent.length,0,'lost common decision group C'+n);
   comparisons.push({course:n,removed,added,protectedLost,commonGroupLosses:losses,oldIds,ids,
     originalBefore:a,originalAfter:b,retimedBefore:c,retimedAfter:d});
  }
