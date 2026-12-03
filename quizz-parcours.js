@@ -295,7 +295,7 @@ return Object.freeze({schema,mode:'T',choose});
   const SELECTION_REASONS=[
     'equilibre_ouvertures','nouveau_qcm','rappel_erreur_aide',
     'rappel_nouvelle_situation','rappel_question','complement_catalogue','renforcement_lacune','transfert_contexte',
-    'contraste_v39','pertinence_v40','rappel_transfert_v40'
+    'contraste_v39','pertinence_v40','rappel_transfert_v40','couverture_v47'
   ];
   const validSelection=(item,id)=>item&&item.id===id&&
     ['nouveau','revision'].includes(item.kind)&&SELECTION_REASONS.includes(item.reason);
@@ -1187,6 +1187,32 @@ return Object.freeze({schema,mode:'T',choose});
     const independent=last?.answers?.length===10?last.answers.filter(a=>!weakAnswer(a)).length:0;
     const effective=requested>0?(independent===10?requested:independent>=8?Math.min(1,requested):0):requested;
     return {requested,effective,independent,lookahead:effective>0?Math.min(3,effective):0};
+  }
+  // V47: explicit curriculum coverage. The exact ID groups are authoritative;
+  // matching concept/auction/answer is reported separately, never mistaken for
+  // a complete proof of an equivalent teaching decision.
+  function v47Groups(s){
+    return (PROGRAMME65[s]?.g||[]).map((g,i)=>({index:i,role:g[0],ids:g[1],timing:g[2]}))
+      .filter(g=>['objectif','transition','réinvestissement','transfert'].includes(g.role)&&!/^report_S/.test(g.timing));
+  }
+  function v47Decision(q){
+    return JSON.stringify([metadata(q)?.concept,metadata(q)?.stage,bid(q),
+      (q.auction||[]).map(a=>a.replace(/\s*\([^)]*\)/g,'').trim())]);
+  }
+  function v47CoverageReceipt(state,exercises,deck,options={}){
+    const s=state.completed,e=evidence(state,exercises),byId=new Map(exercises.map(q=>[q.id,q]));
+    const nativePool=new Set(eligiblePool(exercises,state,e,options).map(q=>q.id));
+    const selected=new Set(deck.map(q=>typeof q==='string'?q:q.id));
+    const keys=new Set([...selected].map(id=>byId.get(id)).filter(Boolean).map(v47Decision));
+    return v47Groups(s).map(g=>{
+      const cards=g.ids.map(id=>byId.get(id)).filter(Boolean);
+      const exact=cards.filter(q=>selected.has(q.id)).map(q=>q.id);
+      const equivalent=cards.filter(q=>keys.has(v47Decision(q))).map(q=>q.id);
+      const eligible=cards.filter(q=>nativePool.has(q.id)).map(q=>q.id);
+      const blocked=cards.filter(q=>!nativePool.has(q.id)).map(q=>({id:q.id,reasons:evaluate(q,state,e,options).reasons.length?
+        evaluate(q,state,e,options).reasons:['native-pool-exclusion']}));
+      return {...g,exact,equivalent,eligible,blocked,missingIds:g.ids.filter(id=>!byId.has(id))};
+    });
   }
   function select(exercises,state,n=10,options={}){
     const s=state.completed,limit=clamp(int(n,10),1,20),e=evidence(state,exercises);
@@ -2154,6 +2180,75 @@ return Object.freeze({schema,mode:'T',choose});
         if(!changed)break;
       }
     }
+    // V47: recover an uncovered current objective only from the native
+    // filtered pool. Compare one swap at identical history, and preserve
+    // all existing groups, actual remediation, independent first exposures
+    // and difficulty ceilings. No change to eligibility or save schema.
+    if(program&&s>=3&&s<65&&limit===10&&final.length===limit&&options.coherenceFullOrder===true&&options.v40Relevance!==false&&options.v47Coverage!==false){
+      const groups=v47Groups(s),byId=new Map(exercises.map(q=>[q.id,q]));
+      const matches=groups.map(g=>new Set(g.ids)),groupKeys=groups.map(g=>new Set(g.ids.map(id=>byId.get(id)).filter(Boolean).map(v47Decision)));
+      const exact=(arr,i)=>arr.some(v=>matches[i].has(v.exercise.id));
+      const represented=(arr,i)=>arr.some(v=>matches[i].has(v.exercise.id)||groupKeys[i].has(v47Decision(v.exercise)));
+      const countDecision=(arr,q)=>arr.filter(v=>v47Decision(v.exercise)===v47Decision(q)).length;
+      const cleanHistory=new Map();
+      for(const ev of state.journal||[])if(ev.mode==='parcours'&&ev.session<=s)for(const a of ev.answers||[]){
+        const q=byId.get(a.id);if(!q)continue;
+        const k=v47Decision(q);if(!cleanHistory.has(k))cleanHistory.set(k,[]);
+        cleanHistory.get(k).push({session:ev.session,family:family(q),weak:weakAnswer(a)});
+      }
+      const stable=q=>{
+        const h=cleanHistory.get(v47Decision(q))||[];
+        const after=h.slice(h.findLastIndex(r=>r.weak)+1);
+        return new Set(after.map(r=>r.session)).size>=2&&new Set(after.map(r=>r.family)).size>=2;
+      };
+      const protectedDonor=v=>{
+        const q=v.exercise;
+        return ['rappel_erreur_aide','renforcement_lacune','transfert_contexte','rappel_transfert_v40'].includes(v.reason)||
+          weak(q)||bad(q)||due(q)||calendarEarly.has(q.id)||ahead(q)||
+          !e.seen.has(mOf(q).concept);
+      };
+      const coveredCount=arr=>groups.filter((_,i)=>exact(arr,i)).length;
+      const donorPriority=v=>{
+        const q=v.exercise,duplicate=countDecision(final,q)>1,offGoal=!lessonGoals.has(q.id)&&!groups.some((_,i)=>groupKeys[i].has(v47Decision(q)));
+        if(protectedDonor(v))return -1;
+        if(!duplicate&&!(offGoal&&stable(q)&&q.difficulty<=3))return -1;
+        // A recent independently successful, elementary off-objective
+        // reminder or an actual duplicate is a safer donor than a new task.
+        return (duplicate?300:0)+(offGoal?200:0)+(q.difficulty<=2?50:0);
+      };
+      const budgets=profile==='weak'||prudent?1:2;
+      for(let round=0;round<budgets;round++){
+        const targets=groups.map((g,i)=>({g,i,cards:pool.filter(q=>matches[i].has(q.id)&&!calendarEarly.has(q.id))}))
+          .filter(t=>!represented(final,t.i)&&t.cards.length&&t.g.timing!=='apres_trois_cas')
+          .sort((a,b)=>Number(b.g.role==='objectif'||b.g.role==='transition')-Number(a.g.role==='objectif'||a.g.role==='transition')||a.cards.length-b.cards.length||a.i-b.i);
+        const donors=final.map((v,i)=>({v,i,rank:donorPriority(v)})).filter(d=>d.rank>=0).sort((a,b)=>b.rank-a.rank||a.i-b.i);
+        let accepted=false;
+        for(const target of targets){
+          const candidates=target.cards.filter(q=>!final.some(v=>v.exercise.id===q.id||family(v.exercise)===family(q))&&evaluate(q,state,e).eligible)
+            .sort((a,b)=>Number(novelFamily(b))-Number(novelFamily(a))||a.difficulty-b.difficulty||score(b,classify(b))-score(a,classify(a))||a.id.localeCompare(b.id));
+          for(const d of donors){
+            const old=d.v.exercise;
+            for(const q of candidates){
+              if(q.difficulty>Math.max(3,old.difficulty)||prudent&&q.difficulty>old.difficulty||profile==='weak'&&q.difficulty>3)continue;
+              const trial=final.map((v,i)=>i===d.i?{exercise:q,kind:fresh(q)?'nouveau':'revision',reason:'couverture_v47'}:v);
+              if(groups.some((_,i)=>exact(final,i)&&!exact(trial,i)||represented(final,i)&&!represented(trial,i)))continue;
+              if(coveredCount(trial)<=coveredCount(final))continue;
+              const cards=trial.map(v=>v.exercise);
+              if(new Set(cards.map(q=>q.id)).size!==limit||new Set(cards.map(family)).size<new Set(final.map(v=>family(v.exercise))).size)continue;
+              if(cards.filter(openingPass).length>passCap||cards.filter(q=>q.difficulty>=4).length>final.filter(v=>v.exercise.difficulty>=4).length)continue;
+              const ordered=logicalOrder(trial,state).map(v=>v.exercise);
+              if(!passOrderOK(ordered,s)||!learningOrderOK(ordered,state))continue;
+              reportDecision({session:s+1,v47Coverage:true,group:target.g.index,role:target.g.role,oldId:old.id,id:q.id,
+                before:coveredCount(final),after:coveredCount(trial)});
+              final=trial;accepted=true;break;
+            }
+            if(accepted)break;
+          }
+          if(accepted)break;
+        }
+        if(!accepted)break;
+      }
+    }
     return logicalOrder(final,state).map(v=>({id:v.exercise.id,kind:v.kind,reason:v.reason}));
   }
 
@@ -2928,5 +3023,5 @@ return Object.freeze({schema,mode:'T',choose});
     return {session:state.completed+1,completed:state.completed,unlocked:available.length,
       practiced:topicsDone.size,seen:attempted.size,active:!!state.active};
   }
-  return {eligibility,adaptiveDiagnostics,difficultyPace,createForTests:fixture=>{if(!fixture||fixture.schema!=='QPJB_PREREQUIS_V1'||Object.keys(fixture.byId||{}).some(id=>/^SEF-/i.test(id)))throw Error('Fixtures only; production IDs forbidden');return factory(fixture,sessionPlan)},VERSION,ROADMAP,INTRO,audit3000Revision:audit3000Enabled?AUDIT3000_REVISION:null,audit3000Risk:()=>Object.keys(AUDIT3000_RISK),MICRO_LABELS,microKey,weaknesses,AXIS_LABELS,AXIS_AUDIT,axisKey,axisWeaknesses,DASH_LABELS,dashboard,focusLabel,consolidationPlan,startConsolidation,startSupplemental604,empty,load,select,start,spaceFreshCourse,studySuggestions,record,move,finish,adjustDifficulty,exportProgress,importProgress,selectionDiagnostics,SELECTION_REASONS,summary,levelFor};
+  return {eligibility,v47CoverageReceipt,adaptiveDiagnostics,difficultyPace,createForTests:fixture=>{if(!fixture||fixture.schema!=='QPJB_PREREQUIS_V1'||Object.keys(fixture.byId||{}).some(id=>/^SEF-/i.test(id)))throw Error('Fixtures only; production IDs forbidden');return factory(fixture,sessionPlan)},VERSION,ROADMAP,INTRO,audit3000Revision:audit3000Enabled?AUDIT3000_REVISION:null,audit3000Risk:()=>Object.keys(AUDIT3000_RISK),MICRO_LABELS,microKey,weaknesses,AXIS_LABELS,AXIS_AUDIT,axisKey,axisWeaknesses,DASH_LABELS,dashboard,focusLabel,consolidationPlan,startConsolidation,startSupplemental604,empty,load,select,start,spaceFreshCourse,studySuggestions,record,move,finish,adjustDifficulty,exportProgress,importProgress,selectionDiagnostics,SELECTION_REASONS,summary,levelFor};
 });
