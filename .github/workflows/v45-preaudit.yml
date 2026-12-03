@@ -1,0 +1,64 @@
+name: QPJB V45 - preaudit multi profils et suivi des erreurs
+on:
+  push:
+    branches: ['v45/pre-audit']
+    paths: ['tests/v45-*.cjs','.github/workflows/v45-preaudit.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: v45-preaudit-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  simulation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [good85, medium70, weak50, assisted, buttons]
+        seed: [47, 103]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tests/v41-build-preview.cjs . preview V45
+      - name: Paired 65-course replay on a different error schedule
+        env:
+          PROFILE: ${{ matrix.profile }}
+          SEED: ${{ matrix.seed }}
+        run: |
+          set -euo pipefail
+          mkdir -p results
+          html=$(find preview -maxdepth 1 -name '*.html' -print -quit)
+          node tests/v44-revision.cjs "$html" "$PROFILE" 65 "$SEED" > "results/$PROFILE-$SEED.json"
+          node tests/v45-review-followup.cjs "results/$PROFILE-$SEED.json" > "results/followup.json"
+          node -e "console.log(JSON.stringify(require('./results/followup.json').total,null,2))"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v45-replay-${{ matrix.profile }}-${{ matrix.seed }}
+          path: results/
+  aggregate:
+    needs: simulation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: v45-replay-*
+          path: reports
+      - name: Aggregate longitudinal observations
+        run: |
+          set -euo pipefail
+          mapfile -t files < <(find reports -name '*.json' ! -name followup.json | sort)
+          test "${#files[@]}" -eq 10
+          node tests/v45-review-followup.cjs "${files[@]}" > v45-followup.json
+          node -e "console.log(JSON.stringify(require('./v45-followup.json').total,null,2))"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v45-followup
+          path: v45-followup.json
