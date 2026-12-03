@@ -48,10 +48,23 @@ while(state.course.completed<limit||api.reviewDue(state)){
   const pair={13:['SEF-L43-005','SEF-Q685-B-094'],30:['SEF-V4-099-2','SEF-V4-105-2'],49:['SEF-V483-005','SEF-Q400-D-076']}[n];
   let contrastRemoved=[];
   if(contrastAdded.length){
-   assert.equal(contrastAdded.length,1);assert(pair&&pair.every(id=>oldIds.includes(id)));
-   contrastRemoved=removed.filter(id=>pair.includes(id));assert.equal(contrastRemoved.length,1);
-   assert.equal(pair.filter(id=>ids.includes(id)).length,1);
+   assert.equal(contrastAdded.length,1);
    const q=byId.get(contrastAdded[0]);
+   if(n===5){
+    contrastRemoved=removed.filter(id=>id==='SEF-N022-1');
+    assert.equal(contrastRemoved.length,1);
+    assert(['SEF-Q26-M1-002','SEF-Q26-M1-001','SEF-Q400-A-004','SEF-Q400-A-005','SEF-Q400-A-006'].includes(q.id));
+    assert.equal(meta[q.id].concept,'ouv.passe');assert.equal(q.answer,'Passe');
+    assert(q.h>=9&&Math.max(...q.shape)===5);
+    const prior=[...history.values()].flat().filter(r=>meta[r.id]?.concept==='ouv.passe');
+    assert(prior.every(r=>!r.weak)&&new Set(prior.map(r=>r.family)).size>=2,'C5 needs two distinct clean pass examples');
+    assert(!cards.some(v=>meta[v.id]?.concept==='ouv.passe'&&before.course.entries[v.id]&&weak(before.course.entries[v.id])&&before.course.entries[v.id].lastSession>=before.course.completed-5),'C5 must protect recent pass weaknesses');
+   }else{
+    assert(pair&&pair.every(id=>oldIds.includes(id)));
+    contrastRemoved=removed.filter(id=>pair.includes(id));
+    assert.equal(contrastRemoved.length,1);
+    assert.equal(pair.filter(id=>ids.includes(id)).length,1);
+   }
    assert.equal(q.difficulty,byId.get(contrastRemoved[0]).difficulty);
    if(n===13){assert.equal(meta[q.id].concept,'sa2.stayman.reponse');assert(['3♦','3♥','3SA'].includes(q.answer));assert(!oldDeck.some(v=>meta[v.id].concept===meta[q.id].concept&&v.answer===q.answer));}
    if(n===30)assert.equal(q.id,'SEF-Q400-B-077');

@@ -1421,6 +1421,30 @@ return Object.freeze({schema,mode:'T',choose});
       }
       if(!changed)break;
     }
+    // C5: keep the opening-pass retrieval, but practise a genuine threshold.
+    // Two clean examples support a contrast, not a declaration of mastery.
+    if(s===4&&errorRate<.2&&final.filter(v=>v.reason==='pertinence_v48').length<budget){
+      const donor=final.find(v=>v.id==='SEF-N022-1'&&safeReasons.has(v.reason));
+      const old=donor&&byId.get(donor.id);
+      if(old&&!weakConcept(old)&&!protectedEntry(old)){
+        const past=[...history.values()].flat().filter(r=>metadata(byId.get(r.id))?.concept==='ouv.passe');
+        const recentWeak=exercises.some(q=>metadata(q)?.concept==='ouv.passe'&&state.entries?.[q.id]&&weakAnswer(state.entries[q.id])&&state.entries[q.id].lastSession>=s-5);
+        if(past.every(r=>!r.weak)&&new Set(past.map(r=>r.family)).size>=2&&!recentWeak){
+          const thresholds=['SEF-Q26-M1-002','SEF-Q26-M1-001','SEF-Q400-A-004','SEF-Q400-A-005','SEF-Q400-A-006'];
+          const selected=final.map(v=>byId.get(v.id));
+          for(const id of thresholds){
+            const q=native.find(v=>v.id===id);
+            if(!q||metadata(q).concept!=='ouv.passe'||bid(q)!=='Passe'||q.difficulty!==old.difficulty||q.h<9||Math.max(...q.shape)!==5||selected.some(v=>v.id===q.id||family(v)===family(q))||Object.hasOwn(e.lastFamily,family(q))||protectedEntry(q))continue;
+            const trial=final.map(v=>v.id===old.id?{id:q.id,kind:'nouveau',reason:'contraste_v48'}:v);
+            if(allGroups.some(g=>covered(final,g,true)&&!covered(trial,g,true)||covered(final,g,false)&&!covered(trial,g,false)))continue;
+            const ordered=logicalOrder(trial.map(v=>({...v,exercise:byId.get(v.id)})),state).map(v=>v.exercise);
+            if(!passOrderOK(ordered,s)||!learningOrderOK(ordered,state))continue;
+            if(typeof options.observe==='function')options.observe({session:s+1,v48Contrast:true,oldId:old.id,id:q.id,reason:'passe_seuil_c5'});
+            final=trial;break;
+          }
+        }
+      }
+    }
     // Three exact duplicate pairs from the V43 qualitative audit.
     // These are reviewed semantic contrasts, not blanket equivalence classes.
     // C13: same four spades/three hearts, same Stayman answer, strength irrelevant.
