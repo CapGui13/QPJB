@@ -1,0 +1,4286 @@
+{
+  "baseSha": "59eafb8b034897c252d4bfd153146b27b4dc7d30",
+  "referenceSha": "e59eb8c7d2f48b4b1bedb0168ec70ccd0e011e2b",
+  "lot": "L01",
+  "courses": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "profiles": [
+    "assisted / 11",
+    "buttons / 11",
+    "good85 / 11",
+    "medium70 / 11",
+    "nearperfect / 11",
+    "perfect / 11",
+    "reviewerror / 11",
+    "weak50 / 11"
+  ],
+  "expectedCount": 320,
+  "reviewedCount": 320,
+  "limitations": [
+    "Artefact v45-dossiers-pedagogiques run 47074892196, id 15702428612, ZIP SHA256 09c3b84862dedd20c96b6ccf1d927e3417889d5a226a3566cb894b99431744ab vérifié.",
+    "HTML de simulation du run 47072153018, artefact 15703010073 : SHA256 9e8b210350476fa89b0e5168fbcaa6650b741a461226b6c066668caba9dfbcdc vérifié et identique aux huit rapports et à L01.info. Le HTML de consultation QPJB_Audit_V44_65_cours.html est un document différent (d0dfa59bf1878ebfc216576a7c1d4f03a1939f81fbdff67418eb224ce885debf).",
+    "Les 320 identifiants, concepts, enchères, réponses et difficultés ont été rapprochés des huit rapports originaux ; 73 cartes distinctes inspectées, contrôle H et distributions. Les compteurs de preuve antérieure sont ceux du dossier, pas une mesure de maîtrise.",
+    "Les alternatives proposées existent dans le dossier, mais aucun rejeu d'éligibilité sur le même historique n'a été exécuté ; toutes sont non vérifiées. Les suggestions d'ordre portent sur les cartes déjà présentes.",
+    "Suivi complémentaire des 13 révisions de chaque profil sur les notions présentes dans L01 ; rapprochement par concept et réponse, non identité garantie de décision. Les révisions après C4 ne sont pas incluses dans le dénominateur de couverture. Horizon censuré à 65 cours ; pas de conclusion automatique de nécessité de rappel."
+  ],
+  "summary": {
+    "verdicts": {
+      "pertinent": 156,
+      "repetition_justifiee": 129,
+      "incertain": 10,
+      "anomalie": 25
+    },
+    "findings": 25,
+    "distinctCards": 73,
+    "alertedOccurrences": 78,
+    "integrityCheck": "FNV-1a des lignes course|profile|position|id|concept|alerted|priorDecisionEvidence : 176279800, concordance dossier/livrable."
+  },
+  "coverage": [
+    {
+      "course": 1,
+      "profile": "assisted / 11",
+      "reviewedCount": 10,
+      "entries": [
+        {
+          "position": 1,
+          "id": "SEF-N023-1",
+          "concept": "ouv.passe",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "6 H/7 HL, majeure cinquième insuffisante : seuil d’ouverture.",
+          "result": "correct"
+        },
+        {
+          "position": 2,
+          "id": "SEF-Q685-B-004",
+          "concept": "ouv.sa1",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "15 H 4333 : borne basse de 1SA.",
+          "result": "correct"
+        },
+        {
+          "position": 3,
+          "id": "SEF-Q400-A-018",
+          "concept": "ouv.majeure",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "13 H, cinq ♥ : ouverture majeure.",
+          "result": "assiste"
+        },
+        {
+          "position": 4,
+          "id": "SEF-N012-1",
+          "concept": "ouv.mineure",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "14 H, deux majeures quatrièmes, ♣3 contre ♦2 : 1♣.",
+          "result": "correct"
+        },
+        {
+          "position": 5,
+          "id": "SEF-EDITORIAL-S1-V15-20H",
+          "concept": "ouv.sa2",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "20 H 3343 : 2SA, explicitement dans l’objectif C1 malgré absence du groupe exact.",
+          "result": "correct"
+        },
+        {
+          "position": 6,
+          "id": "SEF-PN26-M1-001",
+          "concept": "ouv.mineure",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "13 H, mineures 3–3 : 1♣.",
+          "result": "correct"
+        },
+        {
+          "position": 7,
+          "id": "SEF-EDITORIAL-S1-V5-07",
+          "concept": "ouv.passe",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "11 H 4432 sans longueur : Passe, proche du seuil.",
+          "result": "correct"
+        },
+        {
+          "position": 8,
+          "id": "SEF-Q400-A-010",
+          "concept": "ouv.mineure",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "14 H, mineures 4–4 : 1♦ malgré la qualité des ♣.",
+          "result": "correct"
+        },
+        {
+          "position": 9,
+          "id": "SEF-EDITORIAL-S1-V5-09",
+          "concept": "ouv.mineure",
+          "alerted": true,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "repetition_justifiee",
+          "reason": "16 H 3145 : 1♣ et non 1SA, transfert vers main irrégulière. Alerte de proximité examinée : les décisions ou les contraintes de main diffèrent, ou le rappel reste nécessaire au seuil enseigné. Aucune preuve antérieure de cette décision. P8 4–4 vers P9 5–4 irrégulière : décisions différentes.",
+          "result": "correct"
+        },
+        {
+          "position": 10,
+          "id": "SEF-006-1",
+          "concept": "ouv.majeure",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "14 H, cinq ♠ : 1♠.",
+          "result": "correct"
+        }
+      ]
+    },
+    {
+      "course": 1,
+      "profile": "buttons / 11",
+      "reviewedCount": 10,
+      "entries": [
+        {
+          "position": 1,
+          "id": "SEF-N023-1",
+          "concept": "ouv.passe",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "6 H/7 HL, majeure cinquième insuffisante : seuil d’ouverture.",
+          "result": "correct"
+        },
+        {
+          "position": 2,
+          "id": "SEF-Q685-B-004",
+          "concept": "ouv.sa1",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "15 H 4333 : borne basse de 1SA.",
+          "result": "correct"
+        },
+        {
+          "position": 3,
+          "id": "SEF-Q400-A-018",
+          "concept": "ouv.majeure",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "13 H, cinq ♥ : ouverture majeure.",
+          "result": "incorrect"
+        },
+        {
+          "position": 4,
+          "id": "SEF-N012-1",
+          "concept": "ouv.mineure",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "14 H, deux majeures quatrièmes, ♣3 contre ♦2 : 1♣.",
+          "result": "correct"
+        },
+        {
+          "position": 5,
+          "id": "SEF-EDITORIAL-S1-V15-20H",
+          "concept": "ouv.sa2",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "20 H 3343 : 2SA, explicitement dans l’objectif C1 malgré absence du groupe exact.",
+          "result": "correct"
+        },
+        {
+          "position": 6,
+          "id": "SEF-PN26-M1-001",
+          "concept": "ouv.mineure",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "13 H, mineures 3–3 : 1♣.",
+          "result": "correct"
+        },
+        {
+          "position": 7,
+          "id": "SEF-EDITORIAL-S1-V5-07",
+          "concept": "ouv.passe",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "11 H 4432 sans longueur : Passe, proche du seuil.",
+          "result": "correct"
+        },
+        {
+          "position": 8,
+          "id": "SEF-Q400-A-010",
+          "concept": "ouv.mineure",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "14 H, mineures 4–4 : 1♦ malgré la qualité des ♣.",
+          "result": "correct"
+        },
+        {
+          "position": 9,
+          "id": "SEF-EDITORIAL-S1-V5-09",
+          "concept": "ouv.mineure",
+          "alerted": true,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "repetition_justifiee",
+          "reason": "16 H 3145 : 1♣ et non 1SA, transfert vers main irrégulière. Alerte de proximité examinée : les décisions ou les contraintes de main diffèrent, ou le rappel reste nécessaire au seuil enseigné. Aucune preuve antérieure de cette décision. P8 4–4 vers P9 5–4 irrégulière : décisions différentes.",
+          "result": "correct"
+        },
+        {
+          "position": 10,
+          "id": "SEF-006-1",
+          "concept": "ouv.majeure",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "14 H, cinq ♠ : 1♠.",
+          "result": "correct"
+        }
+      ]
+    },
+    {
+      "course": 1,
+      "profile": "good85 / 11",
+      "reviewedCount": 10,
+      "entries": [
+        {
+          "position": 1,
+          "id": "SEF-N023-1",
+          "concept": "ouv.passe",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "6 H/7 HL, majeure cinquième insuffisante : seuil d’ouverture.",
+          "result": "correct"
+        },
+        {
+          "position": 2,
+          "id": "SEF-Q685-B-004",
+          "concept": "ouv.sa1",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "15 H 4333 : borne basse de 1SA.",
+          "result": "correct"
+        },
+        {
+          "position": 3,
+          "id": "SEF-Q400-A-018",
+          "concept": "ouv.majeure",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "13 H, cinq ♥ : ouverture majeure.",
+          "result": "incorrect"
+        },
+        {
+          "position": 4,
+          "id": "SEF-N012-1",
+          "concept": "ouv.mineure",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "14 H, deux majeures quatrièmes, ♣3 contre ♦2 : 1♣.",
+          "result": "correct"
+        },
+        {
+          "position": 5,
+          "id": "SEF-EDITORIAL-S1-V15-20H",
+          "concept": "ouv.sa2",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "20 H 3343 : 2SA, explicitement dans l’objectif C1 malgré absence du groupe exact.",
+          "result": "correct"
+        },
+        {
+          "position": 6,
+          "id": "SEF-PN26-M1-001",
+          "concept": "ouv.mineure",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "13 H, mineures 3–3 : 1♣.",
+          "result": "correct"
+        },
+        {
+          "position": 7,
+          "id": "SEF-EDITORIAL-S1-V5-07",
+          "concept": "ouv.passe",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "11 H 4432 sans longueur : Passe, proche du seuil.",
+          "result": "correct"
+        },
+        {
+          "position": 8,
+          "id": "SEF-Q400-A-010",
+          "concept": "ouv.mineure",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "14 H, mineures 4–4 : 1♦ malgré la qualité des ♣.",
+          "result": "correct"
+        },
+        {
+          "position": 9,
+          "id": "SEF-EDITORIAL-S1-V5-09",
+          "concept": "ouv.mineure",
+          "alerted": true,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "repetition_justifiee",
+          "reason": "16 H 3145 : 1♣ et non 1SA, transfert vers main irrégulière. Alerte de proximité examinée : les décisions ou les contraintes de main diffèrent, ou le rappel reste nécessaire au seuil enseigné. Aucune preuve antérieure de cette décision. P8 4–4 vers P9 5–4 irrégulière : décisions différentes.",
+          "result": "correct"
+        },
+        {
+          "position": 10,
+          "id": "SEF-006-1",
+          "concept": "ouv.majeure",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "14 H, cinq ♠ : 1♠.",
+          "result": "correct"
+        }
+      ]
+    },
+    {
+      "course": 1,
+      "profile": "medium70 / 11",
+      "reviewedCount": 10,
+      "entries": [
+        {
+          "position": 1,
+          "id": "SEF-N023-1",
+          "concept": "ouv.passe",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "6 H/7 HL, majeure cinquième insuffisante : seuil d’ouverture.",
+          "result": "correct"
+        },
+        {
+          "position": 2,
+          "id": "SEF-Q685-B-004",
+          "concept": "ouv.sa1",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "15 H 4333 : borne basse de 1SA.",
+          "result": "correct"
+        },
+        {
+          "position": 3,
+          "id": "SEF-Q400-A-018",
+          "concept": "ouv.majeure",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "13 H, cinq ♥ : ouverture majeure.",
+          "result": "incorrect"
+        },
+        {
+          "position": 4,
+          "id": "SEF-N012-1",
+          "concept": "ouv.mineure",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "14 H, deux majeures quatrièmes, ♣3 contre ♦2 : 1♣.",
+          "result": "incorrect"
+        },
+        {
+          "position": 5,
+          "id": "SEF-EDITORIAL-S1-V15-20H",
+          "concept": "ouv.sa2",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "20 H 3343 : 2SA, explicitement dans l’objectif C1 malgré absence du groupe exact.",
+          "result": "incorrect"
+        },
+        {
+          "position": 6,
+          "id": "SEF-PN26-M1-001",
+          "concept": "ouv.mineure",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "13 H, mineures 3–3 : 1♣.",
+          "result": "correct"
+        },
+        {
+          "position": 7,
+          "id": "SEF-EDITORIAL-S1-V5-07",
+          "concept": "ouv.passe",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "11 H 4432 sans longueur : Passe, proche du seuil.",
+          "result": "correct"
+        },
+        {
+          "position": 8,
+          "id": "SEF-Q400-A-010",
+          "concept": "ouv.mineure",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "14 H, mineures 4–4 : 1♦ malgré la qualité des ♣.",
+          "result": "correct"
+        },
+        {
+          "position": 9,
+          "id": "SEF-EDITORIAL-S1-V5-09",
+          "concept": "ouv.mineure",
+          "alerted": true,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "repetition_justifiee",
+          "reason": "16 H 3145 : 1♣ et non 1SA, transfert vers main irrégulière. Alerte de proximité examinée : les décisions ou les contraintes de main diffèrent, ou le rappel reste nécessaire au seuil enseigné. Aucune preuve antérieure de cette décision. P8 4–4 vers P9 5–4 irrégulière : décisions différentes.",
+          "result": "correct"
+        },
+        {
+          "position": 10,
+          "id": "SEF-006-1",
+          "concept": "ouv.majeure",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "14 H, cinq ♠ : 1♠.",
+          "result": "correct"
+        }
+      ]
+    },
+    {
+      "course": 1,
+      "profile": "nearperfect / 11",
+      "reviewedCount": 10,
+      "entries": [
+        {
+          "position": 1,
+          "id": "SEF-N023-1",
+          "concept": "ouv.passe",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "6 H/7 HL, majeure cinquième insuffisante : seuil d’ouverture.",
+          "result": "correct"
+        },
+        {
+          "position": 2,
+          "id": "SEF-Q685-B-004",
+          "concept": "ouv.sa1",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "15 H 4333 : borne basse de 1SA.",
+          "result": "correct"
+        },
+        {
+          "position": 3,
+          "id": "SEF-Q400-A-018",
+          "concept": "ouv.majeure",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "13 H, cinq ♥ : ouverture majeure.",
+          "result": "correct"
+        },
+        {
+          "position": 4,
+          "id": "SEF-N012-1",
+          "concept": "ouv.mineure",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "14 H, deux majeures quatrièmes, ♣3 contre ♦2 : 1♣.",
+          "result": "correct"
+        },
+        {
+          "position": 5,
+          "id": "SEF-EDITORIAL-S1-V15-20H",
+          "concept": "ouv.sa2",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "20 H 3343 : 2SA, explicitement dans l’objectif C1 malgré absence du groupe exact.",
+          "result": "correct"
+        },
+        {
+          "position": 6,
+          "id": "SEF-PN26-M1-001",
+          "concept": "ouv.mineure",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "13 H, mineures 3–3 : 1♣.",
+          "result": "correct"
+        },
+        {
+          "position": 7,
+          "id": "SEF-EDITORIAL-S1-V5-07",
+          "concept": "ouv.passe",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "11 H 4432 sans longueur : Passe, proche du seuil.",
+          "result": "correct"
+        },
+        {
+          "position": 8,
+          "id": "SEF-Q400-A-010",
+          "concept": "ouv.mineure",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "14 H, mineures 4–4 : 1♦ malgré la qualité des ♣.",
+          "result": "correct"
+        },
+        {
+          "position": 9,
+          "id": "SEF-EDITORIAL-S1-V5-09",
+          "concept": "ouv.mineure",
+          "alerted": true,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "repetition_justifiee",
+          "reason": "16 H 3145 : 1♣ et non 1SA, transfert vers main irrégulière. Alerte de proximité examinée : les décisions ou les contraintes de main diffèrent, ou le rappel reste nécessaire au seuil enseigné. Aucune preuve antérieure de cette décision. P8 4–4 vers P9 5–4 irrégulière : décisions différentes.",
+          "result": "correct"
+        },
+        {
+          "position": 10,
+          "id": "SEF-006-1",
+          "concept": "ouv.majeure",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "14 H, cinq ♠ : 1♠.",
+          "result": "correct"
+        }
+      ]
+    },
+    {
+      "course": 1,
+      "profile": "perfect / 11",
+      "reviewedCount": 10,
+      "entries": [
+        {
+          "position": 1,
+          "id": "SEF-N023-1",
+          "concept": "ouv.passe",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "6 H/7 HL, majeure cinquième insuffisante : seuil d’ouverture.",
+          "result": "correct"
+        },
+        {
+          "position": 2,
+          "id": "SEF-Q685-B-004",
+          "concept": "ouv.sa1",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "15 H 4333 : borne basse de 1SA.",
+          "result": "correct"
+        },
+        {
+          "position": 3,
+          "id": "SEF-Q400-A-018",
+          "concept": "ouv.majeure",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "13 H, cinq ♥ : ouverture majeure.",
+          "result": "correct"
+        },
+        {
+          "position": 4,
+          "id": "SEF-N012-1",
+          "concept": "ouv.mineure",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "14 H, deux majeures quatrièmes, ♣3 contre ♦2 : 1♣.",
+          "result": "correct"
+        },
+        {
+          "position": 5,
+          "id": "SEF-EDITORIAL-S1-V15-20H",
+          "concept": "ouv.sa2",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "20 H 3343 : 2SA, explicitement dans l’objectif C1 malgré absence du groupe exact.",
+          "result": "correct"
+        },
+        {
+          "position": 6,
+          "id": "SEF-PN26-M1-001",
+          "concept": "ouv.mineure",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "13 H, mineures 3–3 : 1♣.",
+          "result": "correct"
+        },
+        {
+          "position": 7,
+          "id": "SEF-EDITORIAL-S1-V5-07",
+          "concept": "ouv.passe",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "11 H 4432 sans longueur : Passe, proche du seuil.",
+          "result": "correct"
+        },
+        {
+          "position": 8,
+          "id": "SEF-Q400-A-010",
+          "concept": "ouv.mineure",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "14 H, mineures 4–4 : 1♦ malgré la qualité des ♣.",
+          "result": "correct"
+        },
+        {
+          "position": 9,
+          "id": "SEF-EDITORIAL-S1-V5-09",
+          "concept": "ouv.mineure",
+          "alerted": true,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "repetition_justifiee",
+          "reason": "16 H 3145 : 1♣ et non 1SA, transfert vers main irrégulière. Alerte de proximité examinée : les décisions ou les contraintes de main diffèrent, ou le rappel reste nécessaire au seuil enseigné. Aucune preuve antérieure de cette décision. P8 4–4 vers P9 5–4 irrégulière : décisions différentes.",
+          "result": "correct"
+        },
+        {
+          "position": 10,
+          "id": "SEF-006-1",
+          "concept": "ouv.majeure",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "14 H, cinq ♠ : 1♠.",
+          "result": "correct"
+        }
+      ]
+    },
+    {
+      "course": 1,
+      "profile": "reviewerror / 11",
+      "reviewedCount": 10,
+      "entries": [
+        {
+          "position": 1,
+          "id": "SEF-N023-1",
+          "concept": "ouv.passe",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "6 H/7 HL, majeure cinquième insuffisante : seuil d’ouverture.",
+          "result": "correct"
+        },
+        {
+          "position": 2,
+          "id": "SEF-Q685-B-004",
+          "concept": "ouv.sa1",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "15 H 4333 : borne basse de 1SA.",
+          "result": "correct"
+        },
+        {
+          "position": 3,
+          "id": "SEF-Q400-A-018",
+          "concept": "ouv.majeure",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "13 H, cinq ♥ : ouverture majeure.",
+          "result": "correct"
+        },
+        {
+          "position": 4,
+          "id": "SEF-N012-1",
+          "concept": "ouv.mineure",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "14 H, deux majeures quatrièmes, ♣3 contre ♦2 : 1♣.",
+          "result": "correct"
+        },
+        {
+          "position": 5,
+          "id": "SEF-EDITORIAL-S1-V15-20H",
+          "concept": "ouv.sa2",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "20 H 3343 : 2SA, explicitement dans l’objectif C1 malgré absence du groupe exact.",
+          "result": "correct"
+        },
+        {
+          "position": 6,
+          "id": "SEF-PN26-M1-001",
+          "concept": "ouv.mineure",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "13 H, mineures 3–3 : 1♣.",
+          "result": "correct"
+        },
+        {
+          "position": 7,
+          "id": "SEF-EDITORIAL-S1-V5-07",
+          "concept": "ouv.passe",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "11 H 4432 sans longueur : Passe, proche du seuil.",
+          "result": "correct"
+        },
+        {
+          "position": 8,
+          "id": "SEF-Q400-A-010",
+          "concept": "ouv.mineure",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "14 H, mineures 4–4 : 1♦ malgré la qualité des ♣.",
+          "result": "correct"
+        },
+        {
+          "position": 9,
+          "id": "SEF-EDITORIAL-S1-V5-09",
+          "concept": "ouv.mineure",
+          "alerted": true,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "repetition_justifiee",
+          "reason": "16 H 3145 : 1♣ et non 1SA, transfert vers main irrégulière. Alerte de proximité examinée : les décisions ou les contraintes de main diffèrent, ou le rappel reste nécessaire au seuil enseigné. Aucune preuve antérieure de cette décision. P8 4–4 vers P9 5–4 irrégulière : décisions différentes.",
+          "result": "correct"
+        },
+        {
+          "position": 10,
+          "id": "SEF-006-1",
+          "concept": "ouv.majeure",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "14 H, cinq ♠ : 1♠.",
+          "result": "correct"
+        }
+      ]
+    },
+    {
+      "course": 1,
+      "profile": "weak50 / 11",
+      "reviewedCount": 10,
+      "entries": [
+        {
+          "position": 1,
+          "id": "SEF-N023-1",
+          "concept": "ouv.passe",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "6 H/7 HL, majeure cinquième insuffisante : seuil d’ouverture.",
+          "result": "correct"
+        },
+        {
+          "position": 2,
+          "id": "SEF-Q685-B-004",
+          "concept": "ouv.sa1",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "15 H 4333 : borne basse de 1SA.",
+          "result": "correct"
+        },
+        {
+          "position": 3,
+          "id": "SEF-Q400-A-018",
+          "concept": "ouv.majeure",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "13 H, cinq ♥ : ouverture majeure.",
+          "result": "incorrect"
+        },
+        {
+          "position": 4,
+          "id": "SEF-N012-1",
+          "concept": "ouv.mineure",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "14 H, deux majeures quatrièmes, ♣3 contre ♦2 : 1♣.",
+          "result": "incorrect"
+        },
+        {
+          "position": 5,
+          "id": "SEF-EDITORIAL-S1-V15-20H",
+          "concept": "ouv.sa2",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "20 H 3343 : 2SA, explicitement dans l’objectif C1 malgré absence du groupe exact.",
+          "result": "incorrect"
+        },
+        {
+          "position": 6,
+          "id": "SEF-PN26-M1-001",
+          "concept": "ouv.mineure",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "13 H, mineures 3–3 : 1♣.",
+          "result": "incorrect"
+        },
+        {
+          "position": 7,
+          "id": "SEF-EDITORIAL-S1-V5-07",
+          "concept": "ouv.passe",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "11 H 4432 sans longueur : Passe, proche du seuil.",
+          "result": "incorrect"
+        },
+        {
+          "position": 8,
+          "id": "SEF-Q400-A-010",
+          "concept": "ouv.mineure",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "14 H, mineures 4–4 : 1♦ malgré la qualité des ♣.",
+          "result": "correct"
+        },
+        {
+          "position": 9,
+          "id": "SEF-EDITORIAL-S1-V5-09",
+          "concept": "ouv.mineure",
+          "alerted": true,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "repetition_justifiee",
+          "reason": "16 H 3145 : 1♣ et non 1SA, transfert vers main irrégulière. Alerte de proximité examinée : les décisions ou les contraintes de main diffèrent, ou le rappel reste nécessaire au seuil enseigné. Aucune preuve antérieure de cette décision. P8 4–4 vers P9 5–4 irrégulière : décisions différentes.",
+          "result": "correct"
+        },
+        {
+          "position": 10,
+          "id": "SEF-006-1",
+          "concept": "ouv.majeure",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "14 H, cinq ♠ : 1♠.",
+          "result": "correct"
+        }
+      ]
+    },
+    {
+      "course": 2,
+      "profile": "assisted / 11",
+      "reviewedCount": 10,
+      "entries": [
+        {
+          "position": 1,
+          "id": "SEF-PN26-M1-002",
+          "concept": "ouv.mineure",
+          "alerted": false,
+          "priorDecisionEvidence": "3/3/3",
+          "verdict": "repetition_justifiee",
+          "reason": "14 H, mineures 3–3, quatre ♥ : 1♣. Rappel/transfert de notion antérieure ou déjà rencontrée, sans conclure à une maîtrise. Preuves antérieures limitées à 3/3/3 (réussites autonomes/familles/occurrences de décision).",
+          "result": "correct"
+        },
+        {
+          "position": 2,
+          "id": "SEF-PN26-M1-004",
+          "concept": "ouv.mineure",
+          "alerted": true,
+          "priorDecisionEvidence": "1/1/1",
+          "verdict": "repetition_justifiee",
+          "reason": "14 H, mineures 4–4 : 1♦ malgré ♣ plus solides. Alerte de proximité examinée : les décisions ou les contraintes de main diffèrent, ou le rappel reste nécessaire au seuil enseigné. Preuves antérieures limitées à 1/1/1 (réussites autonomes/familles/occurrences de décision). P1/P2 opposent égalités 3–3 et 4–4, réponses différentes.",
+          "result": "correct"
+        },
+        {
+          "position": 3,
+          "id": "SEF-Q400-A-026",
+          "concept": "mineur.base",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "Sur 1♣, 7 H et quatre ♥ : 1♥, priorité majeure.",
+          "result": "correct"
+        },
+        {
+          "position": 4,
+          "id": "SEF-N022-1",
+          "concept": "ouv.passe",
+          "alerted": false,
+          "priorDecisionEvidence": "2/2/2",
+          "verdict": "repetition_justifiee",
+          "reason": "5 H réguliers : Passe ; rappel très simple du seuil. Rappel/transfert de notion antérieure ou déjà rencontrée, sans conclure à une maîtrise. Preuves antérieures limitées à 2/2/2 (réussites autonomes/familles/occurrences de décision).",
+          "result": "assiste"
+        },
+        {
+          "position": 5,
+          "id": "SEF-022-1",
+          "concept": "mineur.base",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "Sur 1♣, 9 H sans majeure quatrième ni quatre ♦ : 1SA.",
+          "result": "correct"
+        },
+        {
+          "position": 6,
+          "id": "SEF-028-1",
+          "concept": "majeur.soutien",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "Sur 1♠, 8 H et trois ♠ : 2♠.",
+          "result": "correct"
+        },
+        {
+          "position": 7,
+          "id": "SEF-016-1",
+          "concept": "mineur.base",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "Sur 1♦, 9 H et quatre ♠ : 1♠ même sans honneur.",
+          "result": "correct"
+        },
+        {
+          "position": 8,
+          "id": "SEF-N042-1",
+          "concept": "mineur.base",
+          "alerted": true,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "repetition_justifiee",
+          "reason": "Sur 1♦, 8 H et quatre ♦ réguliers : 1SA, fit huitième non assuré. Même ouverture 1♦ que P7 mais 1SA versus 1♠ : transfert de la réponse sans fit assuré.",
+          "result": "correct"
+        },
+        {
+          "position": 9,
+          "id": "SEF-V410-022",
+          "concept": "majeur.base",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "Sur 1♥, 7 H et quatre ♠ sans fit ♥ : 1♠.",
+          "result": "correct"
+        },
+        {
+          "position": 10,
+          "id": "SEF-PN26-M1-005",
+          "concept": "majeur.soutien",
+          "alerted": true,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "repetition_justifiee",
+          "reason": "Sur 1♥, 7 H, trois ♥ et quatre ♠ : soutien prioritaire 2♥. Alerte de proximité examinée : les décisions ou les contraintes de main diffèrent, ou le rappel reste nécessaire au seuil enseigné. Aucune preuve antérieure de cette décision. Le fit connu prime sur la recherche de ♠, contrairement à la question de changement de couleur.",
+          "result": "correct"
+        }
+      ]
+    },
+    {
+      "course": 2,
+      "profile": "buttons / 11",
+      "reviewedCount": 10,
+      "entries": [
+        {
+          "position": 1,
+          "id": "SEF-N008-2",
+          "concept": "ouv.mineure",
+          "alerted": false,
+          "priorDecisionEvidence": "1/1/1",
+          "verdict": "repetition_justifiee",
+          "reason": "12 H, mineures 4–4 : 1♦ ; seuil d’ouverture. Rappel/transfert de notion antérieure ou déjà rencontrée, sans conclure à une maîtrise. Preuves antérieures limitées à 1/1/1 (réussites autonomes/familles/occurrences de décision).",
+          "result": "correct"
+        },
+        {
+          "position": 2,
+          "id": "SEF-Q400-A-009",
+          "concept": "ouv.mineure",
+          "alerted": true,
+          "priorDecisionEvidence": "3/3/3",
+          "verdict": "repetition_justifiee",
+          "reason": "12 H, mineures 3–3 et quatre ♥ : 1♣ ; seuil d’ouverture. Alerte de proximité examinée : les décisions ou les contraintes de main diffèrent, ou le rappel reste nécessaire au seuil enseigné. Preuves antérieures limitées à 3/3/3 (réussites autonomes/familles/occurrences de décision). P1/P2 opposent égalités 3–3 et 4–4, réponses différentes.",
+          "result": "correct"
+        },
+        {
+          "position": 3,
+          "id": "SEF-V410-022",
+          "concept": "majeur.base",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "Sur 1♥, 7 H et quatre ♠ sans fit ♥ : 1♠.",
+          "result": "correct"
+        },
+        {
+          "position": 4,
+          "id": "SEF-Q400-A-003",
+          "concept": "ouv.passe",
+          "alerted": false,
+          "priorDecisionEvidence": "2/2/2",
+          "verdict": "repetition_justifiee",
+          "reason": "11 H réguliers : Passe, malgré meilleure mineure ♦. Rappel/transfert de notion antérieure ou déjà rencontrée, sans conclure à une maîtrise. Preuves antérieures limitées à 2/2/2 (réussites autonomes/familles/occurrences de décision).",
+          "result": "correct"
+        },
+        {
+          "position": 5,
+          "id": "SEF-Q685-A-053",
+          "concept": "mineur.base",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "Sur 1♦, 8 H et quatre ♣ : 1SA ; 2♣ trop fort.",
+          "result": "correct"
+        },
+        {
+          "position": 6,
+          "id": "SEF-016-1",
+          "concept": "mineur.base",
+          "alerted": true,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "repetition_justifiee",
+          "reason": "Sur 1♦, 9 H et quatre ♠ : 1♠ même sans honneur. Alerte de proximité examinée : les décisions ou les contraintes de main diffèrent, ou le rappel reste nécessaire au seuil enseigné. Aucune preuve antérieure de cette décision.",
+          "result": "incorrect"
+        },
+        {
+          "position": 7,
+          "id": "SEF-028-1",
+          "concept": "majeur.soutien",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "Sur 1♠, 8 H et trois ♠ : 2♠.",
+          "result": "correct"
+        },
+        {
+          "position": 8,
+          "id": "SEF-020-3",
+          "concept": "mineur.base",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "Sur 1♣, 6 H 3235 : 1SA de recours plutôt que soutien.",
+          "result": "correct"
+        },
+        {
+          "position": 9,
+          "id": "V2-M1-032",
+          "concept": "mineur.base",
+          "alerted": true,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "repetition_justifiee",
+          "reason": "Sur 1♣, 7 H, quatre ♥ et cinq ♣ : 1♥ malgré longueur ♣. Alerte de proximité examinée : les décisions ou les contraintes de main diffèrent, ou le rappel reste nécessaire au seuil enseigné. Aucune preuve antérieure de cette décision.",
+          "result": "correct"
+        },
+        {
+          "position": 10,
+          "id": "SEF-N048-1",
+          "concept": "majeur.soutien",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "Sur 1♥, 8 H et trois ♥ : 2♥.",
+          "result": "correct"
+        }
+      ]
+    },
+    {
+      "course": 2,
+      "profile": "good85 / 11",
+      "reviewedCount": 10,
+      "entries": [
+        {
+          "position": 1,
+          "id": "SEF-PN26-M1-002",
+          "concept": "ouv.mineure",
+          "alerted": false,
+          "priorDecisionEvidence": "3/3/3",
+          "verdict": "repetition_justifiee",
+          "reason": "14 H, mineures 3–3, quatre ♥ : 1♣. Rappel/transfert de notion antérieure ou déjà rencontrée, sans conclure à une maîtrise. Preuves antérieures limitées à 3/3/3 (réussites autonomes/familles/occurrences de décision).",
+          "result": "correct"
+        },
+        {
+          "position": 2,
+          "id": "SEF-PN26-M1-004",
+          "concept": "ouv.mineure",
+          "alerted": true,
+          "priorDecisionEvidence": "1/1/1",
+          "verdict": "repetition_justifiee",
+          "reason": "14 H, mineures 4–4 : 1♦ malgré ♣ plus solides. Alerte de proximité examinée : les décisions ou les contraintes de main diffèrent, ou le rappel reste nécessaire au seuil enseigné. Preuves antérieures limitées à 1/1/1 (réussites autonomes/familles/occurrences de décision). P1/P2 opposent égalités 3–3 et 4–4, réponses différentes.",
+          "result": "correct"
+        },
+        {
+          "position": 3,
+          "id": "SEF-Q400-A-026",
+          "concept": "mineur.base",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "Sur 1♣, 7 H et quatre ♥ : 1♥, priorité majeure.",
+          "result": "correct"
+        },
+        {
+          "position": 4,
+          "id": "SEF-N022-1",
+          "concept": "ouv.passe",
+          "alerted": false,
+          "priorDecisionEvidence": "2/2/2",
+          "verdict": "repetition_justifiee",
+          "reason": "5 H réguliers : Passe ; rappel très simple du seuil. Rappel/transfert de notion antérieure ou déjà rencontrée, sans conclure à une maîtrise. Preuves antérieures limitées à 2/2/2 (réussites autonomes/familles/occurrences de décision).",
+          "result": "correct"
+        },
+        {
+          "position": 5,
+          "id": "SEF-022-1",
+          "concept": "mineur.base",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "Sur 1♣, 9 H sans majeure quatrième ni quatre ♦ : 1SA.",
+          "result": "correct"
+        },
+        {
+          "position": 6,
+          "id": "SEF-028-1",
+          "concept": "majeur.soutien",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "Sur 1♠, 8 H et trois ♠ : 2♠.",
+          "result": "incorrect"
+        },
+        {
+          "position": 7,
+          "id": "SEF-016-1",
+          "concept": "mineur.base",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "Sur 1♦, 9 H et quatre ♠ : 1♠ même sans honneur.",
+          "result": "incorrect"
+        },
+        {
+          "position": 8,
+          "id": "SEF-N042-1",
+          "concept": "mineur.base",
+          "alerted": true,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "repetition_justifiee",
+          "reason": "Sur 1♦, 8 H et quatre ♦ réguliers : 1SA, fit huitième non assuré. Même ouverture 1♦ que P7 mais 1SA versus 1♠ ; P7 était erronée, aucune maîtrise.",
+          "result": "correct"
+        },
+        {
+          "position": 9,
+          "id": "SEF-V410-022",
+          "concept": "majeur.base",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "Sur 1♥, 7 H et quatre ♠ sans fit ♥ : 1♠.",
+          "result": "correct"
+        },
+        {
+          "position": 10,
+          "id": "SEF-PN26-M1-005",
+          "concept": "majeur.soutien",
+          "alerted": true,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "repetition_justifiee",
+          "reason": "Sur 1♥, 7 H, trois ♥ et quatre ♠ : soutien prioritaire 2♥. Alerte de proximité examinée : les décisions ou les contraintes de main diffèrent, ou le rappel reste nécessaire au seuil enseigné. Aucune preuve antérieure de cette décision. Le fit connu prime sur la recherche de ♠, contrairement à la question de changement de couleur.",
+          "result": "correct"
+        }
+      ]
+    },
+    {
+      "course": 2,
+      "profile": "medium70 / 11",
+      "reviewedCount": 10,
+      "entries": [
+        {
+          "position": 1,
+          "id": "SEF-PN26-M1-002",
+          "concept": "ouv.mineure",
+          "alerted": false,
+          "priorDecisionEvidence": "2/2/3",
+          "verdict": "repetition_justifiee",
+          "reason": "14 H, mineures 3–3, quatre ♥ : 1♣. Rappel/transfert de notion antérieure ou déjà rencontrée, sans conclure à une maîtrise. Preuves antérieures limitées à 2/2/3 (réussites autonomes/familles/occurrences de décision).",
+          "result": "correct"
+        },
+        {
+          "position": 2,
+          "id": "SEF-PN26-M1-004",
+          "concept": "ouv.mineure",
+          "alerted": true,
+          "priorDecisionEvidence": "1/1/1",
+          "verdict": "repetition_justifiee",
+          "reason": "14 H, mineures 4–4 : 1♦ malgré ♣ plus solides. Alerte de proximité examinée : les décisions ou les contraintes de main diffèrent, ou le rappel reste nécessaire au seuil enseigné. Preuves antérieures limitées à 1/1/1 (réussites autonomes/familles/occurrences de décision). P1/P2 opposent égalités 3–3 et 4–4, réponses différentes.",
+          "result": "correct"
+        },
+        {
+          "position": 3,
+          "id": "SEF-Q400-A-026",
+          "concept": "mineur.base",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "Sur 1♣, 7 H et quatre ♥ : 1♥, priorité majeure.",
+          "result": "correct"
+        },
+        {
+          "position": 4,
+          "id": "SEF-N022-1",
+          "concept": "ouv.passe",
+          "alerted": false,
+          "priorDecisionEvidence": "2/2/2",
+          "verdict": "repetition_justifiee",
+          "reason": "5 H réguliers : Passe ; rappel très simple du seuil. Rappel/transfert de notion antérieure ou déjà rencontrée, sans conclure à une maîtrise. Preuves antérieures limitées à 2/2/2 (réussites autonomes/familles/occurrences de décision).",
+          "result": "correct"
+        },
+        {
+          "position": 5,
+          "id": "SEF-022-1",
+          "concept": "mineur.base",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "Sur 1♣, 9 H sans majeure quatrième ni quatre ♦ : 1SA.",
+          "result": "correct"
+        },
+        {
+          "position": 6,
+          "id": "SEF-PN26-M1-005",
+          "concept": "majeur.soutien",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "Sur 1♥, 7 H, trois ♥ et quatre ♠ : soutien prioritaire 2♥.",
+          "result": "incorrect"
+        },
+        {
+          "position": 7,
+          "id": "SEF-V410-022",
+          "concept": "majeur.base",
+          "alerted": true,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "repetition_justifiee",
+          "reason": "Sur 1♥, 7 H et quatre ♠ sans fit ♥ : 1♠. Alerte de proximité examinée : les décisions ou les contraintes de main diffèrent, ou le rappel reste nécessaire au seuil enseigné. Aucune preuve antérieure de cette décision.",
+          "result": "incorrect"
+        },
+        {
+          "position": 8,
+          "id": "SEF-N042-1",
+          "concept": "mineur.base",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "Sur 1♦, 8 H et quatre ♦ réguliers : 1SA, fit huitième non assuré.",
+          "result": "incorrect"
+        },
+        {
+          "position": 9,
+          "id": "SEF-016-1",
+          "concept": "mineur.base",
+          "alerted": true,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "repetition_justifiee",
+          "reason": "Sur 1♦, 9 H et quatre ♠ : 1♠ même sans honneur. Alerte de proximité examinée : les décisions ou les contraintes de main diffèrent, ou le rappel reste nécessaire au seuil enseigné. Aucune preuve antérieure de cette décision.",
+          "result": "correct"
+        },
+        {
+          "position": 10,
+          "id": "SEF-028-1",
+          "concept": "majeur.soutien",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "Sur 1♠, 8 H et trois ♠ : 2♠.",
+          "result": "correct"
+        }
+      ]
+    },
+    {
+      "course": 2,
+      "profile": "nearperfect / 11",
+      "reviewedCount": 10,
+      "entries": [
+        {
+          "position": 1,
+          "id": "SEF-PN26-M1-002",
+          "concept": "ouv.mineure",
+          "alerted": false,
+          "priorDecisionEvidence": "3/3/3",
+          "verdict": "repetition_justifiee",
+          "reason": "14 H, mineures 3–3, quatre ♥ : 1♣. Rappel/transfert de notion antérieure ou déjà rencontrée, sans conclure à une maîtrise. Preuves antérieures limitées à 3/3/3 (réussites autonomes/familles/occurrences de décision).",
+          "result": "correct"
+        },
+        {
+          "position": 2,
+          "id": "SEF-PN26-M1-004",
+          "concept": "ouv.mineure",
+          "alerted": true,
+          "priorDecisionEvidence": "1/1/1",
+          "verdict": "repetition_justifiee",
+          "reason": "14 H, mineures 4–4 : 1♦ malgré ♣ plus solides. Alerte de proximité examinée : les décisions ou les contraintes de main diffèrent, ou le rappel reste nécessaire au seuil enseigné. Preuves antérieures limitées à 1/1/1 (réussites autonomes/familles/occurrences de décision). P1/P2 opposent égalités 3–3 et 4–4, réponses différentes.",
+          "result": "correct"
+        },
+        {
+          "position": 3,
+          "id": "SEF-Q400-A-026",
+          "concept": "mineur.base",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "Sur 1♣, 7 H et quatre ♥ : 1♥, priorité majeure.",
+          "result": "correct"
+        },
+        {
+          "position": 4,
+          "id": "SEF-EDITORIAL-S2-V2-04",
+          "concept": "mineur.base",
+          "alerted": true,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "repetition_justifiee",
+          "reason": "Sur 1♦, 4 H : Passe ; distinction réponse/ouverture. Alerte de proximité examinée : les décisions ou les contraintes de main diffèrent, ou le rappel reste nécessaire au seuil enseigné. Aucune preuve antérieure de cette décision.",
+          "result": "correct"
+        },
+        {
+          "position": 5,
+          "id": "SEF-022-1",
+          "concept": "mineur.base",
+          "alerted": true,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "repetition_justifiee",
+          "reason": "Sur 1♣, 9 H sans majeure quatrième ni quatre ♦ : 1SA. Alerte de proximité examinée : les décisions ou les contraintes de main diffèrent, ou le rappel reste nécessaire au seuil enseigné. Aucune preuve antérieure de cette décision.",
+          "result": "correct"
+        },
+        {
+          "position": 6,
+          "id": "SEF-028-1",
+          "concept": "majeur.soutien",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "Sur 1♠, 8 H et trois ♠ : 2♠.",
+          "result": "correct"
+        },
+        {
+          "position": 7,
+          "id": "SEF-016-1",
+          "concept": "mineur.base",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "Sur 1♦, 9 H et quatre ♠ : 1♠ même sans honneur.",
+          "result": "correct"
+        },
+        {
+          "position": 8,
+          "id": "SEF-EDITORIAL-S2-V2-08",
+          "concept": "mineur.soutien",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "incertain",
+          "reason": "Sur 1♦, 8 H, cinq ♦ et singleton ♥ : 2♦ plutôt que 1SA ; extension. Extension conditionnelle du soutien mineur ; dossier ne donne pas le test runtime exact de déclenchement.",
+          "result": "correct"
+        },
+        {
+          "position": 9,
+          "id": "SEF-V410-022",
+          "concept": "majeur.base",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "Sur 1♥, 7 H et quatre ♠ sans fit ♥ : 1♠.",
+          "result": "correct"
+        },
+        {
+          "position": 10,
+          "id": "SEF-PN26-M1-005",
+          "concept": "majeur.soutien",
+          "alerted": true,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "repetition_justifiee",
+          "reason": "Sur 1♥, 7 H, trois ♥ et quatre ♠ : soutien prioritaire 2♥. Alerte de proximité examinée : les décisions ou les contraintes de main diffèrent, ou le rappel reste nécessaire au seuil enseigné. Aucune preuve antérieure de cette décision. Le fit connu prime sur la recherche de ♠, contrairement à la question de changement de couleur.",
+          "result": "correct"
+        }
+      ]
+    },
+    {
+      "course": 2,
+      "profile": "perfect / 11",
+      "reviewedCount": 10,
+      "entries": [
+        {
+          "position": 1,
+          "id": "SEF-PN26-M1-002",
+          "concept": "ouv.mineure",
+          "alerted": false,
+          "priorDecisionEvidence": "3/3/3",
+          "verdict": "repetition_justifiee",
+          "reason": "14 H, mineures 3–3, quatre ♥ : 1♣. Rappel/transfert de notion antérieure ou déjà rencontrée, sans conclure à une maîtrise. Preuves antérieures limitées à 3/3/3 (réussites autonomes/familles/occurrences de décision).",
+          "result": "correct"
+        },
+        {
+          "position": 2,
+          "id": "SEF-PN26-M1-004",
+          "concept": "ouv.mineure",
+          "alerted": true,
+          "priorDecisionEvidence": "1/1/1",
+          "verdict": "repetition_justifiee",
+          "reason": "14 H, mineures 4–4 : 1♦ malgré ♣ plus solides. Alerte de proximité examinée : les décisions ou les contraintes de main diffèrent, ou le rappel reste nécessaire au seuil enseigné. Preuves antérieures limitées à 1/1/1 (réussites autonomes/familles/occurrences de décision). P1/P2 opposent égalités 3–3 et 4–4, réponses différentes.",
+          "result": "correct"
+        },
+        {
+          "position": 3,
+          "id": "SEF-Q400-A-026",
+          "concept": "mineur.base",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "Sur 1♣, 7 H et quatre ♥ : 1♥, priorité majeure.",
+          "result": "correct"
+        },
+        {
+          "position": 4,
+          "id": "SEF-EDITORIAL-S2-V2-04",
+          "concept": "mineur.base",
+          "alerted": true,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "repetition_justifiee",
+          "reason": "Sur 1♦, 4 H : Passe ; distinction réponse/ouverture. Alerte de proximité examinée : les décisions ou les contraintes de main diffèrent, ou le rappel reste nécessaire au seuil enseigné. Aucune preuve antérieure de cette décision.",
+          "result": "correct"
+        },
+        {
+          "position": 5,
+          "id": "SEF-022-1",
+          "concept": "mineur.base",
+          "alerted": true,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "repetition_justifiee",
+          "reason": "Sur 1♣, 9 H sans majeure quatrième ni quatre ♦ : 1SA. Alerte de proximité examinée : les décisions ou les contraintes de main diffèrent, ou le rappel reste nécessaire au seuil enseigné. Aucune preuve antérieure de cette décision.",
+          "result": "correct"
+        },
+        {
+          "position": 6,
+          "id": "SEF-028-1",
+          "concept": "majeur.soutien",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "Sur 1♠, 8 H et trois ♠ : 2♠.",
+          "result": "correct"
+        },
+        {
+          "position": 7,
+          "id": "SEF-016-1",
+          "concept": "mineur.base",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "Sur 1♦, 9 H et quatre ♠ : 1♠ même sans honneur.",
+          "result": "correct"
+        },
+        {
+          "position": 8,
+          "id": "SEF-EDITORIAL-S2-V2-08",
+          "concept": "mineur.soutien",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "incertain",
+          "reason": "Sur 1♦, 8 H, cinq ♦ et singleton ♥ : 2♦ plutôt que 1SA ; extension. Extension conditionnelle du soutien mineur ; dossier ne donne pas le test runtime exact de déclenchement.",
+          "result": "correct"
+        },
+        {
+          "position": 9,
+          "id": "SEF-V410-022",
+          "concept": "majeur.base",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "Sur 1♥, 7 H et quatre ♠ sans fit ♥ : 1♠.",
+          "result": "correct"
+        },
+        {
+          "position": 10,
+          "id": "SEF-PN26-M1-005",
+          "concept": "majeur.soutien",
+          "alerted": true,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "repetition_justifiee",
+          "reason": "Sur 1♥, 7 H, trois ♥ et quatre ♠ : soutien prioritaire 2♥. Alerte de proximité examinée : les décisions ou les contraintes de main diffèrent, ou le rappel reste nécessaire au seuil enseigné. Aucune preuve antérieure de cette décision. Le fit connu prime sur la recherche de ♠, contrairement à la question de changement de couleur.",
+          "result": "correct"
+        }
+      ]
+    },
+    {
+      "course": 2,
+      "profile": "reviewerror / 11",
+      "reviewedCount": 10,
+      "entries": [
+        {
+          "position": 1,
+          "id": "SEF-PN26-M1-002",
+          "concept": "ouv.mineure",
+          "alerted": false,
+          "priorDecisionEvidence": "3/3/3",
+          "verdict": "repetition_justifiee",
+          "reason": "14 H, mineures 3–3, quatre ♥ : 1♣. Rappel/transfert de notion antérieure ou déjà rencontrée, sans conclure à une maîtrise. Preuves antérieures limitées à 3/3/3 (réussites autonomes/familles/occurrences de décision).",
+          "result": "correct"
+        },
+        {
+          "position": 2,
+          "id": "SEF-PN26-M1-004",
+          "concept": "ouv.mineure",
+          "alerted": true,
+          "priorDecisionEvidence": "1/1/1",
+          "verdict": "repetition_justifiee",
+          "reason": "14 H, mineures 4–4 : 1♦ malgré ♣ plus solides. Alerte de proximité examinée : les décisions ou les contraintes de main diffèrent, ou le rappel reste nécessaire au seuil enseigné. Preuves antérieures limitées à 1/1/1 (réussites autonomes/familles/occurrences de décision). P1/P2 opposent égalités 3–3 et 4–4, réponses différentes.",
+          "result": "correct"
+        },
+        {
+          "position": 3,
+          "id": "SEF-Q400-A-026",
+          "concept": "mineur.base",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "Sur 1♣, 7 H et quatre ♥ : 1♥, priorité majeure.",
+          "result": "correct"
+        },
+        {
+          "position": 4,
+          "id": "SEF-EDITORIAL-S2-V2-04",
+          "concept": "mineur.base",
+          "alerted": true,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "repetition_justifiee",
+          "reason": "Sur 1♦, 4 H : Passe ; distinction réponse/ouverture. Alerte de proximité examinée : les décisions ou les contraintes de main diffèrent, ou le rappel reste nécessaire au seuil enseigné. Aucune preuve antérieure de cette décision.",
+          "result": "correct"
+        },
+        {
+          "position": 5,
+          "id": "SEF-022-1",
+          "concept": "mineur.base",
+          "alerted": true,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "repetition_justifiee",
+          "reason": "Sur 1♣, 9 H sans majeure quatrième ni quatre ♦ : 1SA. Alerte de proximité examinée : les décisions ou les contraintes de main diffèrent, ou le rappel reste nécessaire au seuil enseigné. Aucune preuve antérieure de cette décision.",
+          "result": "correct"
+        },
+        {
+          "position": 6,
+          "id": "SEF-028-1",
+          "concept": "majeur.soutien",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "Sur 1♠, 8 H et trois ♠ : 2♠.",
+          "result": "correct"
+        },
+        {
+          "position": 7,
+          "id": "SEF-016-1",
+          "concept": "mineur.base",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "Sur 1♦, 9 H et quatre ♠ : 1♠ même sans honneur.",
+          "result": "correct"
+        },
+        {
+          "position": 8,
+          "id": "SEF-EDITORIAL-S2-V2-08",
+          "concept": "mineur.soutien",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "incertain",
+          "reason": "Sur 1♦, 8 H, cinq ♦ et singleton ♥ : 2♦ plutôt que 1SA ; extension. Extension conditionnelle du soutien mineur ; dossier ne donne pas le test runtime exact de déclenchement.",
+          "result": "correct"
+        },
+        {
+          "position": 9,
+          "id": "SEF-V410-022",
+          "concept": "majeur.base",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "Sur 1♥, 7 H et quatre ♠ sans fit ♥ : 1♠.",
+          "result": "correct"
+        },
+        {
+          "position": 10,
+          "id": "SEF-PN26-M1-005",
+          "concept": "majeur.soutien",
+          "alerted": true,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "repetition_justifiee",
+          "reason": "Sur 1♥, 7 H, trois ♥ et quatre ♠ : soutien prioritaire 2♥. Alerte de proximité examinée : les décisions ou les contraintes de main diffèrent, ou le rappel reste nécessaire au seuil enseigné. Aucune preuve antérieure de cette décision. Le fit connu prime sur la recherche de ♠, contrairement à la question de changement de couleur.",
+          "result": "correct"
+        }
+      ]
+    },
+    {
+      "course": 2,
+      "profile": "weak50 / 11",
+      "reviewedCount": 10,
+      "entries": [
+        {
+          "position": 1,
+          "id": "SEF-PN26-M1-002",
+          "concept": "ouv.mineure",
+          "alerted": false,
+          "priorDecisionEvidence": "1/1/3",
+          "verdict": "repetition_justifiee",
+          "reason": "14 H, mineures 3–3, quatre ♥ : 1♣. Rappel/transfert de notion antérieure ou déjà rencontrée, sans conclure à une maîtrise. Preuves antérieures limitées à 1/1/3 (réussites autonomes/familles/occurrences de décision).",
+          "result": "correct"
+        },
+        {
+          "position": 2,
+          "id": "SEF-PN26-M1-004",
+          "concept": "ouv.mineure",
+          "alerted": true,
+          "priorDecisionEvidence": "1/1/1",
+          "verdict": "repetition_justifiee",
+          "reason": "14 H, mineures 4–4 : 1♦ malgré ♣ plus solides. Alerte de proximité examinée : les décisions ou les contraintes de main diffèrent, ou le rappel reste nécessaire au seuil enseigné. Preuves antérieures limitées à 1/1/1 (réussites autonomes/familles/occurrences de décision). P1/P2 opposent égalités 3–3 et 4–4, réponses différentes.",
+          "result": "correct"
+        },
+        {
+          "position": 3,
+          "id": "SEF-Q400-A-026",
+          "concept": "mineur.base",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "Sur 1♣, 7 H et quatre ♥ : 1♥, priorité majeure.",
+          "result": "correct"
+        },
+        {
+          "position": 4,
+          "id": "SEF-EDITORIAL-S1-V5-07",
+          "concept": "ouv.passe",
+          "alerted": false,
+          "priorDecisionEvidence": "1/1/2",
+          "verdict": "repetition_justifiee",
+          "reason": "11 H 4432 sans longueur : Passe, proche du seuil. Rappel/transfert de notion antérieure ou déjà rencontrée, sans conclure à une maîtrise. Preuves antérieures limitées à 1/1/2 (réussites autonomes/familles/occurrences de décision).",
+          "result": "correct"
+        },
+        {
+          "position": 5,
+          "id": "SEF-022-1",
+          "concept": "mineur.base",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "Sur 1♣, 9 H sans majeure quatrième ni quatre ♦ : 1SA.",
+          "result": "correct"
+        },
+        {
+          "position": 6,
+          "id": "SEF-028-1",
+          "concept": "majeur.soutien",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "Sur 1♠, 8 H et trois ♠ : 2♠.",
+          "result": "incorrect"
+        },
+        {
+          "position": 7,
+          "id": "SEF-016-1",
+          "concept": "mineur.base",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "Sur 1♦, 9 H et quatre ♠ : 1♠ même sans honneur.",
+          "result": "incorrect"
+        },
+        {
+          "position": 8,
+          "id": "SEF-N042-1",
+          "concept": "mineur.base",
+          "alerted": true,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "repetition_justifiee",
+          "reason": "Sur 1♦, 8 H et quatre ♦ réguliers : 1SA, fit huitième non assuré. P7–P8 : 1♠ versus 1SA sur 1♦, transfert nécessaire, profil fragile.",
+          "result": "incorrect"
+        },
+        {
+          "position": 9,
+          "id": "SEF-V410-022",
+          "concept": "majeur.base",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "Sur 1♥, 7 H et quatre ♠ sans fit ♥ : 1♠.",
+          "result": "incorrect"
+        },
+        {
+          "position": 10,
+          "id": "SEF-PN26-M1-005",
+          "concept": "majeur.soutien",
+          "alerted": true,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "repetition_justifiee",
+          "reason": "Sur 1♥, 7 H, trois ♥ et quatre ♠ : soutien prioritaire 2♥. Alerte de proximité examinée : les décisions ou les contraintes de main diffèrent, ou le rappel reste nécessaire au seuil enseigné. Aucune preuve antérieure de cette décision. Le fit connu prime sur la recherche de ♠, contrairement à la question de changement de couleur.",
+          "result": "incorrect"
+        }
+      ]
+    },
+    {
+      "course": 3,
+      "profile": "assisted / 11",
+      "reviewedCount": 10,
+      "entries": [
+        {
+          "position": 1,
+          "id": "SEF-N022-1",
+          "concept": "ouv.passe",
+          "alerted": false,
+          "priorDecisionEvidence": "2/2/3",
+          "verdict": "repetition_justifiee",
+          "reason": "5 H réguliers : Passe ; rappel très simple du seuil. Rappel/transfert de notion antérieure ou déjà rencontrée, sans conclure à une maîtrise. Preuves antérieures limitées à 2/2/3 (réussites autonomes/familles/occurrences de décision).",
+          "result": "correct"
+        },
+        {
+          "position": 2,
+          "id": "SEF-N016-2",
+          "concept": "ouv.majeure",
+          "alerted": false,
+          "priorDecisionEvidence": "1/1/1",
+          "verdict": "incertain",
+          "reason": "14 H, cinq ♠ et quatre ♥ : 1♠ ; la mention de redemande 2♥ dépasse la décision demandée. Rappel ouverture 1♠ hors groupe et seulement une réussite antérieure; arbitrage entre rappel et objectif C3 à vérifier.",
+          "result": "correct"
+        },
+        {
+          "position": 3,
+          "id": "SEF-Q400-A-046",
+          "concept": "majeur.soutien",
+          "alerted": false,
+          "priorDecisionEvidence": "1/1/1",
+          "verdict": "repetition_justifiee",
+          "reason": "Sur 1♠, 6 H et quatre ♠, 9 HLD : soutien simple. Rappel/transfert de notion antérieure ou déjà rencontrée, sans conclure à une maîtrise. Preuves antérieures limitées à 1/1/1 (réussites autonomes/familles/occurrences de décision).",
+          "result": "correct"
+        },
+        {
+          "position": 4,
+          "id": "SEF-009-2",
+          "concept": "ouv.mineure",
+          "alerted": false,
+          "priorDecisionEvidence": "2/2/2",
+          "verdict": "repetition_justifiee",
+          "reason": "13 H, cinq ♦ contre trois ♣ : 1♦ ; transfert au-delà des égalités. Rappel/transfert de notion antérieure ou déjà rencontrée, sans conclure à une maîtrise. Preuves antérieures limitées à 2/2/2 (réussites autonomes/familles/occurrences de décision).",
+          "result": "correct"
+        },
+        {
+          "position": 5,
+          "id": "SEF-015-1",
+          "concept": "mineur.base",
+          "alerted": false,
+          "priorDecisionEvidence": "1/1/1",
+          "verdict": "repetition_justifiee",
+          "reason": "Sur 1♣, 8 H et quatre ♥ : 1♥ naturel. Rappel/transfert de notion antérieure ou déjà rencontrée, sans conclure à une maîtrise. Preuves antérieures limitées à 1/1/1 (réussites autonomes/familles/occurrences de décision).",
+          "result": "assiste"
+        },
+        {
+          "position": 6,
+          "id": "SEF-002-3",
+          "concept": "ouv.sa1",
+          "alerted": false,
+          "priorDecisionEvidence": "1/1/1",
+          "verdict": "anomalie",
+          "reason": "15 H 4333 : ouverture 1SA, rappel borne basse. Aucun 3M invitant dans les dix cartes; seule transition 2SA fitté (SEF-PN26-M1-022), alors que le groupe objectif invitant à quatre atouts est représenté par SEF-V44-010 chez les trois profils forts. Position désignée comme point d'arbitrage, pas comme carte intrinsèquement invalide.",
+          "result": "correct"
+        },
+        {
+          "position": 7,
+          "id": "SEF-N068-1",
+          "concept": "majeur.base",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "Sur 1♥, 2 H : Passe faute de force.",
+          "result": "correct"
+        },
+        {
+          "position": 8,
+          "id": "SEF-V44-008",
+          "concept": "mineur.base",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "anomalie",
+          "reason": "Sur 1♦, 13 H, quatre ♣ : 2♣ naturel ; mention de l’arrêt ♠ dans la justification, non nécessaire pour expliquer ce changement de couleur. La justification introduit « Sans arrêt ♠, 3SA prématuré » alors que le choix 2♣ découle de 13 H, quatre ♣ et absence de majeure quatrième. La carte ne demande pas de juger les arrêts.",
+          "result": "correct"
+        },
+        {
+          "position": 9,
+          "id": "SEF-030-1",
+          "concept": "majeur.soutien",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "Sur 1♠, 3 H malgré trois ♠ : Passe.",
+          "result": "correct"
+        },
+        {
+          "position": 10,
+          "id": "SEF-PN26-M1-022",
+          "concept": "fit.2sa",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "Sur 1♥, 12 HLD et trois ♥ : 2SA fitté ; transition explicitement programmée.",
+          "result": "correct"
+        }
+      ]
+    },
+    {
+      "course": 3,
+      "profile": "buttons / 11",
+      "reviewedCount": 10,
+      "entries": [
+        {
+          "position": 1,
+          "id": "SEF-N079-2",
+          "concept": "majeur.base",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "Sur 1♠, 12 H et cinq ♣ sans fit : 2♣, auto-forcing.",
+          "result": "correct"
+        },
+        {
+          "position": 2,
+          "id": "SEF-Q400-B-002",
+          "concept": "ouv.sa1",
+          "alerted": false,
+          "priorDecisionEvidence": "1/1/1",
+          "verdict": "repetition_justifiee",
+          "reason": "15 H 3352 avec cinq ♦ : 1SA, transfert depuis 4333. Rappel/transfert de notion antérieure ou déjà rencontrée, sans conclure à une maîtrise. Preuves antérieures limitées à 1/1/1 (réussites autonomes/familles/occurrences de décision).",
+          "result": "correct"
+        },
+        {
+          "position": 3,
+          "id": "SEF-L05-013",
+          "concept": "ouv.mineure",
+          "alerted": false,
+          "priorDecisionEvidence": "2/2/2",
+          "verdict": "repetition_justifiee",
+          "reason": "16 H 2254 avec deux doubletons : 1♦, pas 1SA ; difficulté 3, transfert. Rappel/transfert de notion antérieure ou déjà rencontrée, sans conclure à une maîtrise. Preuves antérieures limitées à 2/2/2 (réussites autonomes/familles/occurrences de décision).",
+          "result": "correct"
+        },
+        {
+          "position": 4,
+          "id": "SEF-Q685-A-037",
+          "concept": "mineur.soutien",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "anomalie",
+          "reason": "Sur 1♦, 5 H et cinq ♦, singleton ♥ : 7 HLD, 2♦ ; hors groupe C3/C4 mais notion déjà accessible. Aucun 3M invitant dans les dix cartes; seule transition 2SA fitté (SEF-PN26-M1-022), alors que le groupe objectif invitant à quatre atouts est représenté par SEF-V44-010 chez les trois profils forts. Position désignée comme point d'arbitrage, pas comme carte intrinsèquement invalide.",
+          "result": "correct"
+        },
+        {
+          "position": 5,
+          "id": "SEF-Q400-A-046",
+          "concept": "majeur.soutien",
+          "alerted": false,
+          "priorDecisionEvidence": "1/1/1",
+          "verdict": "repetition_justifiee",
+          "reason": "Sur 1♠, 6 H et quatre ♠, 9 HLD : soutien simple. Rappel/transfert de notion antérieure ou déjà rencontrée, sans conclure à une maîtrise. Preuves antérieures limitées à 1/1/1 (réussites autonomes/familles/occurrences de décision).",
+          "result": "correct"
+        },
+        {
+          "position": 6,
+          "id": "SEF-016-1",
+          "concept": "mineur.base",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/1",
+          "verdict": "repetition_justifiee",
+          "reason": "Sur 1♦, 9 H et quatre ♠ : 1♠ même sans honneur. Répétition exacte de C2 P6 erronée : correction ciblée, pas de maîtrise.",
+          "result": "correct"
+        },
+        {
+          "position": 7,
+          "id": "SEF-V44-008",
+          "concept": "mineur.base",
+          "alerted": true,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "anomalie",
+          "reason": "Sur 1♦, 13 H, quatre ♣ : 2♣ naturel ; mention de l’arrêt ♠ dans la justification, non nécessaire pour expliquer ce changement de couleur. La justification introduit « Sans arrêt ♠, 3SA prématuré » alors que le choix 2♣ découle de 13 H, quatre ♣ et absence de majeure quatrième. La carte ne demande pas de juger les arrêts.",
+          "result": "correct"
+        },
+        {
+          "position": 8,
+          "id": "SEF-030-1",
+          "concept": "majeur.soutien",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "Sur 1♠, 3 H malgré trois ♠ : Passe.",
+          "result": "correct"
+        },
+        {
+          "position": 9,
+          "id": "SEF-PN26-M1-022",
+          "concept": "fit.2sa",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "Sur 1♥, 12 HLD et trois ♥ : 2SA fitté ; transition explicitement programmée.",
+          "result": "incorrect"
+        },
+        {
+          "position": 10,
+          "id": "SEF-015-1",
+          "concept": "mineur.base",
+          "alerted": false,
+          "priorDecisionEvidence": "1/1/1",
+          "verdict": "repetition_justifiee",
+          "reason": "Sur 1♣, 8 H et quatre ♥ : 1♥ naturel. Rappel/transfert de notion antérieure ou déjà rencontrée, sans conclure à une maîtrise. Preuves antérieures limitées à 1/1/1 (réussites autonomes/familles/occurrences de décision).",
+          "result": "correct"
+        }
+      ]
+    },
+    {
+      "course": 3,
+      "profile": "good85 / 11",
+      "reviewedCount": 10,
+      "entries": [
+        {
+          "position": 1,
+          "id": "SEF-Q685-A-037",
+          "concept": "mineur.soutien",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "incertain",
+          "reason": "Sur 1♦, 5 H et cinq ♦, singleton ♥ : 7 HLD, 2♦ ; hors groupe C3/C4 mais notion déjà accessible. Soutien mineur hors groupes C3, non encore exposé dans ce profil; priorité incertaine.",
+          "result": "correct"
+        },
+        {
+          "position": 2,
+          "id": "SEF-N068-1",
+          "concept": "majeur.base",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "Sur 1♥, 2 H : Passe faute de force.",
+          "result": "correct"
+        },
+        {
+          "position": 3,
+          "id": "SEF-016-1",
+          "concept": "mineur.base",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/1",
+          "verdict": "repetition_justifiee",
+          "reason": "Sur 1♦, 9 H et quatre ♠ : 1♠ même sans honneur. Répétition exacte de C2 P7 erronée : correction ciblée.",
+          "result": "correct"
+        },
+        {
+          "position": 4,
+          "id": "SEF-Q26-M1-003",
+          "concept": "ouv.passe",
+          "alerted": false,
+          "priorDecisionEvidence": "3/3/3",
+          "verdict": "repetition_justifiee",
+          "reason": "11 H 3433 : Passe ; rappel du seuil. Rappel/transfert de notion antérieure ou déjà rencontrée, sans conclure à une maîtrise. Preuves antérieures limitées à 3/3/3 (réussites autonomes/familles/occurrences de décision).",
+          "result": "correct"
+        },
+        {
+          "position": 5,
+          "id": "SEF-Q685-A-079",
+          "concept": "majeur.soutien",
+          "alerted": false,
+          "priorDecisionEvidence": "1/1/1",
+          "verdict": "repetition_justifiee",
+          "reason": "Sur 1♥, 5 H et quatre ♥ : 8 HLD, 2♥ ; transfert H vers HLD. Rappel/transfert de notion antérieure ou déjà rencontrée, sans conclure à une maîtrise. Preuves antérieures limitées à 1/1/1 (réussites autonomes/familles/occurrences de décision).",
+          "result": "correct"
+        },
+        {
+          "position": 6,
+          "id": "SEF-V44-008",
+          "concept": "mineur.base",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "anomalie",
+          "reason": "Sur 1♦, 13 H, quatre ♣ : 2♣ naturel ; mention de l’arrêt ♠ dans la justification, non nécessaire pour expliquer ce changement de couleur. La justification introduit « Sans arrêt ♠, 3SA prématuré » alors que le choix 2♣ découle de 13 H, quatre ♣ et absence de majeure quatrième. La carte ne demande pas de juger les arrêts.",
+          "result": "correct"
+        },
+        {
+          "position": 7,
+          "id": "SEF-002-3",
+          "concept": "ouv.sa1",
+          "alerted": false,
+          "priorDecisionEvidence": "1/1/1",
+          "verdict": "repetition_justifiee",
+          "reason": "15 H 4333 : ouverture 1SA, rappel borne basse. Rappel/transfert de notion antérieure ou déjà rencontrée, sans conclure à une maîtrise. Preuves antérieures limitées à 1/1/1 (réussites autonomes/familles/occurrences de décision).",
+          "result": "correct"
+        },
+        {
+          "position": 8,
+          "id": "SEF-PN26-M1-022",
+          "concept": "fit.2sa",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "Sur 1♥, 12 HLD et trois ♥ : 2SA fitté ; transition explicitement programmée.",
+          "result": "correct"
+        },
+        {
+          "position": 9,
+          "id": "SEF-Q685-A-036",
+          "concept": "mineur.soutien",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "anomalie",
+          "reason": "Sur 1♦, 6 H et cinq ♦, singleton ♠ : 8 HLD, 2♦. Aucun 3M invitant dans les dix cartes; seule transition 2SA fitté (SEF-PN26-M1-022), alors que le groupe objectif invitant à quatre atouts est représenté par SEF-V44-010 chez les trois profils forts. Position désignée comme point d'arbitrage, pas comme carte intrinsèquement invalide.",
+          "result": "incorrect"
+        },
+        {
+          "position": 10,
+          "id": "SEF-030-1",
+          "concept": "majeur.soutien",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "Sur 1♠, 3 H malgré trois ♠ : Passe.",
+          "result": "correct"
+        }
+      ]
+    },
+    {
+      "course": 3,
+      "profile": "medium70 / 11",
+      "reviewedCount": 10,
+      "entries": [
+        {
+          "position": 1,
+          "id": "SEF-Q400-A-046",
+          "concept": "majeur.soutien",
+          "alerted": false,
+          "priorDecisionEvidence": "1/1/1",
+          "verdict": "repetition_justifiee",
+          "reason": "Sur 1♠, 6 H et quatre ♠, 9 HLD : soutien simple. Rappel/transfert de notion antérieure ou déjà rencontrée, sans conclure à une maîtrise. Preuves antérieures limitées à 1/1/1 (réussites autonomes/familles/occurrences de décision).",
+          "result": "incorrect"
+        },
+        {
+          "position": 2,
+          "id": "SEF-Q26-M1-003",
+          "concept": "ouv.passe",
+          "alerted": false,
+          "priorDecisionEvidence": "3/3/3",
+          "verdict": "repetition_justifiee",
+          "reason": "11 H 3433 : Passe ; rappel du seuil. Rappel/transfert de notion antérieure ou déjà rencontrée, sans conclure à une maîtrise. Preuves antérieures limitées à 3/3/3 (réussites autonomes/familles/occurrences de décision).",
+          "result": "correct"
+        },
+        {
+          "position": 3,
+          "id": "SEF-009-2",
+          "concept": "ouv.mineure",
+          "alerted": false,
+          "priorDecisionEvidence": "2/2/2",
+          "verdict": "repetition_justifiee",
+          "reason": "13 H, cinq ♦ contre trois ♣ : 1♦ ; transfert au-delà des égalités. Rappel/transfert de notion antérieure ou déjà rencontrée, sans conclure à une maîtrise. Preuves antérieures limitées à 2/2/2 (réussites autonomes/familles/occurrences de décision).",
+          "result": "correct"
+        },
+        {
+          "position": 4,
+          "id": "SEF-Q685-A-036",
+          "concept": "mineur.soutien",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "incertain",
+          "reason": "Sur 1♦, 6 H et cinq ♦, singleton ♠ : 8 HLD, 2♦. Soutien mineur hors groupes C3, non encore exposé dans ce profil; priorité incertaine.",
+          "result": "correct"
+        },
+        {
+          "position": 5,
+          "id": "SEF-V410-022",
+          "concept": "majeur.base",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/1",
+          "verdict": "repetition_justifiee",
+          "reason": "Sur 1♥, 7 H et quatre ♠ sans fit ♥ : 1♠. Répétition exacte de C2 P7 erronée : correction ciblée.",
+          "result": "correct"
+        },
+        {
+          "position": 6,
+          "id": "SEF-PN26-M1-022",
+          "concept": "fit.2sa",
+          "alerted": true,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "repetition_justifiee",
+          "reason": "Sur 1♥, 12 HLD et trois ♥ : 2SA fitté ; transition explicitement programmée. Alerte de proximité examinée : les décisions ou les contraintes de main diffèrent, ou le rappel reste nécessaire au seuil enseigné. Aucune preuve antérieure de cette décision.",
+          "result": "correct"
+        },
+        {
+          "position": 7,
+          "id": "SEF-Q685-A-037",
+          "concept": "mineur.soutien",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "anomalie",
+          "reason": "Sur 1♦, 5 H et cinq ♦, singleton ♥ : 7 HLD, 2♦ ; hors groupe C3/C4 mais notion déjà accessible. Aucun 3M invitant dans les dix cartes; seule transition 2SA fitté (SEF-PN26-M1-022), alors que le groupe objectif invitant à quatre atouts est représenté par SEF-V44-010 chez les trois profils forts. Position désignée comme point d'arbitrage, pas comme carte intrinsèquement invalide.",
+          "result": "correct"
+        },
+        {
+          "position": 8,
+          "id": "SEF-015-1",
+          "concept": "mineur.base",
+          "alerted": false,
+          "priorDecisionEvidence": "1/1/1",
+          "verdict": "repetition_justifiee",
+          "reason": "Sur 1♣, 8 H et quatre ♥ : 1♥ naturel. Rappel/transfert de notion antérieure ou déjà rencontrée, sans conclure à une maîtrise. Preuves antérieures limitées à 1/1/1 (réussites autonomes/familles/occurrences de décision).",
+          "result": "correct"
+        },
+        {
+          "position": 9,
+          "id": "SEF-030-1",
+          "concept": "majeur.soutien",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "Sur 1♠, 3 H malgré trois ♠ : Passe.",
+          "result": "incorrect"
+        },
+        {
+          "position": 10,
+          "id": "SEF-V44-008",
+          "concept": "mineur.base",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "anomalie",
+          "reason": "Sur 1♦, 13 H, quatre ♣ : 2♣ naturel ; mention de l’arrêt ♠ dans la justification, non nécessaire pour expliquer ce changement de couleur. La justification introduit « Sans arrêt ♠, 3SA prématuré » alors que le choix 2♣ découle de 13 H, quatre ♣ et absence de majeure quatrième. La carte ne demande pas de juger les arrêts.",
+          "result": "incorrect"
+        }
+      ]
+    },
+    {
+      "course": 3,
+      "profile": "nearperfect / 11",
+      "reviewedCount": 10,
+      "entries": [
+        {
+          "position": 1,
+          "id": "SEF-PN26-M1-021",
+          "concept": "majeur.soutien",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "Sur 1♥, 5 HLD avec trois ♥ : Passe, seuil inférieur.",
+          "result": "correct"
+        },
+        {
+          "position": 2,
+          "id": "SEF-PN26-M1-032",
+          "concept": "majeur.soutien",
+          "alerted": true,
+          "priorDecisionEvidence": "1/1/1",
+          "verdict": "anomalie",
+          "reason": "Sur 1♥, 5 H, trois ♥ et doubleton ♠ : 6 HLD, 2♥. P1 SEF-PN26-M1-021 : 5 HLD, Passe ; P2 main quasi identique, doubleton ♠ et 6 HLD, 2♥. Comparaison utile mais contiguë et réponse fortement suggérée.",
+          "result": "correct"
+        },
+        {
+          "position": 3,
+          "id": "SEF-Q400-A-041",
+          "concept": "majeur.base",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "Sur 1♠, 8 H et cinq ♥ : 1SA NF de recours.",
+          "result": "correct"
+        },
+        {
+          "position": 4,
+          "id": "SEF-Q400-A-039",
+          "concept": "majeur.base",
+          "alerted": true,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "anomalie",
+          "reason": "Sur 1♥, 10 H et cinq ♦ (11 HL) : 1SA NF, seuil 2♦ non atteint. P3 et P4 : même réponse 1SA sur ouverture majeure, mains distinctes (8 H/5♥ et 10 H/5♦). Puis P5–P8 enchaînent changements au palier 2.",
+          "result": "correct"
+        },
+        {
+          "position": 5,
+          "id": "SEF-N074-1",
+          "concept": "majeur.base",
+          "alerted": true,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "repetition_justifiee",
+          "reason": "Sur 1♠, 12 H et cinq ♥ : 2♥ naturel, forcing et auto-forcing. Alerte de proximité examinée : les décisions ou les contraintes de main diffèrent, ou le rappel reste nécessaire au seuil enseigné. Aucune preuve antérieure de cette décision.",
+          "result": "correct"
+        },
+        {
+          "position": 6,
+          "id": "SEF-N076-2",
+          "concept": "majeur.base",
+          "alerted": true,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "repetition_justifiee",
+          "reason": "Sur 1♠, 12 H, cinq ♣ et quatre ♥ : 2♣, 2♥ exige cinq. Alerte de proximité examinée : les décisions ou les contraintes de main diffèrent, ou le rappel reste nécessaire au seuil enseigné. Aucune preuve antérieure de cette décision.",
+          "result": "correct"
+        },
+        {
+          "position": 7,
+          "id": "SEF-Q26-M1-012",
+          "concept": "majeur.base",
+          "alerted": true,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "anomalie",
+          "reason": "Sur 1♠, 10 H et six ♣ (12 HL) : 2♣ ; transfert vers seuil HL. P6, P7 et P8 répondent 2♣. P6 12 H/5♣ et P7 10 H/6♣ sur 1♠, P8 12 H/5♣ sur 1♦. Transferts réels mais triple réponse consécutive.",
+          "result": "correct"
+        },
+        {
+          "position": 8,
+          "id": "SEF-N045-1",
+          "concept": "mineur.base",
+          "alerted": true,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "repetition_justifiee",
+          "reason": "Sur 1♦, 12 H et cinq ♣ : 2♣ naturel sans fit ni majeure quatrième. Alerte de proximité examinée : les décisions ou les contraintes de main diffèrent, ou le rappel reste nécessaire au seuil enseigné. Aucune preuve antérieure de cette décision.",
+          "result": "incorrect"
+        },
+        {
+          "position": 9,
+          "id": "SEF-V44-010",
+          "concept": "majeur.soutien",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "Sur 1♠, quatre ♠ et 12 HLD : 3♠ invitant.",
+          "result": "correct"
+        },
+        {
+          "position": 10,
+          "id": "SEF-PN26-M1-022",
+          "concept": "fit.2sa",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "Sur 1♥, 12 HLD et trois ♥ : 2SA fitté ; transition explicitement programmée.",
+          "result": "correct"
+        }
+      ]
+    },
+    {
+      "course": 3,
+      "profile": "perfect / 11",
+      "reviewedCount": 10,
+      "entries": [
+        {
+          "position": 1,
+          "id": "SEF-PN26-M1-021",
+          "concept": "majeur.soutien",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "Sur 1♥, 5 HLD avec trois ♥ : Passe, seuil inférieur.",
+          "result": "correct"
+        },
+        {
+          "position": 2,
+          "id": "SEF-PN26-M1-032",
+          "concept": "majeur.soutien",
+          "alerted": true,
+          "priorDecisionEvidence": "1/1/1",
+          "verdict": "anomalie",
+          "reason": "Sur 1♥, 5 H, trois ♥ et doubleton ♠ : 6 HLD, 2♥. P1 SEF-PN26-M1-021 : 5 HLD, Passe ; P2 main quasi identique, doubleton ♠ et 6 HLD, 2♥. Comparaison utile mais contiguë et réponse fortement suggérée.",
+          "result": "correct"
+        },
+        {
+          "position": 3,
+          "id": "SEF-Q400-A-041",
+          "concept": "majeur.base",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "Sur 1♠, 8 H et cinq ♥ : 1SA NF de recours.",
+          "result": "correct"
+        },
+        {
+          "position": 4,
+          "id": "SEF-Q400-A-039",
+          "concept": "majeur.base",
+          "alerted": true,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "anomalie",
+          "reason": "Sur 1♥, 10 H et cinq ♦ (11 HL) : 1SA NF, seuil 2♦ non atteint. P3 et P4 : même réponse 1SA sur ouverture majeure, mains distinctes (8 H/5♥ et 10 H/5♦). Puis P5–P8 enchaînent changements au palier 2.",
+          "result": "correct"
+        },
+        {
+          "position": 5,
+          "id": "SEF-N074-1",
+          "concept": "majeur.base",
+          "alerted": true,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "repetition_justifiee",
+          "reason": "Sur 1♠, 12 H et cinq ♥ : 2♥ naturel, forcing et auto-forcing. Alerte de proximité examinée : les décisions ou les contraintes de main diffèrent, ou le rappel reste nécessaire au seuil enseigné. Aucune preuve antérieure de cette décision.",
+          "result": "correct"
+        },
+        {
+          "position": 6,
+          "id": "SEF-N076-2",
+          "concept": "majeur.base",
+          "alerted": true,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "repetition_justifiee",
+          "reason": "Sur 1♠, 12 H, cinq ♣ et quatre ♥ : 2♣, 2♥ exige cinq. Alerte de proximité examinée : les décisions ou les contraintes de main diffèrent, ou le rappel reste nécessaire au seuil enseigné. Aucune preuve antérieure de cette décision.",
+          "result": "correct"
+        },
+        {
+          "position": 7,
+          "id": "SEF-Q26-M1-012",
+          "concept": "majeur.base",
+          "alerted": true,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "anomalie",
+          "reason": "Sur 1♠, 10 H et six ♣ (12 HL) : 2♣ ; transfert vers seuil HL. P6, P7 et P8 répondent 2♣. P6 12 H/5♣ et P7 10 H/6♣ sur 1♠, P8 12 H/5♣ sur 1♦. Transferts réels mais triple réponse consécutive.",
+          "result": "correct"
+        },
+        {
+          "position": 8,
+          "id": "SEF-N045-1",
+          "concept": "mineur.base",
+          "alerted": true,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "repetition_justifiee",
+          "reason": "Sur 1♦, 12 H et cinq ♣ : 2♣ naturel sans fit ni majeure quatrième. Alerte de proximité examinée : les décisions ou les contraintes de main diffèrent, ou le rappel reste nécessaire au seuil enseigné. Aucune preuve antérieure de cette décision.",
+          "result": "correct"
+        },
+        {
+          "position": 9,
+          "id": "SEF-V44-010",
+          "concept": "majeur.soutien",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "Sur 1♠, quatre ♠ et 12 HLD : 3♠ invitant.",
+          "result": "correct"
+        },
+        {
+          "position": 10,
+          "id": "SEF-PN26-M1-022",
+          "concept": "fit.2sa",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "Sur 1♥, 12 HLD et trois ♥ : 2SA fitté ; transition explicitement programmée.",
+          "result": "correct"
+        }
+      ]
+    },
+    {
+      "course": 3,
+      "profile": "reviewerror / 11",
+      "reviewedCount": 10,
+      "entries": [
+        {
+          "position": 1,
+          "id": "SEF-PN26-M1-021",
+          "concept": "majeur.soutien",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "Sur 1♥, 5 HLD avec trois ♥ : Passe, seuil inférieur.",
+          "result": "correct"
+        },
+        {
+          "position": 2,
+          "id": "SEF-PN26-M1-032",
+          "concept": "majeur.soutien",
+          "alerted": true,
+          "priorDecisionEvidence": "1/1/1",
+          "verdict": "anomalie",
+          "reason": "Sur 1♥, 5 H, trois ♥ et doubleton ♠ : 6 HLD, 2♥. P1 SEF-PN26-M1-021 : 5 HLD, Passe ; P2 main quasi identique, doubleton ♠ et 6 HLD, 2♥. Comparaison utile mais contiguë et réponse fortement suggérée.",
+          "result": "correct"
+        },
+        {
+          "position": 3,
+          "id": "SEF-Q400-A-041",
+          "concept": "majeur.base",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "Sur 1♠, 8 H et cinq ♥ : 1SA NF de recours.",
+          "result": "correct"
+        },
+        {
+          "position": 4,
+          "id": "SEF-Q400-A-039",
+          "concept": "majeur.base",
+          "alerted": true,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "anomalie",
+          "reason": "Sur 1♥, 10 H et cinq ♦ (11 HL) : 1SA NF, seuil 2♦ non atteint. P3 et P4 : même réponse 1SA sur ouverture majeure, mains distinctes (8 H/5♥ et 10 H/5♦). Puis P5–P8 enchaînent changements au palier 2.",
+          "result": "correct"
+        },
+        {
+          "position": 5,
+          "id": "SEF-N074-1",
+          "concept": "majeur.base",
+          "alerted": true,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "repetition_justifiee",
+          "reason": "Sur 1♠, 12 H et cinq ♥ : 2♥ naturel, forcing et auto-forcing. Alerte de proximité examinée : les décisions ou les contraintes de main diffèrent, ou le rappel reste nécessaire au seuil enseigné. Aucune preuve antérieure de cette décision.",
+          "result": "correct"
+        },
+        {
+          "position": 6,
+          "id": "SEF-N076-2",
+          "concept": "majeur.base",
+          "alerted": true,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "repetition_justifiee",
+          "reason": "Sur 1♠, 12 H, cinq ♣ et quatre ♥ : 2♣, 2♥ exige cinq. Alerte de proximité examinée : les décisions ou les contraintes de main diffèrent, ou le rappel reste nécessaire au seuil enseigné. Aucune preuve antérieure de cette décision.",
+          "result": "correct"
+        },
+        {
+          "position": 7,
+          "id": "SEF-Q26-M1-012",
+          "concept": "majeur.base",
+          "alerted": true,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "anomalie",
+          "reason": "Sur 1♠, 10 H et six ♣ (12 HL) : 2♣ ; transfert vers seuil HL. P6, P7 et P8 répondent 2♣. P6 12 H/5♣ et P7 10 H/6♣ sur 1♠, P8 12 H/5♣ sur 1♦. Transferts réels mais triple réponse consécutive.",
+          "result": "correct"
+        },
+        {
+          "position": 8,
+          "id": "SEF-N045-1",
+          "concept": "mineur.base",
+          "alerted": true,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "repetition_justifiee",
+          "reason": "Sur 1♦, 12 H et cinq ♣ : 2♣ naturel sans fit ni majeure quatrième. Alerte de proximité examinée : les décisions ou les contraintes de main diffèrent, ou le rappel reste nécessaire au seuil enseigné. Aucune preuve antérieure de cette décision.",
+          "result": "correct"
+        },
+        {
+          "position": 9,
+          "id": "SEF-V44-010",
+          "concept": "majeur.soutien",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "Sur 1♠, quatre ♠ et 12 HLD : 3♠ invitant.",
+          "result": "correct"
+        },
+        {
+          "position": 10,
+          "id": "SEF-PN26-M1-022",
+          "concept": "fit.2sa",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "Sur 1♥, 12 HLD et trois ♥ : 2SA fitté ; transition explicitement programmée.",
+          "result": "correct"
+        }
+      ]
+    },
+    {
+      "course": 3,
+      "profile": "weak50 / 11",
+      "reviewedCount": 10,
+      "entries": [
+        {
+          "position": 1,
+          "id": "SEF-V410-022",
+          "concept": "majeur.base",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/1",
+          "verdict": "repetition_justifiee",
+          "reason": "Sur 1♥, 7 H et quatre ♠ sans fit ♥ : 1♠. Répétition exacte de C2 P9 erronée : correction ciblée.",
+          "result": "incorrect"
+        },
+        {
+          "position": 2,
+          "id": "SEF-Q26-M1-003",
+          "concept": "ouv.passe",
+          "alerted": false,
+          "priorDecisionEvidence": "2/2/3",
+          "verdict": "repetition_justifiee",
+          "reason": "11 H 3433 : Passe ; rappel du seuil. Rappel/transfert de notion antérieure ou déjà rencontrée, sans conclure à une maîtrise. Preuves antérieures limitées à 2/2/3 (réussites autonomes/familles/occurrences de décision).",
+          "result": "incorrect"
+        },
+        {
+          "position": 3,
+          "id": "SEF-009-2",
+          "concept": "ouv.mineure",
+          "alerted": false,
+          "priorDecisionEvidence": "2/2/2",
+          "verdict": "repetition_justifiee",
+          "reason": "13 H, cinq ♦ contre trois ♣ : 1♦ ; transfert au-delà des égalités. Rappel/transfert de notion antérieure ou déjà rencontrée, sans conclure à une maîtrise. Preuves antérieures limitées à 2/2/2 (réussites autonomes/familles/occurrences de décision).",
+          "result": "incorrect"
+        },
+        {
+          "position": 4,
+          "id": "SEF-030-1",
+          "concept": "majeur.soutien",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "Sur 1♠, 3 H malgré trois ♠ : Passe.",
+          "result": "correct"
+        },
+        {
+          "position": 5,
+          "id": "SEF-PN26-M1-022",
+          "concept": "fit.2sa",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "Sur 1♥, 12 HLD et trois ♥ : 2SA fitté ; transition explicitement programmée.",
+          "result": "correct"
+        },
+        {
+          "position": 6,
+          "id": "SEF-N042-1",
+          "concept": "mineur.base",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/1",
+          "verdict": "repetition_justifiee",
+          "reason": "Sur 1♦, 8 H et quatre ♦ réguliers : 1SA, fit huitième non assuré. Répétition exacte de C2 P8 erronée : correction ciblée.",
+          "result": "correct"
+        },
+        {
+          "position": 7,
+          "id": "SEF-Q685-A-037",
+          "concept": "mineur.soutien",
+          "alerted": true,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "incertain",
+          "reason": "Sur 1♦, 5 H et cinq ♦, singleton ♥ : 7 HLD, 2♦ ; hors groupe C3/C4 mais notion déjà accessible. Soutien mineur hors groupes C3, non encore exposé dans ce profil; priorité incertaine.",
+          "result": "correct"
+        },
+        {
+          "position": 8,
+          "id": "SEF-Q400-A-046",
+          "concept": "majeur.soutien",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/1",
+          "verdict": "repetition_justifiee",
+          "reason": "Sur 1♠, 6 H et quatre ♠, 9 HLD : soutien simple. Rappel/transfert de notion antérieure ou déjà rencontrée, sans conclure à une maîtrise. Preuves antérieures limitées à 0/0/1 (réussites autonomes/familles/occurrences de décision).",
+          "result": "correct"
+        },
+        {
+          "position": 9,
+          "id": "SEF-015-1",
+          "concept": "mineur.base",
+          "alerted": false,
+          "priorDecisionEvidence": "1/1/1",
+          "verdict": "repetition_justifiee",
+          "reason": "Sur 1♣, 8 H et quatre ♥ : 1♥ naturel. Rappel/transfert de notion antérieure ou déjà rencontrée, sans conclure à une maîtrise. Preuves antérieures limitées à 1/1/1 (réussites autonomes/familles/occurrences de décision).",
+          "result": "incorrect"
+        },
+        {
+          "position": 10,
+          "id": "SEF-Q685-A-036",
+          "concept": "mineur.soutien",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "anomalie",
+          "reason": "Sur 1♦, 6 H et cinq ♦, singleton ♠ : 8 HLD, 2♦. Aucun 3M invitant dans les dix cartes; seule transition 2SA fitté (SEF-PN26-M1-022), alors que le groupe objectif invitant à quatre atouts est représenté par SEF-V44-010 chez les trois profils forts. Position désignée comme point d'arbitrage, pas comme carte intrinsèquement invalide.",
+          "result": "incorrect"
+        }
+      ]
+    },
+    {
+      "course": 4,
+      "profile": "assisted / 11",
+      "reviewedCount": 10,
+      "entries": [
+        {
+          "position": 1,
+          "id": "SEF-EDITORIAL-S4-V16-MAX",
+          "concept": "sa1.seuil",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "1SA–2SA : 17 H, 3SA, acceptation.",
+          "result": "correct"
+        },
+        {
+          "position": 2,
+          "id": "SEF-019-1",
+          "concept": "mineur.base",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "repetition_justifiee",
+          "reason": "Sur 1♣, 8 H et cinq ♠ : 1♠ ; rappel du choix majeur. Rappel/transfert de notion antérieure ou déjà rencontrée, sans conclure à une maîtrise. Aucune preuve antérieure de cette décision.",
+          "result": "correct"
+        },
+        {
+          "position": 3,
+          "id": "SEF-Q685-B-015",
+          "concept": "sa1.seuil",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "Sur 1SA, 6 H et aucune majeure quatrième : Passe.",
+          "result": "correct"
+        },
+        {
+          "position": 4,
+          "id": "SEF-Q400-A-018",
+          "concept": "ouv.majeure",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/1",
+          "verdict": "repetition_justifiee",
+          "reason": "13 H, cinq ♥ : ouverture majeure. C1 P3 assistée : refaire la même ouverture sans assistance est justifié, même si hors groupe exact.",
+          "result": "correct"
+        },
+        {
+          "position": 5,
+          "id": "SEF-N091-3",
+          "concept": "sa1.seuil",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "Sur 1SA, 8 H et cinq ♦ (9 HL) : 2SA invitant.",
+          "result": "correct"
+        },
+        {
+          "position": 6,
+          "id": "SEF-020-3",
+          "concept": "mineur.base",
+          "alerted": false,
+          "priorDecisionEvidence": "1/1/1",
+          "verdict": "repetition_justifiee",
+          "reason": "Sur 1♣, 6 H 3235 : 1SA de recours plutôt que soutien. Rappel/transfert de notion antérieure ou déjà rencontrée, sans conclure à une maîtrise. Preuves antérieures limitées à 1/1/1 (réussites autonomes/familles/occurrences de décision).",
+          "result": "assiste"
+        },
+        {
+          "position": 7,
+          "id": "SEF-Q400-B-011",
+          "concept": "sa1.seuil",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "Sur 1SA, 11 H sans majeure quatrième : 3SA.",
+          "result": "correct"
+        },
+        {
+          "position": 8,
+          "id": "SEF-032-1",
+          "concept": "sa1.seuil",
+          "alerted": true,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "repetition_justifiee",
+          "reason": "Sur 1SA, 8 H réguliers : 2SA invitant. Alerte de proximité examinée : les décisions ou les contraintes de main diffèrent, ou le rappel reste nécessaire au seuil enseigné. Aucune preuve antérieure de cette décision. Invitation régulière à distinguer du cas 8 H + longueur.",
+          "result": "correct"
+        },
+        {
+          "position": 9,
+          "id": "SEF-Q685-A-036",
+          "concept": "mineur.soutien",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "incertain",
+          "reason": "Sur 1♦, 6 H et cinq ♦, singleton ♠ : 8 HLD, 2♦. Soutien mineur hors groupe C4 ; aucune occurrence antérieure de cette décision dans la preuve. Pas de preuve de nécessité.",
+          "result": "correct"
+        },
+        {
+          "position": 10,
+          "id": "SEF-EDITORIAL-S4-V16-MIN",
+          "concept": "sa1.seuil",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "1SA–2SA : 15 H, Passe, refus.",
+          "result": "correct"
+        }
+      ]
+    },
+    {
+      "course": 4,
+      "profile": "buttons / 11",
+      "reviewedCount": 10,
+      "entries": [
+        {
+          "position": 1,
+          "id": "SEF-Q400-A-018",
+          "concept": "ouv.majeure",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/1",
+          "verdict": "repetition_justifiee",
+          "reason": "13 H, cinq ♥ : ouverture majeure. C1 P3 erronée : remédiation ciblée.",
+          "result": "correct"
+        },
+        {
+          "position": 2,
+          "id": "SEF-EDITORIAL-S4-V16-MIN",
+          "concept": "sa1.seuil",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "1SA–2SA : 15 H, Passe, refus.",
+          "result": "incorrect"
+        },
+        {
+          "position": 3,
+          "id": "SEF-PN26-M1-005",
+          "concept": "majeur.soutien",
+          "alerted": false,
+          "priorDecisionEvidence": "1/1/1",
+          "verdict": "repetition_justifiee",
+          "reason": "Sur 1♥, 7 H, trois ♥ et quatre ♠ : soutien prioritaire 2♥. Rappel/transfert de notion antérieure ou déjà rencontrée, sans conclure à une maîtrise. Preuves antérieures limitées à 1/1/1 (réussites autonomes/familles/occurrences de décision).",
+          "result": "correct"
+        },
+        {
+          "position": 4,
+          "id": "SEF-EDITORIAL-S4-V16-MAX",
+          "concept": "sa1.seuil",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "anomalie",
+          "reason": "1SA–2SA : 17 H, 3SA, acceptation. 1SA–2SA : minimum 15 H (Passe) et maximum 17 H (3SA) aux positions 4 et 2, une seule question intermédiaire. Les deux réponses se déduisent par contraste.",
+          "result": "correct"
+        },
+        {
+          "position": 5,
+          "id": "SEF-Q400-B-007",
+          "concept": "sa1.seuil",
+          "alerted": true,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "repetition_justifiee",
+          "reason": "Sur 1SA, 7 H sans majeure quatrième : Passe, juste sous le seuil. Alerte de proximité examinée : les décisions ou les contraintes de main diffèrent, ou le rappel reste nécessaire au seuil enseigné. Aucune preuve antérieure de cette décision.",
+          "result": "correct"
+        },
+        {
+          "position": 6,
+          "id": "SEF-N031-2",
+          "concept": "mineur.soutien",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "incertain",
+          "reason": "Sur 1♣, 6 H, six ♣ et singleton ♠ : 10 HLD, 2♣ ; transfert de soutien. Soutien mineur hors groupe C4, première décision de ce type ; utilité possible de transfert mais non démontrée.",
+          "result": "correct"
+        },
+        {
+          "position": 7,
+          "id": "SEF-032-1",
+          "concept": "sa1.seuil",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "Sur 1SA, 8 H réguliers : 2SA invitant.",
+          "result": "correct"
+        },
+        {
+          "position": 8,
+          "id": "SEF-Q685-B-010",
+          "concept": "sa1.seuil",
+          "alerted": true,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "repetition_justifiee",
+          "reason": "Sur 1SA, 10 H sans majeure quatrième : 3SA, borne basse. Alerte de proximité examinée : les décisions ou les contraintes de main diffèrent, ou le rappel reste nécessaire au seuil enseigné. Aucune preuve antérieure de cette décision.",
+          "result": "correct"
+        },
+        {
+          "position": 9,
+          "id": "SEF-Q685-B-015",
+          "concept": "sa1.seuil",
+          "alerted": true,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "repetition_justifiee",
+          "reason": "Sur 1SA, 6 H et aucune majeure quatrième : Passe. Alerte de proximité examinée : les décisions ou les contraintes de main diffèrent, ou le rappel reste nécessaire au seuil enseigné. Aucune preuve antérieure de cette décision.",
+          "result": "correct"
+        },
+        {
+          "position": 10,
+          "id": "SEF-N091-3",
+          "concept": "sa1.seuil",
+          "alerted": true,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "anomalie",
+          "reason": "Sur 1SA, 8 H et cinq ♦ (9 HL) : 2SA invitant. P7–P10 : quatre réponses successives à 1SA naturel; 2SA (8 H), 3SA (10 H), Passe (6 H), 2SA (8 H et cinq ♦). P7 et P10 sont deux invitations proches; P1/P3/P6 sont des rappels utilisables pour espacer.",
+          "result": "correct"
+        }
+      ]
+    },
+    {
+      "course": 4,
+      "profile": "good85 / 11",
+      "reviewedCount": 10,
+      "entries": [
+        {
+          "position": 1,
+          "id": "SEF-Q400-A-018",
+          "concept": "ouv.majeure",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/1",
+          "verdict": "repetition_justifiee",
+          "reason": "13 H, cinq ♥ : ouverture majeure. C1 P3 erronée : remédiation ciblée.",
+          "result": "correct"
+        },
+        {
+          "position": 2,
+          "id": "SEF-EDITORIAL-S4-V16-MAX",
+          "concept": "sa1.seuil",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "1SA–2SA : 17 H, 3SA, acceptation.",
+          "result": "incorrect"
+        },
+        {
+          "position": 3,
+          "id": "SEF-Q685-A-072",
+          "concept": "majeur.soutien",
+          "alerted": false,
+          "priorDecisionEvidence": "2/2/2",
+          "verdict": "repetition_justifiee",
+          "reason": "Sur 1♥, 5 H, cinq ♦ et doubleton ♠ : 7 HLD, 2♥. Rappel/transfert de notion antérieure ou déjà rencontrée, sans conclure à une maîtrise. Preuves antérieures limitées à 2/2/2 (réussites autonomes/familles/occurrences de décision).",
+          "result": "incorrect"
+        },
+        {
+          "position": 4,
+          "id": "SEF-EDITORIAL-S4-V16-MIN",
+          "concept": "sa1.seuil",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "anomalie",
+          "reason": "1SA–2SA : 15 H, Passe, refus. 1SA–2SA : minimum 15 H (Passe) et maximum 17 H (3SA) aux positions 2 et 4, une seule question intermédiaire. Les deux réponses se déduisent par contraste.",
+          "result": "correct"
+        },
+        {
+          "position": 5,
+          "id": "SEF-N091-3",
+          "concept": "sa1.seuil",
+          "alerted": true,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "repetition_justifiee",
+          "reason": "Sur 1SA, 8 H et cinq ♦ (9 HL) : 2SA invitant. Alerte de proximité examinée : les décisions ou les contraintes de main diffèrent, ou le rappel reste nécessaire au seuil enseigné. Aucune preuve antérieure de cette décision.",
+          "result": "correct"
+        },
+        {
+          "position": 6,
+          "id": "SEF-Q26-M1-010",
+          "concept": "mineur.soutien",
+          "alerted": false,
+          "priorDecisionEvidence": "1/1/2",
+          "verdict": "repetition_justifiee",
+          "reason": "Sur 1♦, 7 H, cinq ♦ et singleton ♥ : 9 HLD, 2♦. C3 P9 soutien mineur erroné, autre main de soutien 2♦ : transfert correctif.",
+          "result": "correct"
+        },
+        {
+          "position": 7,
+          "id": "SEF-Q685-B-015",
+          "concept": "sa1.seuil",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "Sur 1SA, 6 H et aucune majeure quatrième : Passe.",
+          "result": "correct"
+        },
+        {
+          "position": 8,
+          "id": "SEF-032-1",
+          "concept": "sa1.seuil",
+          "alerted": true,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "repetition_justifiee",
+          "reason": "Sur 1SA, 8 H réguliers : 2SA invitant. Alerte de proximité examinée : les décisions ou les contraintes de main diffèrent, ou le rappel reste nécessaire au seuil enseigné. Aucune preuve antérieure de cette décision. Invitation régulière à distinguer du cas 8 H + longueur.",
+          "result": "correct"
+        },
+        {
+          "position": 9,
+          "id": "SEF-Q685-B-010",
+          "concept": "sa1.seuil",
+          "alerted": true,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "repetition_justifiee",
+          "reason": "Sur 1SA, 10 H sans majeure quatrième : 3SA, borne basse. Alerte de proximité examinée : les décisions ou les contraintes de main diffèrent, ou le rappel reste nécessaire au seuil enseigné. Aucune preuve antérieure de cette décision.",
+          "result": "correct"
+        },
+        {
+          "position": 10,
+          "id": "SEF-Q400-B-007",
+          "concept": "sa1.seuil",
+          "alerted": true,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "repetition_justifiee",
+          "reason": "Sur 1SA, 7 H sans majeure quatrième : Passe, juste sous le seuil. Alerte de proximité examinée : les décisions ou les contraintes de main diffèrent, ou le rappel reste nécessaire au seuil enseigné. Aucune preuve antérieure de cette décision.",
+          "result": "correct"
+        }
+      ]
+    },
+    {
+      "course": 4,
+      "profile": "medium70 / 11",
+      "reviewedCount": 10,
+      "entries": [
+        {
+          "position": 1,
+          "id": "SEF-004-1",
+          "concept": "ouv.sa2",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/1",
+          "verdict": "repetition_justifiee",
+          "reason": "21 H 4333 : 2SA, borne haute. C1 20 H/2SA erroné : transfert vers borne haute 21 H.",
+          "result": "correct"
+        },
+        {
+          "position": 2,
+          "id": "SEF-EDITORIAL-S4-V16-MIN",
+          "concept": "sa1.seuil",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "1SA–2SA : 15 H, Passe, refus.",
+          "result": "incorrect"
+        },
+        {
+          "position": 3,
+          "id": "SEF-PN26-M1-005",
+          "concept": "majeur.soutien",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/1",
+          "verdict": "repetition_justifiee",
+          "reason": "Sur 1♥, 7 H, trois ♥ et quatre ♠ : soutien prioritaire 2♥. Rappel/transfert de notion antérieure ou déjà rencontrée, sans conclure à une maîtrise. Preuves antérieures limitées à 0/0/1 (réussites autonomes/familles/occurrences de décision).",
+          "result": "incorrect"
+        },
+        {
+          "position": 4,
+          "id": "SEF-EDITORIAL-S4-V16-MAX",
+          "concept": "sa1.seuil",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "anomalie",
+          "reason": "1SA–2SA : 17 H, 3SA, acceptation. 1SA–2SA : minimum 15 H (Passe) et maximum 17 H (3SA) aux positions 4 et 2, une seule question intermédiaire. Les deux réponses se déduisent par contraste.",
+          "result": "incorrect"
+        },
+        {
+          "position": 5,
+          "id": "SEF-005-1",
+          "concept": "ouv.sa2",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/1",
+          "verdict": "repetition_justifiee",
+          "reason": "20 H 3343 : 2SA, borne basse. C1 20 H/2SA erroné : autre main borne basse, complément de P1.",
+          "result": "correct"
+        },
+        {
+          "position": 6,
+          "id": "SEF-Q685-B-015",
+          "concept": "sa1.seuil",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "Sur 1SA, 6 H et aucune majeure quatrième : Passe.",
+          "result": "correct"
+        },
+        {
+          "position": 7,
+          "id": "SEF-N091-3",
+          "concept": "sa1.seuil",
+          "alerted": true,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "repetition_justifiee",
+          "reason": "Sur 1SA, 8 H et cinq ♦ (9 HL) : 2SA invitant. Alerte de proximité examinée : les décisions ou les contraintes de main diffèrent, ou le rappel reste nécessaire au seuil enseigné. Aucune preuve antérieure de cette décision.",
+          "result": "correct"
+        },
+        {
+          "position": 8,
+          "id": "SEF-020-3",
+          "concept": "mineur.base",
+          "alerted": false,
+          "priorDecisionEvidence": "1/1/1",
+          "verdict": "repetition_justifiee",
+          "reason": "Sur 1♣, 6 H 3235 : 1SA de recours plutôt que soutien. Rappel/transfert de notion antérieure ou déjà rencontrée, sans conclure à une maîtrise. Preuves antérieures limitées à 1/1/1 (réussites autonomes/familles/occurrences de décision).",
+          "result": "correct"
+        },
+        {
+          "position": 9,
+          "id": "SEF-Q685-B-010",
+          "concept": "sa1.seuil",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "Sur 1SA, 10 H sans majeure quatrième : 3SA, borne basse.",
+          "result": "correct"
+        },
+        {
+          "position": 10,
+          "id": "SEF-032-1",
+          "concept": "sa1.seuil",
+          "alerted": true,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "repetition_justifiee",
+          "reason": "Sur 1SA, 8 H réguliers : 2SA invitant. Alerte de proximité examinée : les décisions ou les contraintes de main diffèrent, ou le rappel reste nécessaire au seuil enseigné. Aucune preuve antérieure de cette décision. Invitation régulière à distinguer du cas 8 H + longueur.",
+          "result": "correct"
+        }
+      ]
+    },
+    {
+      "course": 4,
+      "profile": "nearperfect / 11",
+      "reviewedCount": 10,
+      "entries": [
+        {
+          "position": 1,
+          "id": "SEF-N091-3",
+          "concept": "sa1.seuil",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "Sur 1SA, 8 H et cinq ♦ (9 HL) : 2SA invitant.",
+          "result": "correct"
+        },
+        {
+          "position": 2,
+          "id": "SEF-N045-1",
+          "concept": "mineur.base",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/1",
+          "verdict": "repetition_justifiee",
+          "reason": "Sur 1♦, 12 H et cinq ♣ : 2♣ naturel sans fit ni majeure quatrième. C3 P8 erronée : reprise exacte du changement de couleur.",
+          "result": "correct"
+        },
+        {
+          "position": 3,
+          "id": "SEF-EDITORIAL-S4-V16-MIN",
+          "concept": "sa1.seuil",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "1SA–2SA : 15 H, Passe, refus.",
+          "result": "correct"
+        },
+        {
+          "position": 4,
+          "id": "SEF-005-1",
+          "concept": "ouv.sa2",
+          "alerted": false,
+          "priorDecisionEvidence": "1/1/1",
+          "verdict": "repetition_justifiee",
+          "reason": "20 H 3343 : 2SA, borne basse. Rappel/transfert de notion antérieure ou déjà rencontrée, sans conclure à une maîtrise. Preuves antérieures limitées à 1/1/1 (réussites autonomes/familles/occurrences de décision).",
+          "result": "correct"
+        },
+        {
+          "position": 5,
+          "id": "SEF-Q685-B-010",
+          "concept": "sa1.seuil",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "Sur 1SA, 10 H sans majeure quatrième : 3SA, borne basse.",
+          "result": "correct"
+        },
+        {
+          "position": 6,
+          "id": "SEF-Q685-A-037",
+          "concept": "mineur.soutien",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "incertain",
+          "reason": "Sur 1♦, 5 H et cinq ♦, singleton ♥ : 7 HLD, 2♦ ; hors groupe C3/C4 mais notion déjà accessible. Soutien mineur hors groupe C4 et pas d'historique de cette décision ; priorité incertaine.",
+          "result": "correct"
+        },
+        {
+          "position": 7,
+          "id": "SEF-Q685-B-015",
+          "concept": "sa1.seuil",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "Sur 1SA, 6 H et aucune majeure quatrième : Passe.",
+          "result": "correct"
+        },
+        {
+          "position": 8,
+          "id": "SEF-EDITORIAL-S4-V16-MAX",
+          "concept": "sa1.seuil",
+          "alerted": true,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "repetition_justifiee",
+          "reason": "1SA–2SA : 17 H, 3SA, acceptation. Alerte de proximité examinée : les décisions ou les contraintes de main diffèrent, ou le rappel reste nécessaire au seuil enseigné. Aucune preuve antérieure de cette décision.",
+          "result": "correct"
+        },
+        {
+          "position": 9,
+          "id": "SEF-032-1",
+          "concept": "sa1.seuil",
+          "alerted": true,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "repetition_justifiee",
+          "reason": "Sur 1SA, 8 H réguliers : 2SA invitant. Alerte de proximité examinée : les décisions ou les contraintes de main diffèrent, ou le rappel reste nécessaire au seuil enseigné. Aucune preuve antérieure de cette décision. Invitation régulière à distinguer du cas 8 H + longueur.",
+          "result": "correct"
+        },
+        {
+          "position": 10,
+          "id": "SEF-Q400-B-007",
+          "concept": "sa1.seuil",
+          "alerted": true,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "repetition_justifiee",
+          "reason": "Sur 1SA, 7 H sans majeure quatrième : Passe, juste sous le seuil. Alerte de proximité examinée : les décisions ou les contraintes de main diffèrent, ou le rappel reste nécessaire au seuil enseigné. Aucune preuve antérieure de cette décision.",
+          "result": "correct"
+        }
+      ]
+    },
+    {
+      "course": 4,
+      "profile": "perfect / 11",
+      "reviewedCount": 10,
+      "entries": [
+        {
+          "position": 1,
+          "id": "SEF-002-1",
+          "concept": "ouv.sa1",
+          "alerted": false,
+          "priorDecisionEvidence": "1/1/1",
+          "verdict": "repetition_justifiee",
+          "reason": "17 H 4333 : 1SA, borne haute. Rappel/transfert de notion antérieure ou déjà rencontrée, sans conclure à une maîtrise. Preuves antérieures limitées à 1/1/1 (réussites autonomes/familles/occurrences de décision).",
+          "result": "correct"
+        },
+        {
+          "position": 2,
+          "id": "SEF-N091-3",
+          "concept": "sa1.seuil",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "Sur 1SA, 8 H et cinq ♦ (9 HL) : 2SA invitant.",
+          "result": "correct"
+        },
+        {
+          "position": 3,
+          "id": "SEF-Q685-B-015",
+          "concept": "sa1.seuil",
+          "alerted": true,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "repetition_justifiee",
+          "reason": "Sur 1SA, 6 H et aucune majeure quatrième : Passe. Alerte de proximité examinée : les décisions ou les contraintes de main diffèrent, ou le rappel reste nécessaire au seuil enseigné. Aucune preuve antérieure de cette décision.",
+          "result": "correct"
+        },
+        {
+          "position": 4,
+          "id": "SEF-005-1",
+          "concept": "ouv.sa2",
+          "alerted": false,
+          "priorDecisionEvidence": "1/1/1",
+          "verdict": "repetition_justifiee",
+          "reason": "20 H 3343 : 2SA, borne basse. Rappel/transfert de notion antérieure ou déjà rencontrée, sans conclure à une maîtrise. Preuves antérieures limitées à 1/1/1 (réussites autonomes/familles/occurrences de décision).",
+          "result": "correct"
+        },
+        {
+          "position": 5,
+          "id": "SEF-Q685-B-010",
+          "concept": "sa1.seuil",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "Sur 1SA, 10 H sans majeure quatrième : 3SA, borne basse.",
+          "result": "correct"
+        },
+        {
+          "position": 6,
+          "id": "SEF-Q400-B-007",
+          "concept": "sa1.seuil",
+          "alerted": true,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "repetition_justifiee",
+          "reason": "Sur 1SA, 7 H sans majeure quatrième : Passe, juste sous le seuil. Alerte de proximité examinée : les décisions ou les contraintes de main diffèrent, ou le rappel reste nécessaire au seuil enseigné. Aucune preuve antérieure de cette décision.",
+          "result": "correct"
+        },
+        {
+          "position": 7,
+          "id": "SEF-032-1",
+          "concept": "sa1.seuil",
+          "alerted": true,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "repetition_justifiee",
+          "reason": "Sur 1SA, 8 H réguliers : 2SA invitant. Alerte de proximité examinée : les décisions ou les contraintes de main diffèrent, ou le rappel reste nécessaire au seuil enseigné. Aucune preuve antérieure de cette décision. Invitation régulière à distinguer du cas 8 H + longueur.",
+          "result": "correct"
+        },
+        {
+          "position": 8,
+          "id": "SEF-EDITORIAL-S4-V16-MIN",
+          "concept": "sa1.seuil",
+          "alerted": true,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "repetition_justifiee",
+          "reason": "1SA–2SA : 15 H, Passe, refus. Alerte de proximité examinée : les décisions ou les contraintes de main diffèrent, ou le rappel reste nécessaire au seuil enseigné. Aucune preuve antérieure de cette décision.",
+          "result": "correct"
+        },
+        {
+          "position": 9,
+          "id": "SEF-Q400-A-022",
+          "concept": "ouv.majeure",
+          "alerted": false,
+          "priorDecisionEvidence": "1/1/1",
+          "verdict": "repetition_justifiee",
+          "reason": "12 H, ♥–♦ 5–5 : 1♥, priorité majeure à longueurs égales. Rappel/transfert de notion antérieure ou déjà rencontrée, sans conclure à une maîtrise. Preuves antérieures limitées à 1/1/1 (réussites autonomes/familles/occurrences de décision).",
+          "result": "correct"
+        },
+        {
+          "position": 10,
+          "id": "SEF-EDITORIAL-S4-V16-MAX",
+          "concept": "sa1.seuil",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "anomalie",
+          "reason": "1SA–2SA : 17 H, 3SA, acceptation. 1SA–2SA : minimum 15 H (Passe) et maximum 17 H (3SA) aux positions 10 et 8, une seule question intermédiaire. Les deux réponses se déduisent par contraste.",
+          "result": "correct"
+        }
+      ]
+    },
+    {
+      "course": 4,
+      "profile": "reviewerror / 11",
+      "reviewedCount": 10,
+      "entries": [
+        {
+          "position": 1,
+          "id": "SEF-002-1",
+          "concept": "ouv.sa1",
+          "alerted": false,
+          "priorDecisionEvidence": "1/1/1",
+          "verdict": "repetition_justifiee",
+          "reason": "17 H 4333 : 1SA, borne haute. Rappel/transfert de notion antérieure ou déjà rencontrée, sans conclure à une maîtrise. Preuves antérieures limitées à 1/1/1 (réussites autonomes/familles/occurrences de décision).",
+          "result": "correct"
+        },
+        {
+          "position": 2,
+          "id": "SEF-N091-3",
+          "concept": "sa1.seuil",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "Sur 1SA, 8 H et cinq ♦ (9 HL) : 2SA invitant.",
+          "result": "correct"
+        },
+        {
+          "position": 3,
+          "id": "SEF-Q685-B-015",
+          "concept": "sa1.seuil",
+          "alerted": true,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "repetition_justifiee",
+          "reason": "Sur 1SA, 6 H et aucune majeure quatrième : Passe. Alerte de proximité examinée : les décisions ou les contraintes de main diffèrent, ou le rappel reste nécessaire au seuil enseigné. Aucune preuve antérieure de cette décision.",
+          "result": "correct"
+        },
+        {
+          "position": 4,
+          "id": "SEF-005-1",
+          "concept": "ouv.sa2",
+          "alerted": false,
+          "priorDecisionEvidence": "1/1/1",
+          "verdict": "repetition_justifiee",
+          "reason": "20 H 3343 : 2SA, borne basse. Rappel/transfert de notion antérieure ou déjà rencontrée, sans conclure à une maîtrise. Preuves antérieures limitées à 1/1/1 (réussites autonomes/familles/occurrences de décision).",
+          "result": "correct"
+        },
+        {
+          "position": 5,
+          "id": "SEF-Q685-B-010",
+          "concept": "sa1.seuil",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "Sur 1SA, 10 H sans majeure quatrième : 3SA, borne basse.",
+          "result": "correct"
+        },
+        {
+          "position": 6,
+          "id": "SEF-Q400-B-007",
+          "concept": "sa1.seuil",
+          "alerted": true,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "repetition_justifiee",
+          "reason": "Sur 1SA, 7 H sans majeure quatrième : Passe, juste sous le seuil. Alerte de proximité examinée : les décisions ou les contraintes de main diffèrent, ou le rappel reste nécessaire au seuil enseigné. Aucune preuve antérieure de cette décision.",
+          "result": "correct"
+        },
+        {
+          "position": 7,
+          "id": "SEF-032-1",
+          "concept": "sa1.seuil",
+          "alerted": true,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "repetition_justifiee",
+          "reason": "Sur 1SA, 8 H réguliers : 2SA invitant. Alerte de proximité examinée : les décisions ou les contraintes de main diffèrent, ou le rappel reste nécessaire au seuil enseigné. Aucune preuve antérieure de cette décision. Invitation régulière à distinguer du cas 8 H + longueur.",
+          "result": "correct"
+        },
+        {
+          "position": 8,
+          "id": "SEF-EDITORIAL-S4-V16-MIN",
+          "concept": "sa1.seuil",
+          "alerted": true,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "repetition_justifiee",
+          "reason": "1SA–2SA : 15 H, Passe, refus. Alerte de proximité examinée : les décisions ou les contraintes de main diffèrent, ou le rappel reste nécessaire au seuil enseigné. Aucune preuve antérieure de cette décision.",
+          "result": "correct"
+        },
+        {
+          "position": 9,
+          "id": "SEF-Q400-A-022",
+          "concept": "ouv.majeure",
+          "alerted": false,
+          "priorDecisionEvidence": "1/1/1",
+          "verdict": "repetition_justifiee",
+          "reason": "12 H, ♥–♦ 5–5 : 1♥, priorité majeure à longueurs égales. Rappel/transfert de notion antérieure ou déjà rencontrée, sans conclure à une maîtrise. Preuves antérieures limitées à 1/1/1 (réussites autonomes/familles/occurrences de décision).",
+          "result": "correct"
+        },
+        {
+          "position": 10,
+          "id": "SEF-EDITORIAL-S4-V16-MAX",
+          "concept": "sa1.seuil",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "anomalie",
+          "reason": "1SA–2SA : 17 H, 3SA, acceptation. 1SA–2SA : minimum 15 H (Passe) et maximum 17 H (3SA) aux positions 10 et 8, une seule question intermédiaire. Les deux réponses se déduisent par contraste.",
+          "result": "correct"
+        }
+      ]
+    },
+    {
+      "course": 4,
+      "profile": "weak50 / 11",
+      "reviewedCount": 10,
+      "entries": [
+        {
+          "position": 1,
+          "id": "SEF-N012-1",
+          "concept": "ouv.mineure",
+          "alerted": false,
+          "priorDecisionEvidence": "2/2/4",
+          "verdict": "repetition_justifiee",
+          "reason": "14 H, deux majeures quatrièmes, ♣3 contre ♦2 : 1♣. Rappel/transfert de notion antérieure ou déjà rencontrée, sans conclure à une maîtrise. Preuves antérieures limitées à 2/2/4 (réussites autonomes/familles/occurrences de décision).",
+          "result": "correct"
+        },
+        {
+          "position": 2,
+          "id": "SEF-N046-3",
+          "concept": "mineur.base",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "repetition_justifiee",
+          "reason": "Sur 1♣, 9 H et cinq ♦ sans majeure quatrième : 1♦ naturel. Rappel/transfert de notion antérieure ou déjà rencontrée, sans conclure à une maîtrise. Aucune preuve antérieure de cette décision.",
+          "result": "incorrect"
+        },
+        {
+          "position": 3,
+          "id": "SEF-Q685-B-010",
+          "concept": "sa1.seuil",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "Sur 1SA, 10 H sans majeure quatrième : 3SA, borne basse.",
+          "result": "incorrect"
+        },
+        {
+          "position": 4,
+          "id": "SEF-Q400-A-018",
+          "concept": "ouv.majeure",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/1",
+          "verdict": "repetition_justifiee",
+          "reason": "13 H, cinq ♥ : ouverture majeure. C1 P3 erronée : remédiation ciblée.",
+          "result": "incorrect"
+        },
+        {
+          "position": 5,
+          "id": "SEF-002-1",
+          "concept": "ouv.sa1",
+          "alerted": false,
+          "priorDecisionEvidence": "1/1/1",
+          "verdict": "repetition_justifiee",
+          "reason": "17 H 4333 : 1SA, borne haute. Rappel/transfert de notion antérieure ou déjà rencontrée, sans conclure à une maîtrise. Preuves antérieures limitées à 1/1/1 (réussites autonomes/familles/occurrences de décision).",
+          "result": "incorrect"
+        },
+        {
+          "position": 6,
+          "id": "SEF-Q400-A-097",
+          "concept": "fit.2sa",
+          "alerted": false,
+          "priorDecisionEvidence": "1/1/1",
+          "verdict": "anomalie",
+          "reason": "Sur 1♥, 12 HLD et trois ♥ : 2SA fitté, même décision que C3, non le 2SA naturel de C4. Seulement trois objectifs sa1.seuil (P3 3SA, P7 Passe, P10 2SA), aucune décision de l'ouvreur sur invitation. P6 répète 2SA fitté réussi en C3 (1 réussite autonome/1 famille/1 décision), distinct du 2SA naturel enseigné maintenant; erreur en P6 non assimilable à une preuve de maîtrise.",
+          "result": "incorrect"
+        },
+        {
+          "position": 7,
+          "id": "SEF-N088-1",
+          "concept": "sa1.seuil",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "Sur 1SA, 5 H réguliers : Passe.",
+          "result": "correct"
+        },
+        {
+          "position": 8,
+          "id": "SEF-004-1",
+          "concept": "ouv.sa2",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/1",
+          "verdict": "repetition_justifiee",
+          "reason": "21 H 4333 : 2SA, borne haute. C1 20 H/2SA erroné : rappel borne haute.",
+          "result": "correct"
+        },
+        {
+          "position": 9,
+          "id": "SEF-N068-1",
+          "concept": "majeur.base",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "repetition_justifiee",
+          "reason": "Sur 1♥, 2 H : Passe faute de force. Rappel/transfert de notion antérieure ou déjà rencontrée, sans conclure à une maîtrise. Aucune preuve antérieure de cette décision.",
+          "result": "correct"
+        },
+        {
+          "position": 10,
+          "id": "SEF-032-1",
+          "concept": "sa1.seuil",
+          "alerted": false,
+          "priorDecisionEvidence": "0/0/0",
+          "verdict": "pertinent",
+          "reason": "Sur 1SA, 8 H réguliers : 2SA invitant.",
+          "result": "correct"
+        }
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "course": 3,
+      "profile": "nearperfect / 11",
+      "position": 2,
+      "id": "SEF-PN26-M1-032",
+      "concept": "majeur.soutien",
+      "severity": "minor",
+      "kind": "proximite_comparatives",
+      "evidence": {
+        "facts": "P1 SEF-PN26-M1-021 : 5 HLD, Passe ; P2 main quasi identique, doubleton ♠ et 6 HLD, 2♥. Comparaison utile mais contiguë et réponse fortement suggérée.",
+        "card": "Sur 1♥, 5 H, trois ♥ et doubleton ♠ : 6 HLD, 2♥.",
+        "priorDecisionEvidence": "1/1/1"
+      },
+      "cause": "ordre",
+      "recommendation": "Conserver les deux seuils mais insérer des décisions indépendantes entre eux; C3 protégé, observation seule.",
+      "alternatives": [],
+      "protected": true
+    },
+    {
+      "course": 3,
+      "profile": "nearperfect / 11",
+      "position": 4,
+      "id": "SEF-Q400-A-039",
+      "concept": "majeur.base",
+      "severity": "minor",
+      "kind": "proximite_comparatives",
+      "evidence": {
+        "facts": "P3 et P4 : même réponse 1SA sur ouverture majeure, mains distinctes (8 H/5♥ et 10 H/5♦). Puis P5–P8 enchaînent changements au palier 2.",
+        "card": "Sur 1♥, 10 H et cinq ♦ (11 HL) : 1SA NF, seuil 2♦ non atteint.",
+        "priorDecisionEvidence": "0/0/0"
+      },
+      "cause": "ordre",
+      "recommendation": "Entrelacer les deux décisions de 1SA avec soutien ou Passe sans supprimer le transfert; C3 protégé.",
+      "alternatives": [],
+      "protected": true
+    },
+    {
+      "course": 3,
+      "profile": "nearperfect / 11",
+      "position": 7,
+      "id": "SEF-Q26-M1-012",
+      "concept": "majeur.base",
+      "severity": "minor",
+      "kind": "proximite_reponses",
+      "evidence": {
+        "facts": "P6, P7 et P8 répondent 2♣. P6 12 H/5♣ et P7 10 H/6♣ sur 1♠, P8 12 H/5♣ sur 1♦. Transferts réels mais triple réponse consécutive.",
+        "card": "Sur 1♠, 10 H et six ♣ (12 HL) : 2♣ ; transfert vers seuil HL.",
+        "priorDecisionEvidence": "0/0/0"
+      },
+      "cause": "ordre",
+      "recommendation": "Écarter P7 et P8 en gardant les trois raisonnements et les prérequis; C3 protégé.",
+      "alternatives": [],
+      "protected": true
+    },
+    {
+      "course": 3,
+      "profile": "perfect / 11",
+      "position": 2,
+      "id": "SEF-PN26-M1-032",
+      "concept": "majeur.soutien",
+      "severity": "minor",
+      "kind": "proximite_comparatives",
+      "evidence": {
+        "facts": "P1 SEF-PN26-M1-021 : 5 HLD, Passe ; P2 main quasi identique, doubleton ♠ et 6 HLD, 2♥. Comparaison utile mais contiguë et réponse fortement suggérée.",
+        "card": "Sur 1♥, 5 H, trois ♥ et doubleton ♠ : 6 HLD, 2♥.",
+        "priorDecisionEvidence": "1/1/1"
+      },
+      "cause": "ordre",
+      "recommendation": "Conserver les deux seuils mais insérer des décisions indépendantes entre eux; C3 protégé, observation seule.",
+      "alternatives": [],
+      "protected": true
+    },
+    {
+      "course": 3,
+      "profile": "perfect / 11",
+      "position": 4,
+      "id": "SEF-Q400-A-039",
+      "concept": "majeur.base",
+      "severity": "minor",
+      "kind": "proximite_comparatives",
+      "evidence": {
+        "facts": "P3 et P4 : même réponse 1SA sur ouverture majeure, mains distinctes (8 H/5♥ et 10 H/5♦). Puis P5–P8 enchaînent changements au palier 2.",
+        "card": "Sur 1♥, 10 H et cinq ♦ (11 HL) : 1SA NF, seuil 2♦ non atteint.",
+        "priorDecisionEvidence": "0/0/0"
+      },
+      "cause": "ordre",
+      "recommendation": "Entrelacer les deux décisions de 1SA avec soutien ou Passe sans supprimer le transfert; C3 protégé.",
+      "alternatives": [],
+      "protected": true
+    },
+    {
+      "course": 3,
+      "profile": "perfect / 11",
+      "position": 7,
+      "id": "SEF-Q26-M1-012",
+      "concept": "majeur.base",
+      "severity": "minor",
+      "kind": "proximite_reponses",
+      "evidence": {
+        "facts": "P6, P7 et P8 répondent 2♣. P6 12 H/5♣ et P7 10 H/6♣ sur 1♠, P8 12 H/5♣ sur 1♦. Transferts réels mais triple réponse consécutive.",
+        "card": "Sur 1♠, 10 H et six ♣ (12 HL) : 2♣ ; transfert vers seuil HL.",
+        "priorDecisionEvidence": "0/0/0"
+      },
+      "cause": "ordre",
+      "recommendation": "Écarter P7 et P8 en gardant les trois raisonnements et les prérequis; C3 protégé.",
+      "alternatives": [],
+      "protected": true
+    },
+    {
+      "course": 3,
+      "profile": "reviewerror / 11",
+      "position": 2,
+      "id": "SEF-PN26-M1-032",
+      "concept": "majeur.soutien",
+      "severity": "minor",
+      "kind": "proximite_comparatives",
+      "evidence": {
+        "facts": "P1 SEF-PN26-M1-021 : 5 HLD, Passe ; P2 main quasi identique, doubleton ♠ et 6 HLD, 2♥. Comparaison utile mais contiguë et réponse fortement suggérée.",
+        "card": "Sur 1♥, 5 H, trois ♥ et doubleton ♠ : 6 HLD, 2♥.",
+        "priorDecisionEvidence": "1/1/1"
+      },
+      "cause": "ordre",
+      "recommendation": "Conserver les deux seuils mais insérer des décisions indépendantes entre eux; C3 protégé, observation seule.",
+      "alternatives": [],
+      "protected": true
+    },
+    {
+      "course": 3,
+      "profile": "reviewerror / 11",
+      "position": 4,
+      "id": "SEF-Q400-A-039",
+      "concept": "majeur.base",
+      "severity": "minor",
+      "kind": "proximite_comparatives",
+      "evidence": {
+        "facts": "P3 et P4 : même réponse 1SA sur ouverture majeure, mains distinctes (8 H/5♥ et 10 H/5♦). Puis P5–P8 enchaînent changements au palier 2.",
+        "card": "Sur 1♥, 10 H et cinq ♦ (11 HL) : 1SA NF, seuil 2♦ non atteint.",
+        "priorDecisionEvidence": "0/0/0"
+      },
+      "cause": "ordre",
+      "recommendation": "Entrelacer les deux décisions de 1SA avec soutien ou Passe sans supprimer le transfert; C3 protégé.",
+      "alternatives": [],
+      "protected": true
+    },
+    {
+      "course": 3,
+      "profile": "reviewerror / 11",
+      "position": 7,
+      "id": "SEF-Q26-M1-012",
+      "concept": "majeur.base",
+      "severity": "minor",
+      "kind": "proximite_reponses",
+      "evidence": {
+        "facts": "P6, P7 et P8 répondent 2♣. P6 12 H/5♣ et P7 10 H/6♣ sur 1♠, P8 12 H/5♣ sur 1♦. Transferts réels mais triple réponse consécutive.",
+        "card": "Sur 1♠, 10 H et six ♣ (12 HL) : 2♣ ; transfert vers seuil HL.",
+        "priorDecisionEvidence": "0/0/0"
+      },
+      "cause": "ordre",
+      "recommendation": "Écarter P7 et P8 en gardant les trois raisonnements et les prérequis; C3 protégé.",
+      "alternatives": [],
+      "protected": true
+    },
+    {
+      "course": 3,
+      "profile": "assisted / 11",
+      "position": 6,
+      "id": "SEF-002-3",
+      "concept": "ouv.sa1",
+      "severity": "major",
+      "kind": "couverture_manquante",
+      "evidence": {
+        "facts": "Aucun 3M invitant dans les dix cartes; seule transition 2SA fitté (SEF-PN26-M1-022), alors que le groupe objectif invitant à quatre atouts est représenté par SEF-V44-010 chez les trois profils forts. Position désignée comme point d'arbitrage, pas comme carte intrinsèquement invalide.",
+        "card": "15 H 4333 : ouverture 1SA, rappel borne basse.",
+        "priorDecisionEvidence": "1/1/1"
+      },
+      "cause": "sélection / couverture des sous-objectifs",
+      "recommendation": "Garantir au moins une exposition au soutien invitant à quatre atouts, si éligible; conserver les remédiations nécessaires. C3 protégé, aucune réécriture.",
+      "alternatives": [
+        {
+          "id": "SEF-V44-010",
+          "conditions": "Même historique, objectif et prérequis; vérifier éligibilité et disponibilité avant toute substitution.",
+          "status": "non vérifiée"
+        }
+      ],
+      "protected": true
+    },
+    {
+      "course": 3,
+      "profile": "buttons / 11",
+      "position": 4,
+      "id": "SEF-Q685-A-037",
+      "concept": "mineur.soutien",
+      "severity": "major",
+      "kind": "couverture_manquante",
+      "evidence": {
+        "facts": "Aucun 3M invitant dans les dix cartes; seule transition 2SA fitté (SEF-PN26-M1-022), alors que le groupe objectif invitant à quatre atouts est représenté par SEF-V44-010 chez les trois profils forts. Position désignée comme point d'arbitrage, pas comme carte intrinsèquement invalide.",
+        "card": "Sur 1♦, 5 H et cinq ♦, singleton ♥ : 7 HLD, 2♦ ; hors groupe C3/C4 mais notion déjà accessible.",
+        "priorDecisionEvidence": "0/0/0"
+      },
+      "cause": "sélection / couverture des sous-objectifs",
+      "recommendation": "Garantir au moins une exposition au soutien invitant à quatre atouts, si éligible; conserver les remédiations nécessaires. C3 protégé, aucune réécriture.",
+      "alternatives": [
+        {
+          "id": "SEF-V44-010",
+          "conditions": "Même historique, objectif et prérequis; vérifier éligibilité et disponibilité avant toute substitution.",
+          "status": "non vérifiée"
+        }
+      ],
+      "protected": true
+    },
+    {
+      "course": 3,
+      "profile": "good85 / 11",
+      "position": 9,
+      "id": "SEF-Q685-A-036",
+      "concept": "mineur.soutien",
+      "severity": "major",
+      "kind": "couverture_manquante",
+      "evidence": {
+        "facts": "Aucun 3M invitant dans les dix cartes; seule transition 2SA fitté (SEF-PN26-M1-022), alors que le groupe objectif invitant à quatre atouts est représenté par SEF-V44-010 chez les trois profils forts. Position désignée comme point d'arbitrage, pas comme carte intrinsèquement invalide.",
+        "card": "Sur 1♦, 6 H et cinq ♦, singleton ♠ : 8 HLD, 2♦.",
+        "priorDecisionEvidence": "0/0/0"
+      },
+      "cause": "sélection / couverture des sous-objectifs",
+      "recommendation": "Garantir au moins une exposition au soutien invitant à quatre atouts, si éligible; conserver les remédiations nécessaires. C3 protégé, aucune réécriture.",
+      "alternatives": [
+        {
+          "id": "SEF-V44-010",
+          "conditions": "Même historique, objectif et prérequis; vérifier éligibilité et disponibilité avant toute substitution.",
+          "status": "non vérifiée"
+        }
+      ],
+      "protected": true
+    },
+    {
+      "course": 3,
+      "profile": "medium70 / 11",
+      "position": 7,
+      "id": "SEF-Q685-A-037",
+      "concept": "mineur.soutien",
+      "severity": "major",
+      "kind": "couverture_manquante",
+      "evidence": {
+        "facts": "Aucun 3M invitant dans les dix cartes; seule transition 2SA fitté (SEF-PN26-M1-022), alors que le groupe objectif invitant à quatre atouts est représenté par SEF-V44-010 chez les trois profils forts. Position désignée comme point d'arbitrage, pas comme carte intrinsèquement invalide.",
+        "card": "Sur 1♦, 5 H et cinq ♦, singleton ♥ : 7 HLD, 2♦ ; hors groupe C3/C4 mais notion déjà accessible.",
+        "priorDecisionEvidence": "0/0/0"
+      },
+      "cause": "sélection / couverture des sous-objectifs",
+      "recommendation": "Garantir au moins une exposition au soutien invitant à quatre atouts, si éligible; conserver les remédiations nécessaires. C3 protégé, aucune réécriture.",
+      "alternatives": [
+        {
+          "id": "SEF-V44-010",
+          "conditions": "Même historique, objectif et prérequis; vérifier éligibilité et disponibilité avant toute substitution.",
+          "status": "non vérifiée"
+        }
+      ],
+      "protected": true
+    },
+    {
+      "course": 3,
+      "profile": "weak50 / 11",
+      "position": 10,
+      "id": "SEF-Q685-A-036",
+      "concept": "mineur.soutien",
+      "severity": "major",
+      "kind": "couverture_manquante",
+      "evidence": {
+        "facts": "Aucun 3M invitant dans les dix cartes; seule transition 2SA fitté (SEF-PN26-M1-022), alors que le groupe objectif invitant à quatre atouts est représenté par SEF-V44-010 chez les trois profils forts. Position désignée comme point d'arbitrage, pas comme carte intrinsèquement invalide.",
+        "card": "Sur 1♦, 6 H et cinq ♦, singleton ♠ : 8 HLD, 2♦.",
+        "priorDecisionEvidence": "0/0/0"
+      },
+      "cause": "sélection / couverture des sous-objectifs",
+      "recommendation": "Garantir au moins une exposition au soutien invitant à quatre atouts, si éligible; conserver les remédiations nécessaires. C3 protégé, aucune réécriture.",
+      "alternatives": [
+        {
+          "id": "SEF-V44-010",
+          "conditions": "Même historique, objectif et prérequis; vérifier éligibilité et disponibilité avant toute substitution.",
+          "status": "non vérifiée"
+        }
+      ],
+      "protected": true
+    },
+    {
+      "course": 3,
+      "profile": "assisted / 11",
+      "position": 8,
+      "id": "SEF-V44-008",
+      "concept": "mineur.base",
+      "severity": "minor",
+      "kind": "contextualisation_inutile",
+      "evidence": {
+        "facts": "La justification introduit « Sans arrêt ♠, 3SA prématuré » alors que le choix 2♣ découle de 13 H, quatre ♣ et absence de majeure quatrième. La carte ne demande pas de juger les arrêts.",
+        "card": "Sur 1♦, 13 H, quatre ♣ : 2♣ naturel ; mention de l’arrêt ♠ dans la justification, non nécessaire pour expliquer ce changement de couleur.",
+        "priorDecisionEvidence": "0/0/0"
+      },
+      "cause": "texte",
+      "recommendation": "Pour une future révision éditoriale, centrer sur le changement de couleur naturel et forcing; ne pas modifier C3 protégé.",
+      "alternatives": [],
+      "protected": true
+    },
+    {
+      "course": 3,
+      "profile": "buttons / 11",
+      "position": 7,
+      "id": "SEF-V44-008",
+      "concept": "mineur.base",
+      "severity": "minor",
+      "kind": "contextualisation_inutile",
+      "evidence": {
+        "facts": "La justification introduit « Sans arrêt ♠, 3SA prématuré » alors que le choix 2♣ découle de 13 H, quatre ♣ et absence de majeure quatrième. La carte ne demande pas de juger les arrêts.",
+        "card": "Sur 1♦, 13 H, quatre ♣ : 2♣ naturel ; mention de l’arrêt ♠ dans la justification, non nécessaire pour expliquer ce changement de couleur.",
+        "priorDecisionEvidence": "0/0/0"
+      },
+      "cause": "texte",
+      "recommendation": "Pour une future révision éditoriale, centrer sur le changement de couleur naturel et forcing; ne pas modifier C3 protégé.",
+      "alternatives": [],
+      "protected": true
+    },
+    {
+      "course": 3,
+      "profile": "good85 / 11",
+      "position": 6,
+      "id": "SEF-V44-008",
+      "concept": "mineur.base",
+      "severity": "minor",
+      "kind": "contextualisation_inutile",
+      "evidence": {
+        "facts": "La justification introduit « Sans arrêt ♠, 3SA prématuré » alors que le choix 2♣ découle de 13 H, quatre ♣ et absence de majeure quatrième. La carte ne demande pas de juger les arrêts.",
+        "card": "Sur 1♦, 13 H, quatre ♣ : 2♣ naturel ; mention de l’arrêt ♠ dans la justification, non nécessaire pour expliquer ce changement de couleur.",
+        "priorDecisionEvidence": "0/0/0"
+      },
+      "cause": "texte",
+      "recommendation": "Pour une future révision éditoriale, centrer sur le changement de couleur naturel et forcing; ne pas modifier C3 protégé.",
+      "alternatives": [],
+      "protected": true
+    },
+    {
+      "course": 3,
+      "profile": "medium70 / 11",
+      "position": 10,
+      "id": "SEF-V44-008",
+      "concept": "mineur.base",
+      "severity": "minor",
+      "kind": "contextualisation_inutile",
+      "evidence": {
+        "facts": "La justification introduit « Sans arrêt ♠, 3SA prématuré » alors que le choix 2♣ découle de 13 H, quatre ♣ et absence de majeure quatrième. La carte ne demande pas de juger les arrêts.",
+        "card": "Sur 1♦, 13 H, quatre ♣ : 2♣ naturel ; mention de l’arrêt ♠ dans la justification, non nécessaire pour expliquer ce changement de couleur.",
+        "priorDecisionEvidence": "0/0/0"
+      },
+      "cause": "texte",
+      "recommendation": "Pour une future révision éditoriale, centrer sur le changement de couleur naturel et forcing; ne pas modifier C3 protégé.",
+      "alternatives": [],
+      "protected": true
+    },
+    {
+      "course": 4,
+      "profile": "buttons / 11",
+      "position": 4,
+      "id": "SEF-EDITORIAL-S4-V16-MAX",
+      "concept": "sa1.seuil",
+      "severity": "minor",
+      "kind": "proximite_comparatives",
+      "evidence": {
+        "facts": "1SA–2SA : minimum 15 H (Passe) et maximum 17 H (3SA) aux positions 4 et 2, une seule question intermédiaire. Les deux réponses se déduisent par contraste.",
+        "card": "1SA–2SA : 17 H, 3SA, acceptation.",
+        "priorDecisionEvidence": "0/0/0"
+      },
+      "cause": "ordre",
+      "recommendation": "Éloigner les deux comparatives d'au moins deux autres décisions si possible; conserver l'exposition aux deux bornes.",
+      "alternatives": [],
+      "protected": false
+    },
+    {
+      "course": 4,
+      "profile": "good85 / 11",
+      "position": 4,
+      "id": "SEF-EDITORIAL-S4-V16-MIN",
+      "concept": "sa1.seuil",
+      "severity": "minor",
+      "kind": "proximite_comparatives",
+      "evidence": {
+        "facts": "1SA–2SA : minimum 15 H (Passe) et maximum 17 H (3SA) aux positions 2 et 4, une seule question intermédiaire. Les deux réponses se déduisent par contraste.",
+        "card": "1SA–2SA : 15 H, Passe, refus.",
+        "priorDecisionEvidence": "0/0/0"
+      },
+      "cause": "ordre",
+      "recommendation": "Éloigner les deux comparatives d'au moins deux autres décisions si possible; conserver l'exposition aux deux bornes.",
+      "alternatives": [],
+      "protected": false
+    },
+    {
+      "course": 4,
+      "profile": "medium70 / 11",
+      "position": 4,
+      "id": "SEF-EDITORIAL-S4-V16-MAX",
+      "concept": "sa1.seuil",
+      "severity": "minor",
+      "kind": "proximite_comparatives",
+      "evidence": {
+        "facts": "1SA–2SA : minimum 15 H (Passe) et maximum 17 H (3SA) aux positions 4 et 2, une seule question intermédiaire. Les deux réponses se déduisent par contraste.",
+        "card": "1SA–2SA : 17 H, 3SA, acceptation.",
+        "priorDecisionEvidence": "0/0/0"
+      },
+      "cause": "ordre",
+      "recommendation": "Éloigner les deux comparatives d'au moins deux autres décisions si possible; conserver l'exposition aux deux bornes.",
+      "alternatives": [],
+      "protected": false
+    },
+    {
+      "course": 4,
+      "profile": "perfect / 11",
+      "position": 10,
+      "id": "SEF-EDITORIAL-S4-V16-MAX",
+      "concept": "sa1.seuil",
+      "severity": "minor",
+      "kind": "proximite_comparatives",
+      "evidence": {
+        "facts": "1SA–2SA : minimum 15 H (Passe) et maximum 17 H (3SA) aux positions 10 et 8, une seule question intermédiaire. Les deux réponses se déduisent par contraste.",
+        "card": "1SA–2SA : 17 H, 3SA, acceptation.",
+        "priorDecisionEvidence": "0/0/0"
+      },
+      "cause": "ordre",
+      "recommendation": "Éloigner les deux comparatives d'au moins deux autres décisions si possible; conserver l'exposition aux deux bornes.",
+      "alternatives": [],
+      "protected": false
+    },
+    {
+      "course": 4,
+      "profile": "reviewerror / 11",
+      "position": 10,
+      "id": "SEF-EDITORIAL-S4-V16-MAX",
+      "concept": "sa1.seuil",
+      "severity": "minor",
+      "kind": "proximite_comparatives",
+      "evidence": {
+        "facts": "1SA–2SA : minimum 15 H (Passe) et maximum 17 H (3SA) aux positions 10 et 8, une seule question intermédiaire. Les deux réponses se déduisent par contraste.",
+        "card": "1SA–2SA : 17 H, 3SA, acceptation.",
+        "priorDecisionEvidence": "0/0/0"
+      },
+      "cause": "ordre",
+      "recommendation": "Éloigner les deux comparatives d'au moins deux autres décisions si possible; conserver l'exposition aux deux bornes.",
+      "alternatives": [],
+      "protected": false
+    },
+    {
+      "course": 4,
+      "profile": "buttons / 11",
+      "position": 10,
+      "id": "SEF-N091-3",
+      "concept": "sa1.seuil",
+      "severity": "minor",
+      "kind": "proximite_reponses",
+      "evidence": {
+        "facts": "P7–P10 : quatre réponses successives à 1SA naturel; 2SA (8 H), 3SA (10 H), Passe (6 H), 2SA (8 H et cinq ♦). P7 et P10 sont deux invitations proches; P1/P3/P6 sont des rappels utilisables pour espacer.",
+        "card": "Sur 1SA, 8 H et cinq ♦ (9 HL) : 2SA invitant.",
+        "priorDecisionEvidence": "0/0/0"
+      },
+      "cause": "ordre",
+      "recommendation": "Intercaler les rappels déjà sélectionnés; conserver Passe/2SA/3SA et le transfert HL.",
+      "alternatives": [],
+      "protected": false
+    },
+    {
+      "course": 4,
+      "profile": "weak50 / 11",
+      "position": 6,
+      "id": "SEF-Q400-A-097",
+      "concept": "fit.2sa",
+      "severity": "major",
+      "kind": "couverture_manquante",
+      "evidence": {
+        "facts": "Seulement trois objectifs sa1.seuil (P3 3SA, P7 Passe, P10 2SA), aucune décision de l'ouvreur sur invitation. P6 répète 2SA fitté réussi en C3 (1 réussite autonome/1 famille/1 décision), distinct du 2SA naturel enseigné maintenant; erreur en P6 non assimilable à une preuve de maîtrise.",
+        "card": "Sur 1♥, 12 HLD et trois ♥ : 2SA fitté, même décision que C3, non le 2SA naturel de C4.",
+        "priorDecisionEvidence": "1/1/1"
+      },
+      "cause": "sélection / planification",
+      "recommendation": "Réserver deux places distinctes à l'acceptation et au refus de 2SA naturel, avec remédiations maintenues; ne pas confondre 2SA fitté et naturel.",
+      "alternatives": [
+        {
+          "id": "SEF-EDITORIAL-S4-V16-MAX",
+          "conditions": "Même historique, objectif et prérequis; vérifier éligibilité et disponibilité avant toute substitution.",
+          "status": "non vérifiée"
+        },
+        {
+          "id": "SEF-EDITORIAL-S4-V16-MIN",
+          "conditions": "Même historique, objectif et prérequis; vérifier éligibilité et disponibilité avant toute substitution.",
+          "status": "non vérifiée"
+        }
+      ],
+      "protected": false
+    }
+  ],
+  "patterns": [
+    {
+      "kind": "ordre",
+      "occurrences": [
+        [
+          3,
+          "nearperfect / 11",
+          2
+        ],
+        [
+          3,
+          "nearperfect / 11",
+          4
+        ],
+        [
+          3,
+          "nearperfect / 11",
+          7
+        ],
+        [
+          3,
+          "perfect / 11",
+          2
+        ],
+        [
+          3,
+          "perfect / 11",
+          4
+        ],
+        [
+          3,
+          "perfect / 11",
+          7
+        ],
+        [
+          3,
+          "reviewerror / 11",
+          2
+        ],
+        [
+          3,
+          "reviewerror / 11",
+          4
+        ],
+        [
+          3,
+          "reviewerror / 11",
+          7
+        ],
+        [
+          4,
+          "buttons / 11",
+          4
+        ],
+        [
+          4,
+          "good85 / 11",
+          4
+        ],
+        [
+          4,
+          "medium70 / 11",
+          4
+        ],
+        [
+          4,
+          "perfect / 11",
+          10
+        ],
+        [
+          4,
+          "reviewerror / 11",
+          10
+        ],
+        [
+          4,
+          "buttons / 11",
+          10
+        ]
+      ],
+      "recommendation": "Espacer comparatives et décisions identiques dans un bloc après sélection, sans supprimer les variantes utiles ni modifier les cours protégés. Contrôler que l'ordre n'introduit pas de notion avant son enseignement."
+    },
+    {
+      "kind": "couverture",
+      "occurrences": [
+        [
+          3,
+          "assisted / 11",
+          6
+        ],
+        [
+          3,
+          "buttons / 11",
+          4
+        ],
+        [
+          3,
+          "good85 / 11",
+          9
+        ],
+        [
+          3,
+          "medium70 / 11",
+          7
+        ],
+        [
+          3,
+          "weak50 / 11",
+          10
+        ],
+        [
+          4,
+          "weak50 / 11",
+          6
+        ]
+      ],
+      "recommendation": "Réserver des places par sous-objectif de décision et pas seulement par concept. Les rappels pour élèves fragiles sont légitimes mais ne doivent pas évincer tout un sous-objectif; préserver correction d'erreurs, adaptativité et prérequis."
+    },
+    {
+      "kind": "texte",
+      "occurrences": [
+        [
+          3,
+          "assisted / 11",
+          8
+        ],
+        [
+          3,
+          "buttons / 11",
+          7
+        ],
+        [
+          3,
+          "good85 / 11",
+          6
+        ],
+        [
+          3,
+          "medium70 / 11",
+          10
+        ]
+      ],
+      "recommendation": "Explications centrées sur la décision ; conserver les distracteurs pertinents, pas de réécriture automatique des cours protégés."
+    },
+    {
+      "kind": "profils",
+      "evidence": "C1 identique 8 profils, 4 ouvertures mineures de contraintes différentes. C2 trois profils forts identiques, profils fragiles davantage de rappels. C3 les trois profils forts ont les 10 mêmes cartes dont 3♠ et 2SA fitté; les cinq autres n'ont pas 3M invitant. C4 weak50 : 3/10 sa1.seuil contre 6–7/10 dans les autres profils; aucun cas d'acceptation/refus.",
+      "recommendation": "Ne pas assimiler succès assisté ou unique succès à maîtrise ; comparer les trajectoires avant de réduire les rappels."
+    },
+    {
+      "kind": "revision",
+      "evidence": [
+        {
+          "profile": "buttons / 11",
+          "revision": 6,
+          "id": "SEF-Q400-A-097",
+          "concept": "fit.2sa",
+          "answer": "2SA",
+          "next": "Cours 6 SEF-PN26-M1-022 correct; C9 SEF-Q400-A-097 erroné. Rappel présent, stabilité non démontrée."
+        },
+        {
+          "profile": "good85 / 11",
+          "revision": 6,
+          "id": "SEF-031-1",
+          "concept": "sa1.seuil",
+          "answer": "Passe",
+          "next": "C7 même concept mais 3SA; première même réponse C12 SEF-031-1 erronée; révision n16 SEF-N088-1 correcte. Délai à examiner, pas absence totale."
+        },
+        {
+          "profile": "medium70 / 11",
+          "revision": 6,
+          "id": "SEF-027-1",
+          "concept": "majeur.soutien",
+          "answer": "2♠",
+          "next": "C6 SEF-Q400-A-046 correct."
+        },
+        {
+          "profile": "medium70 / 11",
+          "revision": 6,
+          "id": "SEF-N021-1",
+          "concept": "ouv.sa2",
+          "answer": "2SA",
+          "next": "C9 SEF-Q685-B-007 correct; C10 SEF-EDITORIAL-S1-V15-20H correct."
+        },
+        {
+          "profile": "reviewerror / 11",
+          "revision": 6,
+          "id": "SEF-009-1",
+          "concept": "ouv.mineure",
+          "answer": "1♦",
+          "next": "C7 même ID correct; C19 SEF-N007-1 correct."
+        },
+        {
+          "profile": "weak50 / 11",
+          "revision": 6,
+          "id": "SEF-N049-3",
+          "concept": "majeur.soutien",
+          "answer": "2♥",
+          "next": "C8 SEF-Q685-A-079 correct."
+        },
+        {
+          "profile": "weak50 / 11",
+          "revision": 6,
+          "id": "SEF-033-1",
+          "concept": "sa1.seuil",
+          "answer": "3SA",
+          "next": "C11 SEF-N093-3 correct; C20 SEF-Q400-B-011 correct."
+        },
+        {
+          "profile": "weak50 / 11",
+          "revision": 6,
+          "id": "SEF-Q26-M1-010",
+          "concept": "mineur.soutien",
+          "answer": "2♦",
+          "next": "C9 SEF-Q400-A-035 correct."
+        },
+        {
+          "profile": "weak50 / 11",
+          "revision": 6,
+          "id": "SEF-N080-3",
+          "concept": "majeur.base",
+          "answer": "Passe",
+          "next": "C6 1♠ même concept seulement; C13 SEF-N069-1 erronée; C14 même ID correct."
+        },
+        {
+          "profile": "weak50 / 11",
+          "revision": 6,
+          "id": "SEF-N021-1",
+          "concept": "ouv.sa2",
+          "answer": "2SA",
+          "next": "C7 SEF-Q685-B-007 et SEF-Q400-B-005 erronées, rappel présent mais inefficace à ce stade."
+        }
+      ],
+      "recommendation": "Vérifier délai et résultat des rappels, en particulier good85 Passe sur 1SA et weak50 réponse Passe sur majeure ; distinguer révision, cours et décision. Ne pas imposer mécaniquement une répétition."
+    },
+    {
+      "kind": "garde_fous",
+      "recommendation": "Rejouer les huit historiques seed 11, contrôles V41–V45, couverture des objectifs, espacement, protection C1–C3, non-régression des remédiations et règle QPJB 1M–1SA non forcing. Aucun changement de code, catalogue ou texte dans ce rapport."
+    },
+    {
+      "kind": "revision_horizon_complet",
+      "method": "Pour chacune des 53 réponses erronées ou assistées des 13 révisions des huit profils dont le concept figure dans le catalogue L01, rechercher après la révision un même concept + même réponse, puis une réussite autonome en cours ordinaire. Ne constitue pas un test de maîtrise.",
+      "counts": {
+        "weakOrAssisted": 53,
+        "noLaterSameConceptAndAnswer": 7,
+        "laterOrdinaryButNoAutonomousSuccess": 2,
+        "otherWithLaterOrdinaryAutonomousSuccess": 44
+      },
+      "exceptions": [
+        {
+          "profile": "medium70 / 11",
+          "revision": 51,
+          "id": "SEF-012-1",
+          "concept": "ouv.mineure",
+          "answer": "1♣",
+          "evidence": "Pas de même réponse ultérieure; même concept C58 SEF-Q685-A-026."
+        },
+        {
+          "profile": "medium70 / 11",
+          "revision": 61,
+          "id": "SEF-N090-1",
+          "concept": "sa1.seuil",
+          "answer": "2SA",
+          "evidence": "Pas de même réponse ultérieure; même concept C65 SEF-N092-2; horizon court."
+        },
+        {
+          "profile": "weak50 / 11",
+          "revision": 31,
+          "id": "SEF-Q400-A-036",
+          "concept": "majeur.base",
+          "answer": "1♠",
+          "evidence": "C35 SEF-V49-013 et C37 SEF-Q400-A-036 erronées; aucune réussite autonome ultérieure en cours sur même concept/réponse."
+        },
+        {
+          "profile": "weak50 / 11",
+          "revision": 41,
+          "id": "SEF-N002-1",
+          "concept": "ouv.majeure",
+          "answer": "1♥",
+          "evidence": "C65 SEF-Q685-A-034 erronée; aucune réussite autonome ultérieure en cours sur même concept/réponse."
+        },
+        {
+          "profile": "weak50 / 11",
+          "revision": 51,
+          "id": "SEF-PN26-M1-023",
+          "concept": "fit.2sa",
+          "answer": "2SA",
+          "evidence": "Aucune occurrence ultérieure de ce concept."
+        },
+        {
+          "profile": "weak50 / 11",
+          "revision": 61,
+          "id": "SEF-018-2",
+          "concept": "mineur.base",
+          "answer": "1♥",
+          "evidence": "Pas de même réponse ultérieure; C61 SEF-Q685-A-044 même concept."
+        },
+        {
+          "profile": "weak50 / 11",
+          "revision": 61,
+          "id": "SEF-N091-1",
+          "concept": "sa1.seuil",
+          "answer": "2SA",
+          "evidence": "Pas de même réponse ultérieure; C65 SEF-EDITORIAL-S4-V16-MAX même concept."
+        },
+        {
+          "profile": "weak50 / 11",
+          "revision": 61,
+          "id": "SEF-C-006",
+          "concept": "majeur.soutien",
+          "answer": "2♠",
+          "evidence": "Aucune occurrence ultérieure de ce concept."
+        },
+        {
+          "profile": "weak50 / 11",
+          "revision": 66,
+          "id": "SEF-011-2",
+          "concept": "ouv.mineure",
+          "answer": "1♦",
+          "evidence": "Dernière révision, aucune opportunité ultérieure observable."
+        }
+      ],
+      "recommendation": "Examiner les délais et l'absence de réussite, surtout weak50 ; ne pas créer de rappel obligatoire pour les erreurs de fin de parcours sans opportunité, ni confondre même concept et même décision."
+    }
+  ]
+}
