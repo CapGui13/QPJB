@@ -66,3 +66,23 @@ Les 16 comparaisons du run 47085777286 et les 11 jobs d'intégration 47085744377
 Le code examine les trois cours suivants, pour les groupes objectif/transition tous bloqués à l'historique actuel. Les causes exposition, fondation et preuve indépendante sont distinguées du seul calendrier. Une carte préparatoire doit appartenir à un concept déjà rencontré, être de niveau <=3, déjà programmée dans le cours actuel ou un cours antérieur, et n'être ni présente dans le deck ni une famille du deck. Aucun remplacement n'est autorisé en cas de fragilité du concept (la remédiation existante reste prioritaire), ni pour les profils fragiles/prudents. Une seule préparation au maximum dans le budget existant, après les objectifs actuels et reportés. Aucun changement de métadonnée ou de règle d'éligibilité. La préparation n'est pas une preuve : la réponse doit effectivement être donnée lors d'un cours normal pour que le moteur natif l'enregistre.
 Validation comparative sur le candidat V47 précédemment validé : run 47087039727, intégration 47086936219. Résultats à confirmer.
 Le calendrier explicite des groupes avancés n'est pas encore révisé. Les 24 groupes structurellement bloqués ont été examinés par la nature des questions, les métadonnées et les raisons natives du profil parfait. Plusieurs exigent un enseignement élémentaire du même concept programmé au même cours (Splinter, suites du Blackwood) ou un nombre minimal d'expositions du concept antérieur (barrage, contre). Une préparation générique ne saurait garantir un déblocage si le concept n'a pas encore été introduit. Ces cas restent à traiter séparément.
+
+## Résultat de la préparation anticipée
+Run 47087039727 : 16/16 jobs verts. Intégration 47086936219 : 11/11 verts. Sur les 520 cours des historiques V47 déjà validés, une seule substitution supplémentaire (profil buttons), sans modification de la couverture exacte ni décisionnelle à historique identique. Sur les huit parcours candidats complets, 281 groupes-cours-profils non représentés bloqués contre 283 dans la deuxième passe. Effet marginal ; ne pas présenter cette préparation comme une résolution des blocages.
+
+## Quatrième passe — calendrier explicite
+Candidat moteur 38ad2cdf28b058f9b0f5044a686adb4fdb5722ab.
+Les dix groupes suivants sont reportés de leur cours original à un cours où la progression thématique ou l'objectif annoncé autorise une reprise conditionnelle :
+- C17 g2 → C18 : réponse à saut au contre, après exposition.
+- C20 g1 → C21 : réponse au bicolore cher, déjà reprise en partie dans C21.
+- C21 g4 → C22 : ouverture de barrage au palier trois après le deux faible.
+- C22 g1 → C23 : suite après réponse au barrage, après première exposition.
+- C33 g1 → C36 : ouvertures fortes irrégulières après les premières expositions.
+- C38 g3 → C39 : quatrième couleur forcing avancée après les cas élémentaires.
+- C47 g1/g2/g3/g4 → C63 : cue-bids après bicolore adverse, conformément à l'objectif C47 annonçant une consolidation ultérieure (S75 = C63 après 12 révisions).
+
+Les indices sont zéro-indexés. Les groupes originaux demeurent dans le programme historique, et le calendrier dérivé est désactivable par v47Calendar:false. Les IDs sont conservés. Une liste de destination existante n'est élargie que lorsqu'elle est entièrement comprise dans le groupe reporté ; les autres groupes restent distincts. Les dates de destination ne garantissent pas l'éligibilité ni la sélection. Les anciennes règles de transition et le retour sur une notion déjà vue peuvent encore sélectionner des cartes reportées plus tôt si elles sont admissibles ; ce n'est pas une interdiction générale sur ces IDs.
+
+Séparément, la première découverte de sa1.stayman.contre / sa1.texas.contre est interdite avant C27 dans le sélecteur des cours, conformément au cours dédié. Les cartes déjà rencontrées restent possibles pour la remédiation. Aucune modification de la porte native evaluate, du catalogue ou de la sauvegarde. Les cours entamés ne sont pas reconstruits. Les quatorze autres groupes du diagnostic structurel (notamment les suites avancées de Blackwood/Splinter) nécessitent encore un arbitrage ; pas de décalage massif vers une synthèse déjà chargée.
+
+Tests 47088227997 (16 comparaisons, référence run 47087039727) et 47088094085 (intégration) : lancés, résultats à vérifier. Les tests comparent la couverture exacte du programme original en plus du nouveau calendrier, consignent les pertes de groupes communs et rappels explicites, vérifient le verrou de première introduction, les nouvelles cartes éligibles, le replay original, C1–C3, les révisions et la reprise de sauvegarde. Une amélioration obtenue uniquement en changeant le dénominateur ne constitue pas un gain.
