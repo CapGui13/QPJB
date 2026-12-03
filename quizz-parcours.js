@@ -1540,7 +1540,82 @@ return Object.freeze({schema,mode:'T',choose});
     if(final.every((v,i)=>v.id===chosen[i].id))return chosen;
     return logicalOrder(final.map(v=>({...v,exercise:byId.get(v.id)})),state).map(v=>({id:v.id,kind:v.kind,reason:v.reason}));
   }
+  // V52 pilot: the actual guided review is a source of practice, not mastery.
+  // Keep the entire sequence (including convention notes), context and the
+  // V48 decision threshold when recognizing a replacement.
+  function v52ReviewKey(q){
+    return JSON.stringify([v48RecallKey(q),(q.auction||[]).map(a=>String(a).trim().replace(/\s+/g,' ')),String(q.context||'').trim()]);
+  }
+  function v52ReviewDebts(state,exercises,reviews=[]){
+    const s=state.completed,byId=new Map(exercises.map(q=>[q.id,q])),debts=new Map();
+    const ordinary=(state.journal||[]).filter(e=>e.mode==='parcours'&&e.session<=s);
+    for(const r of reviews){
+      const age=s+1-r.after;
+      if(!Number.isInteger(r.after)||r.after<5||r.after%5!==0||age<2||age>5||!Array.isArray(r.answers)||r.answers.length!==10)continue;
+      for(const a of r.answers){
+        const q=byId.get(a.id);
+        if(!q||!weakAnswer(a)||!['correct','wrong','skipped'].includes(a.result))continue;
+        const key=v52ReviewKey(q);
+        const attempts=ordinary.filter(e=>e.session>r.after).flatMap(e=>(e.answers||[]).filter(x=>byId.has(x.id)&&v52ReviewKey(byId.get(x.id))===key).map(x=>({session:e.session,weak:weakAnswer(x)})));
+        if(attempts.some(x=>!x.weak)||attempts.some(x=>x.session===s))continue;
+        const prior=debts.get(key);
+        if(!prior||prior.after<r.after)debts.set(key,{id:q.id,key,after:r.after,age,attempts:attempts.length,difficulty:q.difficulty});
+      }
+    }
+    return [...debts.values()].sort((a,b)=>b.age-a.age||a.attempts-b.attempts||a.id.localeCompare(b.id));
+  }
+  function v52ReviewImprove(chosen,exercises,state,options){
+    if(options.v52ReviewFollowup!==true||!v47CalendarEnabled(options)||chosen.length!==10||state.completed<6||state.completed>=65)return chosen;
+    const debts=v52ReviewDebts(state,exercises,options.v52ReviewHistory||[]);
+    if(!debts.length)return chosen;
+    const s=state.completed,byId=new Map(exercises.map(q=>[q.id,q])),e=evidence(state,exercises);
+    const groups=[...v47Groups(s,options),...v47Groups(s,{...options,v47Calendar:false}),...v47DeferredGroups(state,exercises,options)];
+    const allGroups=groups.map(g=>({ids:new Set(g.ids),keys:new Set(g.ids.map(id=>byId.get(id)).filter(Boolean).map(v47Decision))}));
+    const original=chosen.map(x=>byId.get(x.id)),selectedKeys=new Set(original.map(v52ReviewKey));
+    const native=new Set(eligiblePool(exercises,state,e,options).filter(q=>v47CalendarAllowed(q,state,options)).map(q=>q.id));
+    const safeReasons=new Set(['nouveau_qcm','rappel_nouvelle_situation','rappel_question','complement_catalogue','equilibre_ouvertures','pertinence_v40']);
+    const history=v48RecallEvidence(state,exercises),weakConcept=q=>e.weakConcept[metadata(q).concept]||e.localFragility.has(metadata(q).concept);
+    const recentWeak=q=>exercises.some(v=>v52ReviewKey(v)===v52ReviewKey(q)&&state.entries?.[v.id]&&weakAnswer(state.entries[v.id])&&state.entries[v.id].lastSession>=s-5);
+    const debtKeys=new Set(debts.map(d=>d.key));
+    const covered=(cards,g,exact)=>cards.some(q=>g.ids.has(q.id)||!exact&&g.keys.has(v47Decision(q)));
+    const donors=chosen.map((v,i)=>({v,i,q:original[i]})).filter(({v,q})=>{
+      if(!safeReasons.has(v.reason)||weakConcept(q)||debtKeys.has(v52ReviewKey(q))||state.entries?.[q.id]&&weakAnswer(state.entries[q.id])||recentWeak(q))return false;
+      const clean=(history.get(v48RecallKey(q))||[]).filter(r=>r.session>s-5&&byId.has(r.id)&&v52ReviewKey(byId.get(r.id))===v52ReviewKey(q));
+      if(clean.some(r=>r.weak))return false;
+      const twice=new Set(clean.map(r=>r.session)).size>=2&&(new Set(clean.map(r=>r.family)).size>=2||new Set(clean.filter(r=>r.id===q.id).map(r=>r.session)).size>=2);
+      const duplicate=clean.length>0&&original.some(v=>v.id!==q.id&&v52ReviewKey(v)===v52ReviewKey(q));
+      return twice||duplicate;
+    }).sort((a,b)=>a.q.difficulty-b.q.difficulty||a.i-b.i);
+    const diagnostics=[];
+    for(const debt of debts){
+      if(selectedKeys.has(debt.key)){diagnostics.push({id:debt.id,status:'already_present'});continue;}
+      // Use the actually failed card. No unsupported generalization from a
+      // similar answer or concept, and no new exposure/eligibility exception.
+      const q=byId.get(debt.id);
+      if(!native.has(q.id)){diagnostics.push({id:q.id,status:'native_or_calendar_block'});continue;}
+      if(original.some(v=>family(v)===family(q))){diagnostics.push({id:q.id,status:'family_present'});continue;}
+      for(const d of donors){
+        if(q.difficulty>d.q.difficulty)continue;
+        const trial=chosen.map((v,i)=>i===d.i?{id:q.id,kind:'revision',reason:'rappel_erreur_aide'}:v);
+        const cards=trial.map(v=>byId.get(v.id));
+        if(allGroups.some(g=>covered(original,g,true)&&!covered(cards,g,true)||covered(original,g,false)&&!covered(cards,g,false)))continue;
+        if(new Set(cards.map(family)).size<new Set(original.map(family)).size||cards.filter(openingPass).length>original.filter(openingPass).length)continue;
+        const ordered=logicalOrder(trial.map(v=>({...v,exercise:byId.get(v.id)})),state).map(v=>({id:v.id,kind:v.kind,reason:v.reason}));
+        const orderCards=ordered.map(v=>byId.get(v.id));
+        if(!passOrderOK(orderCards,s)||!learningOrderOK(orderCards,state))continue;
+        if(typeof options.observe==='function')options.observe({session:s+1,v52ReviewFollowup:true,id:q.id,oldId:d.q.id,after:debt.after,diagnostics});
+        return ordered;
+      }
+      diagnostics.push({id:q.id,status:donors.length?'no_safe_donor':'no_evidenced_donor'});
+    }
+    if(typeof options.observe==='function')options.observe({session:s+1,v52ReviewFollowup:true,diagnostics});
+    return chosen;
+  }
   function select(exercises,state,n=10,options={}){
+    const chosen=selectV50(exercises,state,n,options);
+    return n===10?v52ReviewImprove(chosen,exercises,state,options):chosen;
+  }
+  function selectV50(exercises,state,n=10,options={}){
     const run=o=>{const chosen=selectV47(exercises,state,n,o);return n===10?v48Improve(chosen,exercises,state,o):chosen;};
     if(options.v50Curriculum!==true||!v47CalendarEnabled(options)||n!==10||state.completed<10||state.completed>=65)return run(options);
     const oldEvents=[],newEvents=[],oldOptions={...options,v50Curriculum:false,observe:e=>oldEvents.push(e)};
@@ -3494,5 +3569,5 @@ return Object.freeze({schema,mode:'T',choose});
     return {session:state.completed+1,completed:state.completed,unlocked:available.length,
       practiced:topicsDone.size,seen:attempted.size,active:!!state.active};
   }
-  return {eligibility,v50TeachingRole,v50SpacingMetrics,v50SpacingOrder,v48RecallKey,v48RecallEvidence,v48RecallStatus,v47CoverageReceipt,v47DeferredGroups,v47PreparationTargets,v47CalendarAllowed,adaptiveDiagnostics,difficultyPace,createForTests:fixture=>{if(!fixture||fixture.schema!=='QPJB_PREREQUIS_V1'||Object.keys(fixture.byId||{}).some(id=>/^SEF-/i.test(id)))throw Error('Fixtures only; production IDs forbidden');return factory(fixture,sessionPlan)},VERSION,ROADMAP,INTRO,audit3000Revision:audit3000Enabled?AUDIT3000_REVISION:null,audit3000Risk:()=>Object.keys(AUDIT3000_RISK),MICRO_LABELS,microKey,weaknesses,AXIS_LABELS,AXIS_AUDIT,axisKey,axisWeaknesses,DASH_LABELS,dashboard,focusLabel,consolidationPlan,startConsolidation,startSupplemental604,empty,load,select,start,spaceFreshCourse,studySuggestions,record,move,finish,adjustDifficulty,exportProgress,importProgress,selectionDiagnostics,SELECTION_REASONS,summary,levelFor};
+  return {eligibility,v52ReviewDebts,v52ReviewKey,v50TeachingRole,v50SpacingMetrics,v50SpacingOrder,v48RecallKey,v48RecallEvidence,v48RecallStatus,v47CoverageReceipt,v47DeferredGroups,v47PreparationTargets,v47CalendarAllowed,adaptiveDiagnostics,difficultyPace,createForTests:fixture=>{if(!fixture||fixture.schema!=='QPJB_PREREQUIS_V1'||Object.keys(fixture.byId||{}).some(id=>/^SEF-/i.test(id)))throw Error('Fixtures only; production IDs forbidden');return factory(fixture,sessionPlan)},VERSION,ROADMAP,INTRO,audit3000Revision:audit3000Enabled?AUDIT3000_REVISION:null,audit3000Risk:()=>Object.keys(AUDIT3000_RISK),MICRO_LABELS,microKey,weaknesses,AXIS_LABELS,AXIS_AUDIT,axisKey,axisWeaknesses,DASH_LABELS,dashboard,focusLabel,consolidationPlan,startConsolidation,startSupplemental604,empty,load,select,start,spaceFreshCourse,studySuggestions,record,move,finish,adjustDifficulty,exportProgress,importProgress,selectionDiagnostics,SELECTION_REASONS,summary,levelFor};
 });

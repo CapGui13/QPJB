@@ -2,7 +2,7 @@
 // Build a diagnostic preview from a single checked-out revision. No production files are changed.
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),assert=require('node:assert/strict'),cp=require('node:child_process');
 const [root='.',out='preview',version='V41']=process.argv.slice(2);
-assert(/^V(?:41|42|44|45|47|48|50|51)$/.test(version));
+assert(/^V(?:41|42|44|45|47|48|50|51|52)$/.test(version));
 const commit=cp.execFileSync('git',['-C',root,'rev-parse','HEAD'],{encoding:'utf8'}).trim();
 assert(/^[a-f0-9]{40}$/.test(commit));
 const hash=s=>crypto.createHash('sha256').update(s).digest('hex');
@@ -17,11 +17,12 @@ assert(!/<link\b[^>]*href=["']\.\//i.test(html),'remaining local stylesheet or l
 // Optional online fonts are deliberately removed from the offline preview.
 html=html.replace(/<link\b[^>]*href="https:\/\/fonts\.(?:googleapis|gstatic)\.com[^"]*"[^>]*>/gi,'');
 // V51 is a candidate-only HTML. The production quizz.html stays unchanged.
-if(version==='V51'){
+if(version==='V51'||version==='V52'){
  const marker='return {difficultyV37:true,difficultyV37Calendar:true,editorialS1V5:';
  assert(html.split(marker).length===2,'missing unique UI options');
- html=html.replace(marker,'return {v50Curriculum:true,v50Spacing:true,difficultyV37:true,difficultyV37Calendar:true,editorialS1V5:');
- sources['@previewOptions']=hash('v50Curriculum:true,v50Spacing:true');
+ const flags='v50Curriculum:true,v50Spacing:true'+(version==='V52'?',v52ReviewFollowup:true':'');
+ html=html.replace(marker,'return {'+flags+',difficultyV37:true,difficultyV37Calendar:true,editorialS1V5:');
+ sources['@previewOptions']=hash(flags);
 }
 const fingerprint=hash(JSON.stringify(sources));
 const label='QPJB '+version+' TEST | '+commit.slice(0,12)+' | moteur '+fingerprint.slice(0,12);

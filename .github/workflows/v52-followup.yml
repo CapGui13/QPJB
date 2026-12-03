@@ -1,0 +1,58 @@
+name: QPJB V52 - suivi cible des erreurs de revision
+on:
+  push:
+    branches: ['v52/suivi-revisions']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [perfect, nearperfect, good85, medium70, weak50, buttons, reviewerror, assisted]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check quizz-parcours.js && node --check quizz-revisions-v17.js && node --check tests/v52-followup.cjs
+      - run: node tests/v41-build-preview.cjs . preview V52
+      - name: Eight full trajectories, comparison at same history
+        env:
+          PROFILE: ${{ matrix.profile }}
+        run: |
+          set -euo pipefail
+          mkdir -p results
+          html=$(find preview -maxdepth 1 -name '*.html' -print -quit)
+          node tests/v52-followup.cjs "$html" "$PROFILE" 11 > "results/$PROFILE.json"
+          node -e "let {profile,swaps,checks}=require('./results/'+process.env.PROFILE+'.json');console.log(JSON.stringify({profile,swaps,checks}))"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v52-followup-${{ matrix.profile }}
+          path: results/
+      - uses: actions/upload-artifact@v4
+        if: matrix.profile == 'perfect'
+        with:
+          name: v52-preview
+          path: preview/
+  review-metrics:
+    needs: compare
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: v52-followup-*
+          path: reports
+      - run: node tests/v45-review-followup.cjs reports/*/*.json > review-metrics.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v52-review-metrics
+          path: review-metrics.json

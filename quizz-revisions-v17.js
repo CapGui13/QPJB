@@ -3185,7 +3185,8 @@ function create(P,ex,meta,opts={}){
    s.course.active={ids:planned.slice(),index:0,answers:{},createdAt:k,selection:planned.map(id=>({id,kind:Object.hasOwn(s.course.entries,id)?'revision':'nouveau',reason:Object.hasOwn(s.course.entries,id)?'rappel_question':'nouveau_qcm'}))};return typeof P.spaceFreshCourse==='function'?P.spaceFreshCourse(s.course,ex,opts,byId):d;}
   const lastReview=s.reviews.at(-1);
   const pause=opts.difficultyV37===true&&lastReview?.after===s.course.completed&&lastReview.answers.some(weak);
-  return P.start(s.course,ex,pause?{...opts,difficultyV37Pause:true}:opts);
+  const courseOpts=pause?{...opts,difficultyV37Pause:true}:opts;
+  return P.start(s.course,ex,opts.v52ReviewFollowup===true?{...courseOpts,v52ReviewHistory:s.reviews}:courseOpts);
  }
  const validResult=(q,result,choice)=>!!q&&(result==='skipped'?choice==null:typeof choice==='string'&&/^(Passe|Contre|Surcontre|[1-7](?:♣|♦|♥|♠|SA))$/.test(choice)&&(result==='correct'?choice===q.answer:result==='wrong'&&choice!==q.answer));
  function record(s,q,result,i,choice,assisted=false,hadFreeError=false,firstGuess=null){const actual=byId.get(q?.id);if(!validResult(actual,result,choice))return false;q=actual;if(!s.reviewActive)return P.record(s.course,q,result,i,choice,assisted,hadFreeError,firstGuess);const a=s.reviewActive;if(a.ids[i]!==q.id||Object.hasOwn(a.answers,i)||!['correct','wrong','skipped'].includes(result))return false;a.answers[i]={id:q.id,result,choice,assisted,hadFreeError,firstGuess};a.index=Math.min(i+1,9);return true;}
