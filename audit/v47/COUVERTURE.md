@@ -55,3 +55,14 @@ Exemples pour huit profils :
 - C21 g4 barrage au palier trois : 8/8 repris, mais entre C31 et C50, aucun sous huit cours. Préparer explicitement les variantes de barrage élémentaires et l'exposition préalable, sans abaisser les exigences.
 - C33 g1 ouverture forte irrégulière : seulement 2/8 repris, au C55. Vérifier les deux premières preuves indépendantes du concept sur des cartes de niveau inférieur et les branches irrégulières réellement enseignées.
 - C38 g3, C40 g4, C46 g5, C47 g4 et plusieurs groupes de C50–53 : aucun des huit parcours ne retrouve un ID exact. Nécessitent une revue spécifique du calendrier et des cartes élémentaires admissibles, pas un simple rattrapage forcé.
+
+## Validation définitive de la deuxième passe
+Les 16 comparaisons du run 47085777286 et les 11 jobs d'intégration 47085744377 sont verts. Les huit historiques V44 sont reproduits exactement.
+- Historiques V44 : 211 cours modifiés, 223 remplacements (75 actuels, 148 reports), 1956→2033 groupes exacts, 1995→2074 groupes décisionnels.
+- Trajectoires V47 : 204 cours modifiés, 217 remplacements (120 actuels, 97 reports), 1957→2079 groupes exacts à historique identique, 1993→2118 groupes décisionnels.
+- Aucune perte de groupe représenté, aucune suppression de rappel explicite, aucune dérogation d'éligibilité.
+
+## Troisième passe — préparation des prérequis à venir
+Le code examine les trois cours suivants, pour les groupes objectif/transition tous bloqués à l'historique actuel. Les causes exposition, fondation et preuve indépendante sont distinguées du seul calendrier. Une carte préparatoire doit appartenir à un concept déjà rencontré, être de niveau <=3, déjà programmée dans le cours actuel ou un cours antérieur, et n'être ni présente dans le deck ni une famille du deck. Aucun remplacement n'est autorisé en cas de fragilité du concept (la remédiation existante reste prioritaire), ni pour les profils fragiles/prudents. Une seule préparation au maximum dans le budget existant, après les objectifs actuels et reportés. Aucun changement de métadonnée ou de règle d'éligibilité. La préparation n'est pas une preuve : la réponse doit effectivement être donnée lors d'un cours normal pour que le moteur natif l'enregistre.
+Validation comparative sur le candidat V47 précédemment validé : run 47087039727, intégration 47086936219. Résultats à confirmer.
+Le calendrier explicite des groupes avancés n'est pas encore révisé. Les 24 groupes structurellement bloqués ont été examinés par la nature des questions, les métadonnées et les raisons natives du profil parfait. Plusieurs exigent un enseignement élémentaire du même concept programmé au même cours (Splinter, suites du Blackwood) ou un nombre minimal d'expositions du concept antérieur (barrage, contre). Une préparation générique ne saurait garantir un déblocage si le concept n'a pas encore été introduit. Ces cas restent à traiter séparément.
