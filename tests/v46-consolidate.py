@@ -2,7 +2,7 @@
 """Read-only receipt of all 16 PRs, independently checked against the pinned dossiers."""
 import collections as C
 import json, pathlib, subprocess, sys, re, unicodedata
-ROOT=pathlib.Path(__file__).resolve().parents[2]
+ROOT=pathlib.Path(__file__).resolve().parents[1]
 P=json.loads((ROOT/'audit/v46/inputs.json').read_text())
 dossiers=pathlib.Path(sys.argv[1])
 out=pathlib.Path(sys.argv[2])
