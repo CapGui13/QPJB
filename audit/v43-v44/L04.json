@@ -34,16 +34,16 @@
     "referenceHtmlSha256": "9e8b210350476fa89b0e5168fbcaa6650b741a461226b6c066668caba9dfbcdc",
     "simulationRun": 47072153018,
     "seed": 11,
-    "verified": "320 occurrences comparées aux huit rapports V44 : ID, concept, réponse attendue, résultat identiques; 127 cartes distinctes inspectées, 13 cartes par main, points H et distributions recalculés sans divergence; 42 occurrences avec alerte et 278 sans."
+    "verified": "320 occurrences comparées aux huit rapports V44 : ID, concept, réponse attendue, résultat identiques; 127 cartes distinctes inspectées, 13 cartes par main, points H et distributions recalculés sans divergence; 42 occurrences avec alerte et 278 sans. Transcription de la couverture contrôlée par empreinte FNV-1a 32 bits 012fc70f sur les 320 lignes normalisées (cours, profil, position, ID, concept, succès autonomes, faiblesses, rôle exact, indicateur d'alerte, résultat)."
   },
   "summary": {
     "verdicts": {
       "pertinent": 93,
-      "repetition_justifiee": 180,
-      "anomalie": 45,
-      "incertain": 2
+      "repetition_justifiee": 182,
+      "anomalie": 41,
+      "incertain": 4
     },
-    "findings": 46,
+    "findings": 42,
     "flagged": 42
   },
   "coverage": [
@@ -1005,8 +1005,8 @@
           "position": 6,
           "id": "SEF-Q685-B-094",
           "concept": "sa2.stayman.reponse",
-          "verdict": "anomalie",
-          "reason": "21 H, quatre Piques seuls : 3♠ sur Stayman à quatre réponses. Seule réponse Stayman sur 2SA testée : 3♠ (aucune 3♦, 3♥, 3SA); objectif distinguer les branches. Chez weak50 l'introduction progressive reste prioritaire. Historique avant cours : 0 réussite(s) autonome(s) ordinaire(s) du concept, 0 occurrence(s) faible(s); résultat correct; rôle exact objectif; hors alerte.",
+          "verdict": "incertain",
+          "reason": "21 H, quatre Piques seuls : 3♠ sur Stayman. Seule branche de réponse testée. Vu les difficultés sur le Texas 1SA et la suite (P1/P2 incorrectes), absence d'autres branches à surveiller mais pas de défaut établi; ne pas forcer une couverture complète au détriment des prérequis. Historique avant cours : 0 réussite(s) autonome(s) ordinaire(s) du concept, 0 occurrence(s) faible(s); résultat correct; rôle exact objectif; hors alerte.",
           "priorAutonomousCourseSuccesses": 0,
           "priorWeakOccurrences": 0,
           "exactRole": "objectif",
@@ -1387,7 +1387,7 @@
           "id": "SEF-V3-006-3",
           "concept": "sa1.stayman.suite",
           "verdict": "repetition_justifiee",
-          "reason": "11 H après Stayman sans majeure adverse : 3SA, force de manche. Historique de faiblesse: reprise défendable, réussite actuelle éventuelle ne prouve pas maîtrise. Historique avant cours : 0 réussite(s) autonome(s) ordinaire(s) du concept, 1 occurrence(s) faible(s); résultat correct; rôle exact absent; hors alerte.",
+          "reason": "11 H après Stayman sans majeure quatrième chez l'ouvreur : 3SA, force de manche. Historique de faiblesse: reprise défendable, réussite actuelle éventuelle ne prouve pas maîtrise. Historique avant cours : 0 réussite(s) autonome(s) ordinaire(s) du concept, 1 occurrence(s) faible(s); résultat correct; rôle exact absent; hors alerte.",
           "priorAutonomousCourseSuccesses": 0,
           "priorWeakOccurrences": 1,
           "exactRole": null,
@@ -2069,8 +2069,8 @@
           "position": 10,
           "id": "SEF-PN26-M1-011",
           "concept": "sa1.texas_mineur",
-          "verdict": "anomalie",
-          "reason": "3 H sept Carreaux sur 1SA : 3♣ Texas de partielle, même décision que B-062. C14 : tous les Texas mineurs du profil sont faibles (3–4 H), aucun cas fort malgré l'objectif faible/fort; plusieurs Texas Carreau de même décision 3♣ et/ou Trèfle 2♠. Historique avant cours : 0 réussite(s) autonome(s) ordinaire(s) du concept, 0 occurrence(s) faible(s); résultat correct; rôle exact objectif; hors alerte.",
+          "verdict": "incertain",
+          "reason": "3 H sept Carreaux : 3♣ Texas de partielle. Même décision que P5 B-062 mais P5 incorrecte, P10 réussie : rappel justifié. Absence de Texas fort malgré objectif; peut être une adaptation légitime, vérifier après remédiation. Historique avant cours : 0 réussite(s) autonome(s) ordinaire(s) du concept, 0 occurrence(s) faible(s); résultat correct; rôle exact objectif; hors alerte.",
           "priorAutonomousCourseSuccesses": 0,
           "priorWeakOccurrences": 0,
           "exactRole": "objectif",
@@ -3835,8 +3835,8 @@
           "position": 9,
           "id": "SEF-V3-036-1",
           "concept": "intervenir.base",
-          "verdict": "anomalie",
-          "reason": "12 H cinq Piques, singleton Cœur et quatre Carreaux : 1♠; Contre discuté mais absent des choix. Aucune intervention positive au palier de deux sur les dix QCM de C16 (seuls 1♥/1♠ et Passe). Q400-C-007 et Q400-C-008 appartiennent au groupe après exposition; buttons les reçoit en P9/P10. Le dernier cas indiqué est au palier un ou Passe; n'est pas faux isolément. Historique avant cours : 0 réussite(s) autonome(s) ordinaire(s) du concept, 0 occurrence(s) faible(s); résultat correct; rôle exact objectif; alerte.",
+          "verdict": "repetition_justifiee",
+          "reason": "12 H cinq Piques, singleton Cœur, quatre Carreaux : 1♠ sur 1♥ adverse; contraste avec P6 V3-035-4 (5-2-3-3). Contre envisageable avec singleton, mais absent des choix et 1♠ reste défendable. Ne pas dupliquer le constat de couverture déjà ancré P4. Historique avant cours : 0 réussite(s) autonome(s) ordinaire(s) du concept, 0 occurrence(s) faible(s); résultat correct; rôle exact objectif; alerte.",
           "priorAutonomousCourseSuccesses": 0,
           "priorWeakOccurrences": 0,
           "exactRole": "objectif",
@@ -3962,8 +3962,8 @@
           "position": 9,
           "id": "SEF-V3-036-1",
           "concept": "intervenir.base",
-          "verdict": "anomalie",
-          "reason": "12 H cinq Piques, singleton Cœur et quatre Carreaux : 1♠; Contre discuté mais absent des choix. Aucune intervention positive au palier de deux sur les dix QCM de C16 (seuls 1♥/1♠ et Passe). Q400-C-007 et Q400-C-008 appartiennent au groupe après exposition; buttons les reçoit en P9/P10. Le dernier cas indiqué est au palier un ou Passe; n'est pas faux isolément. Historique avant cours : 0 réussite(s) autonome(s) ordinaire(s) du concept, 0 occurrence(s) faible(s); résultat correct; rôle exact objectif; alerte.",
+          "verdict": "repetition_justifiee",
+          "reason": "12 H cinq Piques, singleton Cœur, quatre Carreaux : 1♠ sur 1♥ adverse; contraste avec P6 V3-035-4 (5-2-3-3). Contre envisageable avec singleton, mais absent des choix et 1♠ reste défendable. Ne pas dupliquer le constat de couverture déjà ancré P4. Historique avant cours : 0 réussite(s) autonome(s) ordinaire(s) du concept, 0 occurrence(s) faible(s); résultat correct; rôle exact objectif; alerte.",
           "priorAutonomousCourseSuccesses": 0,
           "priorWeakOccurrences": 0,
           "exactRole": "objectif",
@@ -4284,33 +4284,6 @@
       "protected": false
     },
     {
-      "course": 13,
-      "profile": "weak50 / 11",
-      "position": 6,
-      "id": "SEF-Q685-B-094",
-      "concept": "sa2.stayman.reponse",
-      "kind": "couverture_manquante",
-      "severity": "minor",
-      "evidence": "Seule réponse Stayman sur 2SA testée : 3♠ (aucune 3♦, 3♥, 3SA); objectif distinguer les branches. Chez weak50 l'introduction progressive reste prioritaire.",
-      "cause": "selection",
-      "recommendation": "Garantir variété des réponses au Stayman sur 2SA, sans imposer une réponse avant exposition; réserver une place à une branche non vue plutôt qu'un doublon.",
-      "alternatives": [
-        {
-          "id": "SEF-L38-001",
-          "conditions": "Conserver le groupe objectif, vérifier exposition, éligibilité et espacement sur historique identique; ne pas imposer en cas de prérequis non acquis.",
-          "status": "non_verifiee",
-          "verification": "non vérifiée"
-        },
-        {
-          "id": "SEF-Q400-B-093",
-          "conditions": "Conserver le groupe objectif, vérifier exposition, éligibilité et espacement sur historique identique; ne pas imposer en cas de prérequis non acquis.",
-          "status": "non_verifiee",
-          "verification": "non vérifiée"
-        }
-      ],
-      "protected": false
-    },
-    {
       "course": 14,
       "profile": "assisted / 11",
       "position": 9,
@@ -4445,33 +4418,6 @@
       "cause": "metadata/texte",
       "recommendation": "Réintégrer ce cas fort dans le groupe effectif C14 après contrôle de sa progression; neutraliser les indices de force et de courte, sans déplacer la rectification.",
       "alternatives": [],
-      "protected": false
-    },
-    {
-      "course": 14,
-      "profile": "weak50 / 11",
-      "position": 10,
-      "id": "SEF-PN26-M1-011",
-      "concept": "sa1.texas_mineur",
-      "kind": "couverture_manquante",
-      "severity": "major",
-      "evidence": "C14 : tous les Texas mineurs du profil sont faibles (3–4 H), aucun cas fort malgré l'objectif faible/fort; plusieurs Texas Carreau de même décision 3♣ et/ou Trèfle 2♠.",
-      "cause": "selection/groupes",
-      "recommendation": "Réserver un cas fort après première exposition, maintenir des cas faibles dans les deux couleurs; différer uniquement si erreurs de base persistantes.",
-      "alternatives": [
-        {
-          "id": "SEF-Q400-B-095",
-          "conditions": "Conserver le groupe objectif, vérifier exposition, éligibilité et espacement sur historique identique; ne pas imposer en cas de prérequis non acquis.",
-          "status": "non_verifiee",
-          "verification": "non vérifiée"
-        },
-        {
-          "id": "SEF-Q26-M2-006",
-          "conditions": "Conserver le groupe objectif, vérifier exposition, éligibilité et espacement sur historique identique; ne pas imposer en cas de prérequis non acquis.",
-          "status": "non_verifiee",
-          "verification": "non vérifiée"
-        }
-      ],
       "protected": false
     },
     {
@@ -4939,33 +4885,6 @@
     },
     {
       "course": 16,
-      "profile": "perfect / 11",
-      "position": 9,
-      "id": "SEF-V3-036-1",
-      "concept": "intervenir.base",
-      "kind": "couverture_manquante",
-      "severity": "major",
-      "evidence": "Aucune intervention positive au palier de deux sur les dix QCM de C16 (seuls 1♥/1♠ et Passe). Q400-C-007 et Q400-C-008 appartiennent au groupe après exposition; buttons les reçoit en P9/P10. Le dernier cas indiqué est au palier un ou Passe; n'est pas faux isolément.",
-      "cause": "selection",
-      "recommendation": "Couvrir un cas positif au palier deux après exposition et aptitude suffisantes; différer si erreurs multiples; préserver les contrastes qualité/vulnérabilité.",
-      "alternatives": [
-        {
-          "id": "SEF-Q400-C-007",
-          "conditions": "Conserver le groupe objectif, vérifier exposition, éligibilité et espacement sur historique identique; ne pas imposer en cas de prérequis non acquis.",
-          "status": "non_verifiee",
-          "verification": "non vérifiée"
-        },
-        {
-          "id": "SEF-Q400-C-008",
-          "conditions": "Conserver le groupe objectif, vérifier exposition, éligibilité et espacement sur historique identique; ne pas imposer en cas de prérequis non acquis.",
-          "status": "non_verifiee",
-          "verification": "non vérifiée"
-        }
-      ],
-      "protected": false
-    },
-    {
-      "course": 16,
       "profile": "reviewerror / 11",
       "position": 4,
       "id": "SEF-N093-3",
@@ -4984,39 +4903,12 @@
         }
       ],
       "protected": false
-    },
-    {
-      "course": 16,
-      "profile": "reviewerror / 11",
-      "position": 9,
-      "id": "SEF-V3-036-1",
-      "concept": "intervenir.base",
-      "kind": "couverture_manquante",
-      "severity": "major",
-      "evidence": "Aucune intervention positive au palier de deux sur les dix QCM de C16 (seuls 1♥/1♠ et Passe). Q400-C-007 et Q400-C-008 appartiennent au groupe après exposition; buttons les reçoit en P9/P10. Le dernier cas indiqué est au palier un ou Passe; n'est pas faux isolément.",
-      "cause": "selection",
-      "recommendation": "Couvrir un cas positif au palier deux après exposition et aptitude suffisantes; différer si erreurs multiples; préserver les contrastes qualité/vulnérabilité.",
-      "alternatives": [
-        {
-          "id": "SEF-Q400-C-007",
-          "conditions": "Conserver le groupe objectif, vérifier exposition, éligibilité et espacement sur historique identique; ne pas imposer en cas de prérequis non acquis.",
-          "status": "non_verifiee",
-          "verification": "non vérifiée"
-        },
-        {
-          "id": "SEF-Q400-C-008",
-          "conditions": "Conserver le groupe objectif, vérifier exposition, éligibilité et espacement sur historique identique; ne pas imposer en cas de prérequis non acquis.",
-          "status": "non_verifiee",
-          "verification": "non vérifiée"
-        }
-      ],
-      "protected": false
     }
   ],
   "patterns": [
     {
       "kind": "couverture_groupes",
-      "evidence": "C13 aucune réponse 3♦ ou 3♥ au Stayman sur 2SA dans les huit profils; seuls buttons/good85 testent 3SA, tandis que tous testent 3♠. C14 assisted/good85/medium70/weak50 n'ont que des Texas mineurs faibles; nearperfect/perfect/reviewerror reçoivent le Texas fort Q26-M2-006 hors liste exacte. C16 seul buttons reçoit 2♦ et 2♥ d'intervention au palier deux; weak50 a trois erreurs sur quatre interventions.",
+      "evidence": "C13 aucune réponse 3♦ ou 3♥ au Stayman sur 2SA dans les huit profils; seuls buttons/good85 testent 3SA, tandis que tous testent 3♠. C14 assisted/good85/medium70/weak50 n'ont que des Texas mineurs faibles (weak50 : report possiblement légitime après erreurs); nearperfect/perfect/reviewerror reçoivent le Texas fort Q26-M2-006 hors liste exacte. C16 seul buttons reçoit 2♦ et 2♥ d'intervention au palier deux; weak50 a trois erreurs sur quatre interventions.",
       "recommendation": "Suivre les sous-décisions par objectif et non seulement concept, assurer un minimum de diversité après exposition, étudier report explicite pour profils fragiles.",
       "risk": "Ne pas faire monter artificiellement la difficulté ni sacrifier la répétition de remédiation."
     },
@@ -5040,7 +4932,7 @@
     },
     {
       "kind": "revisions",
-      "evidence": "Rapports V44 complets, révisions après C5/C10/C15 : reviewerror R5 SEF-009-1 incorrect puis C7 P3 même ID correct; R10 SEF-N041-2 incorrect puis C12 P2 même ID correct. R15 SEF-043-1 (red.bicolore, 1♠) incorrect, aucun red.bicolore en C16. Buttons R15 N105-1 (sa2.texas, 3♥) incorrect puis C16 P3 Q400-B-042 correct, même branche. Good85 R10 Q400-B-093 (3SA Stayman) incorrect puis C13 P8 L38-001 correct; R15 N105-1 et N125-1 incorrects sans reprise de ces concepts C16. Assisted R15 N077-1 assisté/incorrect, aucun majeur.base C16. Medium70 R15 037-1, N015-3, N103-2 sans reprise des concepts C16. Weak50 R15 038-1, Q685-B-029, N015-3 et Q400-B-045 sans reprise concept C16; R15 029-1 (soutien Passe) puis C16 P7 027-2 correct mais décision différente. Ces absences à un cours d'introduction ne suffisent pas à établir un défaut durable.",
+      "evidence": "Rapports V44 complets, révisions après C5/C10/C15 : reviewerror R5 SEF-009-1 incorrect puis C7 P3 même ID correct; R10 SEF-N041-2 incorrect puis C12 P2 même ID correct. R15 SEF-043-1 (red.bicolore, 1♠) incorrect, aucun red.bicolore en C16. Buttons R15 N105-1 (sa2.texas, 3♥) incorrect puis C16 P3 Q400-B-042 correct, même branche. Good85 R10 Q400-B-093 (3SA Stayman) incorrect puis C13 P8 L38-001 correct; R15 N105-1 et N125-1 incorrects sans reprise de ces concepts C16. Assisted R15 N077-1 assisté (non incorrect), aucun majeur.base C16. Medium70 R15 037-1, N015-3, N103-2 sans reprise des concepts C16. Weak50 R15 038-1, Q685-B-029, N015-3 et Q400-B-045 sans reprise concept C16; R15 029-1 (soutien Passe) puis C16 P7 027-2 correct mais décision différente. Ces absences à un cours d'introduction ne suffisent pas à établir un défaut durable.",
       "recommendation": "Conserver une dette de remédiation par décision et consulter C17+; rappeler à la prochaine occasion pertinente sans sacrifier introduction C16. Distinguer réponse assistée, erreur ordinaire et erreur de révision.",
       "risk": "Pas de rappel automatique obligatoire immédiatement après toute erreur."
     },
