@@ -46,3 +46,12 @@ Contrôle séparé à effectuer sur le candidat avec report : run 47085777286, i
 
 ## Limites
 Le diagnostic est dérivé de huit profils synthétiques seed 11. La couverture exacte ne mesure pas tous les sous-objectifs à l'intérieur d'un groupe ni toutes les équivalences sémantiques. Les causes structurelles et les anticipations volontaires des anciennes versions doivent être arbitrées par cours ; le report dynamique ne résout pas toutes les contradictions de calendrier. Aucun changement de métadonnée, difficulté catalogue, texte, sauvegarde ou version publique. Aucun QCM supprimé. Les 701 anomalies des agents ne sont pas toutes corrigées par cette passe.
+
+## Devenir réel des 285 groupes bloqués dans les parcours V44
+Recherche du premier ID exact du groupe dans les cours ordinaires ultérieurs (ni révision, ni correspondance approximative de concept). 109/285 groupes-cours-profils sont repris avant la fin du parcours, seulement 52/285 dans les huit cours suivants. 176 n'ont aucun ID exact du groupe dans la suite. Cette métrique stricte ne prouve pas l'absence de toute décision équivalente.
+
+Exemples pour huit profils :
+- C20 g1 bicolore cher / suite : 8/8 repris en C21 ; C22 g1 suite du barrage : 8/8 en C23. Un report d'un cours fonctionne déjà dans V44.
+- C21 g4 barrage au palier trois : 8/8 repris, mais entre C31 et C50, aucun sous huit cours. Préparer explicitement les variantes de barrage élémentaires et l'exposition préalable, sans abaisser les exigences.
+- C33 g1 ouverture forte irrégulière : seulement 2/8 repris, au C55. Vérifier les deux premières preuves indépendantes du concept sur des cartes de niveau inférieur et les branches irrégulières réellement enseignées.
+- C38 g3, C40 g4, C46 g5, C47 g4 et plusieurs groupes de C50–53 : aucun des huit parcours ne retrouve un ID exact. Nécessitent une revue spécifique du calendrier et des cartes élémentaires admissibles, pas un simple rattrapage forcé.
