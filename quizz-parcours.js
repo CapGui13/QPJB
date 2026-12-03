@@ -1207,7 +1207,7 @@ return Object.freeze({schema,mode:'T',choose});
     const dest=V47_SCHEDULE[to-1].g;
     // Do not duplicate an existing contrast slot if the destination
     // already contains some of its exact cards.
-    const overlap=dest.find(h=>['objectif','transition','réinvestissement','transfert'].includes(h[0])&&h[1].some(id=>g[1].includes(id)));
+    const overlap=dest.find(h=>['objectif','transition','réinvestissement','transfert'].includes(h[0])&&h[1].length&&h[1].every(id=>g[1].includes(id)));
     if(overlap)overlap[1]=[...new Set([...overlap[1],...g[1]])];
     else dest.push(['objectif',g[1].slice(),'apres_exposition']);
   }
@@ -1305,6 +1305,7 @@ return Object.freeze({schema,mode:'T',choose});
   function v47CoverageReceipt(state,exercises,deck,options={}){
     const s=state.completed,e=evidence(state,exercises),byId=new Map(exercises.map(q=>[q.id,q]));
     const nativePool=new Set(eligiblePool(exercises,state,e,options).map(q=>q.id));
+    const calendarPool=new Set(exercises.filter(q=>nativePool.has(q.id)&&v47CalendarAllowed(q,state,options)).map(q=>q.id));
     const selected=new Set(deck.map(q=>typeof q==='string'?q:q.id));
     const keys=new Set([...selected].map(id=>byId.get(id)).filter(Boolean).map(v47Decision));
     return v47Groups(s,options).map(g=>{
@@ -1314,7 +1315,7 @@ return Object.freeze({schema,mode:'T',choose});
       const eligible=cards.filter(q=>nativePool.has(q.id)).map(q=>q.id);
       const blocked=cards.filter(q=>!nativePool.has(q.id)).map(q=>({id:q.id,reasons:evaluate(q,state,e,options).reasons.length?
         evaluate(q,state,e,options).reasons:['native-pool-exclusion']}));
-      return {...g,exact,equivalent,eligible,blocked,missingIds:g.ids.filter(id=>!byId.has(id))};
+      return {...g,exact,equivalent,eligible,calendarEligible:eligible.filter(id=>calendarPool.has(id)),calendarBlocked:eligible.filter(id=>!calendarPool.has(id)),blocked,missingIds:g.ids.filter(id=>!byId.has(id))};
     });
   }
   function select(exercises,state,n=10,options={}){
