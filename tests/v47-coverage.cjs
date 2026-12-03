@@ -40,7 +40,9 @@ while(state.course.completed<limit||api.reviewDue(state)){
  const ids=deck.map(q=>q.id),oldIds=oldDeck.map(q=>q.id);
  if(review||n<=3)eq(ids,oldIds,'protected course or review changed '+n);
  if(!review){
-  const a=P.v47CoverageReceipt(before.course,cards,oldDeck,opts),b=P.v47CoverageReceipt(before.course,cards,deck,opts);
+  const lastReview=before.reviews.at(-1),pause=opts.difficultyV37===true&&lastReview?.after===before.course.completed&&lastReview.answers.some(a=>a.result!=='correct'||a.assisted||a.hadFreeError);
+  const courseOpts=pause?{...opts,difficultyV37Pause:true}:opts;
+  const a=P.v47CoverageReceipt(before.course,cards,oldDeck,courseOpts),b=P.v47CoverageReceipt(before.course,cards,deck,courseOpts);
   assert.equal(a.length,b.length);
   for(let i=0;i<a.length;i++){
    if(a[i].exact.length)assert(b[i].exact.length,'lost exact group '+n+'/'+a[i].index);
@@ -52,6 +54,7 @@ while(state.course.completed<limit||api.reviewDue(state)){
   const debts=P.v47DeferredGroups(before.course,cards);
   const oldDebt=debts.filter(g=>g.ids.some(id=>oldIds.includes(id)));
   const newDebt=debts.filter(g=>g.ids.some(id=>ids.includes(id)));
+  for(const g of oldDebt)assert(newDebt.some(x=>x.origin===g.origin&&x.index===g.index),'lost already covered deferred group');
   const deferredAdded=added.filter(id=>next.course.active.selection.some(x=>x.id===id&&x.reason==='report_v47'));
   const currentAdded=added.filter(id=>!deferredAdded.includes(id));
   assert(deferredAdded.length<=1);
