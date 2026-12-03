@@ -21,10 +21,11 @@ const api=R.create(P,cards,meta,opts),plan=R.plan.decks;assert(Array.isArray(pla
 // The reference pass replays original saved trajectories, not a counterfactual
 // answer pattern applied to different questions.
 const [mode='candidate',referenceFile]=process.argv.slice(6);
-assert(['candidate','reference'].includes(mode));
+assert(['candidate','reference','prep-reference','prep-candidate'].includes(mode));
+const prep=mode.startsWith('prep-'),reference=mode.endsWith('reference');
 const original=referenceFile?JSON.parse(fs.readFileSync(referenceFile,'utf8')):null;
-if(mode==='reference'){assert(original);assert.equal(original.profile,profile);assert.equal(original.seed,seed);assert.equal(original.limit,limit);}
-const baseline=R.create(P,cards,meta,{...opts,v47Coverage:false});
+if(reference){assert(original);assert.equal(original.profile,profile);assert.equal(original.seed,seed);assert.equal(original.limit,limit);}
+const baseline=R.create(P,cards,meta,{...opts,...(prep?{v47Preparation:false}:{v47Coverage:false})});
 const activeIds=s=>(s.reviewActive||s.course.active).ids;
 const wrong=(n,i,review)=>{const j=(i+seed+7*n+(review?3:0))%10;return profile==='nearperfect'?(!review&&n===3&&i===7):profile==='good85'?j<(n%2?1:2):profile==='medium70'?j<3:profile==='weak50'?j<5:profile==='buttons'?j<1:profile==='reviewerror'?review&&i===0:false;};
 let state=api.empty(),rows=[],checks=0,comparisons=[];
@@ -56,7 +57,15 @@ while(state.course.completed<limit||api.reviewDue(state)){
   const newDebt=debts.filter(g=>g.ids.some(id=>ids.includes(id)));
   for(const g of oldDebt)assert(newDebt.some(x=>x.origin===g.origin&&x.index===g.index),'lost already covered deferred group');
   const deferredAdded=added.filter(id=>next.course.active.selection.some(x=>x.id===id&&x.reason==='report_v47'));
-  const currentAdded=added.filter(id=>!deferredAdded.includes(id));
+  const preparationAdded=added.filter(id=>next.course.active.selection.some(x=>x.id===id&&x.reason==='preparation_v47'));
+  const currentAdded=added.filter(id=>!deferredAdded.includes(id)&&!preparationAdded.includes(id));
+  assert(preparationAdded.length<=1);
+  if(preparationAdded.length){
+   const initialDeck=deck.filter(q=>!preparationAdded.includes(q.id));
+   const candidates=P.v47PreparationTargets(before.course,cards,initialDeck,courseOpts);
+   for(const id of preparationAdded)assert(candidates.some(p=>p.ids.includes(id)&&p.course>n),'invalid preparation '+n+' '+id);
+   if(prep)assert(removed.every(id=>!['couverture_v47','report_v47'].includes(old.course.active.selection.find(x=>x.id===id)?.reason)),'preparation displaced earlier recovery');
+  }
   assert(deferredAdded.length<=1);
   if(currentAdded.length)assert(count(b,'exact')>count(a,'exact'),'changed current membership without coverage gain');
   if(deferredAdded.length){
@@ -74,23 +83,23 @@ while(state.course.completed<limit||api.reviewDue(state)){
    }
    for(const id of added){
     assert(P.eligibility(byId.get(id),before.course,cards).eligible,'inserted ineligible '+id);
-    assert(next.course.active.selection.some(x=>x.id===id&&['couverture_v47','report_v47'].includes(x.reason)));
+    assert(next.course.active.selection.some(x=>x.id===id&&['couverture_v47','report_v47','preparation_v47'].includes(x.reason)));
    }
    assert(new Set(deck.map(family)).size>=new Set(oldDeck.map(family)).size);
    assert(deck.filter(q=>q.difficulty>=4).length<=oldDeck.filter(q=>q.difficulty>=4).length);
   }
-  comparisons.push({course:n,removed,added,deferredAdded,currentAdded,deferredGroups:debts.filter(g=>deferredAdded.some(id=>g.ids.includes(id))),before:a,after:b,oldIds,ids});
+  comparisons.push({course:n,removed,added,deferredAdded,currentAdded,preparationAdded,deferredGroups:debts.filter(g=>deferredAdded.some(id=>g.ids.includes(id))),before:a,after:b,oldIds,ids});
  }
- const chosen=mode==='reference'?oldDeck:deck;
- state=mode==='reference'?old:next;
- const chosenApi=mode==='reference'?baseline:api;
+ const chosen=reference?oldDeck:deck;
+ state=reference?old:next;
+ const chosenApi=reference?baseline:api;
  const expected=original?.rows[rows.length];
- if(mode==='reference'){
-   assert.equal(expected.n,n);assert.equal(expected.review,review);eq(chosen.map(q=>q.id),expected.questions.map(q=>q.id),'original V44 trajectory diverged '+n);
+ if(reference){
+   assert.equal(expected.n,n);assert.equal(expected.review,review);eq(chosen.map(q=>q.id),expected.questions.map(q=>q.id),'original trajectory diverged '+n);
  }
  const questions=chosen.map((q,i)=>({id:q.id,concept:meta[q.id].concept,answer:q.answer,difficulty:q.difficulty,auction:q.auction,
-  wrong:mode==='reference'?expected.questions[i].wrong:wrong(n,i,review),
-  assisted:mode==='reference'?expected.questions[i].assisted:profile==='assisted'&&i===((seed+n)%10)}));
+  wrong:reference?expected.questions[i].wrong:wrong(n,i,review),
+  assisted:reference?expected.questions[i].assisted:profile==='assisted'&&i===((seed+n)%10)}));
  for(let i=0;i<10;i++){
   const q=chosen[i],a=questions[i];
   assert(chosenApi.record(state,q,a.wrong?'wrong':'correct',i,a.wrong?q.choices.find(x=>x!==q.answer):q.answer,a.assisted,a.assisted));
@@ -102,7 +111,7 @@ while(state.course.completed<limit||api.reviewDue(state)){
 }
 assert.equal(state.course.completed,limit);assert.equal(comparisons.length,limit);
 const summary={profile,seed,mode,courses:comparisons.length,checks,
- changed:comparisons.filter(x=>x.added.length).length,swaps:sum(comparisons,x=>x.added.length),deferredSwaps:sum(comparisons,x=>x.deferredAdded.length),currentSwaps:sum(comparisons,x=>x.currentAdded.length),
+ changed:comparisons.filter(x=>x.added.length).length,swaps:sum(comparisons,x=>x.added.length),deferredSwaps:sum(comparisons,x=>x.deferredAdded.length),currentSwaps:sum(comparisons,x=>x.currentAdded.length),preparationSwaps:sum(comparisons,x=>x.preparationAdded.length),
  exactBefore:sum(comparisons,x=>count(x.before,'exact')),exactAfter:sum(comparisons,x=>count(x.after,'exact')),
  equivalentsBefore:sum(comparisons,x=>count(x.before,'equivalent')),equivalentsAfter:sum(comparisons,x=>count(x.after,'equivalent')),
  blockedGroups:sum(comparisons,x=>x.before.filter(g=>!g.equivalent.length&&!g.eligible.length).length),
