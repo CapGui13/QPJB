@@ -52,21 +52,21 @@
   },
   "summary": {
     "verdictCounts": {
-      "pertinent": 168,
+      "pertinent": 167,
       "repetition_justifiee": 105,
-      "anomalie": 44,
+      "anomalie": 45,
       "incertain": 3
     },
     "flaggedOccurrences": 23,
     "unflaggedOccurrences": 297,
     "distinctCards": 163,
-    "findingsCount": 46,
+    "findingsCount": 47,
     "findingsByKind": {
       "contextualisation_justification_ambigue": 11,
       "notion_non_enseignee": 15,
       "trivialite_apres_maitrise_probable": 11,
       "redondance_sans_transfert": 3,
-      "couverture_manquante": 5,
+      "couverture_manquante": 6,
       "rappel_erreur_revision_non_retravaillee": 1
     }
   },
@@ -3930,8 +3930,8 @@
           "id": "SEF-V3-060-2",
           "concept": "contre.base",
           "answer": "1♠",
-          "verdict": "pertinent",
-          "reason": "2 H, quatre ♠; réponse obligatoire au contre. Réinvestissement ou extension d’une notion programmée précédemment; aucune réussite autonome antérieure de cette décision établie. Historique antérieur de la décision : 0 succès autonomes en cours, 0 cours distincts, 0 occurrences faibles; résultat actuel correct.",
+          "verdict": "anomalie",
+          "reason": "2 H, quatre ♠; réponse obligatoire au contre. Réinvestissement ou extension d’une notion programmée précédemment; aucune réussite autonome antérieure de cette décision établie. Historique antérieur de la décision : 0 succès autonomes en cours, 0 cours distincts, 0 occurrences faibles; résultat actuel correct. Anomalie de couverture : C31 weak50 p1 SEF-Q400-B-066 (2♦, deux ♠) correct, p5 SEF-Q685-B-139 (2♦, deux ♥) incorrect, p10 SEF-V4-077-1 (2♥, trois ♥ et 12 H) correct. Aucun 2♠ maximum sur dix occurrences, alors que C31 vise longueur et force. La carte p8 est un emplacement à examiner, non une carte erronée intrinsèquement.",
           "flags": [],
           "result": "correct",
           "history": {
@@ -6206,6 +6206,27 @@
         }
       ],
       "protected": false
+    },
+    {
+      "course": 31,
+      "profile": "weak50 / 11",
+      "position": 8,
+      "id": "SEF-V3-060-2",
+      "concept": "contre.base",
+      "severity": "major",
+      "kind": "couverture_manquante",
+      "evidence": "C31 weak50 p1 SEF-Q400-B-066 (2♦, deux ♠) correct, p5 SEF-Q685-B-139 (2♦, deux ♥) incorrect, p10 SEF-V4-077-1 (2♥, trois ♥ et 12 H) correct. Aucun 2♠ maximum sur dix occurrences, alors que C31 vise longueur et force. La carte p8 est un emplacement à examiner, non une carte erronée intrinsèquement.",
+      "cause": "Sélection/quotas par concept sans garantie observée de couverture des trois codes; disponibilité sur historique non rejouée.",
+      "recommendation": "Prévoir un contraste 12 H / 14 H avec trois cartes, dans C31 ou dans un rappel proche si la maîtrise du déni de fit est encore fragile. Ne pas supprimer la reprise du déni erroné ni imposer un remplacement sans éligibilité.",
+      "alternatives": [
+        {
+          "id": "SEF-V4-078-1",
+          "conditions": "Même historique weak50, vérifier prérequis, éligibilité et espacement avec SEF-V4-077-1.",
+          "status": "non_verifiee",
+          "verification": "non vérifiée par le moteur sur cet historique"
+        }
+      ],
+      "protected": false
     }
   ],
   "patterns": [
@@ -6308,7 +6329,7 @@
       "risk": "Une barrière globale naïve empêcherait les révisions légitimes et extensions déjà prévues."
     },
     {
-      "kind": "couverture_drury",
+      "kind": "couverture_drury_et_roudi",
       "occurrences": [
         {
           "course": 32,
@@ -6339,6 +6360,12 @@
           "profile": "weak50 / 11",
           "position": 7,
           "id": "SEF-Q400-B-049"
+        },
+        {
+          "course": 31,
+          "profile": "weak50 / 11",
+          "position": 8,
+          "id": "SEF-V3-060-2"
         }
       ],
       "evidence": "C32 : assisted 3 réponses, buttons/good85/medium70/weak50 2 chacun, zéro suite; nearperfect/perfect/reviewerror 3 réponses et 3 suites chacun. C29 et C30 weak50 ont trois QCM d’objectif contre quatre à six pour les autres. C30 profils très performants : un Drury initiateur, quatre choix; C31 weak50 couvre tout de même minimum et déni mais aucun maximum 2♠.",
