@@ -1,0 +1,57 @@
+name: QPJB V39 - comparaison S1 a S12
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'tests/v39-first10.cjs'
+      - 'tests/v39-first10-html.cjs'
+      - '.github/workflows/v39-first10.yml'
+      - 'quizz-parcours.js'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Replay V38 and candidate (12 courses plus two revisions)
+        run: |
+          set -euo pipefail
+          git worktree add --detach "$RUNNER_TEMP/v38" 6b9e0638b3d3d8568ca281402f26f00afaeb2009
+          mkdir -p comparison
+          node --check quizz-parcours.js
+          for p in same:11 increase:11 decrease:11 good80:11 good85:11 good85:47 good85:103 good90:11 good85same:11 good85assisted:11 fragile:11 alternating:11 reviewerror:11; do
+            profile="${p%:*}"; seed="${p#*:}"
+            node tests/v39-first10.cjs "$RUNNER_TEMP/v38" "$profile" B 12 "$seed" > "comparison/$profile-$seed.before.json"
+            node tests/v39-first10.cjs . "$profile" B 12 "$seed" > "comparison/$profile-$seed.after.json"
+          done
+          node tests/v39-first10-html.cjs comparison
+      - name: Prepare offline interactive preview
+        if: always()
+        run: |
+          mkdir -p preview
+          node - <<'NODE'
+          const fs=require('node:fs');
+          let html=fs.readFileSync('quizz.html','utf8');
+          html=html.replace(/<script src="\.\/([^"?]+)[^"]*"\s*><\/script>/g,(_,p)=>'<script>\n'+fs.readFileSync(p,'utf8').replace(/<\/script/gi,'<\\/script')+'\n</script>');
+          html=html.replace(/<link rel="stylesheet" href="\.\/([^"?]+)[^"]*"\s*>/g,(_,p)=>'<style>\n'+fs.readFileSync(p,'utf8')+'\n</style>');
+          html=html.replace(/<title>[^<]+<\/title>/,'<title>QPJB V39 — test S1 à S12</title>');
+          fs.writeFileSync('preview/QPJB_V39_TEST_S1-S12.html',html);
+          NODE
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v39-first12-interactive
+          path: preview/
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v39-first12-comparison
+          path: comparison/
