@@ -1,0 +1,85 @@
+name: QPJB V42 - revalidation native et difficulte
+on:
+  push:
+    branches: ['v42/revalidation']
+    paths: ['tests/v42-*.cjs','tests/v42-browser.py','.github/workflows/v42-revalidation.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  difficulty:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [perfect, increase, decrease, fragile, reviewerror, buttons]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tests/v41-build-preview.cjs . preview V42
+      - name: Real engine on 65 courses
+        env:
+          PROFILE: ${{ matrix.profile }}
+        run: |
+          set -euo pipefail
+          mkdir -p results
+          html=$(find preview -maxdepth 1 -name '*.html' -print -quit)
+          node tests/v42-difficulty.cjs "$html" "$PROFILE" 65 11 > "results/$PROFILE.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: difficulty-${{ matrix.profile }}
+          path: results/
+  difficulty-gate:
+    needs: difficulty
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: difficulty-*
+          path: reports
+      - run: node tests/v42-difficulty-gate.cjs reports | tee verdict.json
+        shell: bash
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v42-difficulty-verdict
+          path: verdict.json
+  browser:
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m pip install playwright==1.51.0
+          python -m playwright install --with-deps ${{ matrix.engine }}
+      - name: Serve public candidate and immutable V36
+        run: |
+          git worktree add --detach "$RUNNER_TEMP/v36" 805310d854d4c9e283f8bb0e58a4447d42bd746b
+          (cd "$RUNNER_TEMP/v36" && python scripts/build_catalogue.py && python scripts/build_public_site.py --output "$RUNNER_TEMP/reference/QPJB")
+          python scripts/build_catalogue.py
+          python scripts/build_public_site.py --output "$RUNNER_TEMP/candidate/QPJB"
+          python -m http.server 8765 --bind 127.0.0.1 --directory "$RUNNER_TEMP/candidate" > "$RUNNER_TEMP/v42-http.log" 2>&1 &
+          python -m http.server 8766 --bind 127.0.0.1 --directory "$RUNNER_TEMP/reference" > "$RUNNER_TEMP/v36-http.log" 2>&1 &
+          for port in 8765 8766; do
+            for i in $(seq 1 30); do curl -fsS "http://127.0.0.1:$port/QPJB/quizz.html" -o /dev/null && break; sleep 1; done
+            curl -fsS "http://127.0.0.1:$port/QPJB/quizz.html" -o /dev/null
+          done
+      - name: Actual UI buttons, preference, export and migration
+        run: python tests/v42-browser.py http://127.0.0.1:8765/QPJB/quizz.html http://127.0.0.1:8766/QPJB/quizz.html ${{ matrix.engine }}
