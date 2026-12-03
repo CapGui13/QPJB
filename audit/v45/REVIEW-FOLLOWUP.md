@@ -27,3 +27,20 @@ Le moteur enregistre bien les erreurs en révision comme pratique via P.record. 
 - .github/workflows/v45-preaudit.yml rejoue cinq profils à deux autres répartitions d'erreurs pour éprouver ce diagnostic et les invariants de V44.
 - Les agents V43 peuvent examiner les cas non repris dans leurs lots ; fixer des priorités pédagogiques (importance du concept, répétition, transfert et état de maîtrise) avant de modifier à nouveau le sélecteur. Les missions #691–#706 restent sur leur référence V42 ; l'analyse V44/V45 est complémentaire.
 - La validation V45 finale devra être rejouée sur la version réellement consolidée après V43. Aucune publication avant cela.
+
+## Réplication sur dix trajectoires supplémentaires
+Exécution : https://github.com/CapGui13/QPJB/actions/runs/47074027162. Les dix jobs de simulation ont réussi, y compris les invariants de V44. Cinq profils avec deux autres positions d'erreurs (47 et 103) ; même moteur, pas dix agents de rédaction.
+
+| Indicateur | 8 trajectoires initiales | 10 supplémentaires | Total |
+|---|---:|---:|---:|
+| Observations exploitables | 150 | 276 | 426 |
+| Même concept dans les 5 cours suivants | 82 | 129 | 211 |
+| Même décision dans les 5 cours suivants | 53 | 69 | 122 |
+| Même décision réussie sans aide dans les 5 cours suivants | 42 | 45 | 87 |
+| Même décision proposée avant la fin des cours | 110 | 171 | 281 |
+| Même décision réussie sans aide avant la fin des cours | 99 | 148 | 247 |
+| Variante de même décision réussie sans aide avant la fin des cours | 74 | 102 | 176 |
+
+37 observations censurées au total, exclues des dénominateurs. 18 trajectoires de 78 séances, 1404 séances, 14040 réponses simulées. Les trajectoires avec différentes positions d'erreurs ne sont pas un échantillon humain ni une preuve de généralisation statistique. La définition stricte peut manquer certains transferts pédagogiques.
+
+Conclusion : conserver la priorité aux lacunes réelles mais préparer, après l'audit qualitatif, un test ciblé sur la reprise espacée des erreurs non résolues, sans supprimer des objectifs de séance. Ne pas augmenter mécaniquement le nombre de rappels. V45 reste un préaudit ; pas de validation de publication.
