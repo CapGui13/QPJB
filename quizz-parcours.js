@@ -295,7 +295,7 @@ return Object.freeze({schema,mode:'T',choose});
   const SELECTION_REASONS=[
     'equilibre_ouvertures','nouveau_qcm','rappel_erreur_aide',
     'rappel_nouvelle_situation','rappel_question','complement_catalogue','renforcement_lacune','transfert_contexte',
-    'contraste_v39','pertinence_v40','rappel_transfert_v40','couverture_v47','report_v47','preparation_v47','pertinence_v48'
+    'contraste_v39','pertinence_v40','rappel_transfert_v40','couverture_v47','report_v47','preparation_v47','pertinence_v48','contraste_v48'
   ];
   const validSelection=(item,id)=>item&&item.id===id&&
     ['nouveau','revision'].includes(item.kind)&&SELECTION_REASONS.includes(item.reason);
@@ -1420,6 +1420,45 @@ return Object.freeze({schema,mode:'T',choose});
         if(changed)break;
       }
       if(!changed)break;
+    }
+    // Three exact duplicate pairs from the V43 qualitative audit.
+    // These are reviewed semantic contrasts, not blanket equivalence classes.
+    // C13: same four spades/three hearts, same Stayman answer, strength irrelevant.
+    // C30: 6 HLD support after a third-seat major, suit mirror; retain the
+    //      10 H near-threshold case and test fourth-seat Drury if available.
+    // C49: Ace of hearts without a diamond control, two indistinguishable
+    //      reasoning tasks; a king control is a genuinely different mechanism.
+    const pairs=[
+      {course:13,ids:['SEF-L43-005','SEF-Q685-B-094'],match:q=>metadata(q).concept==='sa2.stayman.reponse'&&['3♦','3♥','3SA'].includes(bid(q)),reason:'stayman_2sa_contraste'},
+      {course:30,ids:['SEF-V4-099-2','SEF-V4-105-2'],match:q=>q.id==='SEF-Q400-B-077',reason:'drury_quatrieme_position'},
+      {course:49,ids:['SEF-V483-005','SEF-Q400-D-076'],match:q=>q.id==='SEF-V483-006',reason:'controle_roi_vs_as'}
+    ];
+    const pair=pairs.find(p=>p.course===s+1);
+    if(pair&&errorRate<.2&&final.filter(v=>v.reason==='pertinence_v48').length<budget&&pair.ids.every(id=>final.some(v=>v.id===id))){
+      const pairCards=pair.ids.map(id=>byId.get(id));
+      if(pairCards.every(q=>q&&!weakConcept(q)&&!protectedEntry(q)&&!recentFailure.has(v48RecallKey(q)))){
+        const already=final.map(v=>byId.get(v.id));
+        const alternatives=native.filter(q=>pair.match(q)&&currentIds.has(q.id)&&!already.some(v=>v.id===q.id||family(v)===family(q))&&
+          !Object.hasOwn(e.lastFamily,family(q))&&!protectedEntry(q)&&q.difficulty<=3&&
+          (pair.course!==13||!already.some(v=>metadata(v).concept==='sa2.stayman.reponse'&&bid(v)===bid(q)))&&
+          (pair.course!==30||!already.some(v=>metadata(v).concept==='drury.init'&&v.auction.some(a=>a.includes('4e position')))));
+        alternatives.sort((a,b)=>a.difficulty-b.difficulty||a.id.localeCompare(b.id));
+        let done=false;
+        for(const id of pair.ids.slice().reverse()){
+          const donor=final.find(v=>v.id===id);
+          if(!safeReasons.has(donor.reason))continue;
+          for(const q of alternatives){
+            if(q.difficulty!==byId.get(id).difficulty)continue;
+            const trial=final.map(v=>v.id===id?{id:q.id,kind:'nouveau',reason:'contraste_v48'}:v);
+            if(allGroups.some(g=>covered(final,g,true)&&!covered(trial,g,true)||covered(final,g,false)&&!covered(trial,g,false)))continue;
+            const ordered=logicalOrder(trial.map(v=>({...v,exercise:byId.get(v.id)})),state).map(v=>v.exercise);
+            if(!passOrderOK(ordered,s)||!learningOrderOK(ordered,state))continue;
+            if(typeof options.observe==='function')options.observe({session:s+1,v48Contrast:true,pair:pair.ids,oldId:id,id:q.id,reason:pair.reason});
+            final=trial;done=true;break;
+          }
+          if(done)break;
+        }
+      }
     }
     if(final.every((v,i)=>v.id===chosen[i].id))return chosen;
     return logicalOrder(final.map(v=>({...v,exercise:byId.get(v.id)})),state).map(v=>({id:v.id,kind:v.kind,reason:v.reason}));
