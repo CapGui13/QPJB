@@ -2050,6 +2050,84 @@ return Object.freeze({schema,mode:'T',choose});
       // S2: the two opening contrasts were intentionally scheduled. Do not
       // delete them or the first natural responses merely to increase novelty.
     }
+    // V40 pilot: course S4–S12 only. Prioritize a different reasoning task,
+    // not just a different hand. Work at the same native eligibility/history.
+    // Keep an actual unresolved mistake; a weak concept alone is too broad.
+    if(program&&s>=3&&s<=11&&limit===10&&final.length===limit&&options.v40Relevance!==false&&profile!=='weak'&&!prudent){
+      const c=q=>mOf(q).concept;
+      const key=q=>{
+        const co=c(q),a=bid(q),o=opener(q);
+        if(co==='sa1.texas'||co==='sa2.texas'){
+          const len=Math.max(q.shape[0],q.shape[1]),hl=q.h+Math.max(0,len-4);
+          const band=co==='sa1.texas'?(hl<=7?'partielle':hl<=10?'invitation':'manche'):'manche';
+          return co+'|'+band;
+        }
+        if(co==='sa1.stayman.suite'||co==='sa2.stayman.suite')
+          return co+'|'+a.replace(/[♥♠]/,'M');
+        if(co==='red.base'&&a==='1SA')return co+'|regulier|1SA';
+        if(co==='red.base'&&a==='2SA')return co+'|regulier|2SA';
+        if(co==='mineur.soutien'&&minorSupport(q))return co+'|'+a[0];
+        if(co==='majeur.base'&&a==='Passe'&&q.h<5)return co+'|Passe-faible';
+        if(co==='ouv.passe'||co==='ouv.sa1'||co==='ouv.sa2')return co+'|'+a;
+        if(co==='sa1.seuil'&&o==='1SA'&&q.auction.length===1)return co+'|'+a;
+        return decision(q)!=null?co+'|'+decision(q):decisionPattern(q,'v40');
+      };
+      const history=new Map(),conceptHistory=new Map(),byId=new Map(exercises.map(q=>[q.id,q]));
+      for(const ev of state.journal||[]){
+        if(ev.mode!=='parcours'||ev.session>s)continue;
+        for(const a of ev.answers||[]){
+          const q=byId.get(a.id);if(!q)continue;
+          const row={n:ev.session,weak:weakAnswer(a),q};
+          const k=key(q);if(!history.has(k))history.set(k,[]);history.get(k).push(row);
+          const co=c(q);if(!conceptHistory.has(co))conceptHistory.set(co,[]);conceptHistory.get(co).push(row);
+        }
+      }
+      const last=k=>history.get(k)?.at(-1);
+      const unresolved=q=>!!last(key(q))?.weak||bad(q);
+      const recentSuccess=q=>{const x=last(key(q));return !!x&&!x.weak&&s-x.n<4;};
+      const soundConcept=q=>{const h=conceptHistory.get(c(q))||[],i=h.findLastIndex(x=>x.weak),clean=h.slice(i+1);
+        return new Set(clean.map(x=>family(x.q))).size>=2&&new Set(clean.map(x=>x.n)).size>=2;};
+      const basic=q=>q.difficulty<=2&&/^(ouv\.|mineur\.|majeur\.|sa1\.seuil$)/.test(c(q));
+      const trivial=q=>q.difficulty===1&&bid(q)==='Passe'&&q.h<=5;
+      const explicit=v=>v.reason==='rappel_erreur_aide'&&bad(v.exercise);
+      const goals=program.g.filter(g=>['objectif','transition','réinvestissement','transfert'].includes(g[0])&&!/^report_S/.test(g[2]));
+      const goalKeys=new Set(exercises.filter(q=>lessonGoals.has(q.id)).map(key));
+      const goal=q=>lessonGoals.has(q.id)||goalKeys.has(key(q))||(s===10&&['SEF-V412-006','SEF-V413-001','SEF-V418-001','SEF-V420-006'].includes(q.id));
+      const hasGoal=(arr,g)=>arr.some(v=>g[1].includes(v.exercise.id));
+      const countKey=(arr,k)=>arr.filter(v=>key(v.exercise)===k).length;
+      const penalty=v=>{
+        const q=v.exercise,k=key(q);
+        if(explicit(v)||unresolved(q))return 0;
+        const duplicate=countKey(final,k)>1;
+        const oldBasic=basic(q)&&(recentSuccess(q)||soundConcept(q)||trivial(q));
+        // A planned transition to 2SA isn't a reason to repeat an already
+        // mastered opening; its role is different from answering 2SA.
+        const staleOpening=s>=3&&q.theme==='ouv'&&recentSuccess(q);
+        return (duplicate?600:0)+(!goal(q)?220:0)+(oldBasic?160:0)+(staleOpening?320:0)+(trivial(q)&&!goal(q)?100:0);
+      };
+      for(let round=0;round<6;round++){
+        const donors=final.map((v,i)=>({v,i,p:penalty(v)})).filter(x=>x.p>=380).sort((a,b)=>b.p-a.p||a.i-b.i);
+        let changed=false;
+        for(const {v,i,p} of donors){
+          const old=v.exercise;
+          const alternatives=pool.filter(q=>goal(q)&&!calendarEarly.has(q.id)&&!final.some(x=>x.exercise.id===q.id||family(x.exercise)===family(q))&&
+            !countKey(final,key(q))&&fresh(q)&&novelFamily(q)&&!recentSuccess(q)&&!unresolved(q)&&q.difficulty<=3&&(!trivial(q)||!basic(q)));
+          alternatives.sort((a,b)=>Number(lessonGoals.has(b.id))-Number(lessonGoals.has(a.id))||Number(e.seen.has(c(a)))-Number(e.seen.has(c(b)))||score(b,classify(b))-score(a,classify(a))||a.id.localeCompare(b.id));
+          for(const q of alternatives){
+            // Preserve a distinct explicit learning decision except if it is
+            // an already successful opening transition or a stale basic recall.
+            const trial=final.map((x,j)=>i===j?{exercise:q,kind:'nouveau',reason:'pertinence_v40'}:x);
+            if(goals.some(g=>hasGoal(final,g)&&!hasGoal(trial,g)&&!g[1].some(id=>byId.has(id)&&key(byId.get(id))===key(q))&&
+              !final.some((x,j)=>j!==i&&g[1].some(id=>byId.has(id)&&key(byId.get(id))===key(x.exercise)))&&
+              !(old.theme==='ouv'&&recentSuccess(old)&&g[0]==='transition')))continue;
+            if(trial.filter(x=>openingPass(x.exercise)).length>passCap||!passOrderOK(logicalOrder(trial,state).map(x=>x.exercise),s))continue;
+            final=trial;reportDecision({session:s+1,v40Relevance:true,oldId:old.id,id:q.id,penalty:p});changed=true;break;
+          }
+          if(changed)break;
+        }
+        if(!changed)break;
+      }
+    }
     return logicalOrder(final,state).map(v=>({id:v.exercise.id,kind:v.kind,reason:v.reason}));
   }
 
