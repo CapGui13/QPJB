@@ -83,3 +83,15 @@ jobs:
           done
       - name: Actual UI buttons, preference, export and migration
         run: python tests/v42-browser.py http://127.0.0.1:8765/QPJB/quizz.html http://127.0.0.1:8766/QPJB/quizz.html ${{ matrix.engine }}
+  editorial:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [historical, current]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tests/v42-editorial.cjs ${{ matrix.mode }}
