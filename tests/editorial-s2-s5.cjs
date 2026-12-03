@@ -22,12 +22,13 @@ for(const [id,h,answer] of [['SEF-EDITORIAL-S1-V15-20H',20,'2SA'],['SEF-PN26-M1-
 // Compare the effective explanations to the accepted independent 16-lot delivery manifests, including reserves.
 const manifests=['L01-L04','L05-L08','L09-L12','L13-L16'].flatMap(n=>JSON.parse(read('audit/v35/consolidation/'+n+'.json')));
 assert.equal(manifests.length,16);
-const v36=JSON.parse(read('audit/v36/reserves.json'));assert.equal(v36.rows.length,34);const deltas=new Map(v36.rows.map(r=>[r.id,r]));assert.equal(deltas.size,34);
+const v36=JSON.parse(read('audit/v36/reserves.json'));
+const v38Context=JSON.parse(read('audit/v38/v36-context-expectations.json'));assert.equal(v36.rows.length,34);const deltas=new Map(v36.rows.map(r=>[r.id,r]));assert.equal(deltas.size,34);
 const delivered=new Set();let rewritten=0,kept=0,reserved=0;
 for(const lot of manifests)for(const row of lot.results){
  assert(!delivered.has(row.id),'Duplicate delivery '+row.id);delivered.add(row.id);
  assert(byId.has(row.id),'Missing effective card '+row.id);
- const change=deltas.get(row.id);if(change){assert.equal(row.statut,'reserve');assert.equal(change.avant,row.apres);assert.equal(byId.get(row.id).explain,change.apres,row.id+' V36 explanation');if(change.context){assert.equal(byId.get(row.id).context,change.context);assert.equal(scope.QPJBAuctionNotesV17.displayContext(byId.get(row.id),ed.displayContext(byId.get(row.id))),change.context,row.id+' visible context');}}else assert.equal(byId.get(row.id).explain,row.apres,row.id+' V35 explanation');
+ const change=deltas.get(row.id);if(change){assert.equal(row.statut,'reserve');assert.equal(change.avant,row.apres);assert.equal(byId.get(row.id).explain,change.apres,row.id+' V36 explanation');if(Object.hasOwn(change,'context')){assert.equal(byId.get(row.id).context,change.context);assert(Object.hasOwn(v38Context,row.id),row.id+' missing V38 display fixture');assert.equal(scope.QPJBAuctionNotesV17.displayContext(byId.get(row.id),ed.displayContext(byId.get(row.id))),v38Context[row.id],row.id+' visible context');}}else assert.equal(byId.get(row.id).explain,row.apres,row.id+' V35 explanation');
  if(row.statut==='reformuler'){assert.notEqual(row.avant,row.apres,row.id);rewritten++;}
  else {assert.equal(row.avant,row.apres,row.id);if(row.statut==='conserver')kept++;else {assert.equal(row.statut,'reserve');reserved++;}}
 }

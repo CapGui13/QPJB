@@ -1,0 +1,108 @@
+name: QPJB V38 - livraison editoriale seule
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'quizz.html'
+      - 'quizz-auction-notes-v17.js'
+      - 'service-worker.js'
+      - 'tests/v38-editorial-parity.cjs'
+      - 'tests/v38-context-inventory.cjs'
+      - '.github/workflows/v38-editorial-release.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  V37_REF: 9a192ed2c9f9171f8028d18e9feacbc656403d4d
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Exact unchanged selection engine and approved editorial inventory
+        run: |
+          set -euo pipefail
+          git worktree add --detach "$RUNNER_TEMP/v37" "$V37_REF"
+          cmp quizz-parcours.js "$RUNNER_TEMP/v37/quizz-parcours.js"
+          cmp quizz-prerequis.js "$RUNNER_TEMP/v37/quizz-prerequis.js"
+          cmp quizz-revisions-v17.js "$RUNNER_TEMP/v37/quizz-revisions-v17.js"
+          cmp quizz-editorial-s1.js "$RUNNER_TEMP/v37/quizz-editorial-s1.js"
+          node tests/v38-context-inventory.cjs "$RUNNER_TEMP/v37" . v38-contexts
+          node tests/editorial-s2-s5.cjs
+          node tests/quizz-progression-selection-assets.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v38-editorial-inventory
+          path: v38-contexts/
+  guided:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {profile: same, seed: 11}
+          - {profile: increase, seed: 11}
+          - {profile: decrease, seed: 11}
+          - {profile: good80, seed: 11}
+          - {profile: good85, seed: 11}
+          - {profile: good85, seed: 47}
+          - {profile: good85, seed: 103}
+          - {profile: good90, seed: 11}
+          - {profile: good85same, seed: 11}
+          - {profile: good85assisted, seed: 11}
+          - {profile: fragile, seed: 11}
+          - {profile: alternating, seed: 11}
+          - {profile: reviewerror, seed: 11}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Replay identical V37 engine against editorial candidate
+        run: |
+          set -euo pipefail
+          mkdir -p reports
+          git worktree add --detach "$RUNNER_TEMP/v37" "$V37_REF"
+          node tests/v38-baseline.cjs "$RUNNER_TEMP/v37" ${{ matrix.profile }} B 65 ${{ matrix.seed }} > reports/baseline.json
+          node tests/v38-baseline.cjs . ${{ matrix.profile }} B 65 ${{ matrix.seed }} > reports/candidate.json
+          node tests/v38-editorial-parity.cjs reports/baseline.json reports/candidate.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: editorial-parity-${{ matrix.profile }}-${{ matrix.seed }}
+          path: reports/
+  durable:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [autonome, intermediaire, faible, cible, aide, passe]
+        seed: [47, 103]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Unchanged historical durable gate
+        run: |
+          set -euo pipefail
+          node tests/v38-durable-reference.cjs ${{ matrix.profile }} ${{ matrix.seed }} 180 default | tee v38-durable-summary.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: editorial-durable-${{ matrix.profile }}-${{ matrix.seed }}
+          path: |
+            v38-durable-summary.json
+            v38-durable-detail.json
