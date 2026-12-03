@@ -49,8 +49,21 @@ while(state.course.completed<limit||api.reviewDue(state)){
   }
   const removed=oldIds.filter(id=>!ids.includes(id)),added=ids.filter(id=>!oldIds.includes(id));
   assert.equal(removed.length,added.length);assert(added.length<=2);
+  const debts=P.v47DeferredGroups(before.course,cards);
+  const oldDebt=debts.filter(g=>g.ids.some(id=>oldIds.includes(id)));
+  const newDebt=debts.filter(g=>g.ids.some(id=>ids.includes(id)));
+  const deferredAdded=added.filter(id=>next.course.active.selection.some(x=>x.id===id&&x.reason==='report_v47'));
+  const currentAdded=added.filter(id=>!deferredAdded.includes(id));
+  assert(deferredAdded.length<=1);
+  if(currentAdded.length)assert(count(b,'exact')>count(a,'exact'),'changed current membership without coverage gain');
+  if(deferredAdded.length){
+   const actual=newDebt.filter(g=>!oldDebt.some(x=>x.origin===g.origin&&x.index===g.index));
+   assert(actual.length,'changed deferred membership without new past group');
+   for(const id of deferredAdded)assert(actual.some(g=>g.ids.includes(id)&&g.origin<n),'invalid deferred source '+id);
+   const attempted=new Set(before.course.journal.filter(e=>e.mode==='parcours').flatMap(e=>e.answers.filter(a=>a.result!=='skipped').map(a=>a.id)));
+   for(const id of deferredAdded)assert(!attempted.has(id),'repeated deferred question '+id);
+  }
   if(added.length){
-   assert(count(b,'exact')>count(a,'exact'),'changed membership without coverage gain');
    const priorSelections=old.course.active.selection;
    for(const id of removed){
     const sel=priorSelections.find(x=>x.id===id);
@@ -58,12 +71,12 @@ while(state.course.completed<limit||api.reviewDue(state)){
    }
    for(const id of added){
     assert(P.eligibility(byId.get(id),before.course,cards).eligible,'inserted ineligible '+id);
-    assert(next.course.active.selection.some(x=>x.id===id&&x.reason==='couverture_v47'));
+    assert(next.course.active.selection.some(x=>x.id===id&&['couverture_v47','report_v47'].includes(x.reason)));
    }
    assert(new Set(deck.map(family)).size>=new Set(oldDeck.map(family)).size);
    assert(deck.filter(q=>q.difficulty>=4).length<=oldDeck.filter(q=>q.difficulty>=4).length);
   }
-  comparisons.push({course:n,removed,added,before:a,after:b,oldIds,ids});
+  comparisons.push({course:n,removed,added,deferredAdded,currentAdded,deferredGroups:debts.filter(g=>deferredAdded.some(id=>g.ids.includes(id))),before:a,after:b,oldIds,ids});
  }
  const chosen=mode==='reference'?oldDeck:deck;
  state=mode==='reference'?old:next;
@@ -86,7 +99,7 @@ while(state.course.completed<limit||api.reviewDue(state)){
 }
 assert.equal(state.course.completed,limit);assert.equal(comparisons.length,limit);
 const summary={profile,seed,mode,courses:comparisons.length,checks,
- changed:comparisons.filter(x=>x.added.length).length,swaps:sum(comparisons,x=>x.added.length),
+ changed:comparisons.filter(x=>x.added.length).length,swaps:sum(comparisons,x=>x.added.length),deferredSwaps:sum(comparisons,x=>x.deferredAdded.length),currentSwaps:sum(comparisons,x=>x.currentAdded.length),
  exactBefore:sum(comparisons,x=>count(x.before,'exact')),exactAfter:sum(comparisons,x=>count(x.after,'exact')),
  equivalentsBefore:sum(comparisons,x=>count(x.before,'equivalent')),equivalentsAfter:sum(comparisons,x=>count(x.after,'equivalent')),
  blockedGroups:sum(comparisons,x=>x.before.filter(g=>!g.equivalent.length&&!g.eligible.length).length),
