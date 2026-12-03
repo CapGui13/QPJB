@@ -2068,8 +2068,16 @@ return Object.freeze({schema,mode:'T',choose});
         if(co==='red.base'&&a==='2SA')return co+'|regulier|2SA';
         if(co==='mineur.soutien'&&minorSupport(q))return co+'|'+a[0];
         if(co==='majeur.base'&&a==='Passe'&&q.h<5)return co+'|Passe-faible';
-        if(co==='ouv.passe'||co==='ouv.sa1'||co==='ouv.sa2')return co+'|'+a;
-        if(co==='sa1.seuil'&&o==='1SA'&&q.auction.length===1)return co+'|'+a;
+        if(co==='ouv.passe')return co+'|'+(q.h<=5?'franc':q.h<=8?'faible':q.h<=10?'limite':'frontiere');
+        if(co==='ouv.sa1'||co==='ouv.sa2')return co+'|'+a;
+        if(co==='sa1.seuil'&&o==='1SA'&&q.auction.length===1){
+          // A threshold or length adjustment is a different reasoning task,
+          // not merely another hand with the same obvious answer.
+          const five=Math.max(q.shape[2],q.shape[3])>=5;
+          if(a==='2SA')return co+'|'+a+'|'+(five?'HL':'H');
+          if(a==='Passe')return co+'|'+a+'|'+(q.h===7||five&&q.h===6?'frontiere':five?'HL':'franc');
+          return co+'|'+a;
+        }
         return decision(q)!=null?co+'|'+decision(q):decisionPattern(q,'v40');
       };
       const history=new Map(),conceptHistory=new Map(),byId=new Map(exercises.map(q=>[q.id,q]));
@@ -2120,6 +2128,9 @@ return Object.freeze({schema,mode:'T',choose});
             if(goals.some(g=>hasGoal(final,g)&&!hasGoal(trial,g)&&!g[1].some(id=>byId.has(id)&&key(byId.get(id))===key(q))&&
               !final.some((x,j)=>j!==i&&g[1].some(id=>byId.has(id)&&key(byId.get(id))===key(x.exercise)))&&
               !(old.theme==='ouv'&&recentSuccess(old)&&g[0]==='transition')))continue;
+            if(s===5&&c(old)==='sa1.texas'&&
+              final.some(x=>c(x.exercise)==='sa1.texas'&&bid(x.exercise)!==bid(old))&&
+              !trial.some(x=>c(x.exercise)==='sa1.texas'&&bid(x.exercise)===bid(old)))continue;
             if(trial.filter(x=>openingPass(x.exercise)).length>passCap||!passOrderOK(logicalOrder(trial,state).map(x=>x.exercise),s))continue;
             final=trial;reportDecision({session:s+1,v40Relevance:true,oldId:old.id,id:q.id,penalty:p});changed=true;break;
           }
