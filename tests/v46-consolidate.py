@@ -4,6 +4,10 @@ import collections as C
 import json, pathlib, subprocess, sys, re, unicodedata
 ROOT=pathlib.Path(__file__).resolve().parents[1]
 P=json.loads((ROOT/'audit/v46/inputs.json').read_text())
+errata=json.loads((ROOT/'audit/v46/errata.json').read_text())
+errata_by_key={(e['lot'],e['course'],e['profile'],e['position']):e for e in errata}
+assert len(errata_by_key)==len(errata)
+applied=[]
 dossiers=pathlib.Path(sys.argv[1])
 out=pathlib.Path(sys.argv[2])
 out.mkdir(parents=True,exist_ok=True)
@@ -55,6 +59,13 @@ for pin in P['lots']:
             if k in got or k in seen_all:hard.append([lot,'duplicate occurrence',k])
             got[k]=e;seen_all.add(k)
             s=source.get(k)
+            correction=errata_by_key.get((lot,*k))
+            if correction:
+                field=correction['field']
+                if not s or e.get('id')!=correction['id'] or e.get(field)!=correction['original'] or s.get(field)!=correction['corrected']:
+                    hard.append([lot,'erratum source mismatch',k,correction])
+                else:
+                    e[field]=correction['corrected'];applied.append(correction)
             if not s or e.get('id')!=s['id'] or e.get('concept')!=s['concept'] or e.get('result')!=s['result']:hard.append([lot,'source mismatch',k,e.get('id'),s])
             v=e.get('verdict')
             if v not in valid or not str(e.get('reason','')).strip():hard.append([lot,'missing verdict/reason',k])
@@ -86,11 +97,12 @@ for pin in P['lots']:
     for k,e in got.items():
         if e['verdict']=='anomalie' and k not in findingkeys:issues.append([lot,'anomaly without finding',k])
     lotrows.append({'lot':lot,'pr':pin['pr'],'sha':sha,'count':len(got),'verdicts':dict(counts),'findings':len(r['findings']),'alertCoverage':dict(local),'limitations':r['limitations']})
-summary={'base':P['base'],'reference':P['reference'],'lots':lotrows,'occurrences':len(seen_all),'verdicts':dict(tot),'findings':len(findings),'categories':dict(cats),'kinds':dict(kinds),'severity':dict(severity),'alternatives':dict(alt),'alerts':{k:sum(l['alertCoverage'].get(k,0) for l in lotrows) for k in ('anomalies_alertees','anomalies_hors_alertes','anomalies_protegees')},'hardErrors':hard,'reconciliationIssues':issues,'byCourse':dict(by_course),'byProfile':dict(by_profile),'cardGroups':[{'category':c,'id':i,'refs':rs} for (c,i),rs in sorted(by_card.items())],'courseGroups':[{'category':c,'course':i,'refs':rs} for (c,i),rs in sorted(by_target.items())]}
+if len(applied)!=len(errata):hard.append(['errata','not all applied',len(applied),len(errata)])
+summary={'errataApplied':applied,'base':P['base'],'reference':P['reference'],'lots':lotrows,'occurrences':len(seen_all),'verdicts':dict(tot),'findings':len(findings),'categories':dict(cats),'kinds':dict(kinds),'severity':dict(severity),'alternatives':dict(alt),'alerts':{k:sum(l['alertCoverage'].get(k,0) for l in lotrows) for k in ('anomalies_alertees','anomalies_hors_alertes','anomalies_protegees')},'hardErrors':hard,'reconciliationIssues':issues,'byCourse':dict(by_course),'byProfile':dict(by_profile),'cardGroups':[{'category':c,'id':i,'refs':rs} for (c,i),rs in sorted(by_card.items())],'courseGroups':[{'category':c,'course':i,'refs':rs} for (c,i),rs in sorted(by_target.items())]}
 assert len(seen_all)==5200, len(seen_all)
 for name,value in [('summary.json',summary),('findings.json',findings),('occurrences.json',classified)]:
     (out/name).write_text(json.dumps(value,ensure_ascii=False,indent=2)+'\n')
-brief={k:summary[k] for k in ('occurrences','verdicts','findings','categories','severity','alternatives','alerts','hardErrors','reconciliationIssues')}
+brief={k:summary[k] for k in ('occurrences','verdicts','findings','categories','severity','alternatives','alerts','hardErrors','reconciliationIssues','errataApplied')}
 brief['lots']=[{k:l[k] for k in ('lot','pr','count','verdicts','findings')} for l in lotrows]
 brief['textOrMetadataGroups']=len(by_card)
 brief['courseGroups']=len(by_target)
