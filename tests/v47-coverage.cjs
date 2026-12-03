@@ -1,0 +1,94 @@
+'use strict';
+// Run the engine and options of the autonomous HTML, not a parallel mock.
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),crypto=require('node:crypto');
+const [file,profile='perfect',rawLimit='12',rawSeed='11']=process.argv.slice(2);
+const limit=Number(rawLimit),seed=Number(rawSeed);
+assert(file&&Number.isInteger(limit)&&limit>=1&&limit<=65&&Number.isInteger(seed));
+assert(['perfect','nearperfect','good85','medium70','weak50','buttons','reviewerror','assisted'].includes(profile));
+const html=fs.readFileSync(file,'utf8');
+const blocks=[...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
+assert(!blocks.some(m=>/\bsrc\s*=/.test(m[1])),'preview must be autonomous');
+const data=blocks.find(m=>/id="training-data"/.test(m[1]));assert(data);
+const ui=blocks.filter(m=>m[2].includes('function coherenceOptions()'));assert.equal(ui.length,1);
+const ctx=vm.createContext({console,window:null,structuredClone});ctx.window=ctx;
+for(const m of blocks){if(m===data||m===ui[0])continue;vm.runInContext(m[2],ctx);}
+const optionSource=ui[0][2].match(/function coherenceOptions\(\)\{[\s\S]*?\n\}/);assert(optionSource,'UI options not found');
+const opts=vm.runInContext('('+optionSource[0]+')()',ctx);
+const meta=ctx.QPJBPrerequis.byId,P=ctx.QPJBParcours,R=ctx.QPJBRevisionsV17;
+const cards=R.prepare(ctx.QPJBEditorialS1.prepare(JSON.parse(data[2]).exercises,ctx.QPJBPrerequis),meta);
+const api=R.create(P,cards,meta,opts),plan=R.plan.decks;assert(Array.isArray(plan)&&plan.length>=3);
+// Compare the actual V47 selector with the V44 selector at identical history.
+// The reference pass replays original saved trajectories, not a counterfactual
+// answer pattern applied to different questions.
+const [mode='candidate',referenceFile]=process.argv.slice(6);
+assert(['candidate','reference'].includes(mode));
+const original=referenceFile?JSON.parse(fs.readFileSync(referenceFile,'utf8')):null;
+if(mode==='reference'){assert(original);assert.equal(original.profile,profile);assert.equal(original.seed,seed);assert.equal(original.limit,limit);}
+const baseline=R.create(P,cards,meta,{...opts,v47Coverage:false});
+const activeIds=s=>(s.reviewActive||s.course.active).ids;
+const wrong=(n,i,review)=>{const j=(i+seed+7*n+(review?3:0))%10;return profile==='nearperfect'?(!review&&n===3&&i===7):profile==='good85'?j<(n%2?1:2):profile==='medium70'?j<3:profile==='weak50'?j<5:profile==='buttons'?j<1:profile==='reviewerror'?review&&i===0:false;};
+let state=api.empty(),rows=[],checks=0,comparisons=[];
+const json=JSON.stringify,eq=(a,b,msg)=>assert.deepEqual(JSON.parse(json(a)),JSON.parse(json(b)),msg);
+const family=q=>q.caseFamily||q.id;
+const count=(a,k)=>a.filter(g=>g[k].length).length;
+const byId=new Map(cards.map(q=>[q.id,q]));
+const sum=(a,f)=>a.reduce((s,x)=>s+f(x),0);
+while(state.course.completed<limit||api.reviewDue(state)){
+ const n=state.course.completed+1,before=JSON.parse(json(state)),old=baseline.load(json(state)),next=api.load(json(state));
+ const oldDeck=baseline.start(old),deck=api.start(next),review=!!next.reviewActive;
+ assert.equal(review,!!old.reviewActive);assert.equal(deck.length,10);assert.equal(new Set(deck.map(q=>q.id)).size,10);
+ const ids=deck.map(q=>q.id),oldIds=oldDeck.map(q=>q.id);
+ if(review||n<=3)eq(ids,oldIds,'protected course or review changed '+n);
+ if(!review){
+  const a=P.v47CoverageReceipt(before.course,cards,oldDeck,opts),b=P.v47CoverageReceipt(before.course,cards,deck,opts);
+  assert.equal(a.length,b.length);
+  for(let i=0;i<a.length;i++){
+   if(a[i].exact.length)assert(b[i].exact.length,'lost exact group '+n+'/'+a[i].index);
+   if(a[i].equivalent.length)assert(b[i].equivalent.length,'lost decision group '+n+'/'+a[i].index);
+   eq(a[i].eligible,b[i].eligible,'changed eligibility at same history');
+  }
+  const removed=oldIds.filter(id=>!ids.includes(id)),added=ids.filter(id=>!oldIds.includes(id));
+  assert.equal(removed.length,added.length);assert(added.length<=2);
+  if(added.length){
+   assert(count(b,'exact')>count(a,'exact'),'changed membership without coverage gain');
+   const priorSelections=old.course.active.selection;
+   for(const id of removed){
+    const sel=priorSelections.find(x=>x.id===id);
+    assert(!['rappel_erreur_aide','renforcement_lacune','transfert_contexte','rappel_transfert_v40'].includes(sel?.reason),'removed protected recall '+id);
+   }
+   for(const id of added){
+    assert(P.eligibility(byId.get(id),before.course,cards).eligible,'inserted ineligible '+id);
+    assert(next.course.active.selection.some(x=>x.id===id&&x.reason==='couverture_v47'));
+   }
+   assert(new Set(deck.map(family)).size>=new Set(oldDeck.map(family)).size);
+   assert(deck.filter(q=>q.difficulty>=4).length<=oldDeck.filter(q=>q.difficulty>=4).length);
+  }
+  comparisons.push({course:n,removed,added,before:a,after:b,oldIds,ids});
+ }
+ const chosen=mode==='reference'?oldDeck:deck;
+ state=mode==='reference'?old:next;
+ const chosenApi=mode==='reference'?baseline:api;
+ const expected=original?.rows[rows.length];
+ if(mode==='reference'){
+   assert.equal(expected.n,n);assert.equal(expected.review,review);eq(chosen.map(q=>q.id),expected.questions.map(q=>q.id),'original V44 trajectory diverged '+n);
+ }
+ const questions=chosen.map((q,i)=>({id:q.id,concept:meta[q.id].concept,answer:q.answer,difficulty:q.difficulty,auction:q.auction,
+  wrong:mode==='reference'?expected.questions[i].wrong:wrong(n,i,review),
+  assisted:mode==='reference'?expected.questions[i].assisted:profile==='assisted'&&i===((seed+n)%10)}));
+ for(let i=0;i<10;i++){
+  const q=chosen[i],a=questions[i];
+  assert(chosenApi.record(state,q,a.wrong?'wrong':'correct',i,a.wrong?q.choices.find(x=>x!==q.answer):q.answer,a.assisted,a.assisted));
+  if(i===2){const active=state.reviewActive||state.course.active,loaded=chosenApi.load(json(state));eq(activeIds(loaded),chosen.map(q=>q.id),'resume ids');eq((loaded.reviewActive||loaded.course.active).answers,active.answers,'resume answers');state=loaded;checks++;}
+ }
+ assert(chosenApi.finish(state));assert.equal(state.course.completed,before.course.completed+(review?0:1));
+ if(!review)assert(P.adjustDifficulty(state.course,profile==='buttons'?['increase','same','decrease'][(n-1)%3]:'same'));
+ rows.push({n,review,questions});
+}
+assert.equal(state.course.completed,limit);assert.equal(comparisons.length,limit);
+const summary={profile,seed,mode,courses:comparisons.length,checks,
+ changed:comparisons.filter(x=>x.added.length).length,swaps:sum(comparisons,x=>x.added.length),
+ exactBefore:sum(comparisons,x=>count(x.before,'exact')),exactAfter:sum(comparisons,x=>count(x.after,'exact')),
+ equivalentsBefore:sum(comparisons,x=>count(x.before,'equivalent')),equivalentsAfter:sum(comparisons,x=>count(x.after,'equivalent')),
+ blockedGroups:sum(comparisons,x=>x.before.filter(g=>!g.equivalent.length&&!g.eligible.length).length),
+ accessibleMissing:sum(comparisons,x=>x.before.filter(g=>!g.equivalent.length&&g.eligible.length).length)};
+console.log(json({profile,seed,mode,limit,checks,comparisons,rows,summary,htmlSha256:crypto.createHash('sha256').update(html).digest('hex')},null,2));
