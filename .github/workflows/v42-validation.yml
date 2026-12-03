@@ -13,7 +13,7 @@ permissions:
 jobs:
   compare:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
@@ -32,7 +32,7 @@ jobs:
           set -euo pipefail
           mkdir -p results
           html=$(find preview -maxdepth 1 -name '*.html' -print -quit)
-          node tests/v42-compare.cjs "$html" "$PROFILE" 12 11 > "results/$PROFILE.json"
+          node tests/v42-compare.cjs "$html" "$PROFILE" 65 11 > "results/$PROFILE.json"
           node -e "const r=require('./results/'+process.env.PROFILE+'.json'); console.log(JSON.stringify(r.comparisons.map(({n,review,changed,before,after})=>({n,review,changed,before,after})),null,2))"
       - uses: actions/upload-artifact@v4
         if: always()
