@@ -294,7 +294,8 @@ return Object.freeze({schema,mode:'T',choose});
   // poids, de l'éligibilité, de la notation ou des corrigés.
   const SELECTION_REASONS=[
     'equilibre_ouvertures','nouveau_qcm','rappel_erreur_aide',
-    'rappel_nouvelle_situation','rappel_question','complement_catalogue','renforcement_lacune','transfert_contexte'
+    'rappel_nouvelle_situation','rappel_question','complement_catalogue','renforcement_lacune','transfert_contexte',
+    'contraste_v39','pertinence_v40','rappel_transfert_v40'
   ];
   const validSelection=(item,id)=>item&&item.id===id&&
     ['nouveau','revision'].includes(item.kind)&&SELECTION_REASONS.includes(item.reason);
@@ -784,6 +785,16 @@ return Object.freeze({schema,mode:'T',choose});
     if(['SEF-028-2','SEF-028-1','SEF-N048-3','SEF-N048-1','SEF-N053-2','SEF-N053-1','SEF-C-006'].includes(q.id)&&
       majorThree(q)&&q.difficulty<=2&&m.concept==='majeur.soutien'&&m.minSession===1)
       return {...m,stage:0,requires:m.requires.filter(r=>r.concept!=='majeur.soutien')};
+    // V39: align only the explicitly scheduled S7/S8 elementary Stayman
+    // cases with their lesson calendar (completed courses, zero-based).
+    // Keep stage, actual exposure requirements and difficulty gates intact.
+    const v39Calendar={
+      'SEF-V3-011-1':6,'SEF-V3-013-4':6,'SEF-V416-007':6,
+      'SEF-V3-005-1':7,'SEF-V3-002-1':7,'SEF-V3-006-3':7,'SEF-Q400-B-033':7
+    }[q.id];
+    if(v39Calendar!==undefined&&q.difficulty<=3&&
+       ['sa1.stayman.reponse','sa1.stayman.suite'].includes(m.concept)&&m.minSession>v39Calendar)
+      return {...m,minSession:v39Calendar};
     return m;
   }
   function evidence(state,exercises){
@@ -1731,6 +1742,23 @@ return Object.freeze({schema,mode:'T',choose});
         const goalLimit=focusWindow?(profile==='weak'?4:profile==='middle'?6:7):(advancedFocus?6:profile==='weak'?3:profile==='middle'?4:5);
         // One explicit bridge to the next lesson; prerequisites still enforced.
         if(s===10){const alternatives=pool.filter(q=>mOf(q).concept==='fit.2sa'&&bid(q)==='2SA'&&fresh(q)&&novelFamily(q)); if(e.seen.has('fit.2sa')){if(!choose(alternatives,null,null,true))choose(pool.filter(q=>q.id==='SEF-PN26-M1-022'),null,null,true);}else choose(pool.filter(q=>q.id==='SEF-PN26-M1-022'),null,null,true);}
+        // V39: reserve actual decisions before a generic group fills the deck.
+        // The native pool, independent-family checks and error recalls remain in force.
+        if(options.v39EarlyReview!==false&&[6,7,10].includes(s)){
+          const preferenceIds=['SEF-V412-006','SEF-V413-001','SEF-V418-001','SEF-V420-006'];
+          const priorities=s===6?[
+            q=>lessonGoals.has(q.id)&&mOf(q).concept==='sa1.stayman.reponse'&&bid(q)==='2♦',
+            q=>lessonGoals.has(q.id)&&mOf(q).concept==='sa1.stayman.reponse'&&/^2[♥♠]$/.test(bid(q))
+          ]:s===7?[
+            q=>lessonGoals.has(q.id)&&mOf(q).concept==='sa1.stayman.suite'&&/^4[♥♠]$/.test(bid(q)),
+            q=>lessonGoals.has(q.id)&&mOf(q).concept==='sa1.stayman.suite'&&/^(2SA|3SA)$/.test(bid(q))
+          ]:[q=>preferenceIds.includes(q.id)];
+          for(const match of priorities){
+            if(selected.length>=goalLimit)break;
+            if(!selected.some(v=>match(v.exercise)))
+              choose(pool.filter(q=>match(q)&&!calendarEarly.has(q.id)&&q.difficulty<=3&&novelFamily(q)),null,null,true);
+          }
+        }
         // S12: teach opposing decisions, not several copies of a refusal.
         if(s===11){
           const slots=[
@@ -1963,6 +1991,167 @@ return Object.freeze({schema,mode:'T',choose});
             final=trial;reportDecision({session:s+1,actualId:row.q.id,atomicChoice:proposed});
           }
         }
+      }
+    }
+    // V39 S1–12: repair missing decisions at identical history, after native
+    // selection. Never reserve extra slots or widen the eligible pool.
+    // Preserve native error recalls, all existing target contrasts, and the
+    // last representative of every active objective group.
+    if(program&&s>=1&&s<=10&&final.length===limit&&limit===10&&options.v39EarlyReview!==false){
+      const c=q=>mOf(q).concept;
+      const is=(concept,re)=>q=>c(q)===concept&&re.test(bid(q));
+      const firstSA=q=>c(q)==='sa1.seuil'&&q.auction[0]?.startsWith('Partenaire : 1SA')&&q.shape[0]<4&&q.shape[1]<4;
+      const goals={
+        2:[['fit insuffisant',is('majeur.soutien',/^Passe$/)],['soutien simple',is('majeur.soutien',/^2[♥♠]$/)],['soutien invitant',is('majeur.soutien',/^3[♥♠]$/)],['2SA fitté',is('fit.2sa',/^2SA$/)]],
+        3:[['Passe sur 1SA',q=>firstSA(q)&&bid(q)==='Passe'],['invitation 2SA',q=>firstSA(q)&&bid(q)==='2SA'],['manche 3SA',q=>firstSA(q)&&bid(q)==='3SA'],['ouvreur minimum',q=>q.id==='SEF-EDITORIAL-S4-V16-MIN'],['ouvreur maximum',q=>q.id==='SEF-EDITORIAL-S4-V16-MAX']],
+        6:[['Stayman sans majeure',is('sa1.stayman.reponse',/^2♦$/)],['Stayman une majeure',is('sa1.stayman.reponse',/^2[♥♠]$/)]],
+        7:[['Stayman conclusion fittée',is('sa1.stayman.suite',/^4[♥♠]$/)],['Stayman conclusion sans fit',is('sa1.stayman.suite',/^(2SA|3SA)$/)]],
+        10:[['préférence après bicolore économique',q=>['SEF-V412-006','SEF-V413-001','SEF-V418-001','SEF-V420-006'].includes(q.id)]]
+      }[s]||[];
+      const activeGroups=program.g.filter(g=>['objectif','transition','réinvestissement','transfert'].includes(g[0])&&!/^report_S/.test(g[2]));
+      const safeRecent=q=>{
+        const h=e.localHistory.get(c(q))||[];
+        return q.difficulty<=2&&h.length&&oldConcept(q)<=3&&
+          !h.some(r=>r.weak)&&new Set(h.map(r=>r.session)).size>=2&&new Set(h.map(r=>r.family)).size>=3;
+      };
+      // The exact decision key preserves the role and sequence; S3 support
+      // and S4 natural SA are intentionally suit-independent.
+      const k=q=>{
+        const a=bid(q),co=c(q);
+        if(co==='majeur.soutien')return co+'|'+a.replace(/[♥♠]/,'M');
+        if(co==='sa1.seuil'&&firstSA(q))return co+'|initial|'+a;
+        if(co==='ouv.sa2')return co+'|'+a;
+        return co+'|'+q.auction.join('|')+'|'+a;
+      };
+      const count=(arr,match)=>arr.filter(v=>match(v.exercise)).length;
+      const protectedDonor=v=>v.reason==='rappel_erreur_aide'||v.reason==='renforcement_lacune'||v.reason==='transfert_contexte'||weak(v.exercise)||bad(v.exercise)||due(v.exercise);
+      const replace=(label,match,extra=false)=>{
+        if(!extra&&count(final,match))return;
+        const eligible=pool.filter(q=>match(q)&&(lessonGoals.has(q.id)||s===10)&&!final.some(v=>v.exercise.id===q.id)&&!calendarEarly.has(q.id)&&q.difficulty<=3&&novelFamily(q));
+        const donors=final.map((v,i)=>({v,i,q:v.exercise})).filter(({v,q})=>{
+          if(protectedDonor(v)||calendarEarly.has(q.id)||goals.some(([,m])=>m(q)&&count(final,m)===1))return false;
+          const repeated=count(final,x=>k(x)===k(q))>1;
+          const outside=!lessonGoals.has(q.id)&&safeRecent(q);
+          return repeated||outside;
+        }).sort((a,b)=>Number(lessonGoals.has(a.q.id))-Number(lessonGoals.has(b.q.id))||a.q.difficulty-b.q.difficulty||a.i-b.i);
+        for(const d of donors){
+          for(const q of eligible.slice().sort((a,b)=>score(b,classify(b))-score(a,classify(a))||a.id.localeCompare(b.id))){
+            if(openingPass(q)!==openingPass(d.q)||final.some((v,i)=>i!==d.i&&family(v.exercise)===family(q)))continue;
+            const trial=final.map((v,i)=>i===d.i?{exercise:q,kind:fresh(q)?'nouveau':'revision',reason:'contraste_v39'}:v);
+            if(activeGroups.some(g=>count(final,x=>g[1].includes(x.id))>0&&!count(trial,x=>g[1].includes(x.id))))continue;
+            if(new Set(trial.map(v=>v.exercise.id)).size!==limit||new Set(trial.map(v=>family(v.exercise))).size!==limit)continue;
+            if(!passOrderOK(logicalOrder(trial,state).map(v=>v.exercise),s))continue;
+            final=trial;reportDecision({session:s+1,v39EarlyReview:true,label,oldId:d.q.id,id:q.id});return;
+          }
+        }
+        reportDecision({session:s+1,v39EarlyReview:true,label,deferred:true,eligible:eligible.length,donors:donors.length});
+      };
+      for(const [label,match] of goals)replace(label,match);
+      if(s===4&&count(final,is('red.base',/.*/))<6)replace('redemande supplémentaire',is('red.base',/.*/),true);
+      // S2: the two opening contrasts were intentionally scheduled. Do not
+      // delete them or the first natural responses merely to increase novelty.
+    }
+    // V40 pilot: course S4–S12 only. Prioritize a different reasoning task,
+    // not just a different hand. Work at the same native eligibility/history.
+    // Keep an actual unresolved mistake; a weak concept alone is too broad.
+    if(program&&s>=3&&s<=11&&limit===10&&final.length===limit&&options.v40Relevance!==false&&profile!=='weak'&&!prudent){
+      const c=q=>mOf(q).concept;
+      const key=q=>{
+        const co=c(q),a=bid(q),o=opener(q);
+        if(co==='sa1.texas'||co==='sa2.texas'){
+          const len=Math.max(q.shape[0],q.shape[1]),hl=q.h+Math.max(0,len-4);
+          const band=co==='sa1.texas'?(hl<=7?'partielle':hl<=10?'invitation':'manche'):'manche';
+          return co+'|'+band;
+        }
+        if(co==='sa1.stayman.suite'||co==='sa2.stayman.suite'){
+          // No major, one major without fit, and two majors are distinct
+          // pieces of information even when the final contract is 3SA.
+          const reply=(q.auction||[]).filter(t=>/^Partenaire\s*:/.test(t)).at(-1)?.match(/:\s*([23](?:SA|[♣♦♥♠]))/)?.[1]||'';
+          const kind=/^[23]♦$/.test(reply)?'aucune':/^[23][♥♠]$/.test(reply)?'une':/^[23]SA$/.test(reply)?'deux':reply;
+          return co+'|'+kind+'|'+a.replace(/[♥♠]/,'M');
+        }
+        if(co==='red.base'&&a==='1SA')return co+'|regulier|1SA';
+        if(co==='red.base'&&a==='2SA')return co+'|regulier|2SA';
+        if(co==='mineur.soutien'&&minorSupport(q))return co+'|'+a[0];
+        if(co==='majeur.base'&&a==='Passe'&&q.h<5)return co+'|Passe-faible';
+        if(co==='ouv.passe')return co+'|'+(q.h<=5?'franc':q.h<=8?'faible':q.h<=10?'limite':'frontiere');
+        if(co==='ouv.sa1'||co==='ouv.sa2')return co+'|'+a;
+        if(co==='sa1.seuil'&&o==='1SA'&&q.auction.length===1){
+          // A threshold or length adjustment is a different reasoning task,
+          // not merely another hand with the same obvious answer.
+          const five=Math.max(q.shape[2],q.shape[3])>=5;
+          if(a==='2SA')return co+'|'+a+'|'+(five?'HL':'H');
+          if(a==='Passe')return co+'|'+a+'|'+(q.h===7||five&&q.h===6?'frontiere':five?'HL':'franc');
+          return co+'|'+a;
+        }
+        return decision(q)!=null?co+'|'+decision(q):decisionPattern(q,'v40');
+      };
+      const repairKey=q=>{
+        const a=bid(q),o=opener(q);
+        if(c(q)==='majeur.base'&&/^1[♥♠]$/.test(o)&&/^2[♣♦♥]$/.test(a)&&a[1]!==o[1])
+          return 'majeur.base|2sur1';
+        return key(q);
+      };
+      const history=new Map(),conceptHistory=new Map(),repairHistory=new Map(),byId=new Map(exercises.map(q=>[q.id,q]));
+      for(const ev of state.journal||[]){
+        if(ev.mode!=='parcours'||ev.session>s)continue;
+        for(const a of ev.answers||[]){
+          const q=byId.get(a.id);if(!q)continue;
+          const row={n:ev.session,weak:weakAnswer(a),q};
+          const k=key(q);if(!history.has(k))history.set(k,[]);history.get(k).push(row);
+          repairHistory.set(repairKey(q),row);
+          const co=c(q);if(!conceptHistory.has(co))conceptHistory.set(co,[]);conceptHistory.get(co).push(row);
+        }
+      }
+      const last=k=>history.get(k)?.at(-1);
+      const unresolved=q=>!!last(key(q))?.weak||bad(q);
+      const recentSuccess=q=>{const x=last(key(q));return !!x&&!x.weak&&s-x.n<4;};
+      const soundConcept=q=>{const h=conceptHistory.get(c(q))||[],i=h.findLastIndex(x=>x.weak),clean=h.slice(i+1);
+        return new Set(clean.map(x=>family(x.q))).size>=2&&new Set(clean.map(x=>x.n)).size>=2;};
+      const basic=q=>q.difficulty<=2&&/^(ouv\.|mineur\.|majeur\.|sa1\.seuil$)/.test(c(q));
+      const trivial=q=>q.difficulty===1&&bid(q)==='Passe'&&q.h<=5;
+      const explicit=v=>v.reason==='rappel_erreur_aide'&&bad(v.exercise);
+      const repairRelevant=q=>repairHistory.get(repairKey(q))?.weak&&
+        !final.some(v=>repairKey(v.exercise)===repairKey(q));
+      const goals=program.g.filter(g=>['objectif','transition','réinvestissement','transfert'].includes(g[0])&&!/^report_S/.test(g[2]));
+      const goalKeys=new Set(exercises.filter(q=>lessonGoals.has(q.id)).map(key));
+      const goal=q=>lessonGoals.has(q.id)||goalKeys.has(key(q))||(s===10&&['SEF-V412-006','SEF-V413-001','SEF-V418-001','SEF-V420-006'].includes(q.id));
+      const hasGoal=(arr,g)=>arr.some(v=>g[1].includes(v.exercise.id));
+      const countKey=(arr,k)=>arr.filter(v=>key(v.exercise)===k).length;
+      const penalty=v=>{
+        const q=v.exercise,k=key(q);
+        if(explicit(v)||unresolved(q))return 0;
+        const duplicate=countKey(final,k)>1;
+        const oldBasic=basic(q)&&(recentSuccess(q)||soundConcept(q)||trivial(q));
+        // A planned transition to 2SA isn't a reason to repeat an already
+        // mastered opening; its role is different from answering 2SA.
+        const staleOpening=s>=3&&q.theme==='ouv'&&recentSuccess(q);
+        return (duplicate?600:0)+(!goal(q)?220:0)+(oldBasic?160:0)+(staleOpening?320:0)+(trivial(q)&&!goal(q)?100:0);
+      };
+      for(let round=0;round<6;round++){
+        const donors=final.map((v,i)=>({v,i,p:penalty(v)})).filter(x=>x.p>=380).sort((a,b)=>b.p-a.p||a.i-b.i);
+        let changed=false;
+        for(const {v,i,p} of donors){
+          const old=v.exercise;
+          const alternatives=pool.filter(q=>(goal(q)||repairRelevant(q))&&!calendarEarly.has(q.id)&&!final.some(x=>x.exercise.id===q.id||family(x.exercise)===family(q))&&
+            !countKey(final,key(q))&&fresh(q)&&novelFamily(q)&&(!recentSuccess(q)||repairRelevant(q))&&(!unresolved(q)||repairRelevant(q))&&q.difficulty<=3&&(!trivial(q)||!basic(q)));
+          alternatives.sort((a,b)=>(v.reason==='renforcement_lacune'?Number(!!repairRelevant(b))-Number(!!repairRelevant(a)):0)||Number(lessonGoals.has(b.id))-Number(lessonGoals.has(a.id))||Number(e.seen.has(c(a)))-Number(e.seen.has(c(b)))||score(b,classify(b))-score(a,classify(a))||a.id.localeCompare(b.id));
+          for(const q of alternatives){
+            // Preserve a distinct explicit learning decision except if it is
+            // an already successful opening transition or a stale basic recall.
+            const trial=final.map((x,j)=>i===j?{exercise:q,kind:repairRelevant(q)?'revision':'nouveau',reason:repairRelevant(q)?'rappel_transfert_v40':'pertinence_v40'}:x);
+            if(goals.some(g=>hasGoal(final,g)&&!hasGoal(trial,g)&&!g[1].some(id=>byId.has(id)&&key(byId.get(id))===key(q))&&
+              !final.some((x,j)=>j!==i&&g[1].some(id=>byId.has(id)&&key(byId.get(id))===key(x.exercise)))&&
+              !(old.theme==='ouv'&&recentSuccess(old)&&g[0]==='transition')))continue;
+            if(s===5&&c(old)==='sa1.texas'&&
+              final.some(x=>c(x.exercise)==='sa1.texas'&&bid(x.exercise)!==bid(old))&&
+              !trial.some(x=>c(x.exercise)==='sa1.texas'&&bid(x.exercise)===bid(old)))continue;
+            if(trial.filter(x=>openingPass(x.exercise)).length>passCap||!passOrderOK(logicalOrder(trial,state).map(x=>x.exercise),s))continue;
+            final=trial;reportDecision({session:s+1,v40Relevance:true,oldId:old.id,id:q.id,penalty:p});changed=true;break;
+          }
+          if(changed)break;
+        }
+        if(!changed)break;
       }
     }
     return logicalOrder(final,state).map(v=>({id:v.exercise.id,kind:v.kind,reason:v.reason}));
