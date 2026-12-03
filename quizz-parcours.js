@@ -2063,8 +2063,13 @@ return Object.freeze({schema,mode:'T',choose});
           const band=co==='sa1.texas'?(hl<=7?'partielle':hl<=10?'invitation':'manche'):'manche';
           return co+'|'+band;
         }
-        if(co==='sa1.stayman.suite'||co==='sa2.stayman.suite')
-          return co+'|'+a.replace(/[♥♠]/,'M');
+        if(co==='sa1.stayman.suite'||co==='sa2.stayman.suite'){
+          // No major, one major without fit, and two majors are distinct
+          // pieces of information even when the final contract is 3SA.
+          const reply=(q.auction||[]).filter(t=>/^Partenaire\s*:/.test(t)).at(-1)?.match(/:\s*([23](?:SA|[♣♦♥♠]))/)?.[1]||'';
+          const kind=/^[23]♦$/.test(reply)?'aucune':/^[23][♥♠]$/.test(reply)?'une':/^[23]SA$/.test(reply)?'deux':reply;
+          return co+'|'+kind+'|'+a.replace(/[♥♠]/,'M');
+        }
         if(co==='red.base'&&a==='1SA')return co+'|regulier|1SA';
         if(co==='red.base'&&a==='2SA')return co+'|regulier|2SA';
         if(co==='mineur.soutien'&&minorSupport(q))return co+'|'+a[0];
