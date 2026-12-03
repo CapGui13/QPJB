@@ -44,25 +44,38 @@ while(state.course.completed<limit||api.reviewDue(state)){
   const simple=q=>q.difficulty<=2&&/^(ouv\.|mineur\.base|majeur\.base|majeur\.soutien|sa1\.seuil$|red\.base$)/.test(meta[q.id].concept)&&status(q).stable;
   const beforeSimple=oldDeck.filter(simple).length,afterSimple=deck.filter(simple).length;
   const removedEvidence=removed.map(id=>({id,...status(byId.get(id))}));
+  const contrastAdded=added.filter(id=>next.course.active.selection.some(x=>x.id===id&&x.reason==='contraste_v48'));
+  const pair={13:['SEF-L43-005','SEF-Q685-B-094'],30:['SEF-V4-099-2','SEF-V4-105-2'],49:['SEF-V483-005','SEF-Q400-D-076']}[n];
+  let contrastRemoved=[];
+  if(contrastAdded.length){
+   assert.equal(contrastAdded.length,1);assert(pair&&pair.every(id=>oldIds.includes(id)));
+   contrastRemoved=removed.filter(id=>pair.includes(id));assert.equal(contrastRemoved.length,1);
+   assert.equal(pair.filter(id=>ids.includes(id)).length,1);
+   const q=byId.get(contrastAdded[0]);
+   assert.equal(q.difficulty,byId.get(contrastRemoved[0]).difficulty);
+   if(n===13){assert.equal(meta[q.id].concept,'sa2.stayman.reponse');assert(['3♦','3♥','3SA'].includes(q.answer));assert(!oldDeck.some(v=>meta[v.id].concept===meta[q.id].concept&&v.answer===q.answer));}
+   if(n===30)assert.equal(q.id,'SEF-Q400-B-077');
+   if(n===49)assert.equal(q.id,'SEF-V483-006');
+  }
   for(const id of removed){
    const q=byId.get(id);
-   assert(simple(q),'removed nonstable recall C'+n+' '+id);
+   if(!contrastRemoved.includes(id))assert(simple(q),'removed nonstable recall C'+n+' '+id);
    assert(!protectedReasons.has(old.course.active.selection.find(x=>x.id===id)?.reason),'removed protected recall C'+n+' '+id);
    const r=before.course.entries[id];assert(!r||!weak(r),'removed failed exact card '+id);
    for(const v of cards){
     const row=before.course.entries[v.id];
     if(row&&weak(row)&&row.lastSession>=before.course.completed-5&&P.v48RecallKey(v)===P.v48RecallKey(q))
-     assert(row.lastSession<status(q).lastSession-1,'removed unresolved decision '+id);
+     assert(!contrastRemoved.includes(id)&&row.lastSession<status(q).lastSession-1,'removed unresolved decision '+id);
    }
   }
   for(const id of added){
-   const q=byId.get(id);assert(q.difficulty<=3);assert(!status(q).stable);
+   const q=byId.get(id);assert(q.difficulty<=3);if(!contrastAdded.includes(id))assert(!status(q).stable);
    assert(P.eligibility(q,before.course,cards).eligible,'new ineligible card C'+n+' '+id);
    assert(P.v47CalendarAllowed(q,before.course,courseOpts),'calendar violation');
-   assert(next.course.active.selection.some(x=>x.id===id&&x.reason==='pertinence_v48'),'invalid provenance '+id);
+   assert(next.course.active.selection.some(x=>x.id===id&&['pertinence_v48','contraste_v48'].includes(x.reason)),'invalid provenance '+id);
   }
   if(added.length){
-   assert(afterSimple<beforeSimple,'no reduction in redundant recall '+n);
+   if(added.length>contrastAdded.length)assert(afterSimple<beforeSimple,'no reduction in redundant recall '+n);
    assert(new Set(deck.map(family)).size>=new Set(oldDeck.map(family)).size,'lost family diversity');
    for(const o of [courseOpts,{...courseOpts,v47Calendar:false}]){
     const a=P.v47CoverageReceipt(before.course,cards,oldDeck,o),b=P.v47CoverageReceipt(before.course,cards,deck,o);
@@ -73,7 +86,7 @@ while(state.course.completed<limit||api.reviewDue(state)){
    }
    for(const g of P.v47DeferredGroups(before.course,cards,courseOpts))if(g.ids.some(id=>oldIds.includes(id)))assert(g.ids.some(id=>ids.includes(id)),'lost deferred objective C'+n);
   }
-  comparisons.push({course:n,removed,added,removedEvidence,beforeSimple,afterSimple,oldIds,ids});
+  comparisons.push({course:n,removed,added,contrastAdded,contrastRemoved,removedEvidence,beforeSimple,afterSimple,oldIds,ids});
  }
  const chosen=reference?oldDeck:deck;
  state=reference?old:next;const chosenApi=reference?baseline:api;
@@ -91,5 +104,5 @@ while(state.course.completed<limit||api.reviewDue(state)){
 }
 assert.equal(state.course.completed,limit);assert.equal(comparisons.length,limit);
 const sum=f=>comparisons.reduce((s,x)=>s+f(x),0);
-const summary={profile,seed,mode,courses:comparisons.length,checks,changed:sum(x=>Number(x.added.length>0)),swaps:sum(x=>x.added.length),stableSimpleBefore:sum(x=>x.beforeSimple),stableSimpleAfter:sum(x=>x.afterSimple)};
+const summary={profile,seed,mode,courses:comparisons.length,checks,changed:sum(x=>Number(x.added.length>0)),swaps:sum(x=>x.added.length),contrastSwaps:sum(x=>x.contrastAdded.length),stableSimpleBefore:sum(x=>x.beforeSimple),stableSimpleAfter:sum(x=>x.afterSimple)};
 console.log(JSON.stringify({profile,seed,mode,limit,checks,comparisons,rows,summary,htmlSha256:crypto.createHash('sha256').update(html).digest('hex')},null,2));
