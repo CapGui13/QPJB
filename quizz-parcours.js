@@ -1191,8 +1191,41 @@ return Object.freeze({schema,mode:'T',choose});
   // V47: explicit curriculum coverage. The exact ID groups are authoritative;
   // matching concept/auction/answer is reported separately, never mistaken for
   // a complete proof of an equivalent teaching decision.
-  function v47Groups(s){
-    return (PROGRAMME65[s]?.g||[]).map((g,i)=>({index:i,role:g[0],ids:g[1],timing:g[2]}))
+  // V47 calendar correction: distinguish conditional advanced groups from
+  // the core of their original course. Preserve every ID and the original
+  // schedule for historical comparisons. Destinations are ordinary courses.
+  // C47 cue-bids are explicitly scheduled in the competitive synthesis C63.
+  const V47_REPORTS=[
+    [17,2,18],[20,1,21],[21,4,22],[22,1,23],
+    [33,1,36],[38,3,39],
+    [47,1,63],[47,2,63],[47,3,63],[47,4,63]
+  ];
+  const V47_SCHEDULE=PROGRAMME65.map(p=>({...p,g:p.g.map(g=>[g[0],g[1].slice(),g[2]])}));
+  for(const [from,index,to] of V47_REPORTS){
+    const g=V47_SCHEDULE[from-1].g[index];
+    g[2]='report_S'+to;
+    const dest=V47_SCHEDULE[to-1].g;
+    // Do not duplicate an existing contrast slot if the destination
+    // already contains some of its exact cards.
+    const overlap=dest.find(h=>['objectif','transition','réinvestissement','transfert'].includes(h[0])&&h[1].some(id=>g[1].includes(id)));
+    if(overlap)overlap[1]=[...new Set([...overlap[1],...g[1]])];
+    else dest.push(['objectif',g[1].slice(),'apres_exposition']);
+  }
+  function v47CalendarEnabled(options){
+    return options?.coherenceFullOrder===true&&options.v40Relevance!==false&&options.v47Coverage!==false&&options.v47Calendar!==false;
+  }
+  const v47Program=options=>v47CalendarEnabled(options)?V47_SCHEDULE:PROGRAMME65;
+  // Do not introduce the opposed-SA convention before C27, including via
+  // legacy V27 lookahead. Existing attempted cards remain available for
+  // remediation; an in-progress course is never reconstructed.
+  function v47CalendarAllowed(q,state,options){
+    if(!v47CalendarEnabled(options)||state.completed>=26)return true;
+    const c=metadata(q)?.concept;
+    if(!['sa1.stayman.contre','sa1.texas.contre'].includes(c))return true;
+    return Object.hasOwn(state.entries||{},q.id);
+  }
+  function v47Groups(s,options={}){
+    return (v47Program(options)[s]?.g||[]).map((g,i)=>({index:i,role:g[0],ids:g[1],timing:g[2]}))
       .filter(g=>['objectif','transition','réinvestissement','transfert'].includes(g.role)&&!/^report_S/.test(g.timing));
   }
   function v47Decision(q){
@@ -1202,7 +1235,7 @@ return Object.freeze({schema,mode:'T',choose});
   // A missed initial/transition group may become admissible later.
   // Derive the debt from actual past ordinary attempts, not the current
   // answers or a claimed mastery status. No persistent debt schema.
-  function v47DeferredGroups(state,exercises){
+  function v47DeferredGroups(state,exercises,options={}){
     const s=state.completed,byId=new Map(exercises.map(q=>[q.id,q]));
     if(s<4||s>=63)return [];
     const journal=(state.journal||[]).filter(ev=>ev.mode==='parcours'&&ev.session<=s);
@@ -1212,7 +1245,7 @@ return Object.freeze({schema,mode:'T',choose});
     const debts=[];
     for(let i=Math.max(3,s-8);i<s;i++){
       if(!complete.has(i+1))continue; // do not reconstruct missing history
-      for(const g of v47Groups(i)){
+      for(const g of v47Groups(i,options)){
         if(!['objectif','transition'].includes(g.role)||g.timing==='apres_trois_cas')continue;
         const qs=g.ids.map(id=>byId.get(id)).filter(Boolean);
         if(!qs.length||qs.some(q=>attempted.has(q.id)||keys.has(v47Decision(q))))continue;
@@ -1227,12 +1260,12 @@ return Object.freeze({schema,mode:'T',choose});
     const s=state.completed;if(s<15||s>=62)return [];
     const e=ev||evidence(state,exercises),byId=new Map(exercises.map(q=>[q.id,q]));
     const pool=eligible||eligiblePool(exercises,state,e,options);
-    const scheduled=new Set(PROGRAMME65.slice(0,s+1).flatMap(p=>p.g.filter(g=>!/^report_S/.test(g[2])).flatMap(g=>g[1])));
+    const scheduled=new Set(v47Program(options).slice(0,s+1).flatMap(p=>p.g.filter(g=>!/^report_S/.test(g[2])).flatMap(g=>g[1])));
     const selected=deck.map(q=>typeof q==='string'?byId.get(q):q).filter(Boolean);
     const selectedConcepts=new Set(selected.map(q=>metadata(q).concept));
     const selectedIds=new Set(selected.map(q=>q.id)),selectedFamilies=new Set(selected.map(family));
     const results=[];
-    for(let i=s+1;i<Math.min(65,s+4);i++)for(const g of v47Groups(i)){
+    for(let i=s+1;i<Math.min(65,s+4);i++)for(const g of v47Groups(i,options)){
       if(!['objectif','transition'].includes(g.role))continue;
       const targets=g.ids.map(id=>byId.get(id)).filter(Boolean);
       if(!targets.length||targets.some(q=>evaluate(q,state,e,options).eligible))continue;
@@ -1274,7 +1307,7 @@ return Object.freeze({schema,mode:'T',choose});
     const nativePool=new Set(eligiblePool(exercises,state,e,options).map(q=>q.id));
     const selected=new Set(deck.map(q=>typeof q==='string'?q:q.id));
     const keys=new Set([...selected].map(id=>byId.get(id)).filter(Boolean).map(v47Decision));
-    return v47Groups(s).map(g=>{
+    return v47Groups(s,options).map(g=>{
       const cards=g.ids.map(id=>byId.get(id)).filter(Boolean);
       const exact=cards.filter(q=>selected.has(q.id)).map(q=>q.id);
       const equivalent=cards.filter(q=>keys.has(v47Decision(q))).map(q=>q.id);
@@ -1289,19 +1322,19 @@ return Object.freeze({schema,mode:'T',choose});
     // Candidate #396 : départage après S20, à score et strate pédagogique identiques.
     const durableSelection=s>=20&&durable?.schema==='QPJB_DURABLE_INTEGRATION_V1'
       ?durable.prepareSelection({history:state,exercises,metadataById:prerequis.byId,nowMs:Date.now()}):null;
-    let pool=eligiblePool(exercises,state,e,options);
+    let pool=eligiblePool(exercises,state,e,options).filter(q=>v47CalendarAllowed(q,state,options));
     const pace=options.difficultyV37===true&&s>0?difficultyPace(state):{effective:0,lookahead:0};
     if(options.difficultyV37Pause===true&&pace.effective>0){pace.effective=0;pace.lookahead=0;}
     const accelerated=pace.effective>0,prudent=pace.effective<0;
     // Only the *program composition* window moves, never eligibility or mastery.
-    const upcoming=accelerated?PROGRAMME65.slice(s+1,Math.min(65,s+1+pace.lookahead)):[];
+    const upcoming=accelerated?v47Program(options).slice(s+1,Math.min(65,s+1+pace.lookahead)):[];
     const aheadIds=new Set(upcoming.flatMap(p=>p.g.filter(g=>['objectif','transition'].includes(g[0])).flatMap(g=>g[1])));
     const aheadConcepts=new Set(exercises.filter(q=>aheadIds.has(q.id)).map(q=>metadata(q).concept));
     const calendarEarly=options.difficultyV37Calendar===true?new Set(pool.filter(q=>!evaluate(q,state,e).eligible).map(q=>q.id)):new Set();
     const paceProofs=accelerated?v37ProofIds(state):new Map();
     const ahead=q=>aheadConcepts.has(metadata(q).concept)&&!e.seen.has(metadata(q).concept)&&metadata(q).stage<=1&&q.difficulty<=3&&metadata(q).requires.every(r=>(paceProofs.get(r.concept)?.size||0)>=r.minExposure);
-    const program=options.programme65!==false&&s<65&&limit===10?PROGRAMME65[s]:null;
-    const pastProgram=program?PROGRAMME65.slice(0,s):[];
+    const program=options.programme65!==false&&s<65&&limit===10?v47Program(options)[s]:null;
+    const pastProgram=program?v47Program(options).slice(0,s):[];
     const recentTen=(state.journal||[]).filter(ev=>ev.mode==='parcours'&&ev.session>s-10&&ev.session<=s);
     const solidRecent=recentTen.length===10&&recentTen.every(ev=>ev.answers.length===10&&ev.answers.every(a=>!weakAnswer(a))); 
     // One introductory bridge in the preceding lesson, only for a clean trajectory.
@@ -1332,8 +1365,8 @@ return Object.freeze({schema,mode:'T',choose});
     const v27Ids=pool.filter(q=>v27Focus.includes(metadata(q).concept)).map(q=>q.id);
     // V28: order introductory proofs before the lesson on continuations; never bypass eligibility.
     const v28Groups=solidRecent?({30:[['SEF-V45-001']],31:[['SEF-V45-005']],32:[['SEF-V45-007']],33:[['SEF-Q400-D-032','V1-M5-003','SEF-Q685-D-162']],34:[['V2-M6-019','SEF-V45-008'],['V1-M5-004','V2-M6-020'],['SEF-V475-007','SEF-Q685-D-165']],42:[['SEF-V45-041']],43:[['SEF-V45-047']],44:[['V1-M4-004']],46:[['V1-M4-005'],['V1-M4-003'],['V2-M5-038']],47:[['V2-M5-038','SEF-L09-029']]}[s]||[]):[];
-    const currentIds=new Set([...v28Groups.flat(),...(program?.g.flatMap(g=>g[1])||[]),...v25Extra,...v26Ids,...v27Ids]);
-    const priorIds=new Set(pastProgram.flatMap(p=>p.g.flatMap(g=>g[1])));
+    const currentIds=new Set([...v28Groups.flat(),...(program?.g.filter(g=>!v47CalendarEnabled(options)||!/^report_S/.test(g[2])).flatMap(g=>g[1])||[]),...v25Extra,...v26Ids,...v27Ids]);
+    const priorIds=new Set(pastProgram.flatMap(p=>p.g.filter(g=>!v47CalendarEnabled(options)||!/^report_S/.test(g[2])).flatMap(g=>g[1])));
     const permitted=new Set([...currentIds,...priorIds,...v23Bridge]);
     // The existing first two lessons retain their specific hard constraints.
     // Later lessons may reuse previously scheduled candidates (including
@@ -1978,7 +2011,7 @@ return Object.freeze({schema,mode:'T',choose});
         }
         // At most two explicit previous-lesson recoveries; missing prerequisites
         // remain missing, and no same-session answer can unlock a question.
-        const pending=pastProgram.flatMap(p=>p.g.filter(g=>g[0]==='objectif'||g[0]==='transition')).reverse();
+        const pending=pastProgram.flatMap(p=>p.g.filter(g=>(g[0]==='objectif'||g[0]==='transition')&&(!v47CalendarEnabled(options)||!/^report_S/.test(g[2])))).reverse();
         let recovered=0;
         for(const g of pending){
           if(selected.length>=limit-2||recovered>=2)break;
@@ -2255,7 +2288,7 @@ return Object.freeze({schema,mode:'T',choose});
     // all existing groups, actual remediation, independent first exposures
     // and difficulty ceilings. No change to eligibility or save schema.
     if(program&&s>=3&&s<65&&limit===10&&final.length===limit&&options.coherenceFullOrder===true&&options.v40Relevance!==false&&options.v47Coverage!==false){
-      const groups=v47Groups(s),byId=new Map(exercises.map(q=>[q.id,q]));
+      const groups=v47Groups(s,options),byId=new Map(exercises.map(q=>[q.id,q]));
       const matches=groups.map(g=>new Set(g.ids)),groupKeys=groups.map(g=>new Set(g.ids.map(id=>byId.get(id)).filter(Boolean).map(v47Decision)));
       const exact=(arr,i)=>arr.some(v=>matches[i].has(v.exercise.id));
       const represented=(arr,i)=>arr.some(v=>matches[i].has(v.exercise.id)||groupKeys[i].has(v47Decision(v.exercise)));
@@ -2287,7 +2320,7 @@ return Object.freeze({schema,mode:'T',choose});
         return (duplicate?300:0)+(offGoal?200:0)+(q.difficulty<=2?50:0);
       };
       const budgets=profile==='weak'||prudent?1:2;
-      const deferred=options.v47Deferred===false?[]:v47DeferredGroups(state,exercises);
+      const deferred=options.v47Deferred===false?[]:v47DeferredGroups(state,exercises,options);
       let recovered=false,prepared=false;
       const debtExact=(arr,g)=>arr.some(v=>g.ids.includes(v.exercise.id));
       const debtKeys=new Map(deferred.map(g=>[g,new Set(g.ids.map(id=>byId.get(id)).filter(Boolean).map(v47Decision))]));
@@ -3118,5 +3151,5 @@ return Object.freeze({schema,mode:'T',choose});
     return {session:state.completed+1,completed:state.completed,unlocked:available.length,
       practiced:topicsDone.size,seen:attempted.size,active:!!state.active};
   }
-  return {eligibility,v47CoverageReceipt,v47DeferredGroups,v47PreparationTargets,adaptiveDiagnostics,difficultyPace,createForTests:fixture=>{if(!fixture||fixture.schema!=='QPJB_PREREQUIS_V1'||Object.keys(fixture.byId||{}).some(id=>/^SEF-/i.test(id)))throw Error('Fixtures only; production IDs forbidden');return factory(fixture,sessionPlan)},VERSION,ROADMAP,INTRO,audit3000Revision:audit3000Enabled?AUDIT3000_REVISION:null,audit3000Risk:()=>Object.keys(AUDIT3000_RISK),MICRO_LABELS,microKey,weaknesses,AXIS_LABELS,AXIS_AUDIT,axisKey,axisWeaknesses,DASH_LABELS,dashboard,focusLabel,consolidationPlan,startConsolidation,startSupplemental604,empty,load,select,start,spaceFreshCourse,studySuggestions,record,move,finish,adjustDifficulty,exportProgress,importProgress,selectionDiagnostics,SELECTION_REASONS,summary,levelFor};
+  return {eligibility,v47CoverageReceipt,v47DeferredGroups,v47PreparationTargets,v47CalendarAllowed,adaptiveDiagnostics,difficultyPace,createForTests:fixture=>{if(!fixture||fixture.schema!=='QPJB_PREREQUIS_V1'||Object.keys(fixture.byId||{}).some(id=>/^SEF-/i.test(id)))throw Error('Fixtures only; production IDs forbidden');return factory(fixture,sessionPlan)},VERSION,ROADMAP,INTRO,audit3000Revision:audit3000Enabled?AUDIT3000_REVISION:null,audit3000Risk:()=>Object.keys(AUDIT3000_RISK),MICRO_LABELS,microKey,weaknesses,AXIS_LABELS,AXIS_AUDIT,axisKey,axisWeaknesses,DASH_LABELS,dashboard,focusLabel,consolidationPlan,startConsolidation,startSupplemental604,empty,load,select,start,spaceFreshCourse,studySuggestions,record,move,finish,adjustDifficulty,exportProgress,importProgress,selectionDiagnostics,SELECTION_REASONS,summary,levelFor};
 });
