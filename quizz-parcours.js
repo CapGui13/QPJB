@@ -1352,7 +1352,7 @@ return Object.freeze({schema,mode:'T',choose});
     const clean=rows.slice(rows.findLastIndex(r=>r.weak)+1);
     const sessions=new Set(clean.map(r=>r.session)),families=new Set(clean.map(r=>r.family));
     const age=clean.length?state.completed-clean.at(-1).session+1:999;
-    return {successes:clean.length,sessions:sessions.size,families:families.size,age,
+    return {successes:clean.length,sessions:sessions.size,families:families.size,age,lastSession:clean.at(-1)?.session??-1,
       stable:clean.length>=3&&sessions.size>=2&&families.size>=2&&age<=4};
   }
   function v48Improve(chosen,exercises,state,options){
@@ -1372,13 +1372,24 @@ return Object.freeze({schema,mode:'T',choose});
     const status=q=>v48RecallStatus(q,state,history);
     const weakConcept=q=>e.weakConcept[metadata(q).concept]||e.localFragility.has(metadata(q).concept);
     const protectedEntry=q=>state.entries?.[q.id]&&weakAnswer(state.entries[q.id]);
+    // Consolidation/review responses are not autonomous mastery evidence.
+    // Recent unresolved failures on the same decision nevertheless prevent
+    // suppressing its elementary retrieval.
+    const recentFailure=new Map();
+    for(const q of exercises){
+      const r=state.entries?.[q.id];
+      if(r&&weakAnswer(r)&&r.lastSession>=s-5){
+        const k=v48RecallKey(q);recentFailure.set(k,Math.max(recentFailure.get(k)??-1,r.lastSession));
+      }
+    }
+    const unresolved=q=>(recentFailure.get(v48RecallKey(q))??-1)>=status(q).lastSession-1;
     const covered=(arr,g,exact)=>arr.some(v=>g.ids.has(v.id)||!exact&&g.keys.has(v47Decision(byId.get(v.id))));
     let final=chosen.slice();
     const budget=errorRate>=.2?1:2;
     for(let round=0;round<budget;round++){
       const selected=final.map(v=>byId.get(v.id)),selectedKeys=new Set(selected.map(v48RecallKey));
       const donors=final.map((v,i)=>({v,i,q:byId.get(v.id)})).filter(({v,q})=>{
-        if(!safeReasons.has(v.reason)||q.difficulty>2||weakConcept(q)||protectedEntry(q)||!status(q).stable)return false;
+        if(!safeReasons.has(v.reason)||q.difficulty>2||weakConcept(q)||protectedEntry(q)||!status(q).stable||unresolved(q))return false;
         // Never displace a group-specific task or a possible contrast of
         // thresholds merely because a different decision in its concept succeeded.
         if(currentIds.has(q.id)||currentKeys.has(v47Decision(q)))return false;
