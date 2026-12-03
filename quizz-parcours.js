@@ -1965,6 +1965,63 @@ return Object.freeze({schema,mode:'T',choose});
         }
       }
     }
+    // V39 S1–10: repair missing decisions at identical history, after native
+    // selection. Never reserve extra slots or widen the eligible pool.
+    // Preserve native error recalls, all existing target contrasts, and the
+    // last representative of every active objective group.
+    if(program&&s>=1&&s<=7&&final.length===limit&&limit===10&&options.v39EarlyReview!==false){
+      const c=q=>mOf(q).concept;
+      const is=(concept,re)=>q=>c(q)===concept&&re.test(bid(q));
+      const firstSA=q=>c(q)==='sa1.seuil'&&q.auction[0]?.startsWith('Partenaire : 1SA')&&q.shape[0]<4&&q.shape[1]<4;
+      const goals={
+        2:[['fit insuffisant',is('majeur.soutien',/^Passe$/)],['soutien simple',is('majeur.soutien',/^2[♥♠]$/)],['soutien invitant',is('majeur.soutien',/^3[♥♠]$/)],['2SA fitté',is('fit.2sa',/^2SA$/)]],
+        3:[['Passe sur 1SA',q=>firstSA(q)&&bid(q)==='Passe'],['invitation 2SA',q=>firstSA(q)&&bid(q)==='2SA'],['manche 3SA',q=>firstSA(q)&&bid(q)==='3SA'],['ouvreur minimum',q=>q.id==='SEF-EDITORIAL-S4-V16-MIN'],['ouvreur maximum',q=>q.id==='SEF-EDITORIAL-S4-V16-MAX']],
+        6:[['Stayman sans majeure',is('sa1.stayman.reponse',/^2♦$/)],['Stayman une majeure',is('sa1.stayman.reponse',/^2[♥♠]$/)]],
+        7:[['Stayman conclusion fittée',is('sa1.stayman.suite',/^4[♥♠]$/)],['Stayman conclusion sans fit',is('sa1.stayman.suite',/^(2SA|3SA)$/)]]
+      }[s]||[];
+      const activeGroups=program.g.filter(g=>['objectif','transition','réinvestissement','transfert'].includes(g[0])&&!/^report_S/.test(g[2]));
+      const safeRecent=q=>{
+        const h=e.localHistory.get(c(q))||[];
+        return q.difficulty<=2&&h.length&&oldConcept(q)<=3&&
+          !h.some(r=>r.weak)&&new Set(h.map(r=>r.session)).size>=2&&new Set(h.map(r=>r.family)).size>=3;
+      };
+      // The exact decision key preserves the role and sequence; S3 support
+      // and S4 natural SA are intentionally suit-independent.
+      const k=q=>{
+        const a=bid(q),co=c(q);
+        if(co==='majeur.soutien')return co+'|'+a.replace(/[♥♠]/,'M');
+        if(co==='sa1.seuil'&&firstSA(q))return co+'|initial|'+a;
+        if(co==='ouv.sa2')return co+'|'+a;
+        return co+'|'+q.auction.join('|')+'|'+a;
+      };
+      const count=(arr,match)=>arr.filter(v=>match(v.exercise)).length;
+      const protectedDonor=v=>v.reason==='rappel_erreur_aide'||v.reason==='renforcement_lacune'||v.reason==='transfert_contexte'||weak(v.exercise)||bad(v.exercise)||due(v.exercise);
+      const replace=(label,match,extra=false)=>{
+        if(!extra&&count(final,match))return;
+        const eligible=pool.filter(q=>match(q)&&lessonGoals.has(q.id)&&!final.some(v=>v.exercise.id===q.id)&&!calendarEarly.has(q.id)&&q.difficulty<=3&&novelFamily(q));
+        const donors=final.map((v,i)=>({v,i,q:v.exercise})).filter(({v,q})=>{
+          if(protectedDonor(v)||calendarEarly.has(q.id)||goals.some(([,m])=>m(q)&&count(final,m)===1))return false;
+          const repeated=count(final,x=>k(x)===k(q))>1;
+          const outside=!lessonGoals.has(q.id)&&safeRecent(q);
+          return repeated||outside;
+        }).sort((a,b)=>Number(lessonGoals.has(a.q.id))-Number(lessonGoals.has(b.q.id))||a.q.difficulty-b.q.difficulty||a.i-b.i);
+        for(const d of donors){
+          for(const q of eligible.slice().sort((a,b)=>score(b,classify(b))-score(a,classify(a))||a.id.localeCompare(b.id))){
+            if(openingPass(q)!==openingPass(d.q)||final.some((v,i)=>i!==d.i&&family(v.exercise)===family(q)))continue;
+            const trial=final.map((v,i)=>i===d.i?{exercise:q,kind:fresh(q)?'nouveau':'revision',reason:'contraste_v39'}:v);
+            if(activeGroups.some(g=>count(final,x=>g[1].includes(x.id))>0&&!count(trial,x=>g[1].includes(x.id))))continue;
+            if(new Set(trial.map(v=>v.exercise.id)).size!==limit||new Set(trial.map(v=>family(v.exercise))).size!==limit)continue;
+            if(!passOrderOK(logicalOrder(trial,state).map(v=>v.exercise),s))continue;
+            final=trial;reportDecision({session:s+1,v39EarlyReview:true,label,oldId:d.q.id,id:q.id});return;
+          }
+        }
+        reportDecision({session:s+1,v39EarlyReview:true,label,deferred:true,eligible:eligible.length,donors:donors.length});
+      };
+      for(const [label,match] of goals)replace(label,match);
+      if(s===4&&count(final,is('red.base',/.*/))<6)replace('redemande supplémentaire',is('red.base',/.*/),true);
+      // S2: the two opening contrasts were intentionally scheduled. Do not
+      // delete them or the first natural responses merely to increase novelty.
+    }
     return logicalOrder(final,state).map(v=>({id:v.exercise.id,kind:v.kind,reason:v.reason}));
   }
 
