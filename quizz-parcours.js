@@ -1318,7 +1318,37 @@ return Object.freeze({schema,mode:'T',choose});
       return {...g,exact,equivalent,eligible,calendarEligible:eligible.filter(id=>calendarPool.has(id)),calendarBlocked:eligible.filter(id=>!calendarPool.has(id)),blocked,missingIds:g.ids.filter(id=>!byId.has(id))};
     });
   }
+  // Calendar changes are tentative at identical history. Preserve explicit
+  // remediation and every already represented group common to both curricula.
+  // If a safe historical deck exists, reject a regressing calendar proposal.
   function select(exercises,state,n=10,options={}){
+    if(!v47CalendarEnabled(options)||state.completed<3||state.completed>=65||n!==10)
+      return selectCore(exercises,state,n,options);
+    const byId=new Map(exercises.map(q=>[q.id,q]));
+    const priorEvents=[],candidateEvents=[];
+    const prior=selectCore(exercises,state,n,{...options,v47Calendar:false,observe:e=>priorEvents.push(e)});
+    const candidate=selectCore(exercises,state,n,{...options,observe:e=>candidateEvents.push(e)});
+    const s=state.completed,oldGroups=v47Groups(s,{...options,v47Calendar:false}),newGroups=v47Groups(s,options);
+    const groupKey=g=>JSON.stringify([g.role,g.ids.slice().sort(),g.timing]);
+    const common=newGroups.filter(g=>oldGroups.some(h=>groupKey(h)===groupKey(g)));
+    const priorIds=new Set(prior.map(x=>x.id)),nextIds=new Set(candidate.map(x=>x.id));
+    const protectedReasons=new Set(['rappel_erreur_aide','renforcement_lacune','transfert_contexte','rappel_transfert_v40']);
+    const protectedLost=prior.filter(x=>protectedReasons.has(x.reason)&&!nextIds.has(x.id)&&v47CalendarAllowed(byId.get(x.id),state,options));
+    const groupLost=common.filter(g=>g.ids.some(id=>priorIds.has(id))&&!g.ids.some(id=>nextIds.has(id)));
+    const lostDecision=common.filter(g=>{
+      const keys=new Set(g.ids.map(id=>byId.get(id)).filter(Boolean).map(v47Decision));
+      return prior.some(x=>keys.has(v47Decision(byId.get(x.id))))&&!candidate.some(x=>keys.has(v47Decision(byId.get(x.id))));
+    });
+    const unsafe=candidate.length!==prior.length||protectedLost.length||groupLost.length||lostDecision.length;
+    const canFallback=prior.every(x=>v47CalendarAllowed(byId.get(x.id),state,options));
+    const fallback=unsafe&&canFallback;
+    const observe=typeof options.observe==='function'?options.observe:()=>{};
+    for(const ev of (fallback?priorEvents:candidateEvents))observe(ev);
+    if(unsafe)observe({session:s+1,v47CalendarGuard:true,fallback,protectedLost:protectedLost.map(x=>x.id),groupLost:groupLost.map(g=>g.index),lostDecision:lostDecision.map(g=>g.index)});
+    return fallback?prior:candidate;
+  }
+  function selectCore(exercises,state,n=10,options={}){
+
     const s=state.completed,limit=clamp(int(n,10),1,20),e=evidence(state,exercises);
     // Candidate #396 : départage après S20, à score et strate pédagogique identiques.
     const durableSelection=s>=20&&durable?.schema==='QPJB_DURABLE_INTEGRATION_V1'
