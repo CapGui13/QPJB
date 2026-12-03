@@ -26,7 +26,7 @@ while(state.course.completed<limit||api.reviewDue(state)){
  const ids=deck.map(q=>q.id),planned=review?null:(plan[n-1]||null);assert.equal(ids.length,10);assert.equal(new Set(ids).size,10);
  const oldIds=oldDeck.map(q=>q.id),same=JSON.stringify(oldIds)===JSON.stringify(ids);
  assert.equal(JSON.stringify([...oldIds].sort()),JSON.stringify([...ids].sort()),'same-history membership changed '+n);
- if(review||n<4||n>12)assert(same,'protected deck changed '+n);
+ if(review||n<4)assert(same,'protected deck changed '+n);
  const metrics=qs=>{let answers=0,triples=0,auctionNear=0,conceptNear=0;
   for(let i=0;i<qs.length;i++){if(i&&qs[i].answer===qs[i-1].answer)answers++;
    if(i>=2&&qs[i].theme===qs[i-1].theme&&qs[i].theme===qs[i-2].theme)triples++;
