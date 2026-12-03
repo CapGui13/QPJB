@@ -3041,21 +3041,38 @@ function create(P,ex,meta,opts={}){
   const seen=new Set(lessons(s).flatMap(e=>e.answers.map(a=>a.id)).concat(s.reviews.flatMap(e=>e.answers.map(a=>a.id))));
   const seenFamilies=new Set([...seen].map(id=>byId.get(id)).filter(Boolean).map(family));
   const firstClean=n===5&&clean(s);
+  const v40=n<=10&&opts.v40Relevance!==false;
   const picked=[], usedId=new Set(),usedFamily=new Set(),usedHand=new Set(),usedConcept={},usedAnswer={},usedTheme={},usedSession={},usedSource=new Set();
   // Strict equivalent: identical concept, answer, and exact auction after omission of parenthetical convention hints.
   // If no unseen equivalent is available, a known taught example remains eligible. No new subtopic inferred from concept alone.
   const candidates=[];
-  for(const src of sources){const m=meta[src.q.id];for(const q of byConcept.get(m.concept)||[]){const qm=meta[q.id];if(q.answer!==src.q.answer||auction(q)!==auction(src.q)||q.difficulty>src.q.difficulty||qm.stage>m.stage)continue;
+  for(const src of sources){const m=meta[src.q.id];for(const q of byConcept.get(m.concept)||[]){const qm=meta[q.id];
+    const exact=q.answer===src.q.answer&&auction(q)===auction(src.q);
+    const role=x=>(x.auction||[]).filter(t=>!/^Adversaire\s*:\s*Passe/.test(t)).map(t=>t.split(':')[0].trim()).join('|');
+    const start=x=>(x.auction||[]).find(t=>!/^Adversaire\s*:\s*Passe/.test(t))?.match(/:\s*([1-7](?:SA|[♣♦♥♠]))/)?.[1]||'';
+    const compatible=role(q)===role(src.q)&&(
+      start(q)===start(src.q)||(/^1[♥♠]$/.test(start(q))&&/^1[♥♠]$/.test(start(src.q)))||
+      (/^1[♣♦]$/.test(start(q))&&/^1[♣♦]$/.test(start(src.q))));
+    const contrast=v40&&!weak(src.a)&&compatible&&qm.stage===m.stage&&q.difficulty<=Math.min(3,src.q.difficulty+1);
+    if((!exact&&!contrast)||q.difficulty>(v40&&!weak(src.a)?Math.min(3,src.q.difficulty+1):src.q.difficulty)||qm.stage>m.stage)continue;
     if(qm.requires.some(r=>!m.requires.some(t=>t.concept===r.concept&&t.minExposure>=r.minExposure)&&q.id!==src.q.id&&!(firstClean&&src.session===1&&m.concept==='ouv.sa2'&&r.concept==='ouv.sa1')))continue;
     candidates.push({q,src,concept:m.concept});}}
   const eligible=new Map();const ok=q=>{if(!eligible.has(q.id))eligible.set(q.id,P.eligibility(q,s.course,ex,opts).eligible);return eligible.get(q.id)};
   for(let i=0;i<10;i++){
-   const last=picked.at(-1),ranked=candidates.filter(x=>!usedId.has(x.q.id)&&!usedHand.has(hand(x.q))&&(usedSession[x.src.session]||0)<2&&(!firstClean||x.src.session!==1||(['2SA','1♦'].includes(x.q.answer)&&!picked.some(y=>y.src.session===1&&y.q.answer===x.q.answer)))).map(x=>{
+   const last=picked.at(-1),ranked=candidates.filter(x=>!usedId.has(x.q.id)&&!usedHand.has(hand(x.q))&&(usedSession[x.src.session]||0)<2&&(!firstClean||v40||x.src.session!==1||(['2SA','1♦'].includes(x.q.answer)&&!picked.some(y=>y.src.session===1&&y.q.answer===x.q.answer)))).map(x=>{
     const {q,src,concept}=x;const errors=sources.filter(z=>meta[z.q.id].concept===concept&&weak(z.a)).length;
     // Coverage of every lesson dominates the second choice from a lesson; errors are prioritized within this balance.
     const score=(firstClean&&src.session===3&&concept==='fit.2sa'?130:0)+(firstClean&&src.session===3&&usedConcept[concept]?-100:0)+(n===5&&clean(s)&&src.session===1&&q.theme==='ouv'&&['2SA','1♦'].includes(q.answer)?75:0)+(n===5&&src.session>1&&q.theme==='ouv'?-160:0)+(usedSession[src.session]||0)*-110+(usedConcept[concept]||0)*-65+(usedAnswer[q.answer]||0)*-32+(usedTheme[q.theme]||0)*-8+(usedSource.has(src.q.id)?-22:0)+(usedFamily.has(family(q))?-1000:0)+(seen.has(q.id)?-35:24)+(seenFamilies.has(family(q))?-10:14)+(last?.concept===concept?-55:0)+(last?.q.answer===q.answer?-24:0)+(weak(src.a)?48:0)+Math.min(errors,3)*10;
-    return {...x,score};}).sort((a,b)=>b.score-a.score||a.q.id.localeCompare(b.q.id)||a.src.session-b.src.session);
-   const best=ranked.find(x=>!usedFamily.has(family(x.q))&&ok(x.q))||ranked.find(x=>ok(x.q));if(!best)throw Error('Insufficient eligible revision examples '+n);
+    const variation=v40?(
+      (!seen.has(q.id)?200:-280)+(!seenFamilies.has(family(q))?60:0)+
+      (!weak(src.a)&&q.answer!==src.q.answer?100:0)+
+      (!weak(src.a)&&q.difficulty>src.q.difficulty?100:0)+
+      (!weak(src.a)&&q.difficulty===1&&q.answer==='Passe'&&q.h<=5?-180:0)+
+      (weak(src.a)?100:0)-
+      (picked.some(y=>y.concept===concept&&y.q.answer===q.answer)?180:0)):0;
+    return {...x,score:score+variation};}).sort((a,b)=>b.score-a.score||a.q.id.localeCompare(b.q.id)||a.src.session-b.src.session);
+   const best=(v40?ranked.find(x=>!seen.has(x.q.id)&&!usedFamily.has(family(x.q))&&ok(x.q)):null)||
+     ranked.find(x=>!usedFamily.has(family(x.q))&&ok(x.q))||ranked.find(x=>ok(x.q));if(!best)throw Error('Insufficient eligible revision examples '+n);
    const {q,src,concept}=best;picked.push(best);usedId.add(q.id);usedHand.add(hand(q));usedFamily.add(family(q));usedSource.add(src.q.id);for(const [obj,k] of [[usedConcept,concept],[usedAnswer,q.answer],[usedTheme,q.theme],[usedSession,src.session]])obj[k]=(obj[k]||0)+1;
   }
   picked.sort((a,b)=>a.src.session-b.src.session||(firstClean&&a.src.session===1?Number(b.q.answer==='2SA')-Number(a.q.answer==='2SA'):0));
@@ -3068,7 +3085,7 @@ function create(P,ex,meta,opts={}){
   if(reviewDue(s)){s.reviewActive=revisionPlan(s);return s.reviewActive.ids.map(id=>byId.get(id));}
   if(s.course.completed>=65)return [];
   const k=s.course.completed;const planned=PLAN.decks[k];
-  if(planned&&(k===0||clean(s))){const d=planned.map(id=>byId.get(id));const invalid=d.filter(q=>!q||!P.eligibility(q,s.course,ex).eligible);if(invalid.length)throw Error('S'+(k+1)+' ineligible '+JSON.stringify(invalid.map(q=>[q?.id,q&&P.eligibility(q,s.course,ex).reasons])));
+  if(planned&&(k===0||clean(s))&&(opts.v40Relevance===false||k<3||k>11)){const d=planned.map(id=>byId.get(id));const invalid=d.filter(q=>!q||!P.eligibility(q,s.course,ex).eligible);if(invalid.length)throw Error('S'+(k+1)+' ineligible '+JSON.stringify(invalid.map(q=>[q?.id,q&&P.eligibility(q,s.course,ex).reasons])));
    s.course.active={ids:planned.slice(),index:0,answers:{},createdAt:k,selection:planned.map(id=>({id,kind:Object.hasOwn(s.course.entries,id)?'revision':'nouveau',reason:Object.hasOwn(s.course.entries,id)?'rappel_question':'nouveau_qcm'}))};return d;}
   const lastReview=s.reviews.at(-1);
   const pause=opts.difficultyV37===true&&lastReview?.after===s.course.completed&&lastReview.answers.some(weak);
