@@ -2426,26 +2426,26 @@ return Object.freeze({schema,mode:'T',choose});
       answer:bid(q),theme:q.theme}));
     const required=learningPairs(deck,state).map(([a,b])=>[deck.findIndex(q=>q.id===a),deck.findIndex(q=>q.id===b)]);
     const add=(seq,i)=>{
-      const f=features[i];let cost=0,answers=0,triples=0;
+      const f=features[i];let cost=0,answers=0,triples=0,auctionNear=0,conceptNear=0;
       for(let d=1;d<=Math.min(seq.length,3);d++){
         const l=features[seq[seq.length-d]];
-        if(f.auction&&f.auction===l.auction)cost+=[0,180,65,20][d];
+        if(f.auction&&f.auction===l.auction){cost+=[0,180,65,20][d];auctionNear+=4-d;}
         if(f.pattern&&f.pattern===l.pattern)cost+=[0,140,50,15][d];
-        if(f.concept&&f.concept===l.concept)cost+=[0,45,12,4][d];
+        if(f.concept&&f.concept===l.concept){cost+=[0,45,12,4][d];conceptNear+=4-d;}
         if(f.answer===l.answer){cost+=[0,500,35,8][d];if(d===1)answers++;}
       }
       if(seq.length>=2&&f.theme===features[seq.at(-1)].theme&&f.theme===features[seq.at(-2)].theme){cost+=100;triples++;}
-      return {cost,answers,triples};
+      return {cost,answers,triples,auctionNear,conceptNear};
     };
-    const original=deck.reduce((a,_,i)=>{const v=add(a.seq,i);return {seq:[...a.seq,i],cost:a.cost+v.cost,answers:a.answers+v.answers,triples:a.triples+v.triples};},{seq:[],cost:0,answers:0,triples:0});
-    let beam=[{seq:[],mask:0,cost:0,answers:0,triples:0,move:0}];
+    const original=deck.reduce((a,_,i)=>{const v=add(a.seq,i);return {seq:[...a.seq,i],cost:a.cost+v.cost,answers:a.answers+v.answers,triples:a.triples+v.triples,auctionNear:a.auctionNear+v.auctionNear,conceptNear:a.conceptNear+v.conceptNear};},{seq:[],cost:0,answers:0,triples:0,auctionNear:0,conceptNear:0});
+    let beam=[{seq:[],mask:0,cost:0,answers:0,triples:0,auctionNear:0,conceptNear:0,move:0}];
     for(let pos=0;pos<deck.length;pos++){
       const next=[];
       for(const node of beam)for(let i=0;i<deck.length;i++){
         if((node.mask&(1<<i))||required.some(([a,b])=>b===i&&!(node.mask&(1<<a))))continue;
         const v=add(node.seq,i);
-        if(node.answers+v.answers>original.answers||node.triples+v.triples>original.triples)continue;
-        next.push({seq:[...node.seq,i],mask:node.mask|(1<<i),cost:node.cost+v.cost,answers:node.answers+v.answers,triples:node.triples+v.triples,move:node.move+Math.abs(i-pos)});
+        if(node.answers+v.answers>original.answers||node.triples+v.triples>original.triples||node.auctionNear+v.auctionNear>original.auctionNear||node.conceptNear+v.conceptNear>original.conceptNear)continue;
+        next.push({seq:[...node.seq,i],mask:node.mask|(1<<i),cost:node.cost+v.cost,answers:node.answers+v.answers,triples:node.triples+v.triples,auctionNear:node.auctionNear+v.auctionNear,conceptNear:node.conceptNear+v.conceptNear,move:node.move+Math.abs(i-pos)});
       }
       if(!next.length)return deck;
       next.sort((a,b)=>a.cost-b.cost||a.move-b.move||a.seq.join(',').localeCompare(b.seq.join(',')));
