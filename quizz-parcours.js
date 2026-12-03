@@ -1214,7 +1214,26 @@ return Object.freeze({schema,mode:'T',choose});
   function v47CalendarEnabled(options){
     return options?.coherenceFullOrder===true&&options.v40Relevance!==false&&options.v47Coverage!==false&&options.v47Calendar!==false;
   }
-  const v47Program=options=>v47CalendarEnabled(options)?V47_SCHEDULE:PROGRAMME65;
+  // V50 candidate curriculum: correct teaching roles, not native concept keys
+  // or prerequisite evidence. All old card IDs remain in the programme.
+  const V50_SCHEDULE=V47_SCHEDULE.map(p=>({...p,g:p.g.map(g=>[g[0],g[1].slice(),g[2]])}));
+  const searchMajor=['SEF-042-2','SEF-Q400-A-064','SEF-Q685-A-114','SEF-Q685-A-116','SEF-Q685-A-117'];
+  const economic=V50_SCHEDULE[10].g[0];
+  economic[1]=economic[1].filter(id=>!searchMajor.includes(id));
+  V50_SCHEDULE[10].g.push(['transition',searchMajor,'initial']);
+  V50_SCHEDULE[13].g[0][1].push('SEF-Q26-M2-006');
+  // A 2/1 auto-forcing rebid is not interchangeable with the initial
+  // reverse at the two level. Keep the advanced contrast conditional.
+  V50_SCHEDULE[19].g.push(['objectif',['SEF-V424-003'],'apres_exposition']);
+  V50_SCHEDULE[48].g[0][0]='rappel';
+  function v50TeachingRole(q,course){
+    if(course===11&&searchMajor.includes(q.id))return 'recherche_majeure_sans_5_4';
+    if(course===14&&q.id==='SEF-Q26-M2-006')return 'texas_mineur_fort';
+    if(course===20&&q.id==='SEF-V424-003')return 'bicolore_cher_apres_2_sur_1';
+    if(course===49&&q.id==='V2-M5-038')return 'rappel_michaels';
+    return null;
+  }
+  const v47Program=options=>v47CalendarEnabled(options)?(options.v50Curriculum===true?V50_SCHEDULE:V47_SCHEDULE):PROGRAMME65;
   // Do not introduce the opposed-SA convention before C27, including via
   // legacy V27 lookahead. Existing attempted cards remain available for
   // remediation; an in-progress course is never reconstructed.
@@ -1522,8 +1541,27 @@ return Object.freeze({schema,mode:'T',choose});
     return logicalOrder(final.map(v=>({...v,exercise:byId.get(v.id)})),state).map(v=>({id:v.id,kind:v.kind,reason:v.reason}));
   }
   function select(exercises,state,n=10,options={}){
-    const chosen=selectV47(exercises,state,n,options);
-    return n===10?v48Improve(chosen,exercises,state,options):chosen;
+    const run=o=>{const chosen=selectV47(exercises,state,n,o);return n===10?v48Improve(chosen,exercises,state,o):chosen;};
+    if(options.v50Curriculum!==true||!v47CalendarEnabled(options)||n!==10||state.completed<10||state.completed>=65)return run(options);
+    const oldEvents=[],newEvents=[],oldOptions={...options,v50Curriculum:false,observe:e=>oldEvents.push(e)};
+    const nextOptions={...options,observe:e=>newEvents.push(e)};
+    const old=run(oldOptions),candidate=run(nextOptions);
+    const map=new Map(exercises.map(q=>[q.id,q])),oldIds=new Set(old.map(x=>x.id)),nextIds=new Set(candidate.map(x=>x.id));
+    const keySet=deck=>new Set(deck.map(x=>v47Decision(map.get(x.id))));
+    const oldKeys=keySet(old),nextKeys=keySet(candidate),s=state.completed;
+    const groups=v47Groups(s,oldOptions).filter(g=>!(s===48&&g.ids.length===1&&g.ids[0]==='V2-M5-038'));
+    const protectedReasons=new Set(['rappel_erreur_aide','renforcement_lacune','transfert_contexte','rappel_transfert_v40']);
+    const lost=old.filter(x=>!nextIds.has(x.id)&&(protectedReasons.has(x.reason)||state.entries?.[x.id]&&weakAnswer(state.entries[x.id])));
+    const lostGroups=groups.filter(g=>{
+      const keys=g.ids.map(id=>map.get(id)).filter(Boolean).map(v47Decision);
+      return g.ids.some(id=>oldIds.has(id))&&!g.ids.some(id=>nextIds.has(id))||keys.some(k=>oldKeys.has(k))&&!keys.some(k=>nextKeys.has(k));
+    });
+    const unsafe=old.length!==candidate.length||lost.length||lostGroups.length||
+      new Set(candidate.map(x=>family(map.get(x.id)))).size<new Set(old.map(x=>family(map.get(x.id)))).size;
+    const observe=typeof options.observe==='function'?options.observe:()=>{};
+    for(const ev of (unsafe?oldEvents:newEvents))observe(ev);
+    if(unsafe)observe({session:s+1,v50CurriculumGuard:true,lost:lost.map(x=>x.id),groups:lostGroups.map(g=>g.index)});
+    return unsafe?old:candidate;
   }
   function selectV47(exercises,state,n=10,options={}){
 
@@ -2914,6 +2952,73 @@ return Object.freeze({schema,mode:'T',choose});
   }
   // Apply once, immediately after constructing a new course. Preserve the
   // selected IDs, reasons, observed history and native theme skill recurrence.
+  // V50: compare the decision situation without treating different answers
+  // as identical. Natural suit mirrors only; no equivalence claim for conventions.
+  const v50Pairs=[
+    ['SEF-EDITORIAL-S4-V16-MIN','SEF-EDITORIAL-S4-V16-MAX'],
+    ['SEF-048-1','SEF-050-2'],['SEF-048-1','SEF-Q400-A-062'],
+    ['SEF-Q400-C-007','SEF-Q400-C-008'],['SEF-Q400-C-062','SEF-Q400-C-063'],
+    ['SEF-Q685-B-055','SEF-Q685-B-108'],['V1-M5-004','SEF-V475-007'],
+    ['SEF-Q400-D-005','SEF-L17-001'],['SEF-Q400-D-011','SEF-V480-011'],
+    ['SEF-Q400-D-011','SEF-Q685-D-149'],['SEF-V481-007','SEF-V481-010'],
+    ['SEF-Q685-C-036','SEF-Q685-C-160'],['SEF-L27-004','SEF-Q400-D-038'],
+    ['SEF-Q685-B-072','SEF-N145-1']
+  ].map(p=>p.slice().sort().join('|'));
+  const v50Natural=/^(ouv\.majeure|mineur\.base|mineur\.soutien|majeur\.soutien|majeur\.base|red\.base|red\.bicolore|second\.base|intervenir\.base|apres_inter\.base|reponse_inter\.base|reveil\.base|apres_fit\.base|barrage\.ouverture|barrage\.reponse)$/;
+  function v50Situation(q){
+    const c=metadata(q)?.concept||'',a=q.auction||[];
+    if(!a.length)return '';
+    const seq=a.map(v=>String(v).replace(/[\uFE0E\uFE0F]/g,'').trim().replace(/\s+/g,' ')).join('|');
+    const variants=[seq];
+    if(v50Natural.test(c))for(let mask=1;mask<4;mask++)variants.push(seq.replace(/[♥♠♣♦]/g,k=>({
+      '♥':mask&1?'♠':'♥','♠':mask&1?'♥':'♠','♣':mask&2?'♦':'♣','♦':mask&2?'♣':'♦'
+    })[k]));
+    return c+'|'+variants.sort()[0];
+  }
+  function v50SpacingMetrics(deck){
+    const f=deck.map(q=>({q,answer:bid(q),concept:metadata(q)?.concept||'',pattern:decisionPattern(q),situation:v50Situation(q),
+      auction:(q.auction||[]).length?JSON.stringify(q.auction.map(v=>String(v).replace(/\s+/g,' ').trim())):''}));
+    const m={answers:0,triples:0,auctionNear:0,conceptNear:0,patternNear:0,mirrorNear:0,auditedNear:0};
+    for(let i=0;i<f.length;i++){
+      const a=f[i];
+      if(i>=2&&a.q.theme===f[i-1].q.theme&&a.q.theme===f[i-2].q.theme)m.triples++;
+      for(let d=1;d<=Math.min(3,i);d++){
+        const b=f[i-d],w=4-d;
+        if(d===1&&a.answer===b.answer)m.answers++;
+        if(a.auction&&a.auction===b.auction)m.auctionNear+=w;
+        if(a.concept&&a.concept===b.concept)m.conceptNear+=w;
+        if(a.pattern&&a.pattern===b.pattern)m.patternNear+=w;
+        if(a.situation&&a.situation===b.situation)m.mirrorNear+=w;
+        if(v50Pairs.includes([a.q.id,b.q.id].sort().join('|')))m.auditedNear+=w;
+      }
+    }
+    return m;
+  }
+  function v50SpacingOrder(deck,state){
+    if(deck.length!==10||state.completed<3||state.completed>=65)return deck;
+    const initial=v50SpacingMetrics(deck),keys=Object.keys(initial);
+    const score=m=>12*m.auditedNear+5*m.mirrorNear+2*m.auctionNear+m.conceptNear+m.patternNear;
+    let best=deck.slice(),bestMetrics=initial;
+    // Local permutations are deterministic, cheap and never sacrifice a V42 metric.
+    for(let round=0;round<4;round++){
+      let improved=best,im=bestMetrics;
+      for(let i=0;i<10;i++)for(let j=0;j<10;j++){
+        if(i===j)continue;
+        for(const swap of [false,true]){
+          if(swap&&j<i)continue;
+          const trial=best.slice();
+          if(swap)[trial[i],trial[j]]=[trial[j],trial[i]];
+          else trial.splice(j,0,trial.splice(i,1)[0]);
+          const m=v50SpacingMetrics(trial);
+          if(keys.some(k=>m[k]>initial[k])||score(m)>=score(im)||!passOrderOK(trial,state.completed)||!learningOrderOK(trial,state))continue;
+          improved=trial;im=m;
+        }
+      }
+      if(improved===best)break;
+      best=improved;bestMetrics=im;
+    }
+    return best;
+  }
   function spaceFreshCourse(state,exercises,options={},byId=new Map(exercises.map(q=>[q.id,q]))){
     const active=state.active;
     if(!active)return [];
@@ -2923,7 +3028,8 @@ return Object.freeze({schema,mode:'T',choose});
        Object.keys(active.answers||{}).length||active.mode==='consolidation'||deck.some(q=>!q)||
        !Array.isArray(active.selection)||active.selection.length!==ids.length)return deck;
     const historical=active.orderReferenceIds||ids;
-    const proposed=v42SpacingOrder(deck,state).map(q=>q.id);
+    const spaced=v42SpacingOrder(deck,state);
+    const proposed=(options.v50Spacing===true?v50SpacingOrder(spaced,state):spaced).map(q=>q.id);
     if(!proposed.some((id,i)=>id!==ids[i])||!validOrderReference(historical,proposed)||
        !passOrderOK(proposed.map(id=>byId.get(id)),state.completed)||!learningOrderOK(proposed.map(id=>byId.get(id)),state))return deck;
     const changed=changedOrderThemes(historical,proposed,byId);
@@ -3387,5 +3493,5 @@ return Object.freeze({schema,mode:'T',choose});
     return {session:state.completed+1,completed:state.completed,unlocked:available.length,
       practiced:topicsDone.size,seen:attempted.size,active:!!state.active};
   }
-  return {eligibility,v48RecallKey,v48RecallEvidence,v48RecallStatus,v47CoverageReceipt,v47DeferredGroups,v47PreparationTargets,v47CalendarAllowed,adaptiveDiagnostics,difficultyPace,createForTests:fixture=>{if(!fixture||fixture.schema!=='QPJB_PREREQUIS_V1'||Object.keys(fixture.byId||{}).some(id=>/^SEF-/i.test(id)))throw Error('Fixtures only; production IDs forbidden');return factory(fixture,sessionPlan)},VERSION,ROADMAP,INTRO,audit3000Revision:audit3000Enabled?AUDIT3000_REVISION:null,audit3000Risk:()=>Object.keys(AUDIT3000_RISK),MICRO_LABELS,microKey,weaknesses,AXIS_LABELS,AXIS_AUDIT,axisKey,axisWeaknesses,DASH_LABELS,dashboard,focusLabel,consolidationPlan,startConsolidation,startSupplemental604,empty,load,select,start,spaceFreshCourse,studySuggestions,record,move,finish,adjustDifficulty,exportProgress,importProgress,selectionDiagnostics,SELECTION_REASONS,summary,levelFor};
+  return {eligibility,v50TeachingRole,v50SpacingMetrics,v50SpacingOrder,v48RecallKey,v48RecallEvidence,v48RecallStatus,v47CoverageReceipt,v47DeferredGroups,v47PreparationTargets,v47CalendarAllowed,adaptiveDiagnostics,difficultyPace,createForTests:fixture=>{if(!fixture||fixture.schema!=='QPJB_PREREQUIS_V1'||Object.keys(fixture.byId||{}).some(id=>/^SEF-/i.test(id)))throw Error('Fixtures only; production IDs forbidden');return factory(fixture,sessionPlan)},VERSION,ROADMAP,INTRO,audit3000Revision:audit3000Enabled?AUDIT3000_REVISION:null,audit3000Risk:()=>Object.keys(AUDIT3000_RISK),MICRO_LABELS,microKey,weaknesses,AXIS_LABELS,AXIS_AUDIT,axisKey,axisWeaknesses,DASH_LABELS,dashboard,focusLabel,consolidationPlan,startConsolidation,startSupplemental604,empty,load,select,start,spaceFreshCourse,studySuggestions,record,move,finish,adjustDifficulty,exportProgress,importProgress,selectionDiagnostics,SELECTION_REASONS,summary,levelFor};
 });
