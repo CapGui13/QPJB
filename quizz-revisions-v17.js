@@ -3034,13 +3034,17 @@ function create(P,ex,meta,opts={}){
  const reviewDue=s=>milestone(s)&&!legacyIncomplete(s);
  const position=s=>s.course.completed+1+Math.floor(s.course.completed/5)-(reviewDue(s)?1:0);
  const clean=s=>s.legacyThrough===0&&lessons(s).length===s.course.completed&&lessons(s).every(e=>e.answers.length===10&&e.answers.every(a=>!weak(a)))&&s.reviews.every(e=>e.answers.every(a=>!weak(a)))&&!s.course.difficultyAdjustment&&(!opts.difficultyV37||!(s.course.difficultyFeedback||[]).some(f=>f.choice!=='same'));
- function revisionPlan(s){
+ function revisionPlanCore(s,enhanced=false){
   const n=s.course.completed, block=lessons(s).filter(e=>e.session>n-5&&e.session<=n);
   if(block.length!==5||block.some(e=>e.answers.length!==10))throw Error('Five real completed lessons required for revision '+n);
   const sources=block.flatMap(e=>e.answers.map(a=>({a,q:byId.get(a.id),session:e.session}))).filter(x=>x.q&&meta[x.q.id]);
   const seen=new Set(lessons(s).flatMap(e=>e.answers.map(a=>a.id)).concat(s.reviews.flatMap(e=>e.answers.map(a=>a.id))));
   const seenFamilies=new Set([...seen].map(id=>byId.get(id)).filter(Boolean).map(family));
   const firstClean=n===5&&clean(s);
+  const decision=q=>meta[q.id].concept+'|'+q.answer+'|'+auction(q);
+  const weakDecisions=new Set(sources.filter(x=>weak(x.a)).map(x=>decision(x.q)));
+  const weakConcepts=new Set(sources.filter(x=>weak(x.a)).map(x=>meta[x.q.id].concept));
+  const coveredDecision=new Set(),coveredWeakConcept=new Set();
   const v40=n<=10&&opts.v40Relevance!==false;
   const picked=[], usedId=new Set(),usedFamily=new Set(),usedHand=new Set(),usedConcept={},usedAnswer={},usedTheme={},usedSession={},usedSource=new Set();
   // Strict equivalent: identical concept, answer, and exact auction after omission of parenthetical convention hints.
@@ -3054,7 +3058,11 @@ function create(P,ex,meta,opts={}){
       start(q)===start(src.q)||(/^1[♥♠]$/.test(start(q))&&/^1[♥♠]$/.test(start(src.q)))||
       (/^1[♣♦]$/.test(start(q))&&/^1[♣♦]$/.test(start(src.q))));
     const contrast=v40&&!weak(src.a)&&compatible&&qm.stage===m.stage&&q.difficulty<=Math.min(3,src.q.difficulty+1);
-    if((!exact&&!contrast)||q.difficulty>(v40&&!weak(src.a)?Math.min(3,src.q.difficulty+1):src.q.difficulty)||qm.stage>m.stage)continue;
+    // For demonstrated successes only: same taught concept, same auction and
+    // stage, possibly a different decision or one higher difficulty level.
+    const extra=enhanced&&!weak(src.a)&&auction(q)===auction(src.q)&&qm.stage===m.stage&&q.difficulty<=Math.min(5,src.q.difficulty+1);
+    const maxDifficulty=extra?Math.min(5,src.q.difficulty+1):v40&&!weak(src.a)?Math.min(3,src.q.difficulty+1):src.q.difficulty;
+    if((!exact&&!contrast&&!extra)||q.difficulty>maxDifficulty||qm.stage>m.stage)continue;
     if(qm.requires.some(r=>!m.requires.some(t=>t.concept===r.concept&&t.minExposure>=r.minExposure)&&q.id!==src.q.id&&!(firstClean&&src.session===1&&m.concept==='ouv.sa2'&&r.concept==='ouv.sa1')))continue;
     candidates.push({q,src,concept:m.concept});}}
   const eligible=new Map();const ok=q=>{if(!eligible.has(q.id))eligible.set(q.id,P.eligibility(q,s.course,ex,opts).eligible);return eligible.get(q.id)};
@@ -3070,13 +3078,77 @@ function create(P,ex,meta,opts={}){
       (!weak(src.a)&&q.difficulty===1&&q.answer==='Passe'&&q.h<=5?-180:0)+
       (weak(src.a)?100:0)-
       (picked.some(y=>y.concept===concept&&y.q.answer===q.answer)?180:0)):0;
-    return {...x,score:score+variation};}).sort((a,b)=>b.score-a.score||a.q.id.localeCompare(b.q.id)||a.src.session-b.src.session);
-   const best=(v40?ranked.find(x=>!seen.has(x.q.id)&&!usedFamily.has(family(x.q))&&ok(x.q)):null)||
+    const priority=enhanced?(
+      (weakDecisions.has(decision(q))&&!coveredDecision.has(decision(q))?700:0)+
+      (weakConcepts.has(concept)&&!coveredWeakConcept.has(concept)?350:0)+
+      (!seen.has(q.id)?100:-150)+(!seenFamilies.has(family(q))?55:0)+
+      (!weak(src.a)&&q.answer!==src.q.answer?45:0)+
+      (!weak(src.a)&&q.difficulty>src.q.difficulty?30:0)-
+      (picked.some(y=>decision(y.q)===decision(q))?130:0)):0;
+    return {...x,score:score+variation+priority};}).sort((a,b)=>b.score-a.score||a.q.id.localeCompare(b.q.id)||a.src.session-b.src.session);
+   const best=(enhanced?ranked.find(x=>!usedFamily.has(family(x.q))&&ok(x.q)):null)||
+     (v40?ranked.find(x=>!seen.has(x.q.id)&&!usedFamily.has(family(x.q))&&ok(x.q)):null)||
      ranked.find(x=>!usedFamily.has(family(x.q))&&ok(x.q))||ranked.find(x=>ok(x.q));if(!best)throw Error('Insufficient eligible revision examples '+n);
-   const {q,src,concept}=best;picked.push(best);usedId.add(q.id);usedHand.add(hand(q));usedFamily.add(family(q));usedSource.add(src.q.id);for(const [obj,k] of [[usedConcept,concept],[usedAnswer,q.answer],[usedTheme,q.theme],[usedSession,src.session]])obj[k]=(obj[k]||0)+1;
+   const {q,src,concept}=best;coveredDecision.add(decision(q));coveredWeakConcept.add(concept);picked.push(best);usedId.add(q.id);usedHand.add(hand(q));usedFamily.add(family(q));usedSource.add(src.q.id);for(const [obj,k] of [[usedConcept,concept],[usedAnswer,q.answer],[usedTheme,q.theme],[usedSession,src.session]])obj[k]=(obj[k]||0)+1;
   }
   picked.sort((a,b)=>a.src.session-b.src.session||(firstClean&&a.src.session===1?Number(b.q.answer==='2SA')-Number(a.q.answer==='2SA'):0));
   return {after:n,ids:picked.map(x=>x.q.id),sources:picked.map(x=>({lesson:x.src.session,id:x.src.q.id,concept:x.concept,weak:weak(x.src.a)})),answers:{},index:0};
+ }
+ // Compare on exactly the same history. A candidate may never trade away
+ // coverage of actual errors, taught lessons, diversity or novelty.
+ function revisionPlan(s){
+  const original=revisionPlanCore(s);
+  if(opts.v44Revision===false||opts.v40Relevance===false||opts.coherenceFullOrder!==true)return original;
+  const n=s.course.completed,block=lessons(s).filter(e=>e.session>n-5&&e.session<=n);
+  const src=block.flatMap(e=>e.answers).filter(a=>byId.has(a.id));
+  const seen=new Set(lessons(s).flatMap(e=>e.answers.map(a=>a.id)).concat(s.reviews.flatMap(e=>e.answers.map(a=>a.id))));
+  const seenFamilies=new Set([...seen].map(id=>byId.get(id)).filter(Boolean).map(family));
+  const key=q=>meta[q.id].concept+'|'+q.answer+'|'+auction(q);
+  const weakKeys=new Set(src.filter(weak).map(a=>key(byId.get(a.id))));
+  const weakConcepts=new Set(src.filter(weak).map(a=>meta[a.id].concept));
+  const metrics=p=>{
+   const qs=p.ids.map(id=>byId.get(id)),keys=new Set(qs.map(key)),cs=new Set(qs.map(q=>meta[q.id].concept));
+   return {weakDecision:[...weakKeys].filter(k=>keys.has(k)).length,weakConcept:[...weakConcepts].filter(k=>cs.has(k)).length,
+    uniqueDecision:keys.size,uniqueConcept:cs.size,unseen:qs.filter(q=>!seen.has(q.id)).length,
+    unseenFamily:new Set(qs.filter(q=>!seenFamilies.has(family(q))).map(family)).size,
+    uniqueFamily:new Set(qs.map(family)).size,weakSource:p.sources.filter(x=>x.weak).length};
+  };
+  const old=metrics(original);let proposed;
+  try{proposed=revisionPlanCore(s,true);}catch(err){if(!/Insufficient eligible revision examples/.test(String(err)))throw err;return original;}
+  const next=metrics(proposed);
+  const improves=Object.keys(old).every(k=>next[k]>=old[k])&&Object.keys(old).some(k=>next[k]>old[k]);
+  const chosen=improves?proposed:original;
+  // Revision exercises are already taught and individually eligible; interleave
+  // source lessons rather than reveal the decision through consecutive examples.
+  // Keep the original result when no strictly safer order can be found.
+  const qs=chosen.ids.map(id=>byId.get(id));
+  const distance=(seq,i)=>{
+   let answers=0,concepts=0,auctions=0,lesson=0;
+   for(let d=1;d<=Math.min(3,seq.length);d++){
+    const j=seq[seq.length-d],w=4-d;
+    if(d===1&&qs[i].answer===qs[j].answer)answers++;
+    if(meta[qs[i].id].concept===meta[qs[j].id].concept)concepts+=w;
+    if(auction(qs[i])&&auction(qs[i])===auction(qs[j]))auctions+=w;
+    if(d===1&&chosen.sources[i].lesson===chosen.sources[j].lesson)lesson++;
+   }
+   return {answers,concepts,auctions,lesson};
+  };
+  const zero={answers:0,concepts:0,auctions:0,lesson:0};
+  const extend=(a,i)=>{const d=distance(a.seq,i);return {seq:[...a.seq,i],mask:a.mask|(1<<i),...Object.fromEntries(Object.keys(zero).map(k=>[k,a[k]+d[k]])),move:a.move+Math.abs(a.seq.length-i)};};
+  const init={seq:[],mask:0,...zero,move:0},initial=qs.reduce((a,_,i)=>extend(a,i),init);
+  const cost=x=>x.answers*500+x.concepts*40+x.auctions*80+x.lesson*12;
+  let beam=[init];
+  for(let i=0;i<qs.length;i++){
+   const next=[];
+   for(const a of beam)for(let j=0;j<qs.length;j++)if(!(a.mask&(1<<j))){
+    const v=extend(a,j);if(Object.keys(zero).every(k=>v[k]<=initial[k]))next.push(v);
+   }
+   if(!next.length)return chosen;
+   next.sort((a,b)=>cost(a)-cost(b)||a.move-b.move||a.seq.join(',').localeCompare(b.seq.join(',')));
+   beam=next.slice(0,128);
+  }
+  const best=beam[0];if(cost(best)>=cost(initial))return chosen;
+  return {...chosen,ids:best.seq.map(i=>chosen.ids[i]),sources:best.seq.map(i=>chosen.sources[i])};
  }
  function start(s){
   if(s.reviewActive)return s.reviewActive.ids.map(id=>byId.get(id));
