@@ -34,7 +34,7 @@ while(state.course.completed<limit||api.reviewDue(state)){
     if(meta[qs[i].id].concept===meta[qs[i-d].id].concept)conceptNear+=4-d;}}
   return {answers,triples,auctionNear,conceptNear};};
  const before=metrics(oldDeck),after=metrics(deck);
- assert(after.answers<=before.answers&&after.triples<=before.triples,'adjacent collisions increased '+n);
+ assert(after.answers<=before.answers&&after.triples<=before.triples&&after.auctionNear<=before.auctionNear&&after.conceptNear<=before.conceptNear,'spacing regression '+n);
  comparisons.push({n,review,changed:!same,before,after,oldIds,ids});
  const questions=deck.map((q,i)=>({id:q.id,concept:meta[q.id].concept,answer:q.answer,difficulty:q.difficulty,auction:q.auction,wrong:wrong(n,i,review)}));
  for(let i=0;i<10;i++){const q=deck[i],w=questions[i].wrong;assert(api.record(state,q,w?'wrong':'correct',i,w?q.choices.find(x=>x!==q.answer):q.answer,false,false));
