@@ -596,7 +596,7 @@ header{
 </head>
 <body>
 
-<div id="splash"><div class="splash-stack"><img class="splash-original" id="splash-original" src="./QPJB%20App.png" alt="QPJB — L’app du Quai"><img class="splash-blue" id="splash-blue" alt="" aria-hidden="true"></div></div>
+<div id="splash"><div class="splash-stack"><img class="splash-original" id="splash-original" alt="QPJB — L’app du Quai"><img class="splash-blue" id="splash-blue" alt="" aria-hidden="true"></div></div>
 
 <div id="fade-overlay"></div>
 <script>
@@ -624,7 +624,7 @@ function markSplashReady() {
       canvas.width = Math.max(1, Math.round(logo.naturalWidth * ratio));
       canvas.height = Math.max(1, Math.round(logo.naturalHeight * ratio));
       const ctx = canvas.getContext('2d', {willReadFrequently:true});
-      if (!ctx) return;
+      if (!ctx) { markSplashReady(); return; }
       ctx.drawImage(logo, 0, 0, canvas.width, canvas.height);
       const pixels = ctx.getImageData(0,0,canvas.width,canvas.height);
       const p = pixels.data, w=canvas.width, h=canvas.height;
@@ -679,11 +679,45 @@ function markSplashReady() {
       markSplashReady();
     }
   }
-  if (logo.complete && logo.naturalWidth) prepare();
-  else {
+  // Le site publié fournit les deux calques déjà calculés. Le chemin canvas
+  // n'est conservé que pour une ancienne installation ou le HTML brut local.
+  const blue = document.getElementById('splash-blue');
+  const stack = document.querySelector('.splash-stack');
+  let fallbackStarted = false;
+  function fallback() {
+    if (fallbackStarted || _splashCompleted) return;
+    fallbackStarted = true;
     logo.addEventListener('load',prepare,{once:true});
     logo.addEventListener('error',markSplashReady,{once:true});
+    logo.src = './QPJB%20App.png';
   }
+  function applyPrepared(asset) {
+    if (!asset || !asset.purple || !asset.blue || !Array.isArray(asset.background)) {
+      fallback(); return;
+    }
+    const ready = () => {
+      if (fallbackStarted || _splashCompleted) return;
+      stack.classList.add('intro-ready');
+      blue.classList.add('ready');
+      markSplashReady();
+    };
+    const loadImage = (image,src) => new Promise((resolve,reject) => {
+      image.addEventListener('load',resolve,{once:true});
+      image.addEventListener('error',reject,{once:true});
+      image.src = src;
+    });
+    document.getElementById('splash').style.background = 'rgb('+asset.background.join(',')+')';
+    if (!document.documentElement.classList.contains('qpjb-android-pwa')) {
+      stack.style.setProperty('--logo-offset-x',asset.x+'%');
+      stack.style.setProperty('--logo-offset-y',asset.y+'%');
+    }
+    Promise.all([loadImage(logo,asset.purple),loadImage(blue,asset.blue)]).then(ready,fallback);
+  }
+  const prepared = document.createElement('script');
+  prepared.src = './media/splash/v1.js';
+  prepared.onload = () => applyPrepared(window.QPJB_SPLASH_V1);
+  prepared.onerror = fallback;
+  document.head.appendChild(prepared);
 })();
 </script>
 

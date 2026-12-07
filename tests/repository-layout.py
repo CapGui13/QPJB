@@ -53,7 +53,24 @@ def validate_site():
         actual={p.relative_to(output).as_posix() for p in output.rglob("*") if p.is_file()}
         catalogue=json.loads((output/"catalogue.json").read_text(encoding="utf-8"))
         thumbnails={builder.local_url(f["thumb"]) for f in catalogue["images"] if "thumb" in f}
-        assert actual==set(files)|thumbnails|{".nojekyll"}
+        splash=output/"media/splash/v1.js"
+        assert actual==set(files)|thumbnails|{"media/splash/v1.js",".nojekyll"}
+        import base64, io
+        text=splash.read_text(encoding="ascii")
+        assert text.startswith("window.QPJB_SPLASH_V1=") and text.endswith(";\n")
+        asset=json.loads(text.removeprefix("window.QPJB_SPLASH_V1=")[:-2])
+        assert splash.stat().st_size < 250_000
+        assert all(0<=c<=255 for c in asset["background"])
+        assert abs(asset["x"])<50 and abs(asset["y"])<50
+        from PIL import Image
+        layers=[]
+        for key,color in (("purple",(94,37,157)),("blue",(91,147,210))):
+            assert asset[key].startswith("data:image/png;base64,")
+            with Image.open(io.BytesIO(base64.b64decode(asset[key].split(",",1)[1]))) as layer:
+                assert layer.format=="PNG" and layer.mode=="RGBA"
+                assert max(layer.size)==700 and layer.getpixel((0,0))[:3]==color
+                layers.append(layer.getchannel("A").tobytes())
+        assert layers[0]==layers[1] and any(layers[0])
         from PIL import Image
         for f in catalogue["images"]:
             source=output/builder.local_url(f["url"])

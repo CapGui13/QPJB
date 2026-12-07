@@ -6,6 +6,8 @@ Do not copy the source repository or development directories wholesale.
 import argparse
 import json
 import hashlib
+import base64
+import io
 import shutil
 import subprocess
 from pathlib import Path, PurePosixPath
@@ -126,6 +128,45 @@ def build_thumbnails(root, out):
           sum((out / p).stat().st_size for p in generated), "bytes")
     return generated
 
+def build_splash(root, out):
+    """Precompute the original browser canvas operation, including its centering."""
+    from PIL import Image
+    with Image.open(root / "QPJB App.png") as original:
+        ratio = min(1, 700 / max(original.size))
+        w, h = (max(1, int(n * ratio + .5)) for n in original.size)
+        image = original.convert("RGB").resize((w,h), Image.Resampling.BILINEAR)
+    bg = image.getpixel((0,0))
+    fg = (94,37,157)
+    if any(a == b for a,b in zip(bg,fg)):
+        raise ValueError("Invalid splash source background")
+    alpha = Image.new("L", (w,h))
+    values = []
+    for pixel in image.getdata():
+        a = max(0, min(1, sum((b-p)/(b-f) for b,p,f in zip(bg,pixel,fg))/3))
+        values.append(0 if a < .015 else int(a*255+.5))
+    alpha.putdata(values)
+    bounds = alpha.point(lambda a: 255 if a >= 105 else 0).getbbox()
+    if not bounds:
+        raise ValueError("Empty splash logo")
+    x0,y0,x1,y1 = bounds
+    def layer(color):
+        rgba = Image.new("RGBA", (w,h), (*color,255))
+        rgba.putalpha(alpha)
+        buffer = io.BytesIO()
+        rgba.save(buffer,"PNG",optimize=True)
+        return "data:image/png;base64,"+base64.b64encode(buffer.getvalue()).decode("ascii")
+    payload = {
+        "background": list(bg), "x": round((w-x0-x1+1)/(2*w)*100,2),
+        "y": round((h-y0-y1+1)/(2*h)*100,2),
+        "purple": layer(fg), "blue": layer((91,147,210))
+    }
+    relative = "media/splash/v1.js"
+    target = out / relative
+    target.parent.mkdir(parents=True,exist_ok=True)
+    target.write_text("window.QPJB_SPLASH_V1="+json.dumps(payload,separators=(",",":"))+";\n",encoding="ascii")
+    print("SPLASH_PRECOMPUTED:",target.stat().st_size,"bytes; background",bg,"offsets",payload["x"],payload["y"])
+    return {relative}
+
 def build(root,out):
     root=root.resolve();out=out.resolve()
     if out==root or out in root.parents or out.exists():
@@ -136,7 +177,7 @@ def build(root,out):
         target=out/dst
         target.parent.mkdir(parents=True,exist_ok=True)
         shutil.copyfile(root/src,target)
-    generated = build_thumbnails(root, out)
+    generated = build_thumbnails(root, out) | build_splash(root, out)
     (out/".nojekyll").touch()
     count=len(files)+len(generated)+1
     size=sum(p.stat().st_size for p in out.rglob("*") if p.is_file())

@@ -8,7 +8,8 @@ const source = fs.readFileSync(path.join(root, 'service-worker.js'), 'utf8');
 const handlers = {};
 const origin = 'https://capgui13.github.io';
 const prefix = origin + '/QPJB/';
-const digest = 'a'.repeat(64);
+const {webcrypto,createHash} = require('node:crypto');
+const digest = createHash('sha256').update('fresh').digest('hex');
 const saved = new Map();
 let calls = 0, offline = false;
 const key = req => typeof req === 'string' ? new URL(req,origin).href : req.url;
@@ -24,7 +25,7 @@ const cache = {
 };
 vm.runInNewContext(source, {
   self: {location:{origin}, addEventListener:(name, fn) => { handlers[name]=fn; }},
-  caches: {open:async()=>cache}, URL, Response, AbortSignal,
+  caches: {open:async()=>cache}, URL, Response, AbortSignal, crypto:webcrypto, Uint8Array,
   fetch: async()=>{ calls++; if(offline) throw Error('offline'); return new Response('fresh'); }
 });
 function load(url, opts={}) {
@@ -50,6 +51,9 @@ function load(url, opts={}) {
   const catalogue=prefix+'catalogue.json';
   await load(catalogue,{destination:''}); await load(catalogue,{destination:''});
   assert.equal(calls,7,'catalogue freshness must be unchanged');
+  const mismatched=prefix+'Docs/01.png?v='+'c'.repeat(64);
+  await load(mismatched); await load(mismatched);
+  assert(!saved.has(mismatched),'a mismatched document version must not enter the cache');
   offline=true;
   const before=calls;
   assert.equal(await (await load(thumb)).text(),'fresh');

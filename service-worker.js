@@ -127,7 +127,19 @@ self.addEventListener('fetch', event => {
         cache: freshTraining || freshCode ? 'no-store' : 'default',
         signal: AbortSignal.timeout(6500)
       });
-      if (response.ok && response.status !== 204) await cache.put(request, response.clone());
+      if (response.ok && response.status !== 204) {
+        // A stale catalogue may request an old hash at a stable original URL.
+        // Never poison that immutable cache key with the newly published file.
+        let cacheable = true;
+        if (immutableMedia && url.pathname.startsWith(`${BASE}Docs/`)) {
+          try {
+            const digest = await crypto.subtle.digest('SHA-256', await response.clone().arrayBuffer());
+            const hex = Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2,'0')).join('');
+            cacheable = hex === url.searchParams.get('v');
+          } catch (_) { cacheable = false; }
+        }
+        if (cacheable) await cache.put(request, response.clone());
+      }
       return response;
     } catch (error) {
       const cached = await cache.match(request) ||
