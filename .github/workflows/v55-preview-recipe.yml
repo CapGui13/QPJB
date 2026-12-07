@@ -7,6 +7,7 @@ on:
       - 'audit/v55-preview/**'
       - 'quizz-parcours-fixe-preview.html'
       - 'quizz.html'
+      - 'index.html'
       - 'qpjb-fixed-engine-v55.js'
       - 'qpjb-fixed-entry-v55.js'
       - 'qpjb-fixed-nav-v55.js'
@@ -325,6 +326,41 @@ jobs:
                   assert len(mp.evaluate('QPJBFixedPilot.state().active.answers'))==1
                   print('PASS: mobile Chromium touch interaction, home/question/choices layout and persisted answer',flush=True)
                   mobile.close()
+                  if os.environ['V55_VARIANT']=='modular':
+                      integrated=browser.new_context(viewport={'width':1280,'height':900})
+                      outer=integrated.new_page()
+                      outer.on('pageerror',lambda e: errors.append(str(e)))
+                      outer.goto(url+'/index.html',wait_until='domcontentloaded')
+                      outer.wait_for_function("typeof qpjbQuizzShow==='function'",timeout=45000)
+                      outer.evaluate('qpjbQuizzShow()')
+                      expect(outer.locator('#vquizz')).to_be_visible(timeout=15000)
+                      frame=outer.frame_locator('#quizz-frame')
+                      expect(frame.locator('#qpjb-fixed-start')).to_be_visible(timeout=45000)
+                      expect(outer.locator('#quizz-loading')).to_be_hidden()
+                      frame.locator('#qpjb-fixed-start').click()
+                      expect(frame.locator('#parcours-start')).to_be_visible(timeout=45000)
+                      expect(frame.locator('#qpjb-v55-free-return')).to_be_visible()
+                      assert 'embedded=1' in outer.locator('#quizz-frame').evaluate('(el)=>el.contentWindow.location.search')
+                      frame.locator('#parcours-start').click()
+                      expect(frame.locator('#question-heading')).to_be_visible(timeout=15000)
+                      expect(outer.locator('#main-header')).to_be_hidden()
+                      frame.locator('#show-choices').click()
+                      frame.locator('#answers button').first.click()
+                      expect(frame.locator('#answer-feedback')).to_be_visible()
+                      frame.locator('#back-home').click()
+                      expect(frame.locator('#parcours-start')).to_be_visible()
+                      expect(outer.locator('#main-header')).to_be_visible()
+                      frame.locator('#qpjb-v55-free-return').click()
+                      expect(frame.locator('#qpjb-fixed-start')).to_be_visible(timeout=45000)
+                      frame.locator('#new').click()
+                      expect(frame.locator('#question-heading')).to_be_visible()
+                      frame.locator('#back-home').click()
+                      expect(frame.locator('#qpjb-fixed-start')).to_be_visible()
+                      frame.locator('#qpjb-quiz-return').click()
+                      expect(outer.locator('#vhome')).to_be_visible(timeout=15000)
+                      expect(outer.locator('#vquizz')).to_be_hidden()
+                      print('PASS: real QPJB index iframe, guided and free quiz, parent session layout and return home',flush=True)
+                      integrated.close()
                   assert not errors, errors
               finally:
                   if not page.is_closed():
