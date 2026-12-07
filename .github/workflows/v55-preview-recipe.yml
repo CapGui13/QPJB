@@ -14,7 +14,11 @@ jobs:
   smoke:
     if: github.ref == 'refs/heads/test-v55-parcours-fixe'
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [original, modular]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -22,21 +26,48 @@ jobs:
           python-version: '3.12'
       - name: Verify the original payload
         run: python audit/v55-preview/rebuild.py /tmp/v55-verified.html
+      - name: Build modular candidate without changing the source
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import hashlib, json
+          src=Path('/tmp/v55-verified.html').read_text(encoding='utf-8')
+          start='function createFixedEngine(program, cards) {'
+          end="const fixedData=JSON.parse(document.getElementById('fixed-data').textContent);"
+          assert src.count(start)==1 and src.count(end)==1
+          a=src.index(start)
+          b=src.index(end,a)
+          engine=src[a:b]
+          assert all(engine.count('function '+name+'(')==1 for name in ['createFixedEngine','createPrototypeEngine','createFixedMigration'])
+          script=src.rfind('<script>',0,a)
+          assert script!=-1 and '</script>' not in src[script:a]
+          module='qpjb-fixed-engine-v55.js'
+          replacement='<script src="./'+module+'"></script>\n'
+          candidate=src[:script]+replacement+src[script:a]+src[b:]
+          assert candidate.replace(replacement,'',1).replace(end,engine+end,1)==src
+          Path(module).write_text(engine,encoding='utf-8')
+          Path('quizz-parcours-fixe-modular.html').write_text(candidate,encoding='utf-8')
+          Path('/tmp/v55-modular-manifest.json').write_text(json.dumps({'original_sha256':hashlib.sha256(src.encode()).hexdigest(),'engine_sha256':hashlib.sha256(engine.encode()).hexdigest(),'candidate_sha256':hashlib.sha256(candidate.encode()).hexdigest(),'engine_bytes':len(engine.encode())},indent=2))
+          print('PASS: reversible extraction of fixed engine and migration')
+          PY
       - name: Install browser test tools
         run: |
           python -m pip install playwright
           python -m playwright install --with-deps chromium
       - name: Browser smoke tests
+        env:
+          V55_VARIANT: ${{ matrix.variant }}
         run: |
           python -m http.server 8765 --bind 127.0.0.1 >/tmp/v55-http.log 2>&1 &
           python - <<'PY'
-          import json, time, urllib.request
+          import json, time, urllib.request, os
           from pathlib import Path
           from playwright.sync_api import sync_playwright, expect
           url='http://127.0.0.1:8765'
+          preview='/quizz-parcours-fixe-modular.html' if os.environ['V55_VARIANT']=='modular' else '/quizz-parcours-fixe-preview.html'
           for i in range(50):
               try:
-                  urllib.request.urlopen(url+'/quizz-parcours-fixe-preview.html',timeout=1).close()
+                  urllib.request.urlopen(url+preview,timeout=1).close()
                   break
               except OSError:
                   time.sleep(.2)
@@ -54,12 +85,12 @@ jobs:
                   link=page.locator('a[href*="quizz-parcours-fixe-preview.html"]')
                   expect(link).to_have_count(1)
                   print('PASS: existing quiz links to the isolated preview',flush=True)
-                  page.goto(url+'/quizz-parcours-fixe-preview.html',wait_until='domcontentloaded')
+                  page.goto(url+preview,wait_until='domcontentloaded')
                   page.wait_for_function('!!window.QPJBFixedPilot',timeout=45000)
                   expect(page.locator('#parcours-start')).to_be_visible()
                   assert page.evaluate('QPJBFixedPilot.plan().blocks.length')==78
                   expect(page.locator('#fixed-storage-notice')).to_have_text('')
-                  print('PASS: original segmented loader, programme 78 blocks, native storage',flush=True)
+                  print('PASS: candidate loaded, programme 78 blocks, native storage',flush=True)
                   before=page.evaluate('QPJBFixedPilot.state()')
                   assert before.get('active') is None
                   page.locator('#parcours-start').click()
@@ -75,7 +106,7 @@ jobs:
                   page=ctx.new_page()
                   page.on('pageerror',lambda e: errors.append(str(e)))
                   page.on('dialog',lambda d:d.accept())
-                  page.goto(url+'/quizz-parcours-fixe-preview.html')
+                  page.goto(url+preview)
                   page.wait_for_function('!!window.QPJBFixedPilot',timeout=45000)
                   assert page.evaluate('QPJBFixedPilot.state()')==active
                   print('PASS: active session persists after reload and closing tab',flush=True)
@@ -177,7 +208,7 @@ jobs:
                   assert raw['guidedV17']==historic
                   prod_before=old.evaluate('JSON.stringify(Object.fromEntries(Object.entries(localStorage)))')
                   # Same browser storage origin; real old history must be preserved byte for byte.
-                  old.goto(url+'/quizz-parcours-fixe-preview.html')
+                  old.goto(url+preview)
                   old.wait_for_function('!!window.QPJBFixedPilot',timeout=45000)
                   for policy in ['position','strict']:
                       old.locator('#progress-export').evaluate("(el)=>{for(let p=el.parentElement;p;p=p.parentElement)if(p.tagName==='DETAILS')p.open=true}")
@@ -230,7 +261,8 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: v55-preview-browser-recipe
+          name: v55-preview-browser-recipe-${{ matrix.variant }}
           path: |
             /tmp/v55-recipe/
             /tmp/v55-http.log
+            /tmp/v55-modular-manifest.json
