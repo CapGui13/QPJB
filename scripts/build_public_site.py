@@ -4,6 +4,8 @@ The input must be the verified checkout, with its generated catalogue.
 Do not copy the source repository or development directories wholesale.
 """
 import argparse
+import base64
+import hashlib
 import json
 import shutil
 import subprocess
@@ -99,6 +101,36 @@ def mapping(root):
         if any(part.startswith('.') for part in PurePosixPath(dst).parts):
             raise ValueError("Hidden public source: "+dst)
     return result
+def compile_v55(root):
+    """Assemble the validated candidate at build time, never in the browser."""
+    raw=b"".join((root/f"audit/v55-preview/parts/{i:02}.txt").read_bytes() for i in range(14))
+    expected="2f8d7f1770ee9c48d406479ec85213c33ca1d97e561994ef8bc1c1c5181c605e"
+    if len(raw)!=12443538 or hashlib.sha256(raw).hexdigest()!=expected:
+        raise ValueError("V55 reference payload integrity failure")
+    html=raw.decode("utf-8")
+    a=html.index("function createFixedEngine(program, cards) {")
+    b=html.index("const fixedData=JSON.parse(document.getElementById('fixed-data').textContent);",a)
+    script=html.rindex("<script>",0,a)
+    if "</script>" in html[script:a]:
+        raise ValueError("Unexpected V55 script boundary")
+    engine=html[a:b].encode("utf-8")
+    if engine!=(root/"qpjb-fixed-engine-v55.js").read_bytes():
+        raise ValueError("V55 engine integrity failure")
+    sri=base64.b64encode(hashlib.sha256(engine).digest()).decode("ascii")
+    tag=f'<script src="./qpjb-fixed-engine-v55.js?v=55-fast1" integrity="sha256-{sri}"></script>\n'
+    modular=html[:script]+tag+html[script:a]+html[b:]
+    end=modular.rindex("</body></html>")
+    if modular[end+len("</body></html>"):].strip():
+        raise ValueError("Unexpected V55 document ending")
+    nav='<script src="./qpjb-fixed-nav-v55.js?v=55-fast1"></script>'
+    result=modular[:end]+nav+modular[end:]
+    # Reversibility: only the verified externalisation and navigation tag differ.
+    inverse=result.replace(nav,"",1).replace(tag,"",1)
+    inverse=inverse[:a]+engine.decode("utf-8")+inverse[a:]
+    if inverse.encode("utf-8")!=raw:
+        raise ValueError("V55 compilation changed reference content")
+    return result.encode("utf-8")
+
 def build(root,out):
     root=root.resolve();out=out.resolve()
     if out==root or out in root.parents or out.exists():
@@ -108,7 +140,10 @@ def build(root,out):
     for dst,src in sorted(files.items()):
         target=out/dst
         target.parent.mkdir(parents=True,exist_ok=True)
-        shutil.copyfile(root/src,target)
+        if dst=="quizz-parcours-fixe-preview.html":
+            target.write_bytes(compile_v55(root))
+        else:
+            shutil.copyfile(root/src,target)
     (out/".nojekyll").touch()
     count=len(files)+1
     size=sum(p.stat().st_size for p in out.rglob("*") if p.is_file())
