@@ -590,6 +590,16 @@ header{
 #quizz-frame{display:block;width:100%;height:100dvh;border:0;background:#211d27}
 #quizz-loading{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;gap:12px;min-height:180px;padding:18px;background:#211d27;color:#eee3fa;font:700 13px/1.5 'Exo 2',system-ui,sans-serif}
 #quizz-loading[hidden]{display:none}
+html.qpjb-quizz-loading{overflow:hidden;scrollbar-gutter:auto}
+html.qpjb-quizz-loading body{overflow:hidden;height:100dvh}
+html.qpjb-quizz-loading #vquizz{height:100dvh;min-height:0;box-sizing:border-box;overflow:hidden}
+html.qpjb-quizz-loading #quizz-frame-wrap{height:calc(100dvh - 60px);min-height:0;overflow:hidden}
+html.qpjb-quizz-loading #quizz-frame{height:100%!important}
+#quizz-loading{flex-wrap:wrap;align-content:center;min-height:0;text-align:center}
+#quizz-loading-actions{width:100%;display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+#quizz-loading-actions[hidden]{display:none}
+#quizz-loading-actions button{font:inherit;background:#40334d;color:#eee3fa;border:1px solid #806596;border-radius:8px;padding:10px 14px;cursor:pointer}
+#quizz-loading.is-error .quizz-loading-spinner{display:none}
 .quizz-loading-spinner{width:27px;height:27px;border:3px solid #665475;border-top-color:#d4b5ef;border-radius:50%;animation:qpjbTrainingSpin .85s linear infinite}
 @media(prefers-reduced-motion:reduce){.quizz-loading-spinner{animation:none}}
 </style>
@@ -778,7 +788,7 @@ function markSplashReady() {
   <div id="quizz-frame-wrap">
     <iframe id="quizz-frame" src="about:blank" title="QPJB · Quizz d’enchères"></iframe>
     <div id="quizz-loading" role="status" aria-live="polite">
-      <span class="quizz-loading-spinner" aria-hidden="true"></span><span>Chargement du Quizz…</span>
+      <span class="quizz-loading-spinner" aria-hidden="true"></span><span id="quizz-loading-text">Chargement du Quizz…</span><div id="quizz-loading-actions" hidden><button type="button" onclick="qpjbQuizzLoad(true)">Réessayer</button><button type="button" onclick="qpjbQuizzExit()">Retour à l’accueil</button></div>
     </div>
   </div>
 </div>
@@ -2392,10 +2402,48 @@ function qpjbTrainingExit(){
 /* Quizz : une seule iframe conservée en mémoire, aucune navigation de document. */
 let qpjbQuizzReady=false,qpjbQuizzContentHeight=900,qpjbQuizzHomeScroll=0,qpjbQuizzSession=false;
 let qpjbQuizzNavAck=null;
+let qpjbQuizzLoadTimer=0;
+function qpjbQuizzLoading(on){
+ const panel=document.getElementById('quizz-loading');
+ panel.hidden=!on;
+ document.documentElement.classList.toggle('qpjb-quizz-loading',on&&document.getElementById('vquizz').style.display!=='none');
+ if(!on)clearTimeout(qpjbQuizzLoadTimer);
+}
+function qpjbQuizzLoad(retry=false){
+ const frame=document.getElementById('quizz-frame');
+ const panel=document.getElementById('quizz-loading');
+ clearTimeout(qpjbQuizzLoadTimer);
+ qpjbQuizzReady=false;qpjbQuizzContentHeight=0;qpjbQuizzSession=false;
+ frame.dataset.started='1';
+ panel.classList.remove('is-error');
+ document.getElementById('quizz-loading-text').textContent='Chargement du Quizz…';
+ document.getElementById('quizz-loading-actions').hidden=true;
+ qpjbQuizzLoading(true);
+ const u=new URL('./quizz.html',location.href);
+ u.searchParams.set('embedded','1');u.searchParams.set('rev','55-recovery1');
+ if(retry)u.searchParams.set('retry',String(Date.now()));
+ frame.src=u.href;
+ qpjbQuizzLoadTimer=setTimeout(()=>{
+   if(qpjbQuizzReady)return;
+   panel.classList.add('is-error');
+   document.getElementById('quizz-loading-text').textContent='Le quiz ne répond pas. Tu peux réessayer sans perdre ta progression.';
+   document.getElementById('quizz-loading-actions').hidden=false;
+ },12000);
+}
+function qpjbQuizzMarkReady(){
+ qpjbQuizzReady=true;qpjbQuizzLoading(false);qpjbQuizzResize();
+}
+// Recover a missed ready message only when the child confirms its own runtime.
+document.getElementById('quizz-frame').addEventListener('load',()=>{
+ try{const w=document.getElementById('quizz-frame').contentWindow;
+ if(w.QPJBPilotV17&&w.document.getElementById('qpjb-fixed-start')||w.QPJBFixedPilot)qpjbQuizzMarkReady();
+ }catch(_){}
+});
 function qpjbQuizzResize(){
  const view=document.getElementById('vquizz');
  if(!view||view.style.display==='none')return;
  const frame=document.getElementById('quizz-frame');
+ if(!qpjbQuizzReady){frame.style.height='calc(100dvh - 60px)';return;}
  const outer=window.matchMedia('(min-width: 768px) and (pointer: fine)').matches;
  const height=qpjbQuizzSession?window.innerHeight:Math.max(320,window.innerHeight-60);
  frame.style.height=outer?Math.max(height,qpjbQuizzContentHeight)+'px':(qpjbQuizzSession?'100dvh':'calc(100dvh - 60px)');
@@ -2411,10 +2459,9 @@ function qpjbQuizzShow(navigate=true){
    view.style.display='block';
    const frame=document.getElementById('quizz-frame');
    if(!frame.dataset.started){
-     frame.dataset.started='1';
-     document.getElementById('quizz-loading').hidden=false;
-     frame.src='./quizz.html?embedded=1&rev=20261101-ux-clavier';
+     qpjbQuizzLoad();
    }
+   qpjbQuizzLoading(!qpjbQuizzReady);
    qpjbQuizzResize();
    window.scrollTo(0,0);
    if(navigate)history.pushState({qpjbQuizz:true},'',location.pathname+location.search);
@@ -2424,6 +2471,7 @@ function qpjbQuizzShow(navigate=true){
 }
 function qpjbQuizzHide(focus=false){
  document.getElementById('vquizz').style.display='none';
+ document.documentElement.classList.remove('qpjb-quizz-loading');
  document.getElementById('vhome').style.display='block';
  document.getElementById('main-header').style.display='';
  window.scrollTo(0,qpjbQuizzHomeScroll);
@@ -2442,9 +2490,7 @@ window.addEventListener('message',e=>{
  if(e.origin!==location.origin||e.source!==frame.contentWindow)return;
  const type=e.data?.type;
  if(type==='qpjb-quizz-ready'){
-   qpjbQuizzReady=true;
-   document.getElementById('quizz-loading').hidden=true;
-   qpjbQuizzResize();
+   qpjbQuizzMarkReady();
  }else if(type==='qpjb-quizz-height'){
    const h=Math.ceil(Number(e.data.height));
    if(Number.isFinite(h)&&h>=200&&h<100000&&Math.abs(h-qpjbQuizzContentHeight)>1){
