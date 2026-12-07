@@ -153,6 +153,73 @@ jobs:
                   assert page.evaluate("localStorage.getItem('qpjb-sef-parcours-v25')")=='production-sentinel'
                   assert page.evaluate("localStorage.getItem('qpjb-fixed-interface-v53')")=='production-fixed-sentinel'
                   print('PASS: existing production storage keys unchanged',flush=True)
+                  # Use the actual V37 application to generate a native historical export.
+                  oldctx=browser.new_context(accept_downloads=True)
+                  old=oldctx.new_page()
+                  old.goto(url+'/quizz.html',wait_until='domcontentloaded')
+                  old.wait_for_function('!!window.QPJBPilotV17',timeout=45000)
+                  old.locator('#parcours-start').click()
+                  for i in range(10):
+                      old.locator('#show-choices').click()
+                      old.locator('#answers button').first.click()
+                      expect(old.locator('#answer-feedback')).to_be_visible()
+                      old.locator('#next').click()
+                  expect(old.locator('#session-summary-title')).to_be_visible()
+                  historic=old.evaluate('QPJBPilotV17.getState()')
+                  assert historic['course']['completed']==1
+                  old.locator('#done-home').click()
+                  old.locator('#progress-export').evaluate("(el)=>{for(let p=el.parentElement;p;p=p.parentElement)if(p.tagName==='DETAILS')p.open=true}")
+                  with old.expect_download() as dl:
+                      old.locator('#progress-export').click()
+                  legacy=out/'v37-generated-export.json'
+                  dl.value.save_as(str(legacy))
+                  raw=json.loads(legacy.read_text())
+                  assert raw['guidedV17']==historic
+                  prod_before=old.evaluate('JSON.stringify(Object.fromEntries(Object.entries(localStorage)))')
+                  # Same browser storage origin; real old history must be preserved byte for byte.
+                  old.goto(url+'/quizz-parcours-fixe-preview.html')
+                  old.wait_for_function('!!window.QPJBFixedPilot',timeout=45000)
+                  for policy in ['position','strict']:
+                      old.locator('#progress-export').evaluate("(el)=>{for(let p=el.parentElement;p;p=p.parentElement)if(p.tagName==='DETAILS')p.open=true}")
+                      old.locator('#fixed-migration-policy').select_option(policy)
+                      old.on('dialog',lambda d:d.accept()) if policy=='position' else None
+                      old.locator('#fixed-import-file').set_input_files(str(legacy))
+                      expect(old.locator('#progress-export-status')).to_contain_text('Parcours restauré.')
+                      state=old.evaluate('QPJBFixedPilot.state()')
+                      facts=old.evaluate('QPJBFixedPilot.facts()')
+                      summary=state['migration']['summary']
+                      assert state['migration']['source']==raw
+                      assert summary['oldCourses']==1 and summary['oldAnswered']==10
+                      if policy=='position':
+                          assert facts['cursor']==1 and facts['fixedCompleted']==0 and not state['history']
+                      else:
+                          assert facts['cursor']==summary['transferredBlocks'] and facts['cursor']<=1
+                      with old.expect_download() as dl:
+                          old.locator('#fixed-legacy-export').click()
+                      original=out/('archived-'+policy+'.json')
+                      dl.value.save_as(str(original))
+                      assert json.loads(original.read_text())==raw
+                      old.reload(wait_until='domcontentloaded')
+                      old.wait_for_function('!!window.QPJBFixedPilot',timeout=45000)
+                      assert old.evaluate('QPJBFixedPilot.state()')==state
+                      print('PASS: V37 real export migration '+policy+', historical archive and reload',flush=True)
+                      old.locator('#progress-reset').evaluate("(el)=>{for(let p=el.parentElement;p;p=p.parentElement)if(p.tagName==='DETAILS')p.open=true}")
+                      old.locator('#progress-reset').click()
+                      assert old.evaluate('QPJBFixedPilot.facts().cursor')==0
+                  prod_after=old.evaluate('JSON.stringify(Object.fromEntries(Object.entries(localStorage).filter(([k])=>!k.startsWith("qpjb-preview-v55:"))))')
+                  assert json.loads(prod_after)==json.loads(prod_before)
+                  print('PASS: actual V37 storage survives V55 migrations and resets',flush=True)
+                  # Check free quiz remains reachable and functional in existing application.
+                  old.goto(url+'/quizz.html')
+                  old.wait_for_function('!!window.QPJBPilotV17',timeout=45000)
+                  assert old.evaluate('QPJBPilotV17.getState()')==historic
+                  old.locator('#new').click()
+                  expect(old.locator('#question-heading')).to_be_visible()
+                  old.locator('#show-choices').click()
+                  old.locator('#answers button').first.click()
+                  expect(old.locator('#answer-feedback')).to_be_visible()
+                  print('PASS: existing V37 free quiz still answers questions after V55 migration',flush=True)
+                  oldctx.close()
                   assert not errors, errors
               finally:
                   if not page.is_closed():
