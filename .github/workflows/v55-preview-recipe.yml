@@ -8,6 +8,8 @@ on:
       - 'quizz-parcours-fixe-preview.html'
       - 'quizz.html'
       - 'qpjb-fixed-engine-v55.js'
+      - 'qpjb-fixed-entry-v55.js'
+      - 'qpjb-fixed-nav-v55.js'
   workflow_dispatch:
 permissions:
   contents: read
@@ -84,15 +86,13 @@ jobs:
               page.on('dialog',lambda d:d.accept())
               try:
                   page.goto(url+'/quizz.html',wait_until='domcontentloaded')
-                  link=page.locator('a[href*="quizz-parcours-fixe-preview.html"]')
-                  expect(link).to_have_count(1)
-                  print('PASS: existing quiz links to the isolated preview',flush=True)
+                  expect(page.locator('#qpjb-fixed-start')).to_be_visible()
+                  expect(page.locator('#parcours-card')).to_be_hidden()
+                  expect(page.locator('#new')).to_be_visible()
+                  expect(page.locator('#qpjb-fixed-entry a[href*="legacy=1"]')).to_be_visible()
+                  print('PASS: primary guided entry replaces old card while free quiz and legacy archive remain accessible',flush=True)
                   if os.environ['V55_VARIANT']=='modular':
-                      with ctx.expect_page() as popup:
-                          link.click()
-                      page=popup.value
-                      page.on('pageerror',lambda e: errors.append(str(e)))
-                      page.on('dialog',lambda d:d.accept())
+                      page.locator('#qpjb-fixed-start').click()
                   else:
                       page.goto(url+preview,wait_until='domcontentloaded')
                   page.wait_for_function('!!window.QPJBFixedPilot',timeout=45000)
@@ -103,6 +103,13 @@ jobs:
                   assert page.evaluate('QPJBFixedPilot.plan().blocks.length')==78
                   expect(page.locator('#fixed-storage-notice')).to_have_text('')
                   print('PASS: candidate loaded, programme 78 blocks, native storage',flush=True)
+                  if os.environ['V55_VARIANT']=='modular':
+                      expect(page.locator('#qpjb-v55-free-return')).to_be_visible()
+                      page.locator('#qpjb-v55-free-return').click()
+                      expect(page.locator('#qpjb-fixed-start')).to_be_visible()
+                      page.locator('#qpjb-fixed-start').click()
+                      page.wait_for_function('!!window.QPJBFixedPilot',timeout=45000)
+                      print('PASS: primary entry and return to free quiz round trip',flush=True)
                   before=page.evaluate('QPJBFixedPilot.state()')
                   assert before.get('active') is None
                   page.locator('#parcours-start').click()
@@ -199,7 +206,7 @@ jobs:
                   # Use the actual V37 application to generate a native historical export.
                   oldctx=browser.new_context(accept_downloads=True)
                   old=oldctx.new_page()
-                  old.goto(url+'/quizz.html',wait_until='domcontentloaded')
+                  old.goto(url+'/quizz.html?legacy=1',wait_until='domcontentloaded')
                   old.wait_for_function('!!window.QPJBPilotV17',timeout=45000)
                   old.locator('#parcours-start').click()
                   for i in range(10):
@@ -253,7 +260,7 @@ jobs:
                   assert json.loads(prod_after)==json.loads(prod_before)
                   print('PASS: actual V37 storage survives V55 migrations and resets',flush=True)
                   # Check free quiz remains reachable and functional in existing application.
-                  old.goto(url+'/quizz.html')
+                  old.goto(url+'/quizz.html?legacy=1')
                   old.wait_for_function('!!window.QPJBPilotV17',timeout=45000)
                   assert old.evaluate('QPJBPilotV17.getState()')==historic
                   old.locator('#new').click()
