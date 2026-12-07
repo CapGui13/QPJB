@@ -456,8 +456,6 @@ header{
 /* ── IMAGES SECTION ── */
 .images-section{padding:14px 18px 16px;background:#303e59;border-bottom:1px solid rgba(171,130,214,.15)}
 .images-label{font-size:10px;font-weight:600;color:rgba(255,255,255,.36);text-transform:uppercase;letter-spacing:1.2px;margin-bottom:10px}
-#docs-offline-status{float:right;letter-spacing:0;text-transform:none;font-weight:400;color:rgba(255,255,255,.62)}
-#docs-offline-status[data-ready="true"]{color:#c6e2d0}
 .images-scroll{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 .images-scroll::-webkit-scrollbar{display:none}
 .img-thumb{
@@ -746,7 +744,7 @@ function markSplashReady() {
 <div id="vhome">
 
   <div id="images-section" class="images-section" style="display:none">
-    <div class="images-label">Documents <span id="docs-count"></span><span id="docs-offline-status" role="status"></span></div>
+    <div class="images-label">Documents <span id="docs-count"></span><span id="docs-offline-status" hidden></span></div>
     <div class="images-scroll" id="images-scroll"></div>
   </div>
   <section class="training-section" aria-labelledby="training-heading">
