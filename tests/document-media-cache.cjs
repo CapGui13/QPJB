@@ -27,7 +27,7 @@ const media=mockCache(saved), app=mockCache(appSaved);
 const sandbox=vm.createContext({
   self: {location:{origin}, clients:{claim:async()=>{}}, addEventListener:(name, fn) => { handlers[name]=fn; }},
   caches: {open:async name=>name==='qpjb-media-v1'?media:app,
-    keys:async()=>['qpjb-media-v1','qpjb-v125-v55-fast1','qpjb-old'], delete:async name=>{deleted.push(name);return true;}},
+    keys:async()=>['qpjb-media-v1','qpjb-v126-quizz-recovery1','qpjb-old'], delete:async name=>{deleted.push(name);return true;}},
   URL, Response, AbortSignal, crypto:webcrypto, Uint8Array, ArrayBuffer,
   fetch: async(req)=>{ calls++; if(offline) throw Error('offline');
     const url=key(req);
