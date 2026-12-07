@@ -265,10 +265,15 @@ jobs:
                   oldctx.close()
                   # Full programme through the same engine and migration validator, on the actual page.
                   # This is an engine traversal, not 780 individual UI clicks.
-                  coverage=page.evaluate("""() => {
+                  # The original factory lives in a private closure; use the byte-identical
+                  # extracted source for the isolated engine traversal, without altering either app.
+                  # UI checks above still exercise each candidate's own runtime.
+                  engine_source=Path('qpjb-fixed-engine-v55.js').read_text(encoding='utf-8')
+                  coverage=page.evaluate("""(source) => {
                       const plan=QPJBFixedPilot.plan();
                       const cards=Object.fromEntries([...new Set(plan.blocks.flatMap(b=>b.ids))].map(id=>[id,QPJBFixedPilot.card(id)]));
-                      const e=createFixedEngine(plan,cards);
+                      const factory=typeof createFixedEngine==='function'?createFixedEngine:new Function(source+'\\nreturn createFixedEngine;')();
+                      const e=factory(plan,cards);
                       const state=e.empty();
                       const kinds={course:0,review:0};let answers=0;
                       for(const block of plan.blocks){
@@ -285,7 +290,7 @@ jobs:
                       const restored=e.load(JSON.stringify(state)),facts=e.facts(restored);
                       if(e.start(restored,'main')||facts.allowed||facts.remaining!==0)throw Error('Incorrect terminal state');
                       return {kinds,answers,facts};
-                  }""")
+                  }""",engine_source)
                   assert coverage['kinds']=={'course':65,'review':13} and coverage['answers']==780,coverage
                   assert coverage['facts']['cursor']==78 and coverage['facts']['fixedCompleted']==78
                   (out/'full-programme.json').write_text(json.dumps(coverage,ensure_ascii=False,indent=2))
