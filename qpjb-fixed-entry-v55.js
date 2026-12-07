@@ -1,0 +1,34 @@
+/* V55: route the guided entry to the validated fixed programme, keeping V37 archive access. */
+(() => {
+  const params=new URLSearchParams(location.search);
+  const legacy=params.get('legacy')==='1';
+  const card=document.getElementById('parcours-card');
+  if(!card)return;
+  const href=(file,archive=false)=>{
+    const u=new URL(file,location.href);
+    if(params.get('embedded')==='1')u.searchParams.set('embedded','1');
+    if(archive)u.searchParams.set('legacy','1');
+    return u.href;
+  };
+  const entry=document.getElementById('qpjb-fixed-preview-link');
+  if(legacy){
+    if(entry){const a=entry.querySelector('a');a.href=href('quizz-parcours-fixe-preview.html');a.removeAttribute('target');a.textContent='Accéder au nouveau parcours guidé';}
+    return;
+  }
+  // Preserve the existing runtime and its nodes for the free-quiz code, but hide the old guided UI.
+  card.hidden=true;
+  const section=document.createElement('section');
+  section.className='parcours-card';
+  section.id='qpjb-fixed-entry';
+  section.setAttribute('aria-label','Mon parcours guidé');
+  const h=document.createElement('h2');h.textContent='Mon parcours guidé';
+  const p=document.createElement('p');p.textContent='65 séances, 13 révisions générales et des révisions personnalisées de tes erreurs.';
+  const open=document.createElement('button');open.id='qpjb-fixed-start';open.className='primary';open.type='button';open.textContent='Accéder à mon parcours →';
+  open.onclick=()=>location.assign(href('quizz-parcours-fixe-preview.html'));
+  const archive=document.createElement('a');archive.href=href('quizz.html',true);archive.textContent='Ancien parcours : consulter ou exporter ma progression';
+  const note=document.createElement('p');note.append(archive);
+  section.append(h,p,open,note);card.before(section);
+  const skip=document.querySelector('.qpjb-quiz-skip');if(skip)skip.href='#qpjb-fixed-start';
+  const update=()=>{section.hidden=document.body.classList.contains('session-mode');};
+  new MutationObserver(update).observe(document.body,{attributes:true,attributeFilter:['class']});update();
+})();

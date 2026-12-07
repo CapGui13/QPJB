@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>QPJB — Parcours guidé V55</title></head>
+<body><p id="status" role="status">Chargement du parcours guidé…</p><p><a href="./quizz.html">Retour au quiz actuel</a></p>
+<script>
+(async()=>{try{
+ const expected='2f8d7f1770ee9c48d406479ec85213c33ca1d97e561994ef8bc1c1c5181c605e';
+ if(!globalThis.crypto?.subtle)throw new Error('Utiliser une origine HTTPS ou localhost.');
+ const buffers=await Promise.all(Array.from({length:14},async(_,i)=>{
+ const response=await fetch('./audit/v55-preview/parts/'+String(i).padStart(2,'0')+'.txt',{cache:'default'});
+ if(!response.ok)throw new Error('Segment absent : '+i);
+ return new Uint8Array(await response.arrayBuffer());
+ }));
+ const data=new Uint8Array(buffers.reduce((n,b)=>n+b.length,0));let offset=0;
+ for(const b of buffers){data.set(b,offset);offset+=b.length;}
+ const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)),b=>b.toString(16).padStart(2,'0')).join('');
+ if(data.length!==12443538||digest!==expected)throw new Error('Empreinte du candidat non conforme.');
+ const html=new TextDecoder('utf-8',{fatal:true}).decode(data);
+ const start='function createFixedEngine(program, cards) {';
+ const end="const fixedData=JSON.parse(document.getElementById('fixed-data').textContent);";
+ const a=html.indexOf(start),b=html.indexOf(end,a),script=html.lastIndexOf('<script>',a);
+ if(a<0||b<=a||script<0||html.slice(script,a).includes('</scr'+'ipt>'))throw new Error('Structure du moteur V55 inattendue.');
+ const expectedEngine=new TextEncoder().encode(html.slice(a,b));
+ const modulePath='./qpjb-fixed-engine-v55.js';
+ const response=await fetch(modulePath,{cache:'default'});
+ if(!response.ok)throw new Error('Moteur V55 indisponible.');
+ const actualEngine=new Uint8Array(await response.arrayBuffer());
+ if(actualEngine.length!==expectedEngine.length||!actualEngine.every((v,i)=>v===expectedEngine[i]))throw new Error('Moteur V55 non conforme au candidat validé.');
+ const integrity='sha256-'+btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.digest('SHA-256',expectedEngine))));
+ const tag='<scr'+'ipt src="'+modulePath+'" integrity="'+integrity+'"></scr'+'ipt>\n';
+ const modular=html.slice(0,script)+tag+html.slice(script,a)+html.slice(b);
+ const close='</bo'+'dy></ht'+'ml>';
+ const navigation='<scr'+'ipt src="./qpjb-fixed-nav-v55.js"></scr'+'ipt>';
+ const endTag=modular.lastIndexOf(close);if(endTag<0||modular.slice(endTag+close.length).trim())throw Error('Fin du candidat inattendue.');
+ document.open();document.write(modular.slice(0,endTag)+navigation+modular.slice(endTag));document.close();
+ }catch(e){const status=document.getElementById('status');if(status)status.textContent='Parcours guidé indisponible : '+e.message;else console.error(e);}
+})();
+</script></body></html>

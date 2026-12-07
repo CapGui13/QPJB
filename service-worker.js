@@ -1,7 +1,7 @@
 // QPJB — ressources essentielles disponibles sans réseau après la première installation.
 // Le cache dynamique reste réseau-d'abord afin que les documents et séances publiés
 // soient actualisés dès qu'une connexion est disponible.
-const CACHE = 'qpjb-v123';
+const CACHE = 'qpjb-v124-v55';
 const BASE = '/QPJB/';
 const TRAINING_SHELL = [
   BASE,
@@ -33,10 +33,18 @@ const TRAINING_FACSIMILES = Array.from({length:23}, (_,i)=>
 // ni les 23 images d'origine. Ils seront téléchargés après l'affichage.
 const BACKGROUND_TRAINING = [...TRAINING_MODULES, ...TRAINING_FACSIMILES];
 const BACKGROUND_QUIZZ = [BASE + 'quizz.html', BASE + 'qpjb-design-tokens.css?v=20261113b', BASE + 'qpjb-bridge-ui.css?v=20261113e', BASE + 'quizz-prerequis.js?v=5', BASE + 'quizz-pedagogie-initiation.js?v=1', BASE + 'quizz-pedagogie-intermediaire.js?v=1', BASE + 'quizz-pedagogie-avancee.js?v=1', BASE + 'quizz-session-plan.js?v=2', BASE + 'quizz-parcours.js?v=37-20261130', BASE + 'quizz-editorial-s1.js?v=33-20261130', BASE + 'quizz-revisions-v17.js?v=37-20261130', BASE + 'quizz-auction-notes-v17.js?v=38-20261201', BASE + 'quizz-coherence-m3-prerequis.js?v=1', BASE + 'quizz-coherence-m2-ordre.js?v=2', BASE + 'quizz-coherence-m5-study.js?v=1', BASE + 'quizz-coherence-study-ui.js?v=1', BASE + 'parcours-recommandations.js?v=1', BASE + 'quizz-apprentissage-concepts.js?v=1', BASE + 'quizz-diagnostic-erreurs.js?v=1', BASE + 'quizz-remediation.js?v=1', BASE + 'quizz-professeur.js?v=1', BASE + 'quizz-durable-m1-adaptation.js?v=2', BASE + 'quizz-durable-m1-guard.js?v=2', BASE + 'quizz-durable-m2-data.js?v=2', BASE + 'quizz-durable-m2-remediation.js?v=2', BASE + 'quizz-durable-m3-maitrise.js?v=2', BASE + 'quizz-durable-m4-transfert.js?v=2', BASE + 'quizz-durable-m5-lecons.js?v=2', BASE + 'quizz-durable-integration.js?v=2'];
+// Parcours fixe V55 : préchargement en arrière-plan, jamais bloquant pour l'installation.
+const BACKGROUND_FIXED = [
+  BASE + 'quizz-parcours-fixe-preview.html',
+  BASE + 'qpjb-fixed-engine-v55.js',
+  BASE + 'qpjb-fixed-entry-v55.js',
+  BASE + 'qpjb-fixed-nav-v55.js',
+  ...Array.from({length:14},(_,i)=>BASE+'audit/v55-preview/parts/'+String(i).padStart(2,'0')+'.txt')
+];
 let warmPromise = null;
 async function cacheOfflineResources() {
   const cache = await caches.open(CACHE);
-  for (const resource of [...BACKGROUND_TRAINING, ...BACKGROUND_QUIZZ]) {
+  for (const resource of [...BACKGROUND_TRAINING, ...BACKGROUND_QUIZZ, ...BACKGROUND_FIXED]) {
     if (await cache.match(resource)) continue;
     const response = await fetch(resource, {cache: 'no-store'});
     if (!response.ok) throw new Error('Cache QPJB incomplet: ' + resource);

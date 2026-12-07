@@ -1,0 +1,12 @@
+(() => {
+ document.title='QPJB — Parcours guidé V55';
+ document.getElementById('qpjb-build-identification')?.remove();
+ const intro=document.querySelector('#parcours-card > p');
+ if(intro)intro.textContent='65 séances et 13 révisions générales. Une révision personnalisée est proposée à partir de cinq cartes en erreur.';
+ const p=new URLSearchParams(location.search);
+ const href=legacy=>{const u=new URL('quizz.html',location.href);if(p.get('embedded')==='1')u.searchParams.set('embedded','1');if(legacy)u.searchParams.set('legacy','1');return u.href;};
+ const nav=document.querySelector('.qpjb-quiz-nav');
+ if(nav){const a=document.createElement('a');a.id='qpjb-v55-free-return';a.href=href(false);a.textContent='Retour au quiz libre';a.className='qpjb-quiz-back';nav.append(a);}
+ const box=document.getElementById('fixed-migration-note');
+ if(box){const note=document.createElement('p');note.textContent='Tu as déjà un parcours ? Exporte ta progression ancienne puis importe le fichier JSON ici. ';const a=document.createElement('a');a.href=href(true);a.textContent='Accéder à mon ancienne progression';note.append(a);box.before(note);}
+})();

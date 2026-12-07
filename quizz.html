@@ -358,6 +358,7 @@ body.parcours-session .parcours-session-banner{display:block}
 <p>Des séances courtes qui mêlent nouvelles notions, ouvertures de plus en plus délicates, réponses et interventions. Les révisions s’adaptent à tes résultats.</p>
 <p id="parcours-status" role="status" aria-live="polite">Première séance : découvrir les ouvertures.</p><p id="parcours-resume-help" class="parcours-resume-help" hidden>Ta séance est sauvegardée sur cet appareil. Choisis « Reprendre » pour retrouver tes réponses validées.</p>
 <button id="parcours-start" class="primary" type="button">Commencer mon parcours →</button>
+<p id="qpjb-fixed-preview-link"><a href="./quizz-parcours-fixe-preview.html" target="_blank" rel="noopener">Essayer le nouveau parcours guidé (V55, test)</a> — progression séparée. Le parcours actuel reste disponible.</p>
 <div id="parcours-consolidation-wrap" class="parcours-consolidation-wrap" hidden>
 <button id="parcours-consolidation" type="button" aria-describedby="parcours-consolidation-note">Consolider mes difficultés →</button>
 <p class="parcours-consolidation-note" id="parcours-consolidation-note"></p>
@@ -1706,4 +1707,4 @@ if(quizEmbedded){
  window.parent.postMessage({type:'qpjb-quizz-ready'},location.origin);
 }
 })();
-</script></body></html>
+</script><script src="./qpjb-fixed-entry-v55.js"></script></body></html>
