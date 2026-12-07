@@ -39,7 +39,20 @@ const BACKGROUND_FIXED = [
   BASE + 'qpjb-fixed-engine-v55.js',
   BASE + 'qpjb-fixed-entry-v55.js',
   BASE + 'qpjb-fixed-nav-v55.js',
-  ...Array.from({length:14},(_,i)=>BASE+'audit/v55-preview/parts/'+String(i).padStart(2,'0')+'.txt')
+  BASE + 'audit/v55-preview/parts/00.txt',
+  BASE + 'audit/v55-preview/parts/01.txt',
+  BASE + 'audit/v55-preview/parts/02.txt',
+  BASE + 'audit/v55-preview/parts/03.txt',
+  BASE + 'audit/v55-preview/parts/04.txt',
+  BASE + 'audit/v55-preview/parts/05.txt',
+  BASE + 'audit/v55-preview/parts/06.txt',
+  BASE + 'audit/v55-preview/parts/07.txt',
+  BASE + 'audit/v55-preview/parts/08.txt',
+  BASE + 'audit/v55-preview/parts/09.txt',
+  BASE + 'audit/v55-preview/parts/10.txt',
+  BASE + 'audit/v55-preview/parts/11.txt',
+  BASE + 'audit/v55-preview/parts/12.txt',
+  BASE + 'audit/v55-preview/parts/13.txt'
 ];
 let warmPromise = null;
 async function cacheOfflineResources() {
