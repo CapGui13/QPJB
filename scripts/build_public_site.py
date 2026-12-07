@@ -5,6 +5,7 @@ Do not copy the source repository or development directories wholesale.
 """
 import argparse
 import json
+import hashlib
 import shutil
 import subprocess
 from pathlib import Path, PurePosixPath
@@ -99,6 +100,32 @@ def mapping(root):
         if any(part.startswith('.') for part in PurePosixPath(dst).parts):
             raise ValueError("Hidden public source: "+dst)
     return result
+def build_thumbnails(root, out):
+    """Generate only content-addressed derivatives of the verified public documents."""
+    from PIL import Image, ImageOps
+    catalogue = json.loads((root / "catalogue.json").read_text(encoding="utf-8"))
+    generated = set()
+    for entry in catalogue["images"]:
+        if "thumb" not in entry:
+            continue
+        source = root / local_url(entry["url"])
+        digest = hashlib.sha256(source.read_bytes()).hexdigest()
+        relative = local_url(entry["thumb"])
+        if relative != "media/thumbs/v1-" + digest + ".webp":
+            raise ValueError("Invalid thumbnail identity: " + relative)
+        target = out / relative
+        target.parent.mkdir(parents=True, exist_ok=True)
+        if relative not in generated:
+            with Image.open(source) as image:
+                # Match object-fit:cover and preserve the original document for zoom.
+                thumb = ImageOps.fit(ImageOps.exif_transpose(image).convert("RGB"),
+                                     (270, 270), Image.Resampling.LANCZOS)
+                thumb.save(target, "WEBP", quality=83, method=6)
+            generated.add(relative)
+    print("DOCUMENT_THUMBS:", len(generated), "files;",
+          sum((out / p).stat().st_size for p in generated), "bytes")
+    return generated
+
 def build(root,out):
     root=root.resolve();out=out.resolve()
     if out==root or out in root.parents or out.exists():
@@ -109,8 +136,9 @@ def build(root,out):
         target=out/dst
         target.parent.mkdir(parents=True,exist_ok=True)
         shutil.copyfile(root/src,target)
+    generated = build_thumbnails(root, out)
     (out/".nojekyll").touch()
-    count=len(files)+1
+    count=len(files)+len(generated)+1
     size=sum(p.stat().st_size for p in out.rglob("*") if p.is_file())
     print(f"PUBLIC_SITE: {count} files, {size} bytes; {len(LEGACY)} historical URL aliases")
     return files

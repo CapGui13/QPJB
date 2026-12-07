@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Reconstruit le catalogue public de QPJB sans appel à l'API GitHub côté visiteurs."""
 import json
+import hashlib
 import subprocess
 from pathlib import Path
 from urllib.parse import quote
@@ -28,8 +29,16 @@ for folder in sorted(root.iterdir(), key=lambda p: (not p.name.casefold().starts
 
 docs = root / "Docs"
 extensions = {".jpg", ".jpeg", ".png", ".gif", ".webp", ".svg"}
+def image_entry(f):
+    url = "./Docs/" + quote(f.name, safe="")
+    digest = hashlib.sha256(f.read_bytes()).hexdigest()
+    entry = {"name": f.name, "url": url, "fullUrl": url + "?v=" + digest}
+    if f.suffix.lower() in {".jpg", ".jpeg", ".png", ".gif", ".webp"}:
+        entry["thumb"] = "./media/thumbs/v1-" + digest + ".webp"
+    return entry
+
 images = [
-    {"name": f.name, "url": "./Docs/" + quote(f.name, safe="")}
+    image_entry(f)
     for f in sorted(docs.iterdir(), key=lambda p: p.name.casefold())
     if f.is_file() and f.suffix.lower() in extensions
 ] if docs.is_dir() else []

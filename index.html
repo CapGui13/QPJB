@@ -1010,15 +1010,33 @@ async function discoverSeances(forceRefresh = false) {
 // ── affichage des images de la racine ──────────────────────────────────
 let lightboxImages = [];
 let lightboxIdx = 0;
+let renderedImagesKey = null;
 
 function renderImages(images) {
-  lightboxImages = images;
+  lightboxImages = images.map(img => ({...img, url:img.fullUrl || img.url}));
   const section = document.getElementById('images-section');
   const scroll  = document.getElementById('images-scroll');
-  scroll.innerHTML = images.map((img, i) =>
-    `<img class="img-thumb" src="${esc(img.url)}" alt="${esc(img.name)}"
-          loading="lazy" onclick="openLightbox(${i})">`
-  ).join('');
+  const key = JSON.stringify(images.map(img => [img.name,img.url,img.fullUrl,img.thumb]));
+  if (key !== renderedImagesKey) {
+    const fragment = document.createDocumentFragment();
+    images.forEach((img, i) => {
+      const thumb = document.createElement('img');
+      thumb.className = 'img-thumb';
+      thumb.alt = img.name;
+      thumb.width = 90;
+      thumb.height = 90;
+      thumb.decoding = 'async';
+      thumb.loading = i < 4 ? 'eager' : 'lazy';
+      thumb.addEventListener('click', () => openLightbox(i));
+      if (img.thumb) thumb.addEventListener('error', () => {
+        thumb.src = img.fullUrl || img.url;
+      }, {once:true});
+      thumb.src = img.thumb || img.fullUrl || img.url;
+      fragment.appendChild(thumb);
+    });
+    scroll.replaceChildren(fragment);
+    renderedImagesKey = key;
+  }
   section.style.display = 'block';
   const dc = document.getElementById('docs-count');
   if (dc) dc.textContent = '(' + images.length + ')';

@@ -51,7 +51,22 @@ def validate_site():
         output=Path(tmp)/"site"
         files=builder.build(ROOT,output)
         actual={p.relative_to(output).as_posix() for p in output.rglob("*") if p.is_file()}
-        assert actual==set(files)|{".nojekyll"}
+        catalogue=json.loads((output/"catalogue.json").read_text(encoding="utf-8"))
+        thumbnails={builder.local_url(f["thumb"]) for f in catalogue["images"] if "thumb" in f}
+        assert actual==set(files)|thumbnails|{".nojekyll"}
+        from PIL import Image
+        for f in catalogue["images"]:
+            source=output/builder.local_url(f["url"])
+            digest=hashlib.sha256(source.read_bytes()).hexdigest()
+            assert f["fullUrl"]==f["url"]+"?v="+digest
+            if "thumb" in f:
+                p=output/builder.local_url(f["thumb"])
+                assert p.name=="v1-"+digest+".webp"
+                with Image.open(p) as im:
+                    assert im.format=="WEBP" and im.size==(270,270)
+                    im.load()
+                assert p.stat().st_size <= 100_000, p
+        assert sum((output/p).stat().st_size for p in thumbnails)<=100_000*len(thumbnails)
         assert len(builder.LEGACY)==7
         assert all(not p.startswith(("audits/","archives/","tests/","scripts/",".github/")) for p in actual)
         assert not any(p.endswith((".md",".lnk",".py",".cjs",".patch",".yml")) for p in actual)

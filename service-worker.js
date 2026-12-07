@@ -106,6 +106,16 @@ self.addEventListener('fetch', event => {
 
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);
+    // Seules les images identifiées par leur contenu peuvent être servies
+    // directement du cache. Les pages, scripts et catalogues restent frais.
+    const immutableMedia = /^\/QPJB\/media\/thumbs\/v1-[a-f0-9]{64}\.webp$/.test(url.pathname) ||
+      (url.pathname.startsWith(BASE + 'Docs/') &&
+       /\.(?:png|jpe?g|webp|gif|svg)$/i.test(url.pathname) &&
+       /^[a-f0-9]{64}$/.test(url.searchParams.get('v') || ''));
+    if (immutableMedia && request.cache !== 'reload') {
+      const hit = await cache.match(request);
+      if (hit && hit.ok && hit.status !== 204) return hit;
+    }
     try {
       // Ne jamais réutiliser une ancienne réponse HTTP pour l'interface ou les exercices.
       const freshTraining = url.pathname === BASE || url.pathname === BASE + 'index.html' ||
@@ -117,11 +127,11 @@ self.addEventListener('fetch', event => {
         cache: freshTraining || freshCode ? 'no-store' : 'default',
         signal: AbortSignal.timeout(6500)
       });
-      if (response.ok) await cache.put(request, response.clone());
+      if (response.ok && response.status !== 204) await cache.put(request, response.clone());
       return response;
     } catch (error) {
       const cached = await cache.match(request) ||
-        await cache.match(url.pathname, {ignoreSearch: true});
+        (!immutableMedia && await cache.match(url.pathname, {ignoreSearch: true}));
       if (cached) return cached;
       // Les images facultatives (vignettes des documents, logos secondaires)
       // peuvent ne pas avoir été vues avant la déconnexion. Ne pas laisser
