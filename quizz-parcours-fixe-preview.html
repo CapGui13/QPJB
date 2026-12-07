@@ -18,7 +18,7 @@
  const start='function createFixedEngine(program, cards) {';
  const end="const fixedData=JSON.parse(document.getElementById('fixed-data').textContent);";
  const a=html.indexOf(start),b=html.indexOf(end,a),script=html.lastIndexOf('<script>',a);
- if(a<0||b<=a||script<0||html.slice(script,a).includes('</script>'))throw new Error('Structure du moteur V55 inattendue.');
+ if(a<0||b<=a||script<0||html.slice(script,a).includes('</scr'+'ipt>'))throw new Error('Structure du moteur V55 inattendue.');
  const expectedEngine=new TextEncoder().encode(html.slice(a,b));
  const modulePath='./qpjb-fixed-engine-v55.js';
  const response=await fetch(modulePath,{cache:'no-store'});
