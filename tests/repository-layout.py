@@ -53,8 +53,10 @@ def validate_site():
         actual={p.relative_to(output).as_posix() for p in output.rglob("*") if p.is_file()}
         catalogue=json.loads((output/"catalogue.json").read_text(encoding="utf-8"))
         thumbnails={builder.local_url(f["thumb"]) for f in catalogue["images"] if "thumb" in f}
-        splash=output/"media/splash/v1.js"
-        assert actual==set(files)|thumbnails|{"media/splash/v1.js",".nojekyll"}
+        splash_path="media/splash/v1-"+git_blob(ROOT/"QPJB App.png")+".js"
+        splash=output/splash_path
+        assert "./"+splash_path in (output/"index.html").read_text(encoding="utf-8")
+        assert actual==set(files)|thumbnails|{splash_path,".nojekyll"}
         import base64, io
         text=splash.read_text(encoding="ascii")
         assert text.startswith("window.QPJB_SPLASH_V1=") and text.endswith(";\n")

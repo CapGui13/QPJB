@@ -51,6 +51,10 @@ function load(url, opts={}) {
   const catalogue=prefix+'catalogue.json';
   await load(catalogue,{destination:''}); await load(catalogue,{destination:''});
   assert.equal(calls,7,'catalogue freshness must be unchanged');
+  const splash=prefix+'media/splash/v1-'+'d'.repeat(40)+'.js';
+  const splashBefore=calls;
+  await load(splash,{destination:'script'}); await load(splash,{destination:'script'});
+  assert.equal(calls,splashBefore+1,'versioned splash should be cached');
   const mismatched=prefix+'Docs/01.png?v='+'c'.repeat(64);
   await load(mismatched); await load(mismatched);
   assert(!saved.has(mismatched),'a mismatched document version must not enter the cache');

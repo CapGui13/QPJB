@@ -109,6 +109,7 @@ self.addEventListener('fetch', event => {
     // Seules les images identifiées par leur contenu peuvent être servies
     // directement du cache. Les pages, scripts et catalogues restent frais.
     const immutableMedia = /^\/QPJB\/media\/thumbs\/v1-[a-f0-9]{64}\.webp$/.test(url.pathname) ||
+      /^\/QPJB\/media\/splash\/v1-[a-f0-9]{40}\.js$/.test(url.pathname) ||
       (url.pathname.startsWith(`${BASE}Docs/`) &&
        /\.(?:png|jpe?g|webp|gif|svg)$/i.test(url.pathname) &&
        /^[a-f0-9]{64}$/.test(url.searchParams.get('v') || ''));
@@ -138,7 +139,9 @@ self.addEventListener('fetch', event => {
             cacheable = hex === url.searchParams.get('v');
           } catch (_) { cacheable = false; }
         }
-        if (cacheable) await cache.put(request, response.clone());
+        if (cacheable) {
+          try { await cache.put(request, response.clone()); } catch (_) {}
+        }
       }
       return response;
     } catch (error) {

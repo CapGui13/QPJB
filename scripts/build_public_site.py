@@ -160,7 +160,11 @@ def build_splash(root, out):
         "y": round((h-y0-y1+1)/(2*h)*100,2),
         "purple": layer(fg), "blue": layer((91,147,210))
     }
-    relative = "media/splash/v1.js"
+    source = (root / "QPJB App.png").read_bytes()
+    blob = hashlib.sha1(f"blob {len(source)}\0".encode()+source).hexdigest()
+    relative = "media/splash/v1-" + blob + ".js"
+    if "./"+relative not in (root/"index.html").read_text(encoding="utf-8"):
+        raise ValueError("Update the versioned splash path in index.html for the new source")
     target = out / relative
     target.parent.mkdir(parents=True,exist_ok=True)
     target.write_text("window.QPJB_SPLASH_V1="+json.dumps(payload,separators=(",",":"))+";\n",encoding="ascii")

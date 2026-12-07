@@ -1,0 +1,35 @@
+name: QPJB — recette mobile des images
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'service-worker.js'
+      - 'scripts/build_catalogue.py'
+      - 'scripts/build_public_site.py'
+      - 'tests/document-media-browser.cjs'
+      - '.github/workflows/document-media-browser.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  media-mobile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python3 -m pip install Pillow==12.0.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright@1.64.1
+      - run: npx playwright install --with-deps chromium webkit
+      - run: |
+          python3 scripts/build_catalogue.py
+          python3 scripts/build_public_site.py --output _public_site
+          node tests/document-media-browser.cjs _public_site

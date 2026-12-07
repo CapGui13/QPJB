@@ -90,6 +90,10 @@ jobs:
         with:
           node-version: '22'
       - run: npm install --no-save playwright@1.64.1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python3 -m pip install Pillow==12.0.0
       - run: PW_BROWSER=chromium node tests/ci-ui-targeted.cjs
   ui-webkit:
     name: QPJB UI webkit
@@ -108,6 +112,10 @@ jobs:
         with:
           node-version: '22'
       - run: npm install --no-save playwright@1.64.1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python3 -m pip install Pillow==12.0.0
       - run: PW_BROWSER=webkit node tests/ci-ui-targeted.cjs
   integrity:
     needs: plan

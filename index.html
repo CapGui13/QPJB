@@ -714,7 +714,7 @@ function markSplashReady() {
     Promise.all([loadImage(logo,asset.purple),loadImage(blue,asset.blue)]).then(ready,fallback);
   }
   const prepared = document.createElement('script');
-  prepared.src = './media/splash/v1.js';
+  prepared.src = './media/splash/v1-91c1c8031f732d654a2014178231c695d9fbe8e5.js';
   prepared.onload = () => applyPrepared(window.QPJB_SPLASH_V1);
   prepared.onerror = fallback;
   document.head.appendChild(prepared);
