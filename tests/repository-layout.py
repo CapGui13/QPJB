@@ -59,6 +59,8 @@ def validate_site():
             source=output/builder.local_url(f["url"])
             digest=hashlib.sha256(source.read_bytes()).hexdigest()
             assert f["fullUrl"]==f["url"]+"?v="+digest
+            if source.suffix.lower() in {".jpg",".jpeg",".png",".gif",".webp"}:
+                assert "thumb" in f, f
             if "thumb" in f:
                 p=output/builder.local_url(f["thumb"])
                 assert p.name=="v1-"+digest+".webp"

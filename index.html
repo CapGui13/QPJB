@@ -960,14 +960,15 @@ function renderSeanceGrid(seances) {
 async function discoverSeances(forceRefresh = false) {
   const grid = document.getElementById('seance-grid');
   grid.innerHTML = '<div class="loading" style="color:rgba(255,255,255,.4);padding:8px 0">Recherche…</div>';
-  const showCatalogue = data => {
+  const showCatalogue = (data, deferLegacyImages = false) => {
     if (!Array.isArray(data?.seances) || !data.seances.length) throw new Error('Catalogue de séances vide');
     seancesData = {seances:data.seances};
     playLinks = data.playLinks || {};
     descMap = data.descMap || {};
     renderSeanceGrid(data.seances);
-    if (data.images?.length) renderImages(data.images);
-    else document.getElementById('images-section').style.display = 'none';
+    if (data.images?.length) {
+      if (!deferLegacyImages || data.images.every(img => img.fullUrl)) renderImages(data.images);
+    } else document.getElementById('images-section').style.display = 'none';
     setHint('');
     hideSplash();
   };
@@ -981,7 +982,7 @@ async function discoverSeances(forceRefresh = false) {
   // Utiliser immédiatement la dernière version disponible, même hors connexion.
   const cached = !forceRefresh && readCache();
   if (cached) {
-    try { showCatalogue(cached); } catch {}
+    try { showCatalogue(cached, navigator.onLine !== false); } catch {}
   }
   try {
     // no-store évite de garder un catalogue périmé après une mise à jour.
@@ -995,6 +996,8 @@ async function discoverSeances(forceRefresh = false) {
     try { localStorage.setItem(CACHE_KEY, JSON.stringify(catalogue)); } catch {}
   } catch (error) {
     if (cached) {
+      // Ancien catalogue : les originaux ne sont utilisés qu'en dernier recours.
+      if (cached.images?.some(img => !img.fullUrl)) renderImages(cached.images);
       setHint('');
       hideSplash();
       return;

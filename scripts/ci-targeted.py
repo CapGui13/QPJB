@@ -54,6 +54,8 @@ def main(base, head):
         elif p in builder.CORE|builder.TRAINING and source.suffix==".html" and not p.startswith("preview/"):
             run("node","-e","const fs=require('node:fs');const p=process.argv[1];require('./scripts/ci-routine.cjs').syntax(p,fs.readFileSync(p,'utf8'))",p)
     run(sys.executable,"tests/repository-layout.py")
+    if changed & {"index.html", "service-worker.js", "tests/document-media-cache.cjs"}:
+        run("node", "tests/document-media-cache.cjs")
     infrastructure = any(p.startswith((".github/workflows/","scripts/ci-","scripts/build_public_site","scripts/build_catalogue","tests/ci-")) for p in changed)
     quiz = infrastructure or any(p in {"quizz.html","quizz-parcours.js","quizz-prerequis.js","parcours-recommandations.js","service-worker.js"} for p in changed)
     training = any(p.startswith("entrainement/") for p in changed)
