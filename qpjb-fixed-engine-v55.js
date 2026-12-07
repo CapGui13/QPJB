@@ -152,3 +152,4 @@ function createFixedMigration(E, prototypeEngine, compatibleIds) {
  return {convert,migrate,load};
 }
 if(typeof module!=='undefined'&&module.exports)module.exports=createFixedMigration;
+
