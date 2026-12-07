@@ -109,7 +109,7 @@ self.addEventListener('fetch', event => {
     // Seules les images identifiées par leur contenu peuvent être servies
     // directement du cache. Les pages, scripts et catalogues restent frais.
     const immutableMedia = /^\/QPJB\/media\/thumbs\/v1-[a-f0-9]{64}\.webp$/.test(url.pathname) ||
-      (url.pathname.startsWith(BASE + 'Docs/') &&
+      (url.pathname.startsWith(`${BASE}Docs/`) &&
        /\.(?:png|jpe?g|webp|gif|svg)$/i.test(url.pathname) &&
        /^[a-f0-9]{64}$/.test(url.searchParams.get('v') || ''));
     if (immutableMedia && request.cache !== 'reload') {
