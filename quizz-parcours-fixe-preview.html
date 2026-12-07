@@ -28,7 +28,10 @@
  const integrity='sha256-'+btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.digest('SHA-256',expectedEngine))));
  const tag='<scr'+'ipt src="'+modulePath+'" integrity="'+integrity+'"></scr'+'ipt>\n';
  const modular=html.slice(0,script)+tag+html.slice(script,a)+html.slice(b);
- document.open();document.write(modular);document.close();
+ const close='</bo'+'dy></ht'+'ml>';
+ const navigation='<scr'+'ipt src="./qpjb-fixed-nav-v55.js"></scr'+'ipt>';
+ const endTag=modular.lastIndexOf(close);if(endTag<0||modular.slice(endTag+close.length).trim())throw Error('Fin du candidat inattendue.');
+ document.open();document.write(modular.slice(0,endTag)+navigation+modular.slice(endTag));document.close();
  }catch(e){const status=document.getElementById('status');if(status)status.textContent='Préversion indisponible : '+e.message;else console.error(e);}
 })();
 </script></body></html>
