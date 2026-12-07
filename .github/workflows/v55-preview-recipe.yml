@@ -263,6 +263,56 @@ jobs:
                   expect(old.locator('#answer-feedback')).to_be_visible()
                   print('PASS: existing V37 free quiz still answers questions after V55 migration',flush=True)
                   oldctx.close()
+                  # Full programme through the same engine and migration validator, on the actual page.
+                  # This is an engine traversal, not 780 individual UI clicks.
+                  coverage=page.evaluate("""() => {
+                      const plan=QPJBFixedPilot.plan();
+                      const cards=Object.fromEntries([...new Set(plan.blocks.flatMap(b=>b.ids))].map(id=>[id,QPJBFixedPilot.card(id)]));
+                      const e=createFixedEngine(plan,cards);
+                      const state=e.empty();
+                      const kinds={course:0,review:0};let answers=0;
+                      for(const block of plan.blocks){
+                          if(!e.start(state,'main'))throw Error('Cannot start '+block.number);
+                          if(JSON.stringify(state.active.ids)!==JSON.stringify(block.ids))throw Error('Wrong block order');
+                          for(const id of block.ids){
+                              if(!e.answer(state,'free',cards[id].answer))throw Error('Rejected correct answer '+id);
+                              answers++;
+                          }
+                          if(!e.finish(state))throw Error('Cannot finish block');
+                          kinds[block.kind]++;
+                          if(e.facts(state).pending.length)throw Error('Unexpected error cards');
+                      }
+                      const restored=e.load(JSON.stringify(state)),facts=e.facts(restored);
+                      if(e.start(restored,'main')||facts.allowed||facts.remaining!==0)throw Error('Incorrect terminal state');
+                      return {kinds,answers,facts};
+                  }""")
+                  assert coverage['kinds']=={'course':65,'review':13} and coverage['answers']==780,coverage
+                  assert coverage['facts']['cursor']==78 and coverage['facts']['fixedCompleted']==78
+                  (out/'full-programme.json').write_text(json.dumps(coverage,ensure_ascii=False,indent=2))
+                  print('PASS: full 65-course and 13-review programme, 780 correct answers, terminal state and reload validation',flush=True)
+                  mobile=browser.new_context(viewport={'width':390,'height':844},device_scale_factor=3,is_mobile=True,has_touch=True)
+                  mp=mobile.new_page()
+                  mp.on('pageerror',lambda e: errors.append(str(e)))
+                  mp.goto(url+preview)
+                  mp.wait_for_function('!!window.QPJBFixedPilot',timeout=45000)
+                  expect(mp.locator('#parcours-start')).to_be_visible()
+                  def no_horizontal_overflow(p):
+                      assert p.evaluate('document.documentElement.scrollWidth<=document.documentElement.clientWidth+1')
+                  no_horizontal_overflow(mp)
+                  mp.screenshot(path=str(out/'mobile-home.png'))
+                  mp.locator('#parcours-start').tap()
+                  expect(mp.locator('#question-heading')).to_be_visible()
+                  no_horizontal_overflow(mp)
+                  mp.screenshot(path=str(out/'mobile-question.png'))
+                  mp.locator('#show-choices').tap()
+                  expect(mp.locator('#answers')).to_be_visible()
+                  no_horizontal_overflow(mp)
+                  mp.locator('#answers button').first.tap()
+                  expect(mp.locator('#answer-feedback')).to_be_visible()
+                  mp.screenshot(path=str(out/'mobile-feedback.png'))
+                  assert len(mp.evaluate('QPJBFixedPilot.state().active.answers'))==1
+                  print('PASS: mobile Chromium touch interaction, home/question/choices layout and persisted answer',flush=True)
+                  mobile.close()
                   assert not errors, errors
               finally:
                   if not page.is_closed():
