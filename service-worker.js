@@ -100,6 +100,17 @@ self.addEventListener('fetch', event => {
       const ready=await cache.match(fixedKey);
       if(ready)return ready;
     }
+    // Seules les images identifiées par leur contenu peuvent être servies
+    // directement du cache. Les pages, scripts et catalogues restent frais.
+    const immutableMedia = /^\/QPJB\/media\/thumbs\/v1-[a-f0-9]{64}\.webp$/.test(url.pathname) ||
+      /^\/QPJB\/media\/splash\/v1-[a-f0-9]{40}\.js$/.test(url.pathname) ||
+      (url.pathname.startsWith(`${BASE}Docs/`) &&
+       /\.(?:png|jpe?g|webp|gif|svg)$/i.test(url.pathname) &&
+       /^[a-f0-9]{64}$/.test(url.searchParams.get('v') || ''));
+    if (immutableMedia && request.cache !== 'reload') {
+      const hit = await cache.match(request);
+      if (hit && hit.ok && hit.status !== 204) return hit;
+    }
     try {
       // Ne jamais réutiliser une ancienne réponse HTTP pour l'interface ou les exercices.
       const freshTraining = url.pathname === BASE || url.pathname === BASE + 'index.html' ||
@@ -111,11 +122,25 @@ self.addEventListener('fetch', event => {
         cache: freshTraining || freshCode ? 'no-store' : 'default',
         signal: AbortSignal.timeout(6500)
       });
-      if (response.ok) await cache.put(fixedKey || request, response.clone());
+      if (response.ok && response.status !== 204) {
+        // A stale catalogue may request an old hash at a stable original URL.
+        // Never poison that immutable cache key with the newly published file.
+        let cacheable = true;
+        if (immutableMedia && url.pathname.startsWith(`${BASE}Docs/`)) {
+          try {
+            const digest = await crypto.subtle.digest('SHA-256', await response.clone().arrayBuffer());
+            const hex = Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2,'0')).join('');
+            cacheable = hex === url.searchParams.get('v');
+          } catch (_) { cacheable = false; }
+        }
+        if (cacheable) {
+          try { await cache.put(fixedKey || request, response.clone()); } catch (_) {}
+        }
+      }
       return response;
     } catch (error) {
       const cached = await cache.match(request) ||
-        await cache.match(url.pathname, {ignoreSearch: true});
+        (!immutableMedia && await cache.match(url.pathname, {ignoreSearch: true}));
       if (cached) return cached;
       // Les images facultatives (vignettes des documents, logos secondaires)
       // peuvent ne pas avoir été vues avant la déconnexion. Ne pas laisser

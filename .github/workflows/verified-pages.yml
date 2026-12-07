@@ -59,6 +59,13 @@ jobs:
           SOURCE_RUN: ${{ github.event.workflow_run.id }}
           SOURCE_ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
         run: node scripts/ci-publication-guard.cjs verify
+      - uses: actions/setup-python@v5
+        if: steps.guard.outputs.publish == 'true'
+        with:
+          python-version: '3.12'
+      - name: Installer le générateur de miniatures
+        if: steps.guard.outputs.publish == 'true'
+        run: python3 -m pip install Pillow==12.0.0
       - name: Générer le catalogue et la version à partir du commit testé
         if: steps.guard.outputs.publish == 'true'
         run: |

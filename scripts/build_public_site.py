@@ -6,6 +6,7 @@ Do not copy the source repository or development directories wholesale.
 import argparse
 import base64
 import hashlib
+import io
 import json
 import shutil
 import subprocess
@@ -137,6 +138,75 @@ def compile_v55(root):
     result=result.replace(old_parser,french_parser,1)
     return result.encode("utf-8")
 
+def build_thumbnails(root, out):
+    """Generate only content-addressed derivatives of the verified public documents."""
+    from PIL import Image, ImageOps
+    catalogue = json.loads((root / "catalogue.json").read_text(encoding="utf-8"))
+    generated = set()
+    for entry in catalogue["images"]:
+        if "thumb" not in entry:
+            continue
+        source = root / local_url(entry["url"])
+        digest = hashlib.sha256(source.read_bytes()).hexdigest()
+        relative = local_url(entry["thumb"])
+        if relative != "media/thumbs/v1-" + digest + ".webp":
+            raise ValueError("Invalid thumbnail identity: " + relative)
+        target = out / relative
+        target.parent.mkdir(parents=True, exist_ok=True)
+        if relative not in generated:
+            with Image.open(source) as image:
+                # Match object-fit:cover and preserve the original document for zoom.
+                thumb = ImageOps.fit(ImageOps.exif_transpose(image).convert("RGB"),
+                                     (270, 270), Image.Resampling.LANCZOS)
+                thumb.save(target, "WEBP", quality=83, method=6)
+            generated.add(relative)
+    print("DOCUMENT_THUMBS:", len(generated), "files;",
+          sum((out / p).stat().st_size for p in generated), "bytes")
+    return generated
+
+def build_splash(root, out):
+    """Precompute the original browser canvas operation, including its centering."""
+    from PIL import Image
+    with Image.open(root / "QPJB App.png") as original:
+        ratio = min(1, 700 / max(original.size))
+        w, h = (max(1, int(n * ratio + .5)) for n in original.size)
+        image = original.convert("RGB").resize((w,h), Image.Resampling.BILINEAR)
+    bg = image.getpixel((0,0))
+    fg = (94,37,157)
+    if any(a == b for a,b in zip(bg,fg)):
+        raise ValueError("Invalid splash source background")
+    alpha = Image.new("L", (w,h))
+    values = []
+    for pixel in image.getdata():
+        a = max(0, min(1, sum((b-p)/(b-f) for b,p,f in zip(bg,pixel,fg))/3))
+        values.append(0 if a < .015 else int(a*255+.5))
+    alpha.putdata(values)
+    bounds = alpha.point(lambda a: 255 if a >= 105 else 0).getbbox()
+    if not bounds:
+        raise ValueError("Empty splash logo")
+    x0,y0,x1,y1 = bounds
+    def layer(color):
+        rgba = Image.new("RGBA", (w,h), (*color,255))
+        rgba.putalpha(alpha)
+        buffer = io.BytesIO()
+        rgba.save(buffer,"PNG",optimize=True)
+        return "data:image/png;base64,"+base64.b64encode(buffer.getvalue()).decode("ascii")
+    payload = {
+        "background": list(bg), "x": round((w-x0-x1+1)/(2*w)*100,2),
+        "y": round((h-y0-y1+1)/(2*h)*100,2),
+        "purple": layer(fg), "blue": layer((91,147,210))
+    }
+    source = (root / "QPJB App.png").read_bytes()
+    blob = hashlib.sha1(f"blob {len(source)}\0".encode()+source).hexdigest()
+    relative = "media/splash/v1-" + blob + ".js"
+    if "./"+relative not in (root/"index.html").read_text(encoding="utf-8"):
+        raise ValueError("Update the versioned splash path in index.html for the new source")
+    target = out / relative
+    target.parent.mkdir(parents=True,exist_ok=True)
+    target.write_text("window.QPJB_SPLASH_V1="+json.dumps(payload,separators=(",",":"))+";\n",encoding="ascii")
+    print("SPLASH_PRECOMPUTED:",target.stat().st_size,"bytes; background",bg,"offsets",payload["x"],payload["y"])
+    return {relative}
+
 def build(root,out):
     root=root.resolve();out=out.resolve()
     if out==root or out in root.parents or out.exists():
@@ -150,8 +220,9 @@ def build(root,out):
             target.write_bytes(compile_v55(root))
         else:
             shutil.copyfile(root/src,target)
+    generated = build_thumbnails(root, out) | build_splash(root, out)
     (out/".nojekyll").touch()
-    count=len(files)+1
+    count=len(files)+len(generated)+1
     size=sum(p.stat().st_size for p in out.rglob("*") if p.is_file())
     print(f"PUBLIC_SITE: {count} files, {size} bytes; {len(LEGACY)} historical URL aliases")
     return files

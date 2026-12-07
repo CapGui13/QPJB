@@ -51,7 +51,43 @@ def validate_site():
         output=Path(tmp)/"site"
         files=builder.build(ROOT,output)
         actual={p.relative_to(output).as_posix() for p in output.rglob("*") if p.is_file()}
-        assert actual==set(files)|{".nojekyll"}
+        catalogue=json.loads((output/"catalogue.json").read_text(encoding="utf-8"))
+        thumbnails={builder.local_url(f["thumb"]) for f in catalogue["images"] if "thumb" in f}
+        splash_path="media/splash/v1-"+git_blob(ROOT/"QPJB App.png")+".js"
+        splash=output/splash_path
+        assert "./"+splash_path in (output/"index.html").read_text(encoding="utf-8")
+        assert actual==set(files)|thumbnails|{splash_path,".nojekyll"}
+        import base64, io
+        text=splash.read_text(encoding="ascii")
+        assert text.startswith("window.QPJB_SPLASH_V1=") and text.endswith(";\n")
+        asset=json.loads(text.removeprefix("window.QPJB_SPLASH_V1=")[:-2])
+        assert splash.stat().st_size < 250_000
+        assert all(0<=c<=255 for c in asset["background"])
+        assert abs(asset["x"])<50 and abs(asset["y"])<50
+        from PIL import Image
+        layers=[]
+        for key,color in (("purple",(94,37,157)),("blue",(91,147,210))):
+            assert asset[key].startswith("data:image/png;base64,")
+            with Image.open(io.BytesIO(base64.b64decode(asset[key].split(",",1)[1]))) as layer:
+                assert layer.format=="PNG" and layer.mode=="RGBA"
+                assert max(layer.size)==700 and layer.getpixel((0,0))[:3]==color
+                layers.append(layer.getchannel("A").tobytes())
+        assert layers[0]==layers[1] and any(layers[0])
+        from PIL import Image
+        for f in catalogue["images"]:
+            source=output/builder.local_url(f["url"])
+            digest=hashlib.sha256(source.read_bytes()).hexdigest()
+            assert f["fullUrl"]==f["url"]+"?v="+digest
+            if source.suffix.lower() in {".jpg",".jpeg",".png",".gif",".webp"}:
+                assert "thumb" in f, f
+            if "thumb" in f:
+                p=output/builder.local_url(f["thumb"])
+                assert p.name=="v1-"+digest+".webp"
+                with Image.open(p) as im:
+                    assert im.format=="WEBP" and im.size==(270,270)
+                    im.load()
+                assert p.stat().st_size <= 100_000, p
+        assert sum((output/p).stat().st_size for p in thumbnails)<=100_000*len(thumbnails)
         assert len(builder.LEGACY)==7
         assert all(not p.startswith(("audits/","archives/","tests/","scripts/",".github/")) for p in actual)
         assert not any(p.endswith((".md",".lnk",".py",".cjs",".patch",".yml")) for p in actual)

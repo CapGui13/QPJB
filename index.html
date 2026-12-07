@@ -596,7 +596,7 @@ header{
 </head>
 <body>
 
-<div id="splash"><div class="splash-stack"><img class="splash-original" id="splash-original" src="./QPJB%20App.png" alt="QPJB — L’app du Quai"><img class="splash-blue" id="splash-blue" alt="" aria-hidden="true"></div></div>
+<div id="splash"><div class="splash-stack"><img class="splash-original" id="splash-original" alt="QPJB — L’app du Quai"><img class="splash-blue" id="splash-blue" alt="" aria-hidden="true"></div></div>
 
 <div id="fade-overlay"></div>
 <script>
@@ -624,7 +624,7 @@ function markSplashReady() {
       canvas.width = Math.max(1, Math.round(logo.naturalWidth * ratio));
       canvas.height = Math.max(1, Math.round(logo.naturalHeight * ratio));
       const ctx = canvas.getContext('2d', {willReadFrequently:true});
-      if (!ctx) return;
+      if (!ctx) { markSplashReady(); return; }
       ctx.drawImage(logo, 0, 0, canvas.width, canvas.height);
       const pixels = ctx.getImageData(0,0,canvas.width,canvas.height);
       const p = pixels.data, w=canvas.width, h=canvas.height;
@@ -679,11 +679,45 @@ function markSplashReady() {
       markSplashReady();
     }
   }
-  if (logo.complete && logo.naturalWidth) prepare();
-  else {
+  // Le site publié fournit les deux calques déjà calculés. Le chemin canvas
+  // n'est conservé que pour une ancienne installation ou le HTML brut local.
+  const blue = document.getElementById('splash-blue');
+  const stack = document.querySelector('.splash-stack');
+  let fallbackStarted = false;
+  function fallback() {
+    if (fallbackStarted || _splashCompleted) return;
+    fallbackStarted = true;
     logo.addEventListener('load',prepare,{once:true});
     logo.addEventListener('error',markSplashReady,{once:true});
+    logo.src = './QPJB%20App.png';
   }
+  function applyPrepared(asset) {
+    if (!asset || !asset.purple || !asset.blue || !Array.isArray(asset.background)) {
+      fallback(); return;
+    }
+    const ready = () => {
+      if (fallbackStarted || _splashCompleted) return;
+      stack.classList.add('intro-ready');
+      blue.classList.add('ready');
+      markSplashReady();
+    };
+    const loadImage = (image,src) => new Promise((resolve,reject) => {
+      image.addEventListener('load',resolve,{once:true});
+      image.addEventListener('error',reject,{once:true});
+      image.src = src;
+    });
+    document.getElementById('splash').style.background = 'rgb('+asset.background.join(',')+')';
+    if (!document.documentElement.classList.contains('qpjb-android-pwa')) {
+      stack.style.setProperty('--logo-offset-x',asset.x+'%');
+      stack.style.setProperty('--logo-offset-y',asset.y+'%');
+    }
+    Promise.all([loadImage(logo,asset.purple),loadImage(blue,asset.blue)]).then(ready,fallback);
+  }
+  const prepared = document.createElement('script');
+  prepared.src = './media/splash/v1-91c1c8031f732d654a2014178231c695d9fbe8e5.js';
+  prepared.onload = () => applyPrepared(window.QPJB_SPLASH_V1);
+  prepared.onerror = fallback;
+  document.head.appendChild(prepared);
 })();
 </script>
 
@@ -960,14 +994,15 @@ function renderSeanceGrid(seances) {
 async function discoverSeances(forceRefresh = false) {
   const grid = document.getElementById('seance-grid');
   grid.innerHTML = '<div class="loading" style="color:rgba(255,255,255,.4);padding:8px 0">Recherche…</div>';
-  const showCatalogue = data => {
+  const showCatalogue = (data, deferLegacyImages = false) => {
     if (!Array.isArray(data?.seances) || !data.seances.length) throw new Error('Catalogue de séances vide');
     seancesData = {seances:data.seances};
     playLinks = data.playLinks || {};
     descMap = data.descMap || {};
     renderSeanceGrid(data.seances);
-    if (data.images?.length) renderImages(data.images);
-    else document.getElementById('images-section').style.display = 'none';
+    if (data.images?.length) {
+      if (!deferLegacyImages || data.images.every(img => img.fullUrl)) renderImages(data.images);
+    } else document.getElementById('images-section').style.display = 'none';
     setHint('');
     hideSplash();
   };
@@ -981,7 +1016,7 @@ async function discoverSeances(forceRefresh = false) {
   // Utiliser immédiatement la dernière version disponible, même hors connexion.
   const cached = !forceRefresh && readCache();
   if (cached) {
-    try { showCatalogue(cached); } catch {}
+    try { showCatalogue(cached, navigator.onLine !== false); } catch {}
   }
   try {
     // no-store évite de garder un catalogue périmé après une mise à jour.
@@ -995,6 +1030,8 @@ async function discoverSeances(forceRefresh = false) {
     try { localStorage.setItem(CACHE_KEY, JSON.stringify(catalogue)); } catch {}
   } catch (error) {
     if (cached) {
+      // Ancien catalogue : les originaux ne sont utilisés qu'en dernier recours.
+      if (cached.images?.some(img => !img.fullUrl)) renderImages(cached.images);
       setHint('');
       hideSplash();
       return;
@@ -1010,15 +1047,33 @@ async function discoverSeances(forceRefresh = false) {
 // ── affichage des images de la racine ──────────────────────────────────
 let lightboxImages = [];
 let lightboxIdx = 0;
+let renderedImagesKey = null;
 
 function renderImages(images) {
-  lightboxImages = images;
+  lightboxImages = images.map(img => ({...img, url:img.fullUrl || img.url}));
   const section = document.getElementById('images-section');
   const scroll  = document.getElementById('images-scroll');
-  scroll.innerHTML = images.map((img, i) =>
-    `<img class="img-thumb" src="${esc(img.url)}" alt="${esc(img.name)}"
-          loading="lazy" onclick="openLightbox(${i})">`
-  ).join('');
+  const key = JSON.stringify(images.map(img => [img.name,img.url,img.fullUrl,img.thumb]));
+  if (key !== renderedImagesKey) {
+    const fragment = document.createDocumentFragment();
+    images.forEach((img, i) => {
+      const thumb = document.createElement('img');
+      thumb.className = 'img-thumb';
+      thumb.alt = img.name;
+      thumb.width = 90;
+      thumb.height = 90;
+      thumb.decoding = 'async';
+      thumb.loading = i < 4 ? 'eager' : 'lazy';
+      thumb.addEventListener('click', () => openLightbox(i));
+      if (img.thumb) thumb.addEventListener('error', () => {
+        thumb.src = img.fullUrl || img.url;
+      }, {once:true});
+      thumb.src = img.thumb || img.fullUrl || img.url;
+      fragment.appendChild(thumb);
+    });
+    scroll.replaceChildren(fragment);
+    renderedImagesKey = key;
+  }
   section.style.display = 'block';
   const dc = document.getElementById('docs-count');
   if (dc) dc.textContent = '(' + images.length + ')';
