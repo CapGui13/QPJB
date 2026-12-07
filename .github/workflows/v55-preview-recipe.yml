@@ -8,6 +8,7 @@ on:
       - 'quizz-parcours-fixe-preview.html'
       - 'quizz.html'
       - 'index.html'
+      - 'service-worker.js'
       - 'qpjb-fixed-engine-v55.js'
       - 'qpjb-fixed-entry-v55.js'
       - 'qpjb-fixed-nav-v55.js'
@@ -18,7 +19,7 @@ jobs:
   smoke:
     if: github.ref == 'refs/heads/test-v55-parcours-fixe'
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
@@ -63,6 +64,7 @@ jobs:
         env:
           V55_VARIANT: ${{ matrix.variant }}
         run: |
+          ln -s . QPJB
           python -m http.server 8765 --bind 127.0.0.1 >/tmp/v55-http.log 2>&1 &
           python - <<'PY'
           import json, time, urllib.request, os
@@ -361,6 +363,43 @@ jobs:
                       expect(outer.locator('#vquizz')).to_be_hidden()
                       print('PASS: real QPJB index iframe, guided and free quiz, parent session layout and return home',flush=True)
                       integrated.close()
+                      # Check the real production scope /QPJB/ and service worker, not a mocked cache.
+                      offline=browser.new_context()
+                      op=offline.new_page()
+                      op.goto(url+'/QPJB/index.html',wait_until='domcontentloaded')
+                      op.wait_for_function("!!navigator.serviceWorker.controller",timeout=60000)
+                      prefetch=op.evaluate("""async () => {
+                          const reg=await navigator.serviceWorker.ready;
+                          return await new Promise(resolve=>{
+                              const chan=new MessageChannel();
+                              const timeout=setTimeout(()=>resolve({ok:false,timeout:true}),180000);
+                              chan.port1.onmessage=e=>{clearTimeout(timeout);resolve(e.data)};
+                              reg.active.postMessage({type:'QPJB_PREFETCH_OFFLINE'},[chan.port2]);
+                          });
+                      }""")
+                      assert prefetch['ok'],prefetch
+                      count=op.evaluate("""async () => {
+                          const c=await caches.open('qpjb-v124-v55');
+                          const keys=await c.keys();
+                          return keys.filter(r=>r.url.includes('/audit/v55-preview/parts/')).length;
+                      }""")
+                      assert count==14,count
+                      offline.set_offline(True)
+                      op.goto(url+'/QPJB/quizz.html?embedded=0',wait_until='domcontentloaded')
+                      expect(op.locator('#qpjb-fixed-start')).to_be_visible(timeout=45000)
+                      op.locator('#qpjb-fixed-start').click()
+                      op.wait_for_function('!!window.QPJBFixedPilot',timeout=90000)
+                      expect(op.locator('#parcours-start')).to_be_visible()
+                      expect(op.locator('#qpjb-build-identification')).to_have_count(0)
+                      expect(op).to_have_title('QPJB — Parcours guidé V55')
+                      op.locator('#parcours-start').click()
+                      expect(op.locator('#question-heading')).to_be_visible()
+                      op.locator('#show-choices').click()
+                      op.locator('#answers button').first.click()
+                      expect(op.locator('#answer-feedback')).to_be_visible()
+                      assert len(op.evaluate('QPJBFixedPilot.state().active.answers'))==1
+                      print('PASS: real service worker prefetch, 14 cached segments, V55 offline start and saved answer',flush=True)
+                      offline.close()
                   assert not errors, errors
               finally:
                   if not page.is_closed():
