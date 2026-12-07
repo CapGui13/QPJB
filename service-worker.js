@@ -70,7 +70,8 @@ async function verifiedMedia(response, url, kind) {
   if (kind === 'splash') return /(?:javascript|ecmascript)/i.test(type);
   if (kind !== 'original') return false;
   try {
-    const digest = await crypto.subtle.digest('SHA-256', await response.clone().arrayBuffer());
+    const bytes = new Uint8Array(await response.clone().arrayBuffer());
+    const digest = await crypto.subtle.digest('SHA-256', bytes);
     const hex = Array.from(new Uint8Array(digest), b => b.toString(16,'0')).join('');
     return hex === url.searchParams.get('v');
   } catch (_) { return false; }
