@@ -93,6 +93,8 @@ jobs:
               ctx=browser.new_context(accept_downloads=True)
               page=ctx.new_page()
               errors=[]
+              requests=[]
+              page.on('request',lambda req: requests.append(req.url))
               page.on('pageerror',lambda e: errors.append(str(e)))
               page.on('dialog',lambda d:d.accept())
               try:
