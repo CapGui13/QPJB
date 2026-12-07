@@ -3,6 +3,8 @@
 // soient actualisés dès qu'une connexion est disponible.
 const CACHE = 'qpjb-v126-quizz-recovery1';
 const BASE = '/QPJB/';
+// Les documents inchangés restent disponibles lors des mises à jour de l'application.
+const MEDIA_CACHE = 'qpjb-media-v1';
 const TRAINING_SHELL = [
   BASE,
   BASE + 'site-update.js?v=1',
@@ -51,7 +53,102 @@ async function cacheOfflineResources() {
   }
   return true;
 }
+function mediaKind(url) {
+  if (url.origin !== self.location.origin) return '';
+  if (/^\/QPJB\/media\/thumbs\/v1-[a-f0-9]{64}\.webp$/.test(url.pathname) && !url.search) return 'thumb';
+  if (/^\/QPJB\/media\/splash\/v1-[a-f0-9]{40}\.js$/.test(url.pathname) && !url.search) return 'splash';
+  if (url.pathname.startsWith(`${BASE}Docs/`) &&
+      /\.(?:png|jpe?g|webp|gif|svg)$/i.test(url.pathname) &&
+      /^[a-f0-9]{64}$/.test(url.searchParams.get('v') || '') &&
+      url.search === '?v=' + url.searchParams.get('v')) return 'original';
+  return '';
+}
+async function verifiedMedia(response, url, kind) {
+  if (!response.ok || response.status !== 200) return false;
+  const type = response.headers.get('content-type') || '';
+  if (kind === 'thumb') return /^image\/webp(?:;|$)/i.test(type);
+  if (kind === 'splash') return /(?:javascript|ecmascript)/i.test(type);
+  if (kind !== 'original') return false;
+  try {
+    const bytes = new Uint8Array(await response.clone().arrayBuffer());
+    const digest = await crypto.subtle.digest('SHA-256', bytes);
+    const hex = Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2,'0')).join('');
+    return hex === url.searchParams.get('v');
+  } catch (_) { return false; }
+}
+async function mediaHit(cache, legacy, key) {
+  const hit = await cache.match(key);
+  if (hit && hit.ok && hit.status === 200) return hit;
+  const previous = await legacy.match(key);
+  if (previous && previous.ok && previous.status === 200) {
+    const url = new URL(typeof key === 'string' ? key : key.url,self.location.origin);
+    if (await verifiedMedia(previous,url,mediaKind(url))) {
+      try { await cache.put(key,previous.clone()); } catch (_) {}
+      return previous;
+    }
+  }
+  return null;
+}
+function documentResources(data) {
+  const images = data?.images;
+  if (!Array.isArray(images) || !images.length || images.length > 200) return null;
+  const thumbs=[], originals=[];
+  const toUrl = value => new URL(value,self.location.origin+BASE);
+  try {
+    for (const img of images) {
+      const original=toUrl(img.fullUrl);
+      if (mediaKind(original)!=='original') return null;
+      const digest=original.searchParams.get('v');
+      originals.push(original.href);
+      if (img.thumb) {
+        const thumb=toUrl(img.thumb);
+        if (mediaKind(thumb)!=='thumb' || !thumb.pathname.endsWith('/v1-'+digest+'.webp')) return null;
+        thumbs.push(thumb.href);
+      }
+    }
+    const splash=toUrl(data.splash);
+    if (mediaKind(splash)!=='splash') return null;
+    return [...new Set([splash.href,...thumbs,...originals])];
+  } catch (_) { return null; }
+}
+const documentWarm = new Map();
+async function cacheOfflineDocuments(resources, download) {
+  const cache=await caches.open(MEDIA_CACHE);
+  const legacy=await caches.open(CACHE);
+  let ready=0;
+  for (const resource of resources) {
+    try {
+      if (await mediaHit(cache,legacy,resource)) { ready++; continue; }
+      if (!download) continue;
+      const url=new URL(resource);
+      const response=await fetch(resource,{cache:'no-store',signal:AbortSignal.timeout(30000)});
+      if (!await verifiedMedia(response,url,mediaKind(url))) continue;
+      await cache.put(resource,response);
+      ready++;
+    } catch (_) { /* La prochaine ouverture reprend uniquement les fichiers manquants. */ }
+  }
+  return {type:'QPJB_DOCUMENTS_READY',ok:ready===resources.length,ready,total:resources.length};
+}
 self.addEventListener('message', event => {
+  if (event.data?.type === 'QPJB_PREFETCH_DOCUMENTS') {
+    const resources=documentResources(event.data);
+    const download=event.data.download!==false;
+    if (!resources) {
+      event.ports?.[0]?.postMessage({type:'QPJB_DOCUMENTS_READY',ok:false,ready:0,total:0});
+      return;
+    }
+    const key=JSON.stringify([resources,download]);
+    if (!documentWarm.has(key)) {
+      documentWarm.set(key,cacheOfflineDocuments(resources,download)
+        .catch(()=>({type:'QPJB_DOCUMENTS_READY',ok:false,ready:0,total:resources.length}))
+        .finally(()=>documentWarm.delete(key)));
+    }
+    const task=documentWarm.get(key).then(result=>{
+      try { event.ports?.[0]?.postMessage(result); } catch (_) {}
+    });
+    event.waitUntil(task);
+    return;
+  }
   if (event.data?.type !== 'QPJB_PREFETCH_OFFLINE') return;
   if (!warmPromise) {
     warmPromise = cacheOfflineResources().catch(() => false).finally(() => {
@@ -78,7 +175,7 @@ self.addEventListener('install', event => {
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
     await Promise.all((await caches.keys())
-      .filter(key => key.startsWith('qpjb-') && key !== CACHE)
+      .filter(key => key.startsWith('qpjb-') && key !== CACHE && key !== MEDIA_CACHE)
       .map(key => caches.delete(key)));
     await self.clients.claim();
   })());
@@ -101,16 +198,12 @@ self.addEventListener('fetch', event => {
       const ready=await cache.match(fixedKey);
       if(ready)return ready;
     }
-    // Seules les images identifiées par leur contenu peuvent être servies
-    // directement du cache. Les pages, scripts et catalogues restent frais.
-    const immutableMedia = /^\/QPJB\/media\/thumbs\/v1-[a-f0-9]{64}\.webp$/.test(url.pathname) ||
-      /^\/QPJB\/media\/splash\/v1-[a-f0-9]{40}\.js$/.test(url.pathname) ||
-      (url.pathname.startsWith(`${BASE}Docs/`) &&
-       /\.(?:png|jpe?g|webp|gif|svg)$/i.test(url.pathname) &&
-       /^[a-f0-9]{64}$/.test(url.searchParams.get('v') || ''));
+    const kind = mediaKind(url);
+    const immutableMedia = !!kind;
+    const mediaCache = immutableMedia ? await caches.open(MEDIA_CACHE) : null;
     if (immutableMedia && request.cache !== 'reload') {
-      const hit = await cache.match(request);
-      if (hit && hit.ok && hit.status !== 204) return hit;
+      const hit = await mediaHit(mediaCache,cache,request);
+      if (hit) return hit;
     }
     try {
       // Ne jamais réutiliser une ancienne réponse HTTP pour l'interface ou les exercices.
@@ -124,24 +217,16 @@ self.addEventListener('fetch', event => {
         signal: AbortSignal.timeout(request.mode==='navigate'&&url.pathname===BASE+'quizz.html'?20000:6500)
       });
       if (response.ok && response.status !== 204) {
-        // A stale catalogue may request an old hash at a stable original URL.
-        // Never poison that immutable cache key with the newly published file.
-        let cacheable = true;
-        if (immutableMedia && url.pathname.startsWith(`${BASE}Docs/`)) {
-          try {
-            const digest = await crypto.subtle.digest('SHA-256', await response.clone().arrayBuffer());
-            const hex = Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2,'0')).join('');
-            cacheable = hex === url.searchParams.get('v');
-          } catch (_) { cacheable = false; }
-        }
-        if (cacheable) {
-          try { await cache.put(fixedKey || request, response.clone()); } catch (_) {}
-        }
+        try {
+          if (immutableMedia) {
+            if (await verifiedMedia(response,url,kind)) await mediaCache.put(request,response.clone());
+          } else await cache.put(fixedKey || request,response.clone());
+        } catch (_) {}
       }
       return response;
     } catch (error) {
-      const cached = await cache.match(request) ||
-        (!immutableMedia && await cache.match(url.pathname, {ignoreSearch: true}));
+      const cached = immutableMedia ? await mediaHit(mediaCache,cache,request) :
+        (await cache.match(request) || await cache.match(url.pathname, {ignoreSearch: true}));
       if (cached) return cached;
       // Les images facultatives (vignettes des documents, logos secondaires)
       // peuvent ne pas avoir été vues avant la déconnexion. Ne pas laisser

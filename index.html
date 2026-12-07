@@ -456,6 +456,8 @@ header{
 /* ── IMAGES SECTION ── */
 .images-section{padding:14px 18px 16px;background:#303e59;border-bottom:1px solid rgba(171,130,214,.15)}
 .images-label{font-size:10px;font-weight:600;color:rgba(255,255,255,.36);text-transform:uppercase;letter-spacing:1.2px;margin-bottom:10px}
+#docs-offline-status{float:right;letter-spacing:0;text-transform:none;font-weight:400;color:rgba(255,255,255,.62)}
+#docs-offline-status[data-ready="true"]{color:#c6e2d0}
 .images-scroll{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 .images-scroll::-webkit-scrollbar{display:none}
 .img-thumb{
@@ -744,7 +746,7 @@ function markSplashReady() {
 <div id="vhome">
 
   <div id="images-section" class="images-section" style="display:none">
-    <div class="images-label">Documents <span id="docs-count"></span></div>
+    <div class="images-label">Documents <span id="docs-count"></span><span id="docs-offline-status" role="status"></span></div>
     <div class="images-scroll" id="images-scroll"></div>
   </div>
   <section class="training-section" aria-labelledby="training-heading">
@@ -885,6 +887,7 @@ function finishSplash() {
   clearTimeout(_splashHideTimer);
   const splash = document.getElementById('splash');
   if (splash) splash.classList.add('fade-out');
+  window.dispatchEvent(new Event('qpjb-splash-finished'));
   const theme = document.querySelector('meta[name="theme-color"]');
   if (theme) theme.setAttribute('content', '#2c1942');
 }
@@ -1083,6 +1086,7 @@ function renderImages(images) {
     });
     scroll.replaceChildren(fragment);
     renderedImagesKey = key;
+    window.dispatchEvent(new Event('qpjb-documents-changed'));
   }
   section.style.display = 'block';
   const dc = document.getElementById('docs-count');
@@ -2215,6 +2219,87 @@ document.addEventListener('keydown', e => {
     }
     warmTrainingOffline();
     window.addEventListener('online', warmTrainingOffline);
+
+    // Télécharger les fiches originales après le démarrage, jamais sur le chemin critique.
+    let docsTimer = null, docsChannel = null, docsGeneration = 0, docsReadyKey = null;
+    let docsActiveKey = null, docsPending = false;
+    function scheduleDocumentsOffline() {
+      if (!document.getElementById('splash')?.classList.contains('fade-out')) return;
+      clearTimeout(docsTimer);
+      docsTimer = setTimeout(syncDocumentsOffline,900);
+    }
+    async function syncDocumentsOffline() {
+      const images = lightboxImages.map(({fullUrl,thumb})=>({fullUrl,thumb}));
+      const splash = document.querySelector('script[src*="media/splash/"]')?.src;
+      if (!images.length || !images.every(img=>img.fullUrl) || !splash) return;
+      const key = JSON.stringify([images,splash]);
+      if (docsChannel) {
+        if (key !== docsActiveKey) docsPending = true;
+        return;
+      }
+      if (key === docsReadyKey && navigator.onLine !== false) return;
+      const status = document.getElementById('docs-offline-status');
+      const generation = ++docsGeneration;
+      docsActiveKey = key;
+      docsPending = false;
+      const channel = new MessageChannel();
+      docsChannel = channel;
+      const finish = result => {
+        if (generation !== docsGeneration) return;
+        clearTimeout(timeout);
+        channel.port1.close();
+        docsChannel = null;
+        docsActiveKey = null;
+        // Un nouveau catalogue peut arriver pendant le téléchargement de l'ancien.
+        // Ne pas annoncer la disponibilité d'une collection devenue incomplète.
+        const currentKey = JSON.stringify([lightboxImages.map(({fullUrl,thumb})=>({fullUrl,thumb})),splash]);
+        const complete = !!result?.ok && currentKey === key;
+        status.dataset.ready = String(complete);
+        status.textContent = complete ? 'Disponible hors ligne' : 'Hors ligne : incomplet';
+        if (complete) docsReadyKey = key;
+        else docsReadyKey = null;
+        if (currentKey !== key) docsPending = true;
+        if (docsPending) scheduleDocumentsOffline();
+      };
+      const timeout = setTimeout(()=>finish(null),600000);
+      try {
+        const registration = await navigator.serviceWorker.ready;
+        if (generation !== docsGeneration) return;
+        channel.port1.onmessage = event => {
+          if (event.data?.type === 'QPJB_DOCUMENTS_READY') finish(event.data);
+        };
+        status.dataset.ready = 'false';
+        status.textContent = navigator.onLine === false ? 'Vérification hors ligne…' : 'Téléchargement hors ligne…';
+        const worker = navigator.serviceWorker.controller || registration.active;
+        if (!worker) { finish(null); return; }
+        worker.postMessage({type:'QPJB_PREFETCH_DOCUMENTS',images,splash,download:navigator.onLine!==false},[channel.port2]);
+      } catch (_) { finish(null); }
+    }
+    window.addEventListener('qpjb-splash-finished',scheduleDocumentsOffline);
+    window.addEventListener('qpjb-documents-changed',()=>{
+      docsReadyKey = null;
+      const status = document.getElementById('docs-offline-status');
+      status.dataset.ready = 'false';
+      status.textContent = '';
+      if (docsChannel) docsPending = true;
+      scheduleDocumentsOffline();
+    });
+    window.addEventListener('online',()=>{
+      docsReadyKey = null;
+      if (docsChannel) docsPending = true;
+      scheduleDocumentsOffline();
+    });
+    document.addEventListener('visibilitychange',()=>{
+      if (!document.hidden && !docsChannel) scheduleDocumentsOffline();
+    });
+    navigator.serviceWorker.addEventListener('controllerchange',()=>{
+      ++docsGeneration;
+      docsChannel?.port1.close();
+      docsChannel = null;
+      docsReadyKey = null;
+      scheduleDocumentsOffline();
+    });
+    scheduleDocumentsOffline();
   }
 </script>
 
