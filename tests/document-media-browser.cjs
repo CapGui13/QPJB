@@ -58,6 +58,46 @@ async function scenario(browser,base,legacy){
   console.log('DOCUMENT_MEDIA_BROWSER_PASS',legacy?'legacy catalogue':'cold start',splash);
  }finally{await context.close()}
 }
+async function offlineScenario(browser,base){
+ const context=await browser.newContext({...devices['iPhone 12'],locale:'fr-FR',serviceWorkers:'allow'});
+ try {
+  const page=await context.newPage();
+  const errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  await page.goto(base,{waitUntil:'domcontentloaded'});
+  await page.waitForFunction(()=>!!navigator.serviceWorker?.controller,null,{timeout:35000});
+  await page.waitForFunction(()=>document.querySelector('#docs-offline-status')?.dataset.ready==='true',null,{timeout:90000});
+  const entries=await page.evaluate(async()=>{
+    const cache=await caches.open('qpjb-media-v1');
+    return (await cache.keys()).map(req=>req.url);
+  });
+  for (const img of catalogue.images) {
+    assert(entries.includes(new URL(img.fullUrl,base).href),'original stored without opening: '+img.name);
+    if(img.thumb)assert(entries.includes(new URL(img.thumb,base).href),'thumbnail stored: '+img.name);
+  }
+  await context.setOffline(true);
+  await page.reload({waitUntil:'domcontentloaded',timeout:30000});
+  await page.waitForFunction(()=>document.querySelector('#docs-offline-status')?.dataset.ready==='true',null,{timeout:35000});
+  const thumbs=page.locator('.img-thumb');
+  assert.equal(await thumbs.count(),catalogue.images.length);
+  for(let i=0;i<catalogue.images.length;i++){
+    await thumbs.nth(i).scrollIntoViewIfNeeded();
+    await page.waitForFunction(i=>document.querySelectorAll('.img-thumb')[i].naturalWidth===270,i);
+    // Verify full-resolution image decoding via the actual offline service worker.
+    const decoded=await page.evaluate(url=>new Promise(resolve=>{
+      const image=new Image();
+      image.onload=()=>resolve(image.naturalWidth>270);
+      image.onerror=()=>resolve(false);
+      image.src=url;
+    }),new URL(catalogue.images[i].fullUrl,base).href);
+    assert(decoded,'original available offline: '+catalogue.images[i].name);
+  }
+  await thumbs.first().click();
+  await page.waitForFunction(()=>document.querySelector('#lightbox-img-a').naturalWidth>270);
+  assert.deepEqual(errors,[]);
+  console.log('DOCUMENTS_OFFLINE_PASS',catalogue.images.length,'previously unopened originals');
+ }finally{await context.close()}
+}
 (async()=>{
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
  const base='http://127.0.0.1:'+server.address().port+'/QPJB/';
@@ -67,6 +107,7 @@ async function scenario(browser,base,legacy){
    try{
     await scenario(browser,base,false);
     await scenario(browser,base,true);
+    await offlineScenario(browser,base);
     console.log('MEDIA_MOBILE_PASS',name);
    }finally{await browser.close()}
   }

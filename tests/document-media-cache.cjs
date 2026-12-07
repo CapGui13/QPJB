@@ -26,7 +26,10 @@ const cache = {
 vm.runInNewContext(source, {
   self: {location:{origin}, addEventListener:(name, fn) => { handlers[name]=fn; }},
   caches: {open:async()=>cache}, URL, Response, AbortSignal, crypto:webcrypto, Uint8Array,
-  fetch: async()=>{ calls++; if(offline) throw Error('offline'); return new Response('fresh'); }
+  fetch: async(req)=>{ calls++; if(offline) throw Error('offline');
+    const url=key(req);
+    return new Response('fresh',{headers:{'content-type':url.endsWith('.webp')?'image/webp':url.endsWith('.js')?'application/javascript':'image/png'}});
+  }
 });
 function load(url, opts={}) {
   let response;
@@ -58,7 +61,20 @@ function load(url, opts={}) {
   const mismatched=prefix+'Docs/01.png?v='+'c'.repeat(64);
   await load(mismatched); await load(mismatched);
   assert(!saved.has(mismatched),'a mismatched document version must not enter the cache');
+  // Reprendre seulement les ressources manquantes, sans ouvrir de document.
+  const second=prefix+'Docs/02.png?v='+digest;
+  const warm=async(download=true)=>new Promise(resolve=>{
+    handlers.message({data:{type:'QPJB_PREFETCH_DOCUMENTS',images:[{fullUrl:original,thumb},{fullUrl:second,thumb}],splash,download},
+      ports:[{postMessage:resolve}],waitUntil:()=>{}});
+  });
+  const prefetchBefore=calls;
+  assert.equal((await warm()).ok,true);
+  assert(saved.has(second));
+  assert.equal(calls,prefetchBefore+1);
+  assert.equal((await warm()).ok,true);
+  assert.equal(calls,prefetchBefore+1,'unchanged images must not be downloaded twice');
   offline=true;
+  assert.equal((await warm(false)).ok,true);
   const before=calls;
   assert.equal(await (await load(thumb)).text(),'fresh');
   assert.equal(calls,before);
