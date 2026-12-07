@@ -4,6 +4,8 @@ The input must be the verified checkout, with its generated catalogue.
 Do not copy the source repository or development directories wholesale.
 """
 import argparse
+import base64
+import hashlib
 import json
 import shutil
 import subprocess
@@ -99,6 +101,42 @@ def mapping(root):
         if any(part.startswith('.') for part in PurePosixPath(dst).parts):
             raise ValueError("Hidden public source: "+dst)
     return result
+def compile_v55(root):
+    """Assemble the validated candidate at build time, never in the browser."""
+    raw=b"".join((root/f"audit/v55-preview/parts/{i:02}.txt").read_bytes() for i in range(14))
+    expected="2f8d7f1770ee9c48d406479ec85213c33ca1d97e561994ef8bc1c1c5181c605e"
+    if len(raw)!=12443538 or hashlib.sha256(raw).hexdigest()!=expected:
+        raise ValueError("V55 reference payload integrity failure")
+    html=raw.decode("utf-8")
+    a=html.index("function createFixedEngine(program, cards) {")
+    b=html.index("const fixedData=JSON.parse(document.getElementById('fixed-data').textContent);",a)
+    script=html.rindex("<script>",0,a)
+    if "</script>" in html[script:a]:
+        raise ValueError("Unexpected V55 script boundary")
+    engine=html[a:b].encode("utf-8")
+    if engine!=(root/"qpjb-fixed-engine-v55.js").read_bytes():
+        raise ValueError("V55 engine integrity failure")
+    sri=base64.b64encode(hashlib.sha256(engine).digest()).decode("ascii")
+    tag=f'<script src="./qpjb-fixed-engine-v55.js?v=55-fast1" integrity="sha256-{sri}"></script>\n'
+    modular=html[:script]+tag+html[script:a]+html[b:]
+    end=modular.rindex("</body></html>")
+    if modular[end+len("</body></html>"):].strip():
+        raise ValueError("Unexpected V55 document ending")
+    nav='<script src="./qpjb-fixed-nav-v55.js?v=55-fast1"></script>'
+    result=modular[:end]+nav+modular[end:]
+    # Reversibility: only the verified externalisation and navigation tag differ.
+    inverse=result.replace(nav,"",1).replace(tag,"",1)
+    inverse=inverse[:a]+engine.decode("utf-8")+inverse[a:]
+    if inverse.encode("utf-8")!=raw:
+        raise ValueError("V55 compilation changed reference content")
+    # Explicit UI-only correction after verifying the pristine reference and reversible extraction.
+    old_parser="function normalizeBid(input){\n const raw=String(input||'').trim();if(!raw)return null;\n const value=raw.normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/œ/gi,'oe').toUpperCase().replace(/[\\s.'’_\\-]/g,'');\n if(['P','PAS','PASS','PASSE'].includes(value))return 'Passe';\n if(['X','DBL','DOUBLE','CONTRE','CTRE'].includes(value))return 'Contre';\n if(['XX','RDBL','REDOUBLE','SURCONTRE'].includes(value))return 'Surcontre';\n const m=value.match(/^([1-7])(.+)$/);if(!m)return null;\n const aliases={'♣':'♣',T:'♣',TREFLE:'♣',TREFLES:'♣',CLUB:'♣',CLUBS:'♣','♦':'♦',K:'♦',D:'♦',CARREAU:'♦',CARREAUX:'♦',DIAMOND:'♦',DIAMONDS:'♦','♥':'♥',C:'♥',H:'♥',COEUR:'♥',COEURS:'♥',HEART:'♥',HEARTS:'♥','♠':'♠',P:'♠',S:'♠',PIQUE:'♠',PIQUES:'♠',SPADE:'♠',SPADES:'♠',SA:'SA',NT:'SA',SANSATOUT:'SA',SANSATOUTS:'SA',NOTRUMP:'SA'};\n const suit=aliases[m[2]];return suit?m[1]+suit:null;\n}\n"
+    french_parser="function normalizeBid(input){\n const raw=String(input||'').trim();if(!raw)return null;\n const value=raw.normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/œ/gi,'oe').toUpperCase().replace(/[\\s.'’_\\-]/g,'');\n if(['P','PAS','PASSE'].includes(value))return 'Passe';\n if(['X','CONTRE','CTRE'].includes(value))return 'Contre';\n if(['XX','SURCONTRE'].includes(value))return 'Surcontre';\n const m=value.match(/^([1-7])(.+)$/);if(!m)return null;\n const aliases={'♣':'♣',T:'♣',TREFLE:'♣',TREFLES:'♣','♦':'♦',K:'♦',CARREAU:'♦',CARREAUX:'♦','♥':'♥',C:'♥',COEUR:'♥',COEURS:'♥','♠':'♠',P:'♠',PIQUE:'♠',PIQUES:'♠',SA:'SA',SANSATOUT:'SA',SANSATOUTS:'SA'};\n const suit=aliases[m[2]];return suit?m[1]+suit:null;\n}\n"
+    if result.count(old_parser)!=1:
+        raise ValueError("Unexpected V55 keyboard parser")
+    result=result.replace(old_parser,french_parser,1)
+    return result.encode("utf-8")
+
 def build(root,out):
     root=root.resolve();out=out.resolve()
     if out==root or out in root.parents or out.exists():
@@ -108,7 +146,10 @@ def build(root,out):
     for dst,src in sorted(files.items()):
         target=out/dst
         target.parent.mkdir(parents=True,exist_ok=True)
-        shutil.copyfile(root/src,target)
+        if dst=="quizz-parcours-fixe-preview.html":
+            target.write_bytes(compile_v55(root))
+        else:
+            shutil.copyfile(root/src,target)
     (out/".nojekyll").touch()
     count=len(files)+1
     size=sum(p.stat().st_size for p in out.rglob("*") if p.is_file())

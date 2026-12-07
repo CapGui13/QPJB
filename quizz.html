@@ -1100,11 +1100,11 @@ function richBid(text){return `<span class="choice-label">${richText(text)}</spa
 function normalizeBid(input){
  const raw=String(input||'').trim();if(!raw)return null;
  const value=raw.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/œ/gi,'oe').toUpperCase().replace(/[\s.'’_\-]/g,'');
- if(['P','PAS','PASS','PASSE'].includes(value))return 'Passe';
- if(['X','DBL','DOUBLE','CONTRE','CTRE'].includes(value))return 'Contre';
- if(['XX','RDBL','REDOUBLE','SURCONTRE'].includes(value))return 'Surcontre';
+ if(['P','PAS','PASSE'].includes(value))return 'Passe';
+ if(['X','CONTRE','CTRE'].includes(value))return 'Contre';
+ if(['XX','SURCONTRE'].includes(value))return 'Surcontre';
  const m=value.match(/^([1-7])(.+)$/);if(!m)return null;
- const aliases={'♣':'♣',T:'♣',TREFLE:'♣',TREFLES:'♣',CLUB:'♣',CLUBS:'♣','♦':'♦',K:'♦',D:'♦',CARREAU:'♦',CARREAUX:'♦',DIAMOND:'♦',DIAMONDS:'♦','♥':'♥',C:'♥',H:'♥',COEUR:'♥',COEURS:'♥',HEART:'♥',HEARTS:'♥','♠':'♠',P:'♠',S:'♠',PIQUE:'♠',PIQUES:'♠',SPADE:'♠',SPADES:'♠',SA:'SA',NT:'SA',SANSATOUT:'SA',SANSATOUTS:'SA',NOTRUMP:'SA'};
+ const aliases={'♣':'♣',T:'♣',TREFLE:'♣',TREFLES:'♣','♦':'♦',K:'♦',CARREAU:'♦',CARREAUX:'♦','♥':'♥',C:'♥',COEUR:'♥',COEURS:'♥','♠':'♠',P:'♠',PIQUE:'♠',PIQUES:'♠',SA:'SA',SANSATOUT:'SA',SANSATOUTS:'SA'};
  const suit=aliases[m[2]];return suit?m[1]+suit:null;
 }
 

@@ -7,6 +7,7 @@
   const href=(file,archive=false)=>{
     const u=new URL(file,location.href);
     if(params.get('embedded')==='1')u.searchParams.set('embedded','1');
+    if(file==='quizz-parcours-fixe-preview.html')u.searchParams.set('v','55-fast1');
     if(archive)u.searchParams.set('legacy','1');
     return u.href;
   };
@@ -24,7 +25,7 @@
   const h=document.createElement('h2');h.textContent='Mon parcours guidé';
   const p=document.createElement('p');p.textContent='65 séances, 13 révisions générales et des révisions personnalisées de tes erreurs.';
   const open=document.createElement('button');open.id='qpjb-fixed-start';open.className='primary';open.type='button';open.textContent='Accéder à mon parcours →';
-  open.onclick=()=>location.assign(href('quizz-parcours-fixe-preview.html'));
+  open.onclick=()=>{open.disabled=true;open.textContent='Chargement du parcours…';open.setAttribute('aria-busy','true');location.assign(href('quizz-parcours-fixe-preview.html'));};
   const archive=document.createElement('a');archive.href=href('quizz.html',true);archive.textContent='Ancien parcours : consulter ou exporter ma progression';
   const note=document.createElement('p');note.append(archive);
   section.append(h,p,open,note);card.before(section);
