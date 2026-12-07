@@ -416,6 +416,27 @@ jobs:
                       assert len(op.evaluate('QPJBFixedPilot.state().active.answers'))==1
                       print('PASS: real service worker prefetch, one compiled cached page, V55 offline start and saved answer',flush=True)
                       offline.close()
+                  # French keyboard syntax: invalid English bids must not consume an attempt.
+                  for route in ['/quizz.html?legacy=1']+([preview] if os.environ['V55_VARIANT']=='modular' else []):
+                      french=browser.new_context()
+                      fp=french.new_page()
+                      fp.goto(url+route)
+                      expect(fp.locator('#parcours-start')).to_be_visible(timeout=45000)
+                      fp.locator('#parcours-start').click()
+                      expect(fp.locator('#free-answer')).to_be_visible()
+                      for invalid in ['1S','1D','1H','1NT','1SPADE','1HEART','1DIAMOND','1CLUB','PASS','DBL','RDBL']:
+                          fp.locator('#free-answer').fill(invalid)
+                          fp.locator('#free-answer').press('Enter')
+                          expect(fp.locator('#bid-free-error')).to_contain_text('Enchère non reconnue')
+                          expect(fp.locator('#free-answer')).to_be_visible()
+                      for raw,shown in [('1P','1♠'),('1C','1♥'),('1K','1♦'),('1T','1♣'),('1SA','1SA'),('2p','2♠'),('2 cœur','2♥'),('3 trèfles','3♣'),('4♦','4♦'),('Passe','Passe'),('X','Contre'),('XX','Surcontre')]:
+                          fp.locator('#free-answer').fill(raw)
+                          expect(fp.locator('#bid-entry-display')).to_have_text(shown)
+                      fp.locator('#free-answer').fill('1T')
+                      fp.locator('#free-answer').press('Enter')
+                      expect(fp.locator('#answer-feedback').or_(fp.locator('#answers'))).to_be_visible()
+                      print('PASS: French-only keyboard entry, English notation rejected without recording a wrong answer: '+route,flush=True)
+                      french.close()
                   assert not errors, errors
               finally:
                   if not page.is_closed():
