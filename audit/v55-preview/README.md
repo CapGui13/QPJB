@@ -1,0 +1,6 @@
+# QPJB V55 — branche d'essai non homologuée
+Base de production : `557d139c53b11d269610486e7ee99304ea6d05f1`. Ne pas fusionner ni publier en l'état.
+Le quiz actuel est conservé ; un lien supplémentaire ouvre le parcours V55 dans un nouvel onglet. Le candidat utilise un espace de sauvegarde indépendant. Aucun historique réel n'a été importé.
+Le connecteur refuse un blob de 12,4 Mo : les octets du candidat ont été transférés en 14 segments, dont les empreintes Git ont été comparées avec le fichier local. SHA-256 du HTML reconstitué : `2f8d7f1770ee9c48d406479ec85213c33ca1d97e561994ef8bc1c1c5181c605e`.
+Le chargeur racine assemble et vérifie ces octets avant d'exécuter le HTML sur la même origine. Servir uniquement une copie de test sur HTTPS ou localhost. Pour un essai sans chargeur, lancer `python audit/v55-preview/rebuild.py /chemin/copie/quizz-parcours-fixe-preview-direct.html` et ouvrir ce fichier via le serveur de test.
+Recette restante : navigation et retour, quiz libre, persistance native après rechargement et fermeture, sauvegarde/export/import, révisions ciblées, migration réelle contrôlée et non-régression. Le raccord modulaire définitif n'est pas réalisé. Pas de publication Pages depuis cette branche.

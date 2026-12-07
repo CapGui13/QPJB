@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>QPJB V55 — essai isolé</title></head>
+<body><p id="status" role="status">Chargement du parcours d'essai V55…</p><p><a href="./quizz.html">Retour au quiz actuel</a></p>
+<script>
+(async()=>{try{
+ const expected='2f8d7f1770ee9c48d406479ec85213c33ca1d97e561994ef8bc1c1c5181c605e';
+ if(!globalThis.crypto?.subtle)throw new Error('Utiliser une origine HTTPS ou localhost.');
+ const buffers=await Promise.all(Array.from({length:14},async(_,i)=>{
+ const response=await fetch('./audit/v55-preview/parts/'+String(i).padStart(2,'0')+'.txt',{cache:'no-store'});
+ if(!response.ok)throw new Error('Segment absent : '+i);
+ return new Uint8Array(await response.arrayBuffer());
+ }));
+ const data=new Uint8Array(buffers.reduce((n,b)=>n+b.length,0));let offset=0;
+ for(const b of buffers){data.set(b,offset);offset+=b.length;}
+ const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)),b=>b.toString(16).padStart(2,'0')).join('');
+ if(data.length!==12443538||digest!==expected)throw new Error('Empreinte du candidat non conforme.');
+ const html=new TextDecoder('utf-8',{fatal:true}).decode(data);
+ document.open();document.write(html);document.close();
+ }catch(e){const status=document.getElementById('status');if(status)status.textContent='Préversion indisponible : '+e.message;else console.error(e);}
+})();
+</script></body></html>
