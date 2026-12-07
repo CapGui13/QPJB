@@ -92,7 +92,8 @@ def validate_site():
         assert all(not p.startswith(("audits/","archives/","tests/","scripts/",".github/")) for p in actual)
         assert not any(p.endswith((".md",".lnk",".py",".cjs",".patch",".yml")) for p in actual)
         for dst,src in files.items():
-            assert (output/dst).read_bytes()==(ROOT/src).read_bytes(),dst
+            expected=builder.compile_v55(ROOT) if dst=="quizz-parcours-fixe-preview.html" else (ROOT/src).read_bytes()
+            assert (output/dst).read_bytes()==expected,dst
         for p in actual:
             if p.endswith(".html"):
                 parser=Links();parser.feed((output/p).read_text(encoding="utf-8"))

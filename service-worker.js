@@ -1,7 +1,7 @@
 // QPJB — ressources essentielles disponibles sans réseau après la première installation.
 // Le cache dynamique reste réseau-d'abord afin que les documents et séances publiés
 // soient actualisés dès qu'une connexion est disponible.
-const CACHE = 'qpjb-v124-v55';
+const CACHE = 'qpjb-v125-v55-fast1';
 const BASE = '/QPJB/';
 const TRAINING_SHELL = [
   BASE,
@@ -35,24 +35,10 @@ const BACKGROUND_TRAINING = [...TRAINING_MODULES, ...TRAINING_FACSIMILES];
 const BACKGROUND_QUIZZ = [BASE + 'quizz.html', BASE + 'qpjb-design-tokens.css?v=20261113b', BASE + 'qpjb-bridge-ui.css?v=20261113e', BASE + 'quizz-prerequis.js?v=5', BASE + 'quizz-pedagogie-initiation.js?v=1', BASE + 'quizz-pedagogie-intermediaire.js?v=1', BASE + 'quizz-pedagogie-avancee.js?v=1', BASE + 'quizz-session-plan.js?v=2', BASE + 'quizz-parcours.js?v=37-20261130', BASE + 'quizz-editorial-s1.js?v=33-20261130', BASE + 'quizz-revisions-v17.js?v=37-20261130', BASE + 'quizz-auction-notes-v17.js?v=38-20261201', BASE + 'quizz-coherence-m3-prerequis.js?v=1', BASE + 'quizz-coherence-m2-ordre.js?v=2', BASE + 'quizz-coherence-m5-study.js?v=1', BASE + 'quizz-coherence-study-ui.js?v=1', BASE + 'parcours-recommandations.js?v=1', BASE + 'quizz-apprentissage-concepts.js?v=1', BASE + 'quizz-diagnostic-erreurs.js?v=1', BASE + 'quizz-remediation.js?v=1', BASE + 'quizz-professeur.js?v=1', BASE + 'quizz-durable-m1-adaptation.js?v=2', BASE + 'quizz-durable-m1-guard.js?v=2', BASE + 'quizz-durable-m2-data.js?v=2', BASE + 'quizz-durable-m2-remediation.js?v=2', BASE + 'quizz-durable-m3-maitrise.js?v=2', BASE + 'quizz-durable-m4-transfert.js?v=2', BASE + 'quizz-durable-m5-lecons.js?v=2', BASE + 'quizz-durable-integration.js?v=2'];
 // Parcours fixe V55 : préchargement en arrière-plan, jamais bloquant pour l'installation.
 const BACKGROUND_FIXED = [
-  BASE + 'quizz-parcours-fixe-preview.html',
-  BASE + 'qpjb-fixed-engine-v55.js',
+  BASE + 'quizz-parcours-fixe-preview.html?v=55-fast1',
+  BASE + 'qpjb-fixed-engine-v55.js?v=55-fast1',
   BASE + 'qpjb-fixed-entry-v55.js',
-  BASE + 'qpjb-fixed-nav-v55.js',
-  BASE + 'audit/v55-preview/parts/00.txt',
-  BASE + 'audit/v55-preview/parts/01.txt',
-  BASE + 'audit/v55-preview/parts/02.txt',
-  BASE + 'audit/v55-preview/parts/03.txt',
-  BASE + 'audit/v55-preview/parts/04.txt',
-  BASE + 'audit/v55-preview/parts/05.txt',
-  BASE + 'audit/v55-preview/parts/06.txt',
-  BASE + 'audit/v55-preview/parts/07.txt',
-  BASE + 'audit/v55-preview/parts/08.txt',
-  BASE + 'audit/v55-preview/parts/09.txt',
-  BASE + 'audit/v55-preview/parts/10.txt',
-  BASE + 'audit/v55-preview/parts/11.txt',
-  BASE + 'audit/v55-preview/parts/12.txt',
-  BASE + 'audit/v55-preview/parts/13.txt'
+  BASE + 'qpjb-fixed-nav-v55.js?v=55-fast1'
 ];
 let warmPromise = null;
 async function cacheOfflineResources() {
@@ -106,6 +92,14 @@ self.addEventListener('fetch', event => {
 
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);
+    // Immutable, explicitly versioned V55 runtime: reuse the already verified release.
+    const fixedVersion=url.searchParams.get('v')==='55-fast1' &&
+      ['quizz-parcours-fixe-preview.html','qpjb-fixed-engine-v55.js','qpjb-fixed-nav-v55.js'].some(name=>url.pathname===BASE+name);
+    const fixedKey=fixedVersion?url.pathname+'?v=55-fast1':null;
+    if(fixedKey){
+      const ready=await cache.match(fixedKey);
+      if(ready)return ready;
+    }
     // Seules les images identifiées par leur contenu peuvent être servies
     // directement du cache. Les pages, scripts et catalogues restent frais.
     const immutableMedia = /^\/QPJB\/media\/thumbs\/v1-[a-f0-9]{64}\.webp$/.test(url.pathname) ||
@@ -140,7 +134,7 @@ self.addEventListener('fetch', event => {
           } catch (_) { cacheable = false; }
         }
         if (cacheable) {
-          try { await cache.put(request, response.clone()); } catch (_) {}
+          try { await cache.put(fixedKey || request, response.clone()); } catch (_) {}
         }
       }
       return response;
