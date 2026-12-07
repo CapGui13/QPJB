@@ -129,6 +129,12 @@ def compile_v55(root):
     inverse=inverse[:a]+engine.decode("utf-8")+inverse[a:]
     if inverse.encode("utf-8")!=raw:
         raise ValueError("V55 compilation changed reference content")
+    # Explicit UI-only correction after verifying the pristine reference and reversible extraction.
+    old_parser="function normalizeBid(input){\n const raw=String(input||'').trim();if(!raw)return null;\n const value=raw.normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/œ/gi,'oe').toUpperCase().replace(/[\\s.'’_\\-]/g,'');\n if(['P','PAS','PASS','PASSE'].includes(value))return 'Passe';\n if(['X','DBL','DOUBLE','CONTRE','CTRE'].includes(value))return 'Contre';\n if(['XX','RDBL','REDOUBLE','SURCONTRE'].includes(value))return 'Surcontre';\n const m=value.match(/^([1-7])(.+)$/);if(!m)return null;\n const aliases={'♣':'♣',T:'♣',TREFLE:'♣',TREFLES:'♣',CLUB:'♣',CLUBS:'♣','♦':'♦',K:'♦',D:'♦',CARREAU:'♦',CARREAUX:'♦',DIAMOND:'♦',DIAMONDS:'♦','♥':'♥',C:'♥',H:'♥',COEUR:'♥',COEURS:'♥',HEART:'♥',HEARTS:'♥','♠':'♠',P:'♠',S:'♠',PIQUE:'♠',PIQUES:'♠',SPADE:'♠',SPADES:'♠',SA:'SA',NT:'SA',SANSATOUT:'SA',SANSATOUTS:'SA',NOTRUMP:'SA'};\n const suit=aliases[m[2]];return suit?m[1]+suit:null;\n}\n"
+    french_parser="function normalizeBid(input){\n const raw=String(input||'').trim();if(!raw)return null;\n const value=raw.normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/œ/gi,'oe').toUpperCase().replace(/[\\s.'’_\\-]/g,'');\n if(['P','PAS','PASSE'].includes(value))return 'Passe';\n if(['X','CONTRE','CTRE'].includes(value))return 'Contre';\n if(['XX','SURCONTRE'].includes(value))return 'Surcontre';\n const m=value.match(/^([1-7])(.+)$/);if(!m)return null;\n const aliases={'♣':'♣',T:'♣',TREFLE:'♣',TREFLES:'♣','♦':'♦',K:'♦',CARREAU:'♦',CARREAUX:'♦','♥':'♥',C:'♥',COEUR:'♥',COEURS:'♥','♠':'♠',P:'♠',PIQUE:'♠',PIQUES:'♠',SA:'SA',SANSATOUT:'SA',SANSATOUTS:'SA'};\n const suit=aliases[m[2]];return suit?m[1]+suit:null;\n}\n"
+    if result.count(old_parser)!=1:
+        raise ValueError("Unexpected V55 keyboard parser")
+    result=result.replace(old_parser,french_parser,1)
     return result.encode("utf-8")
 
 def build(root,out):
