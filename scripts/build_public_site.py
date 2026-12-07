@@ -29,6 +29,15 @@ CORE={
     "QPJB App.png","apple-touch-icon-qpjb.png","qpjb-logo-fixed.svg",
     "preview/v2-eleve/parcours-sef-65-r1.html",
 }
+# Only the exact runtime resources of the validated V55 are public.
+# The other audit files, reports and reconstruction tools remain private to the repository.
+V55_RUNTIME={
+    "quizz-parcours-fixe-preview.html",
+    "qpjb-fixed-engine-v55.js",
+    "qpjb-fixed-entry-v55.js",
+    "qpjb-fixed-nav-v55.js",
+    *{f"audit/v55-preview/parts/{i:02}.txt" for i in range(14)},
+}
 TRAINING={
     "entrainement/index.html","entrainement/qp-training-corrige.html","entrainement/originaux.html",
     "entrainement/training-core.css","entrainement/training-integrated.css",
@@ -55,7 +64,7 @@ def tracked(root):
                .decode("utf-8").rstrip("\0").split("\0"))
 def mapping(root):
     paths=tracked(root)
-    result={p:p for p in CORE|TRAINING}
+    result={p:p for p in CORE|TRAINING|V55_RUNTIME}
     catalogue=json.loads((root/"catalogue.json").read_text(encoding="utf-8"))
     expected_pbn=set()
     for folder in catalogue["seances"]:
