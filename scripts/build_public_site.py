@@ -4,6 +4,7 @@ The input must be the verified checkout, with its generated catalogue.
 Do not copy the source repository or development directories wholesale.
 """
 import argparse
+import re
 import base64
 import hashlib
 import io
@@ -102,6 +103,23 @@ def mapping(root):
         if any(part.startswith('.') for part in PurePosixPath(dst).parts):
             raise ValueError("Hidden public source: "+dst)
     return result
+def compile_quizz(root):
+    """Keep the original script execution order without 27 blocking network requests."""
+    source=(root/"quizz.html").read_text(encoding="utf-8")
+    pattern=r'<script src="\./([^"?]+)(?:\?[^"]*)?"></script>'
+    def inline(match):
+        name=match.group(1)
+        if name not in CORE|V55_RUNTIME or not name.endswith(".js"):
+            raise ValueError("Unexpected quiz script: "+name)
+        code=(root/name).read_text(encoding="utf-8")
+        if re.search(r"</script",code,re.IGNORECASE):
+            raise ValueError("Unsafe inline script: "+name)
+        return "<script>\n"+code+"\n</script>"
+    result,count=re.subn(pattern,inline,source)
+    if count!=27:
+        raise ValueError("Unexpected number of quiz dependencies: "+str(count))
+    return result.encode("utf-8")
+
 def compile_v55(root):
     """Assemble the validated candidate at build time, never in the browser."""
     raw=b"".join((root/f"audit/v55-preview/parts/{i:02}.txt").read_bytes() for i in range(14))
@@ -216,7 +234,9 @@ def build(root,out):
     for dst,src in sorted(files.items()):
         target=out/dst
         target.parent.mkdir(parents=True,exist_ok=True)
-        if dst=="quizz-parcours-fixe-preview.html":
+        if dst=="quizz.html":
+            target.write_bytes(compile_quizz(root))
+        elif dst=="quizz-parcours-fixe-preview.html":
             target.write_bytes(compile_v55(root))
         else:
             shutil.copyfile(root/src,target)
