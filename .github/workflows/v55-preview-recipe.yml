@@ -7,6 +7,7 @@ on:
       - 'audit/v55-preview/**'
       - 'quizz-parcours-fixe-preview.html'
       - 'quizz.html'
+      - 'qpjb-fixed-engine-v55.js'
   workflow_dispatch:
 permissions:
   contents: read
@@ -45,7 +46,8 @@ jobs:
           replacement='<script src="./'+module+'"></script>\n'
           candidate=src[:script]+replacement+src[script:a]+src[b:]
           assert candidate.replace(replacement,'',1).replace(end,engine+end,1)==src
-          Path(module).write_text(engine,encoding='utf-8')
+          assert Path(module).read_bytes()==engine.encode('utf-8'), 'Committed engine differs from validated original'
+          Path('quizz-parcours-fixe-original.html').write_bytes(Path('/tmp/v55-verified.html').read_bytes())
           Path('quizz-parcours-fixe-modular.html').write_text(candidate,encoding='utf-8')
           Path('/tmp/v55-modular-manifest.json').write_text(json.dumps({'original_sha256':hashlib.sha256(src.encode()).hexdigest(),'engine_sha256':hashlib.sha256(engine.encode()).hexdigest(),'candidate_sha256':hashlib.sha256(candidate.encode()).hexdigest(),'engine_bytes':len(engine.encode())},indent=2))
           print('PASS: reversible extraction of fixed engine and migration')
@@ -64,7 +66,7 @@ jobs:
           from pathlib import Path
           from playwright.sync_api import sync_playwright, expect
           url='http://127.0.0.1:8765'
-          preview='/quizz-parcours-fixe-modular.html' if os.environ['V55_VARIANT']=='modular' else '/quizz-parcours-fixe-preview.html'
+          preview='/quizz-parcours-fixe-preview.html' if os.environ['V55_VARIANT']=='modular' else '/quizz-parcours-fixe-original.html'
           for i in range(50):
               try:
                   urllib.request.urlopen(url+preview,timeout=1).close()
@@ -85,9 +87,19 @@ jobs:
                   link=page.locator('a[href*="quizz-parcours-fixe-preview.html"]')
                   expect(link).to_have_count(1)
                   print('PASS: existing quiz links to the isolated preview',flush=True)
-                  page.goto(url+preview,wait_until='domcontentloaded')
+                  if os.environ['V55_VARIANT']=='modular':
+                      with ctx.expect_page() as popup:
+                          link.click()
+                      page=popup.value
+                      page.on('pageerror',lambda e: errors.append(str(e)))
+                      page.on('dialog',lambda d:d.accept())
+                  else:
+                      page.goto(url+preview,wait_until='domcontentloaded')
                   page.wait_for_function('!!window.QPJBFixedPilot',timeout=45000)
                   expect(page.locator('#parcours-start')).to_be_visible()
+                  if os.environ['V55_VARIANT']=='modular':
+                      assert page.evaluate("document.querySelector('script[src*=qpjb-fixed-engine-v55]').integrity.startsWith('sha256-')")
+                      print('PASS: actual linked modular preview loads external engine with integrity',flush=True)
                   assert page.evaluate('QPJBFixedPilot.plan().blocks.length')==78
                   expect(page.locator('#fixed-storage-notice')).to_have_text('')
                   print('PASS: candidate loaded, programme 78 blocks, native storage',flush=True)
