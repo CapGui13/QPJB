@@ -96,6 +96,63 @@ jobs:
                   expect(page.locator('#progress-export-status')).to_contain_text('Parcours restauré.')
                   assert page.evaluate('QPJBFixedPilot.state()')==active
                   print('PASS: native JSON export/import',flush=True)
+                  # Exercise the actual UI, including a failed free answer followed by help.
+                  page.evaluate("""() => {localStorage.setItem('qpjb-sef-parcours-v25','production-sentinel');localStorage.setItem('qpjb-fixed-interface-v53','production-fixed-sentinel')}""")
+                  page.locator('#parcours-start').click()
+                  def current_card():
+                      return page.evaluate("""() => {const a=QPJBFixedPilot.state().active;return QPJBFixedPilot.card(a.ids[a.answers.length])}""")
+                  def submit_bid(bid):
+                      page.locator('#free-answer').fill(bid)
+                      page.locator('#free-form button[type=submit]').click()
+                  def select_answer(bid):
+                      buttons=page.locator('#answers button')
+                      for b in buttons.all():
+                          if b.get_attribute('aria-label').split(': ',1)[-1]==bid:
+                              b.click()
+                              return
+                      raise AssertionError('Expected answer not found: '+bid)
+                  def advance():
+                      expect(page.locator('#answer-feedback')).to_be_visible()
+                      page.locator('#next').click()
+                  expected_errors=[]
+                  for i in range(10):
+                      card=current_card()
+                      if i<5:
+                          expected_errors.append(card['id'])
+                          wrong=next(b for b in card['choices'] if b!=card['answer'])
+                          submit_bid(wrong)
+                          expect(page.locator('#answers')).to_be_visible()
+                          if i==0:
+                              draft=page.evaluate('QPJBFixedPilot.state()')
+                              page.reload(wait_until='domcontentloaded')
+                              page.wait_for_function('!!window.QPJBFixedPilot',timeout=45000)
+                              assert page.evaluate('QPJBFixedPilot.state()')==draft
+                              page.locator('#parcours-start').click()
+                              expect(page.locator('#answers')).to_be_visible()
+                          select_answer(card['answer'])
+                      else:
+                          submit_bid(card['answer'])
+                      advance()
+                  expect(page.locator('#session-summary-title')).to_be_visible()
+                  facts=page.evaluate('QPJBFixedPilot.facts()')
+                  assert facts['cursor']==1 and facts['allowed'] and facts['pending']==expected_errors, facts
+                  expect(page.locator('#fixed-remedy-next')).to_be_visible()
+                  print('PASS: five accumulated errors trigger a targeted review, including wrong first bids',flush=True)
+                  page.locator('#fixed-remedy-next').click()
+                  page.wait_for_function("QPJBFixedPilot.state().active?.kind==='remedy'")
+                  assert page.evaluate('QPJBFixedPilot.state().active.ids')==expected_errors
+                  for i in range(5):
+                      submit_bid(current_card()['answer'])
+                      advance()
+                  expect(page.locator('#session-summary-title')).to_be_visible()
+                  facts=page.evaluate('QPJBFixedPilot.facts()')
+                  assert facts['cursor']==1 and facts['remedies']==1 and facts['pending']==[] and not facts['allowed'], facts
+                  print('PASS: targeted review clears errors without advancing main programme',flush=True)
+                  page.locator('#done-home').click()
+                  expect(page.locator('#parcours-start')).to_contain_text('Séance 2')
+                  assert page.evaluate("localStorage.getItem('qpjb-sef-parcours-v25')")=='production-sentinel'
+                  assert page.evaluate("localStorage.getItem('qpjb-fixed-interface-v53')")=='production-fixed-sentinel'
+                  print('PASS: existing production storage keys unchanged',flush=True)
                   assert not errors, errors
               finally:
                   if not page.is_closed():
