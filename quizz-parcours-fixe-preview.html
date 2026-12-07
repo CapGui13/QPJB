@@ -15,7 +15,20 @@
  const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)),b=>b.toString(16).padStart(2,'0')).join('');
  if(data.length!==12443538||digest!==expected)throw new Error('Empreinte du candidat non conforme.');
  const html=new TextDecoder('utf-8',{fatal:true}).decode(data);
- document.open();document.write(html);document.close();
+ const start='function createFixedEngine(program, cards) {';
+ const end="const fixedData=JSON.parse(document.getElementById('fixed-data').textContent);";
+ const a=html.indexOf(start),b=html.indexOf(end,a),script=html.lastIndexOf('<script>',a);
+ if(a<0||b<=a||script<0||html.slice(script,a).includes('</script>'))throw new Error('Structure du moteur V55 inattendue.');
+ const expectedEngine=new TextEncoder().encode(html.slice(a,b));
+ const modulePath='./qpjb-fixed-engine-v55.js';
+ const response=await fetch(modulePath,{cache:'no-store'});
+ if(!response.ok)throw new Error('Moteur V55 indisponible.');
+ const actualEngine=new Uint8Array(await response.arrayBuffer());
+ if(actualEngine.length!==expectedEngine.length||!actualEngine.every((v,i)=>v===expectedEngine[i]))throw new Error('Moteur V55 non conforme au candidat validé.');
+ const integrity='sha256-'+btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.digest('SHA-256',expectedEngine))));
+ const tag='<scr'+'ipt src="'+modulePath+'" integrity="'+integrity+'"></scr'+'ipt>\n';
+ const modular=html.slice(0,script)+tag+html.slice(script,a)+html.slice(b);
+ document.open();document.write(modular);document.close();
  }catch(e){const status=document.getElementById('status');if(status)status.textContent='Préversion indisponible : '+e.message;else console.error(e);}
 })();
 </script></body></html>
