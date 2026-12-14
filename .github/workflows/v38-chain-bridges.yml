@@ -1,0 +1,89 @@
+name: QPJB V38 - chaines pedagogiques et budget natif
+on:
+  pull_request:
+    branches: ['v38/coherence-pedagogique']
+    paths:
+      - 'tests/v38-chain-bridges.cjs'
+      - 'tests/v38-chain-stable-errors.cjs'
+      - 'tests/v38-chain-fixed-history.cjs'
+      - 'tests/v38-chain-foundation.cjs'
+      - '.github/workflows/v38-chain-bridges.yml'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Candidate to compare
+        type: choice
+        default: plan-balanced
+        options: [foundation-fixed, foundation-holdout, foundation-card, foundation-spaced, coverage-local, contrast-local, same-concept, fixed-history, plan-slack, plan-slack-no-balance, plan-balanced, plan-protected, queen, plan-queen, plan, balance62, drury, fortes, multilandy, dame, cles, michaels, all]
+permissions:
+  contents: read
+concurrency:
+  group: v38-chain-bridges
+  cancel-in-progress: true
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: ${{ fromJSON(inputs.mode && format('["{0}"]', inputs.mode) || '["foundation-holdout","foundation-fixed"]') }}
+        scenario:
+          - {profile: good85, seed: 11, model: positional}
+          - {profile: good85, seed: 47, model: positional}
+          - {profile: good85, seed: 103, model: positional}
+          - {profile: good90, seed: 11, model: positional}
+          - {profile: fragile, seed: 11, model: positional}
+          - {profile: good85, seed: 11, model: item}
+          - {profile: good85, seed: 47, model: item}
+          - {profile: good85, seed: 47, model: concept}
+          - {profile: good85, seed: 103, model: concept}
+          - {profile: good90, seed: 103, model: item}
+    env:
+      MODE: ${{ matrix.mode }}
+      QPJB_ERROR_MODEL: ${{ matrix.scenario.model }}
+      # Independent seeds for the longitudinal confirmation only. Existing
+      # scenarios remain reproducible, and are reused for fixed-history.
+      SEED: ${{ matrix.mode == 'foundation-holdout' && (matrix.scenario.seed == 11 && 19 || matrix.scenario.seed == 47 && 71 || 137) || matrix.scenario.seed }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Replay unmodified V38 then temporary candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p reports
+          node --check tests/v38-chain-bridges.cjs
+          if [ "$MODE" = fixed-history ] || [ "$MODE" = foundation-fixed ]; then
+            if [ "$MODE" = foundation-fixed ]; then export QPJB_FIXED_MODE=foundation; fi
+            node --check tests/v38-chain-fixed-history.cjs
+            QPJB_FIXED_REPORT=reports/fixed-history.json node tests/v38-chain-fixed-history.cjs . ${{ matrix.scenario.profile }} K 65 $SEED > reports/baseline.json
+            exit 0
+          fi
+          RECIPE=tests/v38-baseline.cjs
+          if [ "$QPJB_ERROR_MODEL" != positional ]; then RECIPE=tests/v38-chain-stable-errors.cjs; fi
+          node "$RECIPE" . ${{ matrix.scenario.profile }} K 65 $SEED > reports/baseline.json
+          if [[ "$MODE" == foundation-* ]]; then
+            node --check tests/v38-chain-foundation.cjs
+            PATCH_MODE="$MODE"
+            if [ "$MODE" = foundation-holdout ]; then PATCH_MODE=foundation-card; fi
+            node tests/v38-chain-foundation.cjs patch "$PATCH_MODE"
+            # Verify actual VM preparation and one native lesson before the
+            # full candidate replay. Do not waive catalogue or eligibility guards.
+            node "$RECIPE" . ${{ matrix.scenario.profile }} K 1 $SEED > reports/preflight.json
+          else
+            node tests/v38-chain-bridges.cjs patch "$MODE"
+          fi
+          node --check quizz-parcours.js
+          node "$RECIPE" . ${{ matrix.scenario.profile }} K 65 $SEED > reports/candidate.json
+          if [[ "$MODE" == foundation-* ]]; then
+            node tests/v38-chain-foundation.cjs report reports/baseline.json reports/candidate.json | tee reports/foundation.json
+          fi
+          node tests/v38-chain-bridges.cjs report "$MODE" reports/baseline.json reports/candidate.json | tee reports/comparison.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: chain-${{ env.MODE }}-${{ matrix.scenario.model }}-${{ matrix.scenario.profile }}-${{ env.SEED }}
+          path: reports/
