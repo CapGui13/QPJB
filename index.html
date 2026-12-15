@@ -2137,6 +2137,11 @@ function renderAuction(firstBidder, str) {
   const BASE   = ['W','N','E','S'];
   const LABELS = {W:'Ouest',N:'Nord',E:'Est',S:'Sud'};
   const bids   = str.split(/\s+/).filter(b => b && b.toUpperCase() !== 'AP');
+  // Masquer uniquement les passes finales ; conserver une donne entièrement passée.
+  const isPass = b => /^(PASS|P)$/i.test(b);
+  if (bids.some(b => /^(?:[1-7](?:S|H|D|C|NT|N)|X|DBL|D|XX|RDBL|R)$/i.test(b))) {
+    while (bids.length && isPass(bids[bids.length - 1])) bids.pop();
+  }
 
   // Rotate columns so first bidder is always the leftmost column
   const startIdx = BASE.indexOf((firstBidder||'').toUpperCase());
