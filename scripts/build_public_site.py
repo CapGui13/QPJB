@@ -5,6 +5,7 @@ Do not copy the source repository or development directories wholesale.
 """
 import argparse
 import re
+import runpy
 import base64
 import hashlib
 import io
@@ -241,6 +242,10 @@ def build(root,out):
         else:
             shutil.copyfile(root/src,target)
     generated = build_thumbnails(root, out) | build_splash(root, out)
+    # Generate DUP files from the same catalogue and exact verified PBN sources.
+    dup = runpy.run_path(str(root / "scripts/build_dup.py"))
+    generated |= dup["build"](root, out)
+    dup["verify"](root, out)
     (out/".nojekyll").touch()
     count=len(files)+len(generated)+1
     size=sum(p.stat().st_size for p in out.rglob("*") if p.is_file())
@@ -251,3 +256,4 @@ if __name__=="__main__":
     parser.add_argument("--output",type=Path,required=True)
     args=parser.parse_args()
     build(ROOT,args.output)
+

@@ -4,6 +4,7 @@ import hashlib
 import importlib.util
 import json
 import re
+import runpy
 import subprocess
 import tempfile
 from html.parser import HTMLParser
@@ -46,6 +47,29 @@ def validate_layout():
     assert len(plan["protected"]["courseImages"])==7
     assert len(plan["protected"]["pbn"])==93
     print("LAYOUT_PASS: 150 original blobs preserved; 7 course images, 93 PBN and 42 application files unchanged")
+def validate_dup_cases():
+    dup = runpy.run_path(str(ROOT/"scripts/build_dup.py"))
+    with tempfile.TemporaryDirectory(prefix="qpjb-dup-test-") as tmp:
+        path=Path(tmp)/"test.pbn"
+        ranks="AKQJT98765432"
+        hands=[ranks+"...", "."+ranks+"..", ".."+ranks+".", "..."+ranks]
+        # South-first PBN must still encode North, East, South, West.
+        line='[Deal "S:'+" ".join(hands[2:]+hands[:2])+'"]'
+        path.write_bytes(("{[Deal \"ignored\"]}\r\n"+line+"\r\n").encode())
+        expected=tuple(tuple(range(i*13+1,i*13+14)) for i in range(4))
+        assert dup["read_deal"](path)==expected
+        record=dup["encode_record"](expected,9,16)
+        assert len(record)==156 and record[:78]==b"".join(f"{i:02d}".encode() for i in range(1,40))
+        assert record[146:]==b"YN9  1 16 "
+        for invalid in (line.replace("AKQJT98765432","AAQJT98765432",1),line.replace("AKQJT98765432","KQJT98765432",1),line+"\n"+line):
+            path.write_text(invalid)
+            try:
+                dup["read_deal"](path)
+            except ValueError:
+                pass
+            else:
+                raise AssertionError("Invalid PBN accepted")
+    print("DUP_CASES_PASS: rotation, range, CRLF, duplicate/missing cards and repeated tags")
 def validate_site():
     with tempfile.TemporaryDirectory(prefix="qpjb-public-test-") as tmp:
         output=Path(tmp)/"site"
@@ -56,7 +80,9 @@ def validate_site():
         splash_path="media/splash/v1-"+git_blob(ROOT/"QPJB App.png")+".js"
         splash=output/splash_path
         assert "./"+splash_path in (output/"index.html").read_text(encoding="utf-8")
-        assert actual==set(files)|thumbnails|{splash_path,".nojekyll"}
+        dup = runpy.run_path(str(ROOT/"scripts/build_dup.py"))
+        dup_files = dup["verify"](ROOT, output)
+        assert actual==set(files)|thumbnails|dup_files|{splash_path,".nojekyll"}
         import base64, io
         text=splash.read_text(encoding="ascii")
         assert text.startswith("window.QPJB_SPLASH_V1=") and text.endswith(";\n")
@@ -126,4 +152,6 @@ if __name__=="__main__":
     import sys
     if "--verify-relocation" in sys.argv:
         validate_layout()
+    validate_dup_cases()
     validate_site()
+
