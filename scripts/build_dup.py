@@ -125,7 +125,15 @@ def build(root, out):
     rows, exports = [], {}
     count = 0
     esc = html.escape
+    previous_group = None
+    session_count = 0
     for folder, description, name, hands, first in sessions(root):
+        match = re.match(r"^Séance (\d+)-(\d+)(?: .+)?$", folder, re.I)
+        group = int(match[1]) if match and int(match[1]) in (1, 2) else 3
+        if previous_group is not None and previous_group != group:
+            rows.append('<li class="seance-separator" role="separator"></li>')
+        previous_group = group
+        session_count += 1
         n = len(hands)
         count += n
         if n:
@@ -145,7 +153,7 @@ def build(root, out):
     zip_raw = (target/ZIP_NAME).read_bytes()
     template = (root/"scripts/dup-page.html").read_text(encoding="utf-8")
     page = template.replace("<!-- ROWS -->", "\n".join(rows)).replace(
-        "%%SUMMARY%%", f"{len(rows)} séances · {count} donnes").replace("%%ZIP%%", link(ZIP_NAME, zip_raw))
+        "%%SUMMARY%%", f"{session_count} séances · {count} donnes").replace("%%ZIP%%", link(ZIP_NAME, zip_raw))
     (target/"index.html").write_text(page, encoding="utf-8")
     print(f"DUP_EXPORT: {len(exports)} fichiers, {count} donnes")
     return {f"DUP/{name}" for name in (*exports, ZIP_NAME, "index.html")}
