@@ -136,8 +136,6 @@ def build(root, out):
         else:
             button = '<span class="dup-button disabled" aria-disabled="true">DUP</span>'
         detail = f"{n} donne{'s' if n != 1 else ''}"
-        if n and first != 1:
-            detail += f" · n° {first} à {first+n-1}"
         rows.append(f'<li class="seance-card"><div class="seance-info"><div class="seance-num">{esc(folder)}</div>'
                     f'<div class="seance-desc">{esc(description)}</div><div class="seance-count">{detail}</div></div>{button}</li>')
     with zipfile.ZipFile(target/ZIP_NAME, "w", compression=zipfile.ZIP_DEFLATED) as archive:
