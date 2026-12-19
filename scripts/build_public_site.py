@@ -48,6 +48,7 @@ TRAINING={
     "entrainement/training-core.css","entrainement/training-integrated.css",
     "entrainement/training-originals.css","entrainement/training-app.js",
     "entrainement/training-originals.js","entrainement/training-originals-data.js",
+    "entrainement/training-originals-integration.js",
     "entrainement/training-data-bootstrap.js","entrainement/training-data-bidding.js",
     "entrainement/training-data-play.js",
     # Keep this public URL for older clients; it is also the generator's source.
@@ -273,4 +274,5 @@ if __name__=="__main__":
     parser.add_argument("--output",type=Path,required=True)
     args=parser.parse_args()
     build(ROOT,args.output)
+
 

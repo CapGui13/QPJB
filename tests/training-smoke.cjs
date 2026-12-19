@@ -14,8 +14,8 @@ const integrated=read('entrainement/training-integrated.css');
 const tokens=read('qpjb-design-tokens.css');
 let checks=0;
 function check(v,label){assert.ok(v,label);checks++}
-check(html.includes('training-data-bootstrap.js?v=20261113bh039m01')&&
- alternateHtml.includes('training-data-bootstrap.js?v=20261113bh039m01'),
+check(html.includes('training-data-bootstrap.js?v=20261219-integrated')&&
+ alternateHtml.includes('training-data-bootstrap.js?v=20261219-integrated'),
  'both integrated training entry points use the current bootstrap');
 for(const [name,css] of Object.entries({core,integrated,tokens})){
  let level=0,min=0;
@@ -380,8 +380,8 @@ for(const id of cleared){
 }
 check(splitItems.filter(x=>x.quarantineReason&&x.reviewStatus!=='a_verifier').length===0,
  'the three slam/competitive documentary caveats are no longer accessible');
-check(read('entrainement/index.html').includes('training-data-bootstrap.js?v=20261113bh039m01')&&
- read('entrainement/qp-training-corrige.html').includes('training-data-bootstrap.js?v=20261113bh039m01'),
+check(read('entrainement/index.html').includes('training-data-bootstrap.js?v=20261219-integrated')&&
+ read('entrainement/qp-training-corrige.html').includes('training-data-bootstrap.js?v=20261219-integrated'),
  'both entry points load the current pedagogical module');
 check(read('service-worker.js').includes("const CACHE = 'qpjb-v102'")&&
  read('service-worker.js').includes("BASE + 'quizz-parcours.js?v=18'")&&
@@ -475,7 +475,7 @@ const lazyData=read('entrainement/training-data-bootstrap.js');
 const baseMatch=lazyData.match(/const D=([^\n]+);\nconst trainingDataLoads=/);
 check(!!baseMatch,'lazy bootstrap still declares its categories and counts');
 const lazyBase=JSON.parse(baseMatch[1]);
-check(lazyBase.counts.bidding===638&&lazyBase.counts.play===188,
+check(lazyBase.counts.bidding===730&&lazyBase.counts.play===235,
  'bootstrap count reflects unavailable bidding and card exercises');
 check(lazyBase.categories.find(c=>c.id==='2sa').count===14&&
  lazyBase.categories.find(c=>c.id==='suite-repondant').count===87&&
@@ -1101,3 +1101,4 @@ check(bh039m01&&bh039m01.sourceOriginalAnswerText.includes('si ♥D ne tombe pas
  'BH039-M01: nouvelle branche archivée, 826 exercices préservés');
 
 console.log('QPJB Training smoke: '+checks+' checks passed.');
+

@@ -18,42 +18,68 @@ const server=http.createServer((req,res)=>{
  await new Promise(ok=>server.listen(8774,'127.0.0.1',ok));
  const type=process.env.PW_BROWSER||'chromium';
  assert(['chromium','webkit'].includes(type));
- const browser=await ({chromium,webkit})[type].launch({headless:true,args:type==='chromium'?['--no-sandbox']:[]});
+ const browser=await ({chromium,webkit})[type].launch({headless:true,args:type==='chromium'?['--no-sandbox']:[],...(process.env.PW_EXECUTABLE?{executablePath:process.env.PW_EXECUTABLE}:{})});
  const errors=[];
  try{
   const context=await browser.newContext({...devices['iPhone 12'],locale:'fr-FR'});
   const page=await context.newPage();
   page.on('pageerror',e=>errors.push(e.message));
-  const base='http://127.0.0.1:8774/QPJB/entrainement/';
-  await page.goto(base+'originaux.html',{waitUntil:'domcontentloaded'});
-  await page.locator('button.item').first().waitFor({state:'visible',timeout:30000});
-  assert.equal(await page.locator('button.item').count(),139,'Tous les 139 exercices accessibles');
-  assert.match(await page.locator('main').innerText(),/965/,'Total 826 + 139 expliqué');
-  await page.evaluate(()=>localStorage.setItem('QPJB_TRAINING_QCM_V1',JSON.stringify({'EN-1m-001':{done:true,ok:true,validated:true,attempts:4}})));
-  await page.reload({waitUntil:'domcontentloaded'});
-  await page.locator('button.item').first().waitFor({state:'visible'});
-  const firstId=await page.locator('button.item').first().getAttribute('data-id');
-  assert(firstId.startsWith('SRC-BH-'));
-  await page.locator('button.item').first().click();
-  assert.equal(await page.locator('.question').count(),1);
-  assert.equal(await page.locator('#original-analysis').count(),0,'La réponse n’apparaît pas avant révélation');
-  await page.locator('#reveal').click();
-  await page.locator('#original-analysis').waitFor({state:'visible'});
-  await page.locator('#mark-yes').click();
-  const saved=await page.evaluate((id)=>{
-   const s=JSON.parse(localStorage.getItem('QPJB_TRAINING_QCM_V1'));
-   return {historical:s['EN-1m-001'],newItem:s[id]};
-  },firstId);
-  assert.equal(saved.historical.attempts,4,'La progression historique ne doit pas être modifiée');
-  assert(saved.newItem.done&&saved.newItem.validated===true,'Nouveau résultat enregistré');
-  await page.locator('#back-original-list').click();
-  await page.locator('#original-progress').selectOption('ok');
-  assert.equal(await page.locator('button.item').count(),1,'Filtre des exercices réussis');
-  // L’accès depuis les parcours classiques est vérifié statiquement ;
-  // les parcours habituels sont testés séparément par training-browser.cjs.
-  assert(fs.readFileSync(path.join(root,'entrainement/training-app.js'),'utf8').includes('href="./originaux.html"'),
-    'Navigation source reliée aux parcours Entraînement');
+  const base='http://127.0.0.1:8774/QPJB/';
+  // Le vrai document d'entraînement dans un parent qui reproduit son protocole de navigation.
+  await page.route(base,route=>route.fulfill({contentType:'text/html',body:`<meta name="viewport" content="width=device-width"><iframe style="width:100%;height:90vh;border:0" src="entrainement/qp-training-corrige.html?embedded=1&mode=bidding"></iframe><script>window.addEventListener('message',e=>{if(e.origin===location.origin&&e.data.type==='qpjb-training-nav-request')e.source.postMessage({type:'qpjb-training-nav-apply',seq:e.data.seq},location.origin)})</script>`}));
+  await page.addInitScript(()=>{if(!localStorage.getItem('QPJB_TRAINING_QCM_V1'))localStorage.setItem('QPJB_TRAINING_QCM_V1',JSON.stringify({
+   'EN-1m-001':{done:true,ok:true,validated:true,attempts:4},
+   'SRC-BH-001-S01-01':{done:true,ok:true,validated:true,attempts:3}
+  }))});
+  await page.goto(base);
+  const frame=page.frames().find(f=>f.url().includes('qp-training-corrige'))||await new Promise(resolve=>page.on('framenavigated',f=>{if(f.url().includes('qp-training-corrige'))resolve(f)}));
+  await frame.locator('.training-overview').waitFor();
+  assert.match(await frame.locator('.training-overview').innerText(),/2\/730 validés/);
+  assert.equal(await frame.evaluate(()=>D.bidding.filter(x=>x.exerciseFormat==='original_free').length),92);
+  assert.equal(await frame.locator('a[href="./originaux.html"]').count(),0);
+  await frame.evaluate(()=>topic('1sa'));
+  await frame.locator(`button.item[onclick="item('SRC-BH-001-S01-01')"]`).waitFor();
+  await frame.locator(`button.item[onclick="item('SRC-BH-001-S01-01')"]`).click();
+  await frame.locator('button[onclick="revealPlay()"]').waitFor();
+  assert.equal(await frame.locator('#original-analysis').count(),0);
+  await frame.locator('button[onclick="revealPlay()"]').click();
+  await frame.locator('#original-analysis').waitFor();
+  assert.match(await frame.locator('#original-analysis').innerText(),/17 H réguliers/);
+  await frame.locator('button[onclick="assess(true)"]').click();
+  const result=await frame.evaluate(()=>JSON.parse(localStorage.getItem('QPJB_TRAINING_QCM_V1')));
+  assert.equal(result['EN-1m-001'].attempts,4);
+  assert.equal(result['SRC-BH-001-S01-01'].attempts,4);
+  assert.equal(result['SRC-BH-001-S01-01'].validated,true);
+  await frame.evaluate(()=>typ('play'));
+  await frame.locator('.training-overview h1').filter({hasText:'Jeu de la carte'}).waitFor();
+  assert.equal(await frame.evaluate(()=>D.play.length),235);
+  assert.equal(await frame.evaluate(()=>D.play.filter(x=>x.exerciseFormat==='original_free').length),47);
+  for(const [theme,id] of [['entames','SRC-BH-079-S01-01'],['defense','SRC-BH-001-C02-01'],['impasses','SRC-BH-048-S02-01']]){
+   await frame.evaluate(theme=>playTopic(theme),theme);
+   const item=frame.locator(`button.item[onclick="item('${id}')"]`);
+   await item.waitFor();await item.click();
+   await frame.locator('button[onclick="revealPlay()"]').waitFor();
+   assert.equal(await frame.locator('#original-analysis').count(),0);
+   await frame.locator('button[onclick="revealPlay()"]').click();
+   await frame.locator('button[onclick="assess(false)"]').click();
+   assert.equal(await frame.evaluate(id=>JSON.parse(localStorage.getItem('QPJB_TRAINING_QCM_V1'))[id].validated,id),false);
+  }
+  // Tous les sujets intégrés doivent être rendables, sans correction visible par défaut.
+  const rendered=await frame.evaluate(()=>{
+   let n=0;
+   for(const [mode,items] of [['bidding',D.bidding],['play',D.play]])for(const x of items.filter(x=>x.exerciseFormat==='original_free')){
+    cat=mode==='bidding'?trainingBiddingTheme(x):'play';ptopic=mode==='play'?playTopicId(x):'all';id=x.id;sessionIds=[];playSeen=false;redoAttempt=null;
+    const markup=quizOriginal(x);
+    if(!markup.includes('Découvrir le corrigé')||markup.includes('id="original-analysis"'))throw Error(x.id);
+    n++;
+   }
+   return n;
+  });
+  assert.equal(rendered,139);
+  await frame.evaluate(()=>{cat='1m';id='EN-1m-001';view='quiz';redoAttempt=null;render()});
+  await frame.locator('.choice').first().waitFor();
+  assert.ok(await frame.locator('.choice').count()>=3,'QCM historique toujours utilisable');
   assert.deepEqual(errors,[],'Aucune erreur JavaScript');
-  console.log('MISSION H BROWSER OK : '+type+' · accès 139 · correction masquée · sauvegarde sans perte · navigation');
+  console.log('INTEGRATION BROWSER OK : '+type+' · accès 139 · correction masquée · sauvegarde sans perte · navigation');
  }finally{await browser.close();await new Promise(ok=>server.close(ok))}
 })().catch(e=>{console.error(e.stack||e);process.exitCode=1;server.close()});

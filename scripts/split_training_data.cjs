@@ -8,8 +8,8 @@ const original=fs.readFileSync(path.join(root,'entrainement/training-data.js'),'
 assert(original.startsWith('const D=')&&original.endsWith(';'));
 const D=JSON.parse(original.slice(8,-1));
 const base={categories:D.categories,bidding:[],play:[],workshops:D.workshops,
- counts:{bidding:D.bidding.filter(x=>x.reviewStatus!=='a_verifier').length,
-  play:D.play.filter(x=>x.reviewStatus!=='a_verifier').length}};
+ counts:{bidding:D.bidding.filter(x=>x.reviewStatus!=='a_verifier').length+92,
+  play:D.play.filter(x=>x.reviewStatus!=='a_verifier').length+47}};
 const files={
  'training-data-bootstrap.js':[
   '// Données de référence et chargement différé par espace.',
@@ -17,7 +17,7 @@ const files={
   'const trainingDataLoads=Object.create(null);',
   'function trainingDataReady(mode){',
   " const key=mode==='play'?'play':'bidding';",
-  ' return D[key].length>0;',
+  ' return D[key].length===D.counts[key];',
   '}',
   'function ensureTrainingData(mode){',
   " const key=mode==='play'?'play':'bidding';",
@@ -25,11 +25,14 @@ const files={
   ' if(trainingDataLoads[key])return trainingDataLoads[key];',
   ' trainingDataLoads[key]=new Promise((resolve,reject)=>{',
   "  const script=document.createElement('script');",
-  "  script.src='./training-data-'+key+'.js?v=20261113bh039m01';",
+  "  script.src='./training-data-'+key+'.js?v=20261219-integrated';",
   '  script.async=true;',
   '  script.onload=()=>{',
-  '   if(trainingDataReady(key))resolve();',
-  "   else reject(new Error('Données '+key+' indisponibles'));",
+  '   ensureTrainingOriginals().then(()=>{',
+  '    D[key]=integrateTrainingOriginals(key,D[key],QPJB_ORIGINALS);',
+  '    if(trainingDataReady(key))resolve();',
+  "    else reject(new Error('Données '+key+' indisponibles'));",
+  '   }).catch(reject);',
   '  };',
   "  script.onerror=()=>reject(new Error('Impossible de charger les données '+key));",
   '  document.head.appendChild(script);',

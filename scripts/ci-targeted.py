@@ -72,6 +72,8 @@ def main(base, head):
         quick.require(version and "BASE + '"+version[0]+"'" in (ROOT/"service-worker.js").read_text(encoding="utf-8"),"Quiz cache version mismatch")
     if training:
         run("node","tests/training-card-integrity.cjs")
+        run("node","tests/training-originals.cjs")
+        run("node","tests/training-originals-integration.cjs")
         run("node","scripts/split_training_data.cjs","--check")
     if infrastructure:
         run("node","tests/ci-orchestration-core.cjs")
@@ -86,3 +88,4 @@ if __name__=="__main__":
     p.add_argument("--head",required=True)
     a=p.parse_args()
     main(a.base,a.head)
+

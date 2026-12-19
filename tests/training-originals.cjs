@@ -38,7 +38,29 @@ assert.equal(master.bidding.length,638);
 assert.equal(master.play.length,188);
 assert.equal(items.length+historicIds.size,965);
 assert(html.includes('training-originals-data.js')&&html.includes('training-originals.js'),'Chargement du module absent');
-assert((app.match(/Ouvrir les 139 exercices originaux/g)||[]).length===3,'Lien depuis accueil / deux rubriques');
+assert(!app.includes('href="./originaux.html"'),'Aucun parcours séparé dans la navigation');
+const adapter=read('entrainement/training-originals-integration.js');
+vm.runInContext(adapter+';globalThis.integrate=integrateTrainingOriginals;globalThis.themes=ORIGINAL_TRAINING_THEMES;',ctx);
+const integratedB=ctx.integrate('bidding',master.bidding,items);
+const integratedP=ctx.integrate('play',master.play,items);
+assert.equal(integratedB.length,730);
+assert.equal(integratedP.length,235);
+assert.deepEqual(JSON.parse(JSON.stringify(integratedB.slice(0,638))),master.bidding);
+assert.deepEqual(JSON.parse(JSON.stringify(integratedP.slice(0,188))),master.play);
+assert.equal(new Set([...integratedB,...integratedP].map(x=>x.id)).size,965);
+const topics=new Set(['plan-libre','plan-qcm','impasses','maniements','communications','entames','defense']);
+const themes=new Set(master.categories.map(x=>x.id).filter(k=>k!=='bicolore'));
+for(const x of [...integratedB.slice(638),...integratedP.slice(188)]){
+ assert.equal(x.exerciseFormat,'original_free');
+ assert.equal(x.level,2);
+ const {exerciseFormat,theme,playTopic,...record}=x;
+ assert.deepEqual(record,items.find(y=>y.id===x.id),'Source modifiée : '+x.id);
+ assert(x.category==='encheres'?themes.has(theme):topics.has(playTopic));
+ if(x.category==='entame')assert.equal(playTopic,'entames');
+ if(x.category==='flanc')assert.equal(playTopic,'defense');
+}
+for(const f of ['index.html','qp-training-corrige.html'])assert(read('entrainement/'+f).includes('training-originals-integration.js?v=20261219-integrated'));
+assert(read('service-worker.js').includes('training-originals-data.js?v=20261219-integrated'));
 assert(ui.includes("KEY='QPJB_TRAINING_QCM_V1'"),'Progression hors espace partagé');
 assert(!ui.includes('localStorage.clear('),'Aucune remise à zéro de progression');
 new Function(ui);
@@ -71,3 +93,4 @@ for(const c of corrections){
 }
 console.log('MISSION H PROVENANCE : 154 fiches Bridge & Mois corrigées (132 enchères, 22 cartes)');
 console.log('MISSION H SUCCESS : 139 originaux distincts F/G, 826 historiques inchangés, total 965, provenance PDF complète');
+

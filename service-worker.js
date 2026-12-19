@@ -1,7 +1,7 @@
 // QPJB — ressources essentielles disponibles sans réseau après la première installation.
 // Le cache dynamique reste réseau-d'abord afin que les documents et séances publiés
 // soient actualisés dès qu'une connexion est disponible.
-const CACHE = 'qpjb-v127-quizz-navigation1';
+const CACHE = 'qpjb-v128-training-integrated';
 const BASE = '/QPJB/';
 // Les documents inchangés restent disponibles lors des mises à jour de l'application.
 const MEDIA_CACHE = 'qpjb-media-v1';
@@ -15,15 +15,17 @@ const TRAINING_SHELL = [
   BASE + 'entrainement/qp-training-corrige.html',
   BASE + 'entrainement/training-core.css?v=20261113bh039m01',
   BASE + 'entrainement/training-integrated.css?v=20261030z',
-  BASE + 'entrainement/training-data-bootstrap.js?v=20261113bh039m01',
-  BASE + 'entrainement/training-app.js?v=20261113bh039m01'
+  BASE + 'entrainement/training-data-bootstrap.js?v=20261219-integrated',
+  BASE + 'entrainement/training-originals-integration.js?v=20261219-integrated',
+  BASE + 'entrainement/training-app.js?v=20261219-integrated'
 ];
 // Les modules pédagogiques volumineux ne doivent plus bloquer l'installation.
 // Ils restent chargés à la demande et sont sauvegardés en arrière-plan
 // pour que les deux espaces soient ensuite disponibles sans connexion.
 const TRAINING_MODULES = [
-  BASE + 'entrainement/training-data-bidding.js?v=20261113bh039m01',
-  BASE + 'entrainement/training-data-play.js?v=20261113bh039m01'
+  BASE + 'entrainement/training-data-bidding.js?v=20261219-integrated',
+  BASE + 'entrainement/training-data-play.js?v=20261219-integrated',
+  BASE + 'entrainement/training-originals-data.js?v=20261219-integrated'
 ];
 // Ces fac-similés sont petits mais indispensables quand un exercice est ouvert
 // hors ligne pour la première fois. Conserver les 23 fichiers, sans retoucher

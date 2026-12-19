@@ -70,14 +70,15 @@ const server=http.createServer((req,res)=>{
    const after=await page.evaluate(async()=>{
      const cache=await caches.open((await caches.keys()).find(k=>k.startsWith('qpjb-v')));
      const matches=await Promise.all([
-       cache.match('/QPJB/entrainement/training-data-bidding.js?v=20261113bh039m01'),
-       cache.match('/QPJB/entrainement/training-data-play.js?v=20261113bh039m01'),
+       cache.match('/QPJB/entrainement/training-data-bidding.js?v=20261219-integrated'),
+       cache.match('/QPJB/entrainement/training-data-play.js?v=20261219-integrated'),
+       cache.match('/QPJB/entrainement/training-originals-data.js?v=20261219-integrated'),
        ...Array.from({length:23},(_,i)=>cache.match(
          '/QPJB/entrainement/assets/JC-'+String(i+1).padStart(3,'0')+'.webp'))
      ]);
-     return {bidding:!!matches[0],play:!!matches[1],images:matches.slice(2).filter(Boolean).length};
+     return {bidding:!!matches[0],play:!!matches[1],originals:!!matches[2],images:matches.slice(3).filter(Boolean).length};
    });
-   assert.deepEqual(after,{bidding:true,play:true,images:23},
+   assert.deepEqual(after,{bidding:true,play:true,originals:true,images:23},
      'All exercise data and original images are now available offline');
    await context.setOffline(true);
    // Repartir de l'accueil hors ligne, puis charger la vraie iframe d'entraînement.
@@ -113,3 +114,4 @@ const server=http.createServer((req,res)=>{
    await context.close();
  }finally{await browser.close();await new Promise(resolve=>server.close(resolve))}
 })().catch(e=>{console.error(e.stack||e);process.exitCode=1;server.close()});
+
