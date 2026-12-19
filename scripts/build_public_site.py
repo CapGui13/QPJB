@@ -119,15 +119,6 @@ def compile_quizz(root):
     result,count=re.subn(pattern,inline,source)
     if count!=27:
         raise ValueError("Unexpected number of quiz dependencies: "+str(count))
-    # Summary categories must be exclusive, as in the journal/dashboard.
-    # A correct QCM after an incorrect free bid is an error, not also a success.
-    old_summary_count="fixedSave();const f=fixedEngine.facts(fixedState),outcomes=Object.values(sessionResults),ind=outcomes.filter(r=>r.result==='correct'&&!r.assisted&&!r.hadFreeError).length,help=outcomes.filter(r=>r.result==='correct'&&r.assisted).length,wrong=outcomes.filter(r=>r.result==='wrong'||r.hadFreeError).length;"
-    new_summary_count="fixedSave();const f=fixedEngine.facts(fixedState),outcomes=a.answers.map(r=>fixedEngine.outcome(r)),ind=outcomes.filter(r=>r==='correct').length,help=outcomes.filter(r=>r==='help').length,wrong=outcomes.filter(r=>r==='wrong').length,skipped=outcomes.filter(r=>r==='skip').length;"
-    old_summary_row="<div><dt>Erreurs (première enchère comprise)</dt><dd>${wrong}</dd></div></dl><p>${f.pending.length} carte(s) en erreur.</p>"
-    new_summary_row="<div><dt>Erreurs (première enchère comprise)</dt><dd>${wrong}</dd></div><div><dt>Passées</dt><dd>${skipped}</dd></div></dl><p>${f.pending.length} carte(s) en erreur.</p>"
-    if result.count(old_summary_count)!=1 or result.count(old_summary_row)!=1:
-        raise ValueError("Unexpected V55 summary structure")
-    result=result.replace(old_summary_count,new_summary_count,1).replace(old_summary_row,new_summary_row,1)
     return result.encode("utf-8")
 
 def compile_v55(root):
@@ -172,6 +163,15 @@ def compile_v55(root):
     if result.count(old_parser)!=1:
         raise ValueError("Unexpected V55 keyboard parser")
     result=result.replace(old_parser,french_parser,1)
+    # Summary categories must be exclusive, as in the journal/dashboard.
+    # A correct QCM after an incorrect free bid is an error, not also a success.
+    old_summary_count="fixedSave();const f=fixedEngine.facts(fixedState),outcomes=Object.values(sessionResults),ind=outcomes.filter(r=>r.result==='correct'&&!r.assisted&&!r.hadFreeError).length,help=outcomes.filter(r=>r.result==='correct'&&r.assisted).length,wrong=outcomes.filter(r=>r.result==='wrong'||r.hadFreeError).length;"
+    new_summary_count="fixedSave();const f=fixedEngine.facts(fixedState),outcomes=a.answers.map(r=>fixedEngine.outcome(r)),ind=outcomes.filter(r=>r==='correct').length,help=outcomes.filter(r=>r==='help').length,wrong=outcomes.filter(r=>r==='wrong').length,skipped=outcomes.filter(r=>r==='skip').length;"
+    old_summary_row="<div><dt>Erreurs (première enchère comprise)</dt><dd>${wrong}</dd></div></dl><p>${f.pending.length} carte(s) en erreur.</p>"
+    new_summary_row="<div><dt>Erreurs (première enchère comprise)</dt><dd>${wrong}</dd></div><div><dt>Passées</dt><dd>${skipped}</dd></div></dl><p>${f.pending.length} carte(s) en erreur.</p>"
+    if result.count(old_summary_count)!=1 or result.count(old_summary_row)!=1:
+        raise ValueError("Unexpected V55 summary structure")
+    result=result.replace(old_summary_count,new_summary_count,1).replace(old_summary_row,new_summary_row,1)
     return result.encode("utf-8")
 
 def build_thumbnails(root, out):
