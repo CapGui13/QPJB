@@ -27,7 +27,7 @@ const media=mockCache(saved), app=mockCache(appSaved);
 const sandbox=vm.createContext({
   self: {location:{origin}, clients:{claim:async()=>{}}, addEventListener:(name, fn) => { handlers[name]=fn; }},
   caches: {open:async name=>name==='qpjb-media-v1'?media:app,
-    keys:async()=>['qpjb-media-v1','qpjb-v126-quizz-recovery1','qpjb-old'], delete:async name=>{deleted.push(name);return true;}},
+    keys:async()=>['qpjb-media-v1','qpjb-v127-quizz-navigation1','qpjb-v126-quizz-recovery1','qpjb-old'], delete:async name=>{deleted.push(name);return true;}},
   URL, Response, AbortSignal, crypto:webcrypto, Uint8Array, ArrayBuffer,
   fetch: async(req)=>{ calls++; if(offline) throw Error('offline');
     const url=key(req);
@@ -92,6 +92,6 @@ function load(url, opts={}) {
   assert.equal((await load(updated)).status,204,'must not serve older content for a new digest');
   assert.equal(load(thumb,{cache:'no-store'}),undefined,'explicit bypass remains intact');
   await new Promise(resolve=>handlers.activate({waitUntil:p=>p.then(resolve)}));
-  assert.deepEqual(deleted,['qpjb-old'],'application update must preserve the dedicated media cache');
+  assert.deepEqual(deleted,['qpjb-v126-quizz-recovery1','qpjb-old'],'application update must preserve the dedicated media cache');
   console.log('DOCUMENT_MEDIA_CACHE_PASS');
 })().catch(err=>{console.error(err);process.exitCode=1;});

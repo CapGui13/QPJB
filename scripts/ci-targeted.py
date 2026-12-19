@@ -56,6 +56,8 @@ def main(base, head):
     run(sys.executable,"tests/repository-layout.py")
     if changed & {"index.html", "service-worker.js", "tests/document-media-cache.cjs"}:
         run("node", "tests/document-media-cache.cjs")
+    if changed & {"qpjb-fixed-entry-v55.js", "qpjb-fixed-nav-v55.js", "scripts/build_public_site.py", "tests/v55-navigation-regressions.cjs"}:
+        run("node", "tests/v55-navigation-regressions.cjs")
     infrastructure = any(p.startswith((".github/workflows/","scripts/ci-","scripts/build_public_site","scripts/build_catalogue","tests/ci-")) for p in changed)
     quiz = infrastructure or any(p in {"quizz.html","quizz-parcours.js","quizz-prerequis.js","parcours-recommandations.js","service-worker.js"} for p in changed)
     training = any(p.startswith("entrainement/") for p in changed)

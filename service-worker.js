@@ -1,7 +1,7 @@
 // QPJB — ressources essentielles disponibles sans réseau après la première installation.
 // Le cache dynamique reste réseau-d'abord afin que les documents et séances publiés
 // soient actualisés dès qu'une connexion est disponible.
-const CACHE = 'qpjb-v126-quizz-recovery1';
+const CACHE = 'qpjb-v127-quizz-navigation1';
 const BASE = '/QPJB/';
 // Les documents inchangés restent disponibles lors des mises à jour de l'application.
 const MEDIA_CACHE = 'qpjb-media-v1';

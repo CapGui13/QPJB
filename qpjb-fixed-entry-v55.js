@@ -29,7 +29,12 @@
   const archive=document.createElement('a');archive.href=href('quizz.html',true);archive.textContent='Ancien parcours : consulter ou exporter ma progression';
   const note=document.createElement('p');note.append(archive);
   section.append(h,p,open,note);card.before(section);
-  const skip=document.querySelector('.qpjb-quiz-skip');if(skip)skip.href='#qpjb-fixed-start';
-  const update=()=>{section.hidden=document.body.classList.contains('session-mode');};
+  const skip=document.querySelector('.qpjb-quiz-skip');
+  const update=()=>{
+    section.hidden=document.body.classList.contains('session-mode');
+    // Le moteur V37 rétablit #parcours-start à chaque sortie de séance.
+    // Ce bouton est masqué dans l'interface V55 : restaurer le vrai raccourci.
+    if(skip&&!section.hidden)skip.setAttribute('href','#qpjb-fixed-start');
+  };
   new MutationObserver(update).observe(document.body,{attributes:true,attributeFilter:['class']});update();
 })();

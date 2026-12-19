@@ -119,6 +119,15 @@ def compile_quizz(root):
     result,count=re.subn(pattern,inline,source)
     if count!=27:
         raise ValueError("Unexpected number of quiz dependencies: "+str(count))
+    # Summary categories must be exclusive, as in the journal/dashboard.
+    # A correct QCM after an incorrect free bid is an error, not also a success.
+    old_summary_count="fixedSave();const f=fixedEngine.facts(fixedState),outcomes=Object.values(sessionResults),ind=outcomes.filter(r=>r.result==='correct'&&!r.assisted&&!r.hadFreeError).length,help=outcomes.filter(r=>r.result==='correct'&&r.assisted).length,wrong=outcomes.filter(r=>r.result==='wrong'||r.hadFreeError).length;"
+    new_summary_count="fixedSave();const f=fixedEngine.facts(fixedState),outcomes=a.answers.map(r=>fixedEngine.outcome(r)),ind=outcomes.filter(r=>r==='correct').length,help=outcomes.filter(r=>r==='help').length,wrong=outcomes.filter(r=>r==='wrong').length,skipped=outcomes.filter(r=>r==='skip').length;"
+    old_summary_row="<div><dt>Erreurs (première enchère comprise)</dt><dd>${wrong}</dd></div></dl><p>${f.pending.length} carte(s) en erreur.</p>"
+    new_summary_row="<div><dt>Erreurs (première enchère comprise)</dt><dd>${wrong}</dd></div><div><dt>Passées</dt><dd>${skipped}</dd></div></dl><p>${f.pending.length} carte(s) en erreur.</p>"
+    if result.count(old_summary_count)!=1 or result.count(old_summary_row)!=1:
+        raise ValueError("Unexpected V55 summary structure")
+    result=result.replace(old_summary_count,new_summary_count,1).replace(old_summary_row,new_summary_row,1)
     return result.encode("utf-8")
 
 def compile_v55(root):
@@ -150,6 +159,14 @@ def compile_v55(root):
     if inverse.encode("utf-8")!=raw:
         raise ValueError("V55 compilation changed reference content")
     # Explicit UI-only correction after verifying the pristine reference and reversible extraction.
+    # Publish the approved title immediately; the immutable candidate banner must
+    # never flash while its external engine and navigation script are loading.
+    old_title="<title>QPJB V55 — candidat non homologué</title>"
+    candidate_banner=r'<div id="qpjb-build-identification"[^>]*>QPJB V55 — ESSAI ISOLÉ — NON HOMOLOGUÉ</div>'
+    if result.count(old_title)!=1 or len(re.findall(candidate_banner,result))!=1:
+        raise ValueError("Unexpected V55 candidate identification")
+    result=result.replace(old_title,"<title>QPJB — Parcours guidé V55</title>",1)
+    result=re.sub(candidate_banner,"",result,count=1)
     old_parser="function normalizeBid(input){\n const raw=String(input||'').trim();if(!raw)return null;\n const value=raw.normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/œ/gi,'oe').toUpperCase().replace(/[\\s.'’_\\-]/g,'');\n if(['P','PAS','PASS','PASSE'].includes(value))return 'Passe';\n if(['X','DBL','DOUBLE','CONTRE','CTRE'].includes(value))return 'Contre';\n if(['XX','RDBL','REDOUBLE','SURCONTRE'].includes(value))return 'Surcontre';\n const m=value.match(/^([1-7])(.+)$/);if(!m)return null;\n const aliases={'♣':'♣',T:'♣',TREFLE:'♣',TREFLES:'♣',CLUB:'♣',CLUBS:'♣','♦':'♦',K:'♦',D:'♦',CARREAU:'♦',CARREAUX:'♦',DIAMOND:'♦',DIAMONDS:'♦','♥':'♥',C:'♥',H:'♥',COEUR:'♥',COEURS:'♥',HEART:'♥',HEARTS:'♥','♠':'♠',P:'♠',S:'♠',PIQUE:'♠',PIQUES:'♠',SPADE:'♠',SPADES:'♠',SA:'SA',NT:'SA',SANSATOUT:'SA',SANSATOUTS:'SA',NOTRUMP:'SA'};\n const suit=aliases[m[2]];return suit?m[1]+suit:null;\n}\n"
     french_parser="function normalizeBid(input){\n const raw=String(input||'').trim();if(!raw)return null;\n const value=raw.normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/œ/gi,'oe').toUpperCase().replace(/[\\s.'’_\\-]/g,'');\n if(['P','PAS','PASSE'].includes(value))return 'Passe';\n if(['X','CONTRE','CTRE'].includes(value))return 'Contre';\n if(['XX','SURCONTRE'].includes(value))return 'Surcontre';\n const m=value.match(/^([1-7])(.+)$/);if(!m)return null;\n const aliases={'♣':'♣',T:'♣',TREFLE:'♣',TREFLES:'♣','♦':'♦',K:'♦',CARREAU:'♦',CARREAUX:'♦','♥':'♥',C:'♥',COEUR:'♥',COEURS:'♥','♠':'♠',P:'♠',PIQUE:'♠',PIQUES:'♠',SA:'SA',SANSATOUT:'SA',SANSATOUTS:'SA'};\n const suit=aliases[m[2]];return suit?m[1]+suit:null;\n}\n"
     if result.count(old_parser)!=1:
