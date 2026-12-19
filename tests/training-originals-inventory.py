@@ -19,7 +19,7 @@ play = load("training-data-play.js")
 all_rows = originals + bidding + play
 assert len(originals) == 139
 assert len({x["id"] for x in all_rows}) == len(all_rows), "Duplicate storage ID"
-assert Counter(x["category"] for x in originals) == {"encheres":92,"jeu_carte":27,"entame":17,"flanc":3}
+assert Counter(x["category"] for x in originals) == {"encheres":92,"jeu_carte":22,"entame":22,"flanc":3}
 for x in originals:
     assert x["prompt"].strip() and x["solution"].strip(), x["id"]
     assert x["situation"].strip() or x["contextSupplement"].strip(), x["id"]
