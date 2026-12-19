@@ -1,7 +1,7 @@
 name: V55 preview browser smoke
 on:
   push:
-    branches: [test-v55-parcours-fixe, fix/v55-fast-start, fix/quizz-startup-recovery]
+    branches: [test-v55-parcours-fixe, fix/v55-fast-start, fix/quizz-startup-recovery, audit/v55-recette-20261219]
     paths:
       - '.github/workflows/v55-preview-recipe.yml'
       - 'audit/v55-preview/**'
@@ -19,7 +19,7 @@ permissions:
   contents: read
 jobs:
   smoke:
-    if: github.ref == 'refs/heads/test-v55-parcours-fixe' || github.ref == 'refs/heads/fix/v55-fast-start' || github.ref == 'refs/heads/fix/quizz-startup-recovery'
+    if: github.ref == 'refs/heads/test-v55-parcours-fixe' || github.ref == 'refs/heads/fix/v55-fast-start' || github.ref == 'refs/heads/fix/quizz-startup-recovery' || github.ref == 'refs/heads/audit/v55-recette-20261219'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:
