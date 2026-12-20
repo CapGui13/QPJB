@@ -1211,7 +1211,9 @@ function pressBidKey(key){
  if(help)help.textContent=normalizeBid(stage.draft)?'Enchère prête : appuie sur Valider.':'Choisis maintenant une couleur ou SA.';
 }
 
-function stageAt(index){return sessionStages[index]||(sessionStages[index]={choicesShown:false,freeWrong:false,firstGuess:null,draft:'',error:''})}
+function revealStorageKey(index){return saveKey+':pending-reveal:'+deck[index]?.id;}
+function persistReveal(index,stage){try{localStorage.setItem(revealStorageKey(index),JSON.stringify({choicesShown:true,freeWrong:stage.freeWrong,firstGuess:stage.firstGuess}))}catch(_){}}
+function stageAt(index){if(sessionStages[index])return sessionStages[index];let pending={};try{pending=JSON.parse(localStorage.getItem(revealStorageKey(index))||'{}')||{}}catch(_){}return sessionStages[index]={choicesShown:!!pending.choicesShown,freeWrong:!!pending.freeWrong,firstGuess:pending.firstGuess||null,draft:'',error:''}}
 function announceQuizChange(message){const status=$('qpjb-quiz-announcement');if(status)status.textContent=message}
 function setQuizSkipTarget(target,label){const link=document.querySelector('.qpjb-quiz-skip');if(link){link.setAttribute('href','#'+target);link.textContent=label}}
 function focusQuizQuestion(){const el=$('question-heading');if(el){setQuizSkipTarget('question-heading','Aller directement à la question');const field=$('free-answer');(field&&!field.readOnly&&!window.matchMedia('(pointer:coarse)').matches?field:el).focus({preventScroll:true})}else {setQuizSkipTarget('back-home','Retour aux paramètres de séance');$('back-home')?.focus({preventScroll:true})}}
@@ -1240,6 +1242,7 @@ function finalizeAnswer(x,choice,mode){
  selection=choice;answered=true;
  sessionResults[position]={result,choice,mode,assisted,firstGuess:stage.firstGuess,hadFreeError:stage.freeWrong};
  recordAttempt(x,result,choice,{mode,assisted,firstGuess:stage.firstGuess,hadFreeError:stage.freeWrong});
+ try{localStorage.removeItem(revealStorageKey(position))}catch(_){}
  const finish=()=>{render();announceQuizChange('Réponse enregistrée. Le corrigé est disponible.');revealQuizFeedback()};
  if(bidKeyboardOpen&&$('bid-keypad'))setBidKeyboardOpen(false,finish);
  else finish();
@@ -1250,11 +1253,11 @@ function submitFreeAnswer(x){
  if(!bid){stage.error='Enchère non reconnue. Écris un palier et une couleur (P, C, K, T ou SA), ou Passe, Contre, Surcontre.';render();$('free-answer')?.focus();return}
  stage.error='';
  if(bid===x.answer){finalizeAnswer(x,bid,'libre');return}
- stage.firstGuess=bid;stage.freeWrong=true;stage.choicesShown=true;
+ stage.firstGuess=bid;stage.freeWrong=true;stage.choicesShown=true;persistReveal(position,stage);
  if(bidKeyboardOpen&&$('bid-keypad'))setBidKeyboardOpen(false,renderChoicesWithFocus);
  else renderChoicesWithFocus();
 }
-function showChoices(){if(answered)return;const stage=stageAt(position);stage.choicesShown=true;stage.error='';
+function showChoices(){if(answered)return;const stage=stageAt(position);stage.choicesShown=true;stage.error='';persistReveal(position,stage);
  if(bidKeyboardOpen&&$('bid-keypad'))setBidKeyboardOpen(false,renderChoicesWithFocus);
  else renderChoicesWithFocus();
 }
