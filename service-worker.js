@@ -183,6 +183,8 @@ self.addEventListener('activate', event => {
   })());
 });
 
+// A short-lived, single-use warm response, never used for explicit reloads.
+const quizWarm=new Map();
 self.addEventListener('fetch', event => {
   const request = event.request;
   const url = new URL(request.url);
@@ -194,6 +196,30 @@ self.addEventListener('fetch', event => {
     // Quiz HTML is mutable even when its URL has a version parameter.
     // Always check the network first; retain cached copies for offline use.
     const fixedKey=null;
+    const isFixed=/\/quizz-parcours-fixe-preview\.html$/.test(url.pathname);
+    const warmRequest=isFixed&&request.headers.get('X-QPJB-Prewarm')==='1';
+    if(isFixed&&!warmRequest&&request.mode==='navigate'&&request.cache!=='reload'&&request.cache!=='no-cache'){
+      const warm=quizWarm.get(url.href);
+      quizWarm.delete(url.href);
+      if(warm&&Date.now()-warm.time<30000){
+        const hit=await warm.promise;
+        if(hit)return hit.clone();
+      }
+    }
+    if(warmRequest){
+      const existing=quizWarm.get(url.href);
+      if(existing&&Date.now()-existing.time<30000){
+        const hit=await existing.promise;if(hit)return hit.clone();
+      }
+      const promise=fetch(url.href,{cache:'no-store',signal:AbortSignal.timeout(30000)}).then(async response=>{
+        if(!response.ok)return null;
+        try{await cache.put(url.href,response.clone())}catch(_){}
+        return response;
+      }).catch(()=>null);
+      quizWarm.set(url.href,{time:Date.now(),promise});
+      const hit=await promise;
+      return hit?hit.clone():new Response(null,{status:503});
+    }
     const kind = mediaKind(url);
     const immutableMedia = !!kind;
     const mediaCache = immutableMedia ? await caches.open(MEDIA_CACHE) : null;
