@@ -41,7 +41,7 @@ V55_RUNTIME={
     "qpjb-fixed-engine-v55.js",
     "qpjb-fixed-entry-v55.js",
     "qpjb-fixed-nav-v55.js",
-    *{f"audit/v55-preview/parts/{i:02}.txt" for i in range(14)},
+    # Reference segments are build inputs, not public runtime resources.
 }
 TRAINING={
     "entrainement/index.html","entrainement/qp-training-corrige.html","entrainement/originaux.html",
