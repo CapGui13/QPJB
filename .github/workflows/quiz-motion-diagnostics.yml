@@ -18,6 +18,7 @@ jobs:
       - run: python3 scripts/build_catalogue.py
       - run: python3 scripts/build_public_site.py --output /tmp/qpjb-public
       - run: |
+          set -o pipefail
           python3 -m http.server 8000 --directory /tmp/qpjb-public > /tmp/qpjb-server.log 2>&1 &
           curl --retry 5 --retry-connrefused -fsS http://localhost:8000/ -o /dev/null
           node tests/quiz-motion-diagnostics.cjs http://localhost:8000/quizz-parcours-fixe-preview.html | tee motion.jsonl
