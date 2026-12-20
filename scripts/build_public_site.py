@@ -210,17 +210,6 @@ def compile_v55(root):
     start=result.index("function quizReplaceContent(")
     end=result.index("function transitionToChoices(",start)
     result=result[:start]+"function quizReplaceContent(renderContent,target){\n const body=$('body'),reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;\n const before=body.getBoundingClientRect().height;\n ++bidKeyboardMotionToken;bidKeyboardOpen=false;bidKeyboardScrollOrigin=null;\n body.getAnimations?.().forEach(a=>a.cancel());\n renderContent();\n const after=body.getBoundingClientRect().height;\n if(!reduced&&body.animate&&Math.abs(before-after)>1){\n   body.animate([{minHeight:before+'px'},{minHeight:after+'px'}],{duration:280,easing:'ease-in-out'});\n }\n quizReportHeight();\n const node=target?.();if(node)quizFollowTarget(node,420);\n}\n"+result[end:]
-    # Measure the immutable pedagogical payload before structural extraction.
-    # Preserve the exact JSON text and the existing synchronous engine initialization.
-    data_pattern = r"(<script\\b[^>]*\\bid=['\"]fixed-data['\"][^>]*>)([\\s\\S]*?)(</script>)"
-    matches = list(re.finditer(data_pattern, result))
-    if len(matches) != 1:
-        raise ValueError("Unexpected V55 fixed-data container")
-    match = matches[0]
-    payload = match.group(2)
-    json.loads(payload)
-    print("V55_PEDAGOGICAL_JSON:", len(payload.encode("utf-8")), "bytes")
-    print("V55_COMPILED_HTML:", len(result.encode("utf-8")), "bytes")
     return result.encode("utf-8")
 
 def build_thumbnails(root, out):
