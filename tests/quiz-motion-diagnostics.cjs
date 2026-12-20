@@ -1,4 +1,5 @@
 const {chromium,webkit}=require('playwright');
+const assert=require('node:assert/strict');
 const url=process.argv[2]||'http://localhost:8000/quizz-parcours-fixe-preview.html';
 async function measure(engine,viewport,embedded){
  const browser=await engine.launch();
@@ -34,7 +35,6 @@ async function measure(engine,viewport,embedded){
  console.log(JSON.stringify({browser:engine.name(),viewport,embedded,action,iteration:i,scrollJump,frameHeightRange,keypadHeightRange,samples}));
  if(action==='collapse' && scrollJump>80)throw new Error(`Unexpected parent scroll jump ${scrollJump}px on keyboard collapse (${engine.name()}, ${viewport.width}px, embedded=${embedded})`);
  }
- const assert=require('node:assert/strict');
  if(await toggle.getAttribute('aria-expanded')!=='true')await toggle.click();
  await page.waitForTimeout(450);
  await doc.evaluate(()=>window.__motion=[]);
