@@ -7,9 +7,13 @@ async function measure(engine,viewport,embedded){
  const pageErrors=[];page.on('pageerror',e=>{pageErrors.push(e.message);console.error(engine.name(),e.message)});
  let frame=page;
  if(embedded){await page.goto(new URL('./',url).href);await page.evaluate(()=>qpjbQuizzShow());frame=page.frameLocator('#quizz-frame');const t=Date.now();await frame.locator('#qpjb-fixed-start').click();await frame.locator('#parcours-start').waitFor({timeout:30000});console.log(JSON.stringify({browser:engine.name(),viewport,embedded,loadMs:Date.now()-t}));}else await page.goto(url);
+ const startAt=Date.now();
  await frame.locator('#parcours-start').click();
  const toggle=frame.locator('#bid-key-toggle');
  await toggle.waitFor({timeout:15000});
+ const startLatencyMs=Date.now()-startAt;
+ const startState=await frame.locator('body').evaluate(()=>({scrollY:window.scrollY,parentY:parent.scrollY,activeId:document.activeElement?.id||'',scrollHeight:document.documentElement.scrollHeight}));
+ console.log(JSON.stringify({browser:engine.name(),viewport,embedded,action:'start-parcours',startLatencyMs,startState}));
  const doc=frame.locator('body'); await doc.evaluate(()=>{window.__motion=[];let last=0;function sample(t){if(t-last>=12){last=t;const k=document.querySelector('#bid-keypad');window.__motion.push({t,y:scrollY,parentY:parent.scrollY,h:document.documentElement.scrollHeight,frameHeight:window.frameElement?.getBoundingClientRect().height||0,keypad:k?.getBoundingClientRect().height||0});if(window.__motion.length>3000)window.__motion.shift()}requestAnimationFrame(sample)}requestAnimationFrame(sample)});
  for(let i=0;i<4;i++){
  const action=await toggle.getAttribute('aria-expanded')==='true'?'collapse':'open';
