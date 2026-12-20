@@ -1076,7 +1076,7 @@ function startParcours(mode){
  saveParcours();enterSession();render();focusQuizQuestion();
  if(resuming)announceQuizChange('Séance reprise. Question '+(position+1)+' sur '+deck.length+'.');
 }
-let bidKeyboardOpen=false;
+let bidKeyboardOpen=false,bidKeyboardPreferred=false;
 const escapeHTML=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const mix=arr=>{let a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 
@@ -1179,7 +1179,7 @@ function setBidKeyboardOpen(open,afterClose){
    if(!afterClose&&closing.contains(document.activeElement)&&toggle)toggle.focus({preventScroll:true});
    quizReportHeight();
    if(afterClose)afterClose();
-   else if(bidKeyboardScrollOrigin){const {page,top}=bidKeyboardScrollOrigin;requestAnimationFrame(()=>requestAnimationFrame(()=>{if(token===bidKeyboardMotionToken&&!bidKeyboardOpen)page.scrollTo({top,behavior:reduceMotion?'instant':'smooth'})}));}
+   
    bidKeyboardScrollOrigin=null;
  };
  const onEnd=event=>{
@@ -1187,6 +1187,7 @@ function setBidKeyboardOpen(open,afterClose){
  };
  if(!reduceMotion)closing.addEventListener('transitionend',onEnd);
  closing.classList.remove('is-open');
+ if(!afterClose&&bidKeyboardScrollOrigin){const {page,top}=bidKeyboardScrollOrigin;page.scrollTo({top,behavior:reduceMotion?'instant':'smooth'});}
  if(reduceMotion)complete();
  else timer=setTimeout(complete,340); // secours si WebKit n'émet pas transitionend
  quizReportHeight();
@@ -1347,6 +1348,7 @@ function shuffledPriority(arr){
  return out;
 }
 function enterSession(){
+ bidKeyboardPreferred=false;
  hideDurableStudy();
  quizSettingsScroll=quizScrollY();
  document.body.classList.add('session-mode');
@@ -1679,13 +1681,13 @@ function render(){
    if(isTouch){field.readOnly=true;field.setAttribute('inputmode','none');}
    field.addEventListener('input',e=>{stage.draft=e.target.value;if(stage.error){stage.error='';field.setAttribute('aria-invalid','false');field.removeAttribute('aria-describedby');$('bid-free-error')?.remove()}updateBidEntryDisplay()});
    updateBidEntryDisplay();
-   field.addEventListener('click',()=>{if(isTouch)setBidKeyboardOpen(true)});
-   field.addEventListener('focus',()=>{if(isTouch)setBidKeyboardOpen(true)});
-   $('bid-key-toggle').onclick=()=>setBidKeyboardOpen(!bidKeyboardOpen);
+   field.addEventListener('click',()=>{if(isTouch){bidKeyboardPreferred=true;setBidKeyboardOpen(true)}});
+   field.addEventListener('focus',()=>{if(isTouch){bidKeyboardPreferred=true;setBidKeyboardOpen(true)}});
+   $('bid-key-toggle').onclick=()=>{bidKeyboardPreferred=!bidKeyboardOpen;setBidKeyboardOpen(bidKeyboardPreferred)};
 
    $('bid-keypad').querySelectorAll('[data-bid-key]').forEach(btn=>
      btn.addEventListener('click',()=>pressBidKey(btn.dataset.bidKey)));
-   setBidKeyboardOpen(bidKeyboardOpen);
+   setBidKeyboardOpen(bidKeyboardPreferred);
    $('free-form').addEventListener('submit',e=>{e.preventDefault();stage.draft=$('free-answer').value;submitFreeAnswer(x)});
    $('show-choices').onclick=showChoices;
  }
