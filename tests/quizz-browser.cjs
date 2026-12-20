@@ -69,7 +69,7 @@ const server=http.createServer((req,res)=>{
     },value);
   };
 
-  await page.goto('http://127.0.0.1:8766/QPJB/quizz.html',{waitUntil:'domcontentloaded'});
+  await page.goto('http://127.0.0.1:8766/QPJB/quizz.html?legacy=1',{waitUntil:'domcontentloaded'});
   // Reprise de progression après la correction du seuil Stayman : archiver le passé,
   // réinitialiser uniquement la question rectifiée et éviter les migrations répétées.
   await page.evaluate(()=>{
@@ -212,7 +212,7 @@ const server=http.createServer((req,res)=>{
     window.scrollBy=function(...args){window.__keypadScrollCalls.push({method:'by',args});return originalBy(...args)};
     window.scrollTo=function(...args){window.__keypadScrollCalls.push({method:'to',args});return originalTo(...args)};
   });
-  await page.locator('#bid-key-close').click();
+  await page.locator('#bid-key-toggle').click();
   await page.locator('#bid-keypad').waitFor({state:'hidden',timeout:2500});
   const keypadScrollCalls=await page.evaluate(()=>window.__keypadScrollCalls);
   assert.deepEqual(keypadScrollCalls,[],'Closing bridge keypad must not force a programmatic scroll');
@@ -552,6 +552,8 @@ const server=http.createServer((req,res)=>{
     await app.waitForFunction(()=>scrollY<20);
     assert.equal(await child.evaluate(()=>scrollY),0);
     const settingsHeight=await app.locator('#quizz-frame').evaluate(el=>el.clientHeight);
+    await embedded.locator('#qpjb-fixed-start').waitFor({state:'visible'});
+    await embedded.locator('a[href*="legacy=1"]').click();
     await embedded.locator('#parcours-start').click();
     await embedded.locator('body.parcours-session').waitFor({state:'visible'});
     await app.waitForFunction(old=>{
@@ -567,7 +569,7 @@ const server=http.createServer((req,res)=>{
     await app.mouse.wheel(0,180);
     await app.waitForFunction(()=>scrollY>40);
     assert.equal(await child.evaluate(()=>scrollY),0,'PC: scroll through the answered question stays on the parent');
-    await app.goto('http://127.0.0.1:8766/QPJB/quizz.html',{waitUntil:'domcontentloaded'});
+    await app.goto('http://127.0.0.1:8766/QPJB/quizz.html?legacy=1',{waitUntil:'domcontentloaded'});
     assert.equal(await app.locator('html.quizz-parent-scroll').count(),0,'Standalone desktop retains native scroll');
     console.log('QUIZZ EMBEDDED PC WHEEL PASS '+engine);
   }finally{await desktopContext.close()}
@@ -578,7 +580,7 @@ const server=http.createServer((req,res)=>{
   try{
     const motion=await motionContext.newPage();
     motion.on('pageerror',e=>errors.push(e.message));
-    await motion.goto('http://127.0.0.1:8766/QPJB/quizz.html',{waitUntil:'domcontentloaded'});
+    await motion.goto('http://127.0.0.1:8766/QPJB/quizz.html?legacy=1',{waitUntil:'domcontentloaded'});
     await motion.locator('#topic').selectOption('ouv');
     await motion.locator('#difficulty').selectOption('1');
     await motion.locator('#mode').selectOption('10');

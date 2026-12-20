@@ -19,7 +19,7 @@ const server=http.createServer((req,res)=>{
 });
 async function main(){
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
- const origin='http://127.0.0.1:'+server.address().port,url=origin+'/QPJB/quizz.html';
+ const origin='http://127.0.0.1:'+server.address().port,url=origin+'/QPJB/quizz.html?legacy=1';
  const browser=await ({chromium,webkit})[engine].launch({headless:true,args:engine==='chromium'?['--no-sandbox']:[]});
  const rows=[];
  try{

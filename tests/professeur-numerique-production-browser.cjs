@@ -4,7 +4,7 @@ const {chromium,webkit}=require('playwright'),engine=process.env.PW_BROWSER||'ch
 const mime={'.html':'text/html; charset=utf-8','.js':'application/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.png':'image/png','.svg':'image/svg+xml'};
 const server=http.createServer((req,res)=>{const u=new URL(req.url,'http://localhost');let p=path.resolve(root,decodeURIComponent(u.pathname.replace(/^\/QPJB\//,'')));if(!p.startsWith(root+path.sep)){res.writeHead(404);return res.end()}try{res.writeHead(200,{'content-type':mime[path.extname(p)]||'application/octet-stream'});fs.createReadStream(p).on('error',()=>res.end()).pipe(res)}catch(_){res.writeHead(404);res.end()}});
 (async()=>{
- await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));const url='http://127.0.0.1:'+server.address().port+'/QPJB/quizz.html';
+ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));const url='http://127.0.0.1:'+server.address().port+'/QPJB/quizz.html?legacy=1';
  const browser=await ({chromium,webkit})[engine].launch({headless:true,args:engine==='chromium'?['--no-sandbox']:[]});
  try{for(const width of [390,1280]){
   const page=await browser.newPage({viewport:{width,height:800},reducedMotion:'reduce'}),errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto(url,{waitUntil:'domcontentloaded'});
