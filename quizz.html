@@ -1559,6 +1559,7 @@ function setPosition(newPosition){
    render();
    announceQuizChange('Question '+(position+1)+' sur '+deck.length+'.');
    quizScrollTo(0);focusQuizQuestion();
+   if(bidKeyboardPreferred&&$('bid-keypad')?.classList.contains('is-open'))quizFollowTarget($('next')?.closest('.nextrow')||$('bid-keypad'),500);
  });
 }
 function skipCurrent(){
