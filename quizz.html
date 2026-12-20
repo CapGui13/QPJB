@@ -1187,7 +1187,7 @@ function setBidKeyboardOpen(open,afterClose){
  };
  if(!reduceMotion)closing.addEventListener('transitionend',onEnd);
  closing.classList.remove('is-open');
- if(!afterClose&&bidKeyboardScrollOrigin){const {page,top}=bidKeyboardScrollOrigin;page.scrollTo({top,behavior:reduceMotion?'instant':'smooth'});}
+
  if(reduceMotion)complete();
  else timer=setTimeout(complete,340); // secours si WebKit n'émet pas transitionend
  quizReportHeight();
