@@ -1128,10 +1128,11 @@ function updateBidEntryDisplay(){
   :'<span class="bid-entry-call">'+escapeHTML(display)+'</span>';
  field.classList.toggle('has-bid-display',Boolean(raw));
 }
-let bidKeyboardMotionToken=0;
+let bidKeyboardMotionToken=0, bidKeyboardScrollOrigin=null;
 /* Le repli se termine avant toute reconstruction du corrigé (WebKit compris). */
 function setBidKeyboardOpen(open,afterClose){
  const token=++bidKeyboardMotionToken;
+ if(open&&!bidKeyboardOpen){let page=window;try{if(quizParentScroll)page=window.parent}catch(_){}bidKeyboardScrollOrigin={page,top:page.scrollY};}
  bidKeyboardOpen=Boolean(open);
  const keypad=$('bid-keypad'),toggle=$('bid-key-toggle'),input=$('free-answer');
  if(!keypad){if(!open&&afterClose)afterClose();return}
@@ -1178,6 +1179,8 @@ function setBidKeyboardOpen(open,afterClose){
    if(!afterClose&&closing.contains(document.activeElement)&&toggle)toggle.focus({preventScroll:true});
    quizReportHeight();
    if(afterClose)afterClose();
+   else if(bidKeyboardScrollOrigin){const {page,top}=bidKeyboardScrollOrigin;requestAnimationFrame(()=>requestAnimationFrame(()=>{if(token===bidKeyboardMotionToken&&!bidKeyboardOpen)page.scrollTo({top,behavior:reduceMotion?'instant':'smooth'})}));}
+   bidKeyboardScrollOrigin=null;
  };
  const onEnd=event=>{
    if(event.target===closing&&event.propertyName==='max-height')complete();
@@ -1242,7 +1245,7 @@ function finalizeAnswer(x,choice,mode){
  else finish();
 }
 function submitFreeAnswer(x){
- if(answered)return;
+ if(answered||stageAt(position).choicesShown)return;
  const stage=stageAt(position),bid=normalizeBid(stage.draft);
  if(!bid){stage.error='Enchère non reconnue. Écris un palier et une couleur (P, C, K, T ou SA), ou Passe, Contre, Surcontre.';render();$('free-answer')?.focus();return}
  stage.error='';
