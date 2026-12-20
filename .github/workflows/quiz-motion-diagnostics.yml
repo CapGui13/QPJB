@@ -42,6 +42,7 @@ jobs:
           node tests/quiz-motion-diagnostics.cjs http://localhost:8000/QPJB/quizz-parcours-fixe-preview.html | tee motion.jsonl || status=1
           node tests/qpjb-functional-diagnostics.cjs http://localhost:8000/QPJB/ | tee functional.jsonl || status=1
           node tests/v55-load-benchmark.cjs http://localhost:8000/QPJB/ | tee benchmark.jsonl || status=1
+          node tests/qpjb-offline-diagnostics.cjs http://localhost:8000/QPJB/ | tee offline.jsonl || status=1
           exit "$status"
         shell: bash
       - uses: actions/upload-artifact@v4
@@ -52,5 +53,6 @@ jobs:
             motion.jsonl
             functional.jsonl
             benchmark.jsonl
+            offline.jsonl
             motion-screenshots/
 
