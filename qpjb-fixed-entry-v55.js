@@ -7,7 +7,7 @@
   const href=(file,archive=false)=>{
     const u=new URL(file,location.href);
     if(params.get('embedded')==='1')u.searchParams.set('embedded','1');
-    if(file==='quizz-parcours-fixe-preview.html')u.searchParams.set('v','55-ui2');
+    if(file==='quizz-parcours-fixe-preview.html')u.searchParams.set('v','55-ui3');
     if(archive)u.searchParams.set('legacy','1');
     return u.href;
   };
@@ -26,7 +26,27 @@
   const p=document.createElement('p');p.textContent='65 séances, 13 révisions générales et des révisions personnalisées de tes erreurs.';
   const open=document.createElement('button');open.id='qpjb-fixed-start';open.className='primary';open.type='button';open.textContent='Accéder à mon parcours →';
   const destination=href('quizz-parcours-fixe-preview.html');
-  open.onclick=()=>{open.disabled=true;open.textContent='Chargement du parcours…';open.setAttribute('aria-busy','true');location.assign(destination);};
+  // Warm the destination using browser-managed prefetch so the complete response
+  // can enter the HTTP cache. Cancelling a streaming fetch after headers does not.
+  let warmed=false;
+  const prewarm=()=>{
+    if(warmed||navigator.connection?.saveData)return;
+    warmed=true;
+    const link=document.createElement('link');
+    link.rel='prefetch';
+    link.as='document';
+    link.href=destination;
+    document.head.appendChild(link);
+  };
+  open.addEventListener('pointerenter',prewarm,{once:true});
+  open.addEventListener('focus',prewarm,{once:true});
+  // Allow the browser to prefetch after the user reaches the guided-quiz entry,
+  // including touch-only devices without hover. Respect data-saver settings.
+  const observer=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{
+    if(entries.some(entry=>entry.isIntersecting)){prewarm();observer.disconnect();}
+  },{rootMargin:'180px'}):null;
+  observer?.observe(section);
+  open.onclick=()=>{open.disabled=true;open.textContent='Chargement du parcours…';open.setAttribute('aria-busy','true');if(parent!==window)parent.postMessage({type:'qpjb-quizz-loading-fixed'},location.origin);location.assign(destination);};
   const archive=document.createElement('a');archive.href=href('quizz.html',true);archive.textContent='Ancien parcours : consulter ou exporter ma progression';
   const note=document.createElement('p');note.append(archive);
   section.append(h,p,open,note);card.before(section);
@@ -39,3 +59,4 @@
   };
   new MutationObserver(update).observe(document.body,{attributes:true,attributeFilter:['class']});update();
 })();
+

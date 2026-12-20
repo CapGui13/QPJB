@@ -2577,7 +2577,15 @@ window.addEventListener('message',e=>{
  const frame=document.getElementById('quizz-frame');
  if(e.origin!==location.origin||e.source!==frame.contentWindow)return;
  const type=e.data?.type;
- if(type==='qpjb-quizz-ready'){
+ if(type==='qpjb-quizz-loading-fixed'){
+   qpjbQuizzReady=false;
+   document.getElementById('quizz-loading-text').textContent='Chargement du parcours…';
+   document.getElementById('quizz-loading-actions').hidden=true;
+   document.getElementById('quizz-loading').classList.remove('is-error');
+   qpjbQuizzLoading(true);
+   clearTimeout(qpjbQuizzLoadTimer);
+   qpjbQuizzLoadTimer=setTimeout(()=>{if(!qpjbQuizzReady){document.getElementById('quizz-loading-text').textContent='Le parcours ne répond pas. Tu peux réessayer sans perdre ta progression.';document.getElementById('quizz-loading-actions').hidden=false;}},12000);
+ }else if(type==='qpjb-quizz-ready'){
    qpjbQuizzMarkReady();
  }else if(type==='qpjb-quizz-height'){
    const h=Math.ceil(Number(e.data.height));
@@ -2700,3 +2708,4 @@ else if((!qpjbIsReload||qpjbAutoReload)&&(location.hash==='#entrainement-bidding
 <script defer src="./site-update.js?v=1"></script>
 </body>
 </html>
+
