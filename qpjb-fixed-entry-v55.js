@@ -7,7 +7,7 @@
   const href=(file,archive=false)=>{
     const u=new URL(file,location.href);
     if(params.get('embedded')==='1')u.searchParams.set('embedded','1');
-    if(file==='quizz-parcours-fixe-preview.html')u.searchParams.set('v','55-ui2');
+    if(file==='quizz-parcours-fixe-preview.html')u.searchParams.set('v','55-ui3');
     if(archive)u.searchParams.set('legacy','1');
     return u.href;
   };
@@ -46,7 +46,7 @@
     if(entries.some(entry=>entry.isIntersecting)){prewarm();observer.disconnect();}
   },{rootMargin:'180px'}):null;
   observer?.observe(section);
-  open.onclick=()=>{open.disabled=true;open.textContent='Chargement du parcours…';open.setAttribute('aria-busy','true');location.assign(destination);};
+  open.onclick=()=>{open.disabled=true;open.textContent='Chargement du parcours…';open.setAttribute('aria-busy','true');if(parent!==window)parent.postMessage({type:'qpjb-quizz-loading-fixed'},location.origin);location.assign(destination);};
   const archive=document.createElement('a');archive.href=href('quizz.html',true);archive.textContent='Ancien parcours : consulter ou exporter ma progression';
   const note=document.createElement('p');note.append(archive);
   section.append(h,p,open,note);card.before(section);
@@ -59,3 +59,4 @@
   };
   new MutationObserver(update).observe(document.body,{attributes:true,attributeFilter:['class']});update();
 })();
+

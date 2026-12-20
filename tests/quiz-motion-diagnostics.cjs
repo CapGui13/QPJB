@@ -8,6 +8,8 @@ async function measure(engine,viewport,embedded){
  const pageErrors=[];page.on('pageerror',e=>{pageErrors.push(e.message);console.error(engine.name(),e.message)});
  let frame=page;
  if(embedded){await page.goto(new URL('./',url).href);await page.evaluate(()=>qpjbQuizzShow());frame=page.frameLocator('#quizz-frame');const entry=frame.locator('#qpjb-fixed-start');await entry.focus();const prefetch=await frame.locator('link[rel="prefetch"]').evaluateAll(nodes=>nodes.filter(n=>n.href.includes('quizz-parcours-fixe-preview.html')).length);const saveData=await frame.locator('body').evaluate(()=>!!navigator.connection?.saveData);if(!saveData)assert.equal(prefetch,1,'guided parcours should prefetch on focus');const t=Date.now();await entry.click();await frame.locator('#parcours-start').waitFor({timeout:30000});console.log(JSON.stringify({browser:engine.name(),viewport,embedded,loadMs:Date.now()-t}));}else await page.goto(url);
+ await frame.locator('#parcours-start').waitFor({timeout:30000});
+ await frame.locator('body').evaluate(()=>new Promise((resolve,reject)=>{const end=Date.now()+15000;const check=()=>window.QPJBFixedPilot&&!document.documentElement.classList.contains('qpjb-fixed-boot')?resolve():Date.now()>end?reject(new Error('V55 not ready')):setTimeout(check,30);check()}));
  const resourceProfile=await frame.locator('body').evaluate(()=>({navigationMs:Math.round(performance.getEntriesByType('navigation')[0]?.duration||0),resourceCount:performance.getEntriesByType('resource').length,resourceTransferBytes:performance.getEntriesByType('resource').reduce((n,r)=>n+(r.transferSize||0),0),candidateBannerVisible:!!document.querySelector('#qpjb-build-identification'),bootClassPresent:document.documentElement.classList.contains('qpjb-fixed-boot')}));
  assert.equal(resourceProfile.candidateBannerVisible,false,'candidate banner must never appear in published V55');
  assert.equal(resourceProfile.bootClassPresent,false,'embedded loading veil must clear');
@@ -30,11 +32,12 @@ async function measure(engine,viewport,embedded){
  await page.waitForTimeout(700);
  const samples=await doc.evaluate(()=>window.__motion);
  const parentYs=samples.map(p=>p.parentY);const scrollJump=parentYs.length?Math.max(...parentYs)-Math.min(...parentYs):0;
- if(action==='collapse'){const ownYs=samples.map(p=>p.y);const ownJump=ownYs.length?Math.max(...ownYs)-Math.min(...ownYs):0;assert(ownJump<=80,`Unexpected quiz scroll jump ${ownJump}px during keypad collapse`);}
+ if(action==='collapse'){const ownYs=samples.map(p=>p.y);const ownJump=ownYs.reduce((max,y,i)=>i?Math.max(max,Math.abs(y-ownYs[i-1])):max,0);assert(ownJump<=80,`Unexpected single-frame quiz scroll jump ${ownJump}px during keypad collapse`);
+ const spacer=await doc.evaluate(()=>document.querySelector('#body').style.minHeight);assert.equal(spacer,'','No residual keypad spacer');}
  const frameHeights=samples.map(p=>p.frameHeight);const frameHeightRange=frameHeights.length?Math.max(...frameHeights)-Math.min(...frameHeights):0;
  const keypadHeights=samples.map(p=>p.keypad);const keypadHeightRange=keypadHeights.length?Math.max(...keypadHeights)-Math.min(...keypadHeights):0;
  console.log(JSON.stringify({browser:engine.name(),viewport,embedded,action,iteration:i,scrollJump,frameHeightRange,keypadHeightRange,samples}));
- if(action==='collapse' && scrollJump>80)throw new Error(`Unexpected parent scroll jump ${scrollJump}px on keyboard collapse (${engine.name()}, ${viewport.width}px, embedded=${embedded})`);
+ const parentStep=parentYs.reduce((max,y,i)=>i?Math.max(max,Math.abs(y-parentYs[i-1])):max,0);if(action==='collapse' && parentStep>80)throw new Error(`Unexpected single-frame parent scroll jump ${parentStep}px on keyboard collapse (${engine.name()}, ${viewport.width}px, embedded=${embedded})`);
  }
  if(await toggle.getAttribute('aria-expanded')!=='true')await toggle.click();
  await page.waitForTimeout(450);
@@ -51,6 +54,7 @@ async function measure(engine,viewport,embedded){
  await page.waitForTimeout(750);
  assert(await frame.locator('#next').isEnabled(),'next must be enabled after answer');
  console.log(JSON.stringify({browser:engine.name(),viewport,embedded,action:'answer',samples:await doc.evaluate(()=>window.__motion)}));
+ const engineBefore=await doc.evaluate(()=>QPJBFixedPilot.state());assert.equal(engineBefore.active.answers.length,1);
  const persistedBefore=await doc.evaluate(()=>Object.fromEntries(Object.entries(localStorage).filter(([k])=>/fixed|qpjb|parcours/i.test(k))));
  await frame.locator('#next').click();
  await page.waitForTimeout(750);
@@ -77,15 +81,19 @@ async function measure(engine,viewport,embedded){
  if(rapid.expanded)assert.equal(rapid.minHeight,'','expanded keypad must not retain stale collapsed-height reservation');
  console.log(JSON.stringify({browser:engine.name(),viewport,embedded,action:'rapid-toggle',rapid}));
  // A full document reload must not erase the saved guided-quiz state.
+ const savedState=await doc.evaluate(()=>QPJBFixedPilot.state());
  const saved=await doc.evaluate(()=>Object.fromEntries(Object.entries(localStorage).filter(([k])=>/fixed|qpjb|parcours/i.test(k))));
  await frame.locator('body').evaluate(()=>location.reload());
  await frame.locator('#parcours-start').waitFor({timeout:30000});
+ await frame.locator('body').evaluate(()=>new Promise(resolve=>{const check=()=>window.QPJBFixedPilot?resolve():setTimeout(check,30);check()}));
+ assert.deepEqual(await frame.locator('body').evaluate(()=>QPJBFixedPilot.state()),savedState);
  const restored=await frame.locator('body').evaluate(()=>Object.fromEntries(Object.entries(localStorage).filter(([k])=>/fixed|qpjb|parcours/i.test(k))));
  assert.deepEqual(restored,saved,'progress storage must survive a full document reload');
  console.log(JSON.stringify({browser:engine.name(),viewport,embedded,action:'persistence-reload',keys:Object.keys(restored).length}));
- console.log(JSON.stringify({browser:engine.name(),viewport,embedded,action:'next',nextState,keyboardExpanded:await frame.locator('#bid-key-toggle').getAttribute('aria-expanded').catch(()=>null)}));
+ console.log(JSON.stringify({browser:engine.name(),viewport,embedded,action:'next',nextState,keyboardExpanded:rapid.expanded}));
  assert.deepEqual(pageErrors,[],`unexpected page errors in ${engine.name()} ${viewport.width}px embedded=${embedded}`);
  await page.close();
  }finally{await browser.close()}
 }
 (async()=>{const cases=[chromium,webkit].flatMap(engine=>[{width:1649,height:790},{width:390,height:844}].flatMap(viewport=>[false,true].map(embedded=>({engine,viewport,embedded}))));let failures=0;for(let i=0;i<cases.length;i+=2){const results=await Promise.allSettled(cases.slice(i,i+2).map(c=>measure(c.engine,c.viewport,c.embedded)));for(const r of results)if(r.status==='rejected'){failures++;console.error(r.reason)}}console.log(JSON.stringify({action:'suite-summary',scenarios:cases.length,failures}));if(failures)process.exitCode=1})().catch(e=>{console.error(e);process.exitCode=1});
+

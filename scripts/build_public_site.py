@@ -8,6 +8,7 @@ import re
 import runpy
 import base64
 import hashlib
+import gzip
 import io
 import json
 import shutil
@@ -122,7 +123,7 @@ def compile_quizz(root):
         raise ValueError("Unexpected number of quiz dependencies: "+str(count))
     return result.encode("utf-8")
 
-def compile_v55(root):
+def compile_v55(root, *, packed=True):
     """Assemble the validated candidate at build time, never in the browser."""
     raw=b"".join((root/f"audit/v55-preview/parts/{i:02}.txt").read_bytes() for i in range(14))
     expected="2f8d7f1770ee9c48d406479ec85213c33ca1d97e561994ef8bc1c1c5181c605e"
@@ -199,18 +200,90 @@ def compile_v55(root):
     result=result.replace(" closing.classList.remove('is-open');"," closing.classList.remove('is-open');\n if(!reduceMotion){\n   const sync=()=>{if(token!==bidKeyboardMotionToken||finished||!closing.isConnected)return;quizReportHeight();requestAnimationFrame(sync)};\n   requestAnimationFrame(sync);\n }",1)
     result=result.replace("</head>","<style>.free-answer-form{gap:0}.free-answer-form>*+*{margin-top:9px}.free-answer-form>.bid-keypad{flex:none;min-height:0;margin-top:0;transition-property:max-height,opacity,transform,padding,border-width,margin-top;transition-duration:.28s,.22s,.28s,.28s,.28s,.28s}.free-answer-form>.bid-keypad.is-open{margin-top:9px}.free-answer-form>.bid-keypad[hidden]{display:none!important}.free-answer-form>.bid-keypad:not(.is-open){min-height:0;max-height:0}.free-answer-form>.bid-keypad:not(.is-open)+*{margin-top:9px}</style>"+"</head>",1)
     result=result.replace("quizScrollTo(0);focusQuizQuestion();","quizScrollTo(0);focusQuizQuestion();\n   if(bidKeyboardPreferred&&$('bid-keypad')?.classList.contains('is-open'))quizFollowTarget($('next')?.closest('.nextrow')||$('bid-keypad'),500);",1)
-    result=result.replace("</head>","<style>html.qpjb-fixed-boot body{visibility:hidden}html.qpjb-fixed-boot:after{content:'Chargement du parcours…';position:fixed;inset:0;display:grid;place-items:center;color:#e5d4f4;font:600 14px system-ui;pointer-events:none}html.qpjb-fixed-boot{overflow:hidden!important}</style><script>if(new URLSearchParams(location.search).get('embedded')==='1'){document.documentElement.classList.add('qpjb-fixed-boot');window.addEventListener('DOMContentLoaded',()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{document.documentElement.classList.remove('qpjb-fixed-boot')})),{once:true});setTimeout(()=>document.documentElement.classList.remove('qpjb-fixed-boot'),4000)}</script>"+"</head>",1)
+    if not packed:
+        result=result.replace("</head>","<style>html.qpjb-fixed-boot body{visibility:hidden}html.qpjb-fixed-boot:after{content:'Chargement du parcours…';position:fixed;inset:0;display:grid;place-items:center;color:#e5d4f4;font:600 14px system-ui;pointer-events:none}</style><script>document.documentElement.classList.add('qpjb-fixed-boot');window.addEventListener('DOMContentLoaded',()=>document.documentElement.classList.remove('qpjb-fixed-boot'),{once:true})</script></head>",1)
     result=result.replace("   const sync=()=>{if(token!==bidKeyboardMotionToken||finished||!closing.isConnected)return;quizReportHeight();requestAnimationFrame(sync)};\n   requestAnimationFrame(sync);","   let page=window,frame=null;\n   try{if(quizParentScroll){page=window.parent;frame=window.frameElement}}catch(_){}\n   const initialY=page.scrollY,initialHeight=closing.getBoundingClientRect().height+9;\n   const sync=()=>{\n     if(token!==bidKeyboardMotionToken||!closing.isConnected)return;\n     const remaining=finished?0:closing.getBoundingClientRect().height+parseFloat(getComputedStyle(closing).marginTop||0);\n     if(frame){\n       const shell=document.querySelector('.app-shell');\n       if(shell)frame.style.height=Math.max(page.innerHeight,Math.ceil(shell.getBoundingClientRect().bottom+window.scrollY)+2)+'px';\n     }\n     if(!afterClose)page.scrollTo({top:Math.max(0,initialY-Math.max(0,initialHeight-remaining)),behavior:'instant'});\n     quizReportHeight();\n     if(!finished)requestAnimationFrame(sync);\n   };\n   requestAnimationFrame(sync);",1)
     # Shared motion policy: one frame loop, no direct parent iframe writes.
     motion_start=result.index("function setBidKeyboardOpen(")
     motion_end=result.index("function pressBidKey(",motion_start)
-    result=result[:motion_start]+"function setBidKeyboardOpen(open,afterClose){\n const token=++bidKeyboardMotionToken;\n bidKeyboardOpen=Boolean(open);\n const keypad=$('bid-keypad'),toggle=$('bid-key-toggle'),input=$('free-answer');\n if(!keypad){if(!open&&afterClose)afterClose();return}\n const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;\n toggle?.setAttribute('aria-expanded',String(bidKeyboardOpen));\n input?.setAttribute('aria-expanded',String(bidKeyboardOpen));\n if(!open&&keypad.hidden){if(afterClose)afterClose();return}\n const current=keypad.hidden?0:keypad.getBoundingClientRect().height;\n // Keep the scrollable document extent stable while the keypad collapses.\n // Otherwise Chromium clamps scrollY when the iframe/document shrinks.\n const shell=$('body');\n if(shell){if(open)shell.style.minHeight='';else {const documentHeight=document.documentElement.scrollHeight;const minimum=Math.max(shell.getBoundingClientRect().height,documentHeight);shell.style.minHeight=Math.ceil(minimum)+'px';}}\n if(!open&&keypad.contains(document.activeElement))toggle?.focus({preventScroll:true});\n keypad.hidden=false;\n keypad.style.setProperty('--bid-keypad-open-height',Math.ceil(open?keypad.scrollHeight+22:current)+'px');\n void keypad.offsetHeight;\n keypad.classList.toggle('is-open',Boolean(open));\n const start=performance.now();\n const tick=now=>{\n   if(token!==bidKeyboardMotionToken||!keypad.isConnected)return;\n   quizReportHeight();\n   if(open){\n     let page=window,offset=0;\n     try{if(quizParentScroll){page=window.parent;offset=window.frameElement.getBoundingClientRect().top}}catch(_){}\n     const nav=$('next')?.closest('.nextrow')||keypad;\n     const delta=nav.getBoundingClientRect().bottom+offset-page.innerHeight+16;\n     if(delta>2)page.scrollBy({top:reduced?delta:Math.min(delta,12),behavior:'instant'});\n   }\n   if(!reduced&&now-start<360){requestAnimationFrame(tick);return}\n   if(!open){keypad.hidden=true;bidKeyboardScrollOrigin=null;if(afterClose)afterClose()}\n   quizReportHeight();\n };\n requestAnimationFrame(tick);\n}\n"+result[motion_end:]
+    result=result[:motion_start]+"function setBidKeyboardOpen(open,afterClose){\n const token=++bidKeyboardMotionToken;\n bidKeyboardOpen=Boolean(open);\n const keypad=$('bid-keypad'),toggle=$('bid-key-toggle'),input=$('free-answer');\n if(!keypad){if(!open&&afterClose)afterClose();return}\n const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;\n toggle?.setAttribute('aria-expanded',String(bidKeyboardOpen));\n input?.setAttribute('aria-expanded',String(bidKeyboardOpen));\n if(!open&&keypad.hidden){if(afterClose)afterClose();return}\n const current=keypad.hidden?0:keypad.getBoundingClientRect().height;\n // The keypad itself animates the document extent. Never leave a minimum-height spacer behind.\n const shell=$('body');if(shell)shell.style.minHeight='';\n if(!open&&keypad.contains(document.activeElement))toggle?.focus({preventScroll:true});\n keypad.hidden=false;\n keypad.style.setProperty('--bid-keypad-open-height',Math.ceil(open?keypad.scrollHeight+22:current)+'px');\n void keypad.offsetHeight;\n keypad.classList.toggle('is-open',Boolean(open));\n const start=performance.now();\n const tick=now=>{\n   if(token!==bidKeyboardMotionToken||!keypad.isConnected)return;\n   quizReportHeight();\n   if(open){\n     let page=window,offset=0;\n     try{if(quizParentScroll){page=window.parent;offset=window.frameElement.getBoundingClientRect().top}}catch(_){}\n     const nav=$('next')?.closest('.nextrow')||keypad;\n     const delta=nav.getBoundingClientRect().bottom+offset-(page.visualViewport?.height||page.innerHeight)+16;\n     if(delta>2)page.scrollBy({top:reduced?delta:Math.min(delta,12),behavior:'instant'});\n   }\n   if(!reduced&&now-start<360){requestAnimationFrame(tick);return}\n   if(!open){keypad.hidden=true;bidKeyboardScrollOrigin=null;if(afterClose)afterClose()}\n   quizReportHeight();\n };\n requestAnimationFrame(tick);\n}\n"+result[motion_end:]
     result=result.replace("</head>","<style>html,body{overflow-anchor:none}.free-answer-form>.bid-keypad{transition-timing-function:ease-in-out!important}</style></head>",1)
     result=result.replace("Math.min(delta,Math.max(3,delta*.22))","Math.min(delta,12)").replace("now-start<duration","now-start<duration+160")
     start=result.index("function quizReplaceContent(")
     end=result.index("function transitionToChoices(",start)
     result=result[:start]+"function quizReplaceContent(renderContent,target){\n const body=$('body'),reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;\n body.style.minHeight='';\n const before=body.getBoundingClientRect().height;\n ++bidKeyboardMotionToken;bidKeyboardOpen=false;bidKeyboardScrollOrigin=null;\n body.getAnimations?.().forEach(a=>a.cancel());\n renderContent();\n const after=body.getBoundingClientRect().height;\n if(!reduced&&body.animate&&Math.abs(before-after)>1){\n   body.animate([{minHeight:before+'px'},{minHeight:after+'px'}],{duration:280,easing:'ease-in-out'});\n }\n quizReportHeight();\n const node=target?.();if(node)quizFollowTarget(node,420);\n}\n"+result[end:]
+    if packed:
+        # Notify the parent only after the compressed runtime and navigation are ready.
+        ready="window.parent.postMessage({type:'qpjb-quizz-ready'},location.origin);"
+        if result.count(ready)!=1:
+            raise ValueError('Unexpected V55 ready signal')
+        result=result.replace(ready,'',1)
+        return pack_v55(result)
     return result.encode("utf-8")
+
+
+def pack_v55(html):
+    """Lossless gzip of the contiguous V55 runtime, including historical data.
+
+    Keep JSON and JS sources byte-for-byte, execute classic scripts in their
+    original order (including the SRI-protected engine). No extra data request
+    or change to localStorage keys; the service worker caches the same URL.
+    """
+    start = html.index('<script id="training-data" type="application/json">')
+    end = html.rindex('</body></html>')
+    original = html[start:end]
+    pattern = r'<script([^>]*)>([\s\S]*?)</script>'
+    matches = list(re.finditer(pattern, original))
+    if len(matches) != 31 or re.sub(pattern, '', original).strip():
+        raise ValueError('Unexpected V55 runtime script layout')
+    payload = []
+    for match in matches:
+        attrs = dict(re.findall(r'([\w-]+)="([^"]*)"', match[1]))
+        if set(attrs) - {'id', 'type', 'src', 'integrity'}:
+            raise ValueError('Unsupported V55 runtime attribute')
+        if ''.join(' '+k+'="'+v+'"' for k,v in attrs.items()) != match[1]:
+            raise ValueError('Unrecognised V55 script attribute syntax')
+        payload.append([attrs, match[2]])
+    data = json.dumps(payload, ensure_ascii=False, separators=(',', ':')).encode('utf-8')
+    compressed = gzip.compress(data, compresslevel=9, mtime=0)
+    if json.loads(gzip.decompress(compressed)) != payload:
+        raise ValueError('V55 gzip round-trip failed')
+    encoded = base64.b64encode(compressed).decode('ascii')
+    boot = """<style>html.qpjb-fixed-boot body{visibility:hidden}html.qpjb-fixed-boot:after{content:'Chargement du parcours…';position:fixed;inset:0;display:grid;place-items:center;color:#e5d4f4;font:600 14px system-ui;pointer-events:none}html.qpjb-fixed-boot{overflow:hidden!important}</style><script>document.documentElement.classList.add('qpjb-fixed-boot')</script>"""
+    loader = """<script>(async()=>{
+      const marker=document.getElementById('qpjb-packed-runtime');
+      try {
+        const bytes=Uint8Array.from(atob(marker.textContent),c=>c.charCodeAt(0));
+        const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+        const scripts=JSON.parse(await new Response(stream).text());
+        for(const [attrs,source] of scripts){
+          const node=document.createElement('script');
+          for(const [key,value] of Object.entries(attrs))node.setAttribute(key,value);
+          node.textContent=source;
+          if(attrs.src){await new Promise((ok,fail)=>{node.onload=ok;node.onerror=()=>fail(new Error(attrs.src));marker.before(node)});}
+          else marker.before(node);
+        }
+        if(!window.QPJBFixedPilot)throw new Error('Initialisation V55 incomplète');
+        marker.remove();document.documentElement.classList.remove('qpjb-fixed-boot');
+        performance.mark('qpjb-v55-ready');
+        if(parent!==window)parent.postMessage({type:'qpjb-quizz-ready'},location.origin);
+      }catch(error){
+        console.error('QPJB V55 runtime',error);
+        document.documentElement.classList.remove('qpjb-fixed-boot');
+        const box=document.createElement('section');box.setAttribute('role','alert');
+        box.style.cssText='max-width:520px;margin:2rem auto;padding:1rem';
+        box.textContent='Impossible de charger le parcours. Tes sauvegardes sont intactes. Réessaie avec un navigateur récent.';
+        const retry=document.createElement('button');retry.textContent='Réessayer';retry.onclick=()=>location.reload();box.append(retry);
+        document.body.replaceChildren(box);
+      }
+    })()</script>"""
+    result=html[:start]+'<script type="application/octet-stream" id="qpjb-packed-runtime">'+encoded+'</script>'+loader+html[end:]
+    result=result.replace('</head>',boot+'</head>',1).encode('utf-8')
+    before=len(html.encode('utf-8'))
+    if len(result)>before*.4:
+        raise ValueError('V55 packed size regression')
+    print(f'V55_PACKED: {before} -> {len(result)} bytes; full runtime round-trip verified')
+    return result
 
 def build_thumbnails(root, out):
     """Generate only content-addressed derivatives of the verified public documents."""
@@ -311,5 +384,6 @@ if __name__=="__main__":
     parser.add_argument("--output",type=Path,required=True)
     args=parser.parse_args()
     build(ROOT,args.output)
+
 
 

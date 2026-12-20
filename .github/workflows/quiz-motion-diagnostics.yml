@@ -6,9 +6,11 @@ on:
 jobs:
   measure:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -19,13 +21,35 @@ jobs:
       - run: python3 scripts/build_catalogue.py
       - run: python3 scripts/build_public_site.py --output /tmp/qpjb-public
       - run: |
+          git show 83e8c7f844f7cabb758b76c2566ad20edd7fffdf:scripts/build_public_site.py > /tmp/v55-baseline-build.py
+          python3 - <<'PYBASE'
+          import gzip, runpy
+          from pathlib import Path
+          root=Path.cwd()
+          baseline=runpy.run_path('/tmp/v55-baseline-build.py')['compile_v55'](root)
+          Path('/tmp/qpjb-public/v55-benchmark-baseline.html').write_bytes(baseline)
+          candidate=Path('/tmp/qpjb-public/quizz-parcours-fixe-preview.html').read_bytes()
+          print('V55_BYTES:',len(baseline),len(candidate),'HTTP_GZIP:',len(gzip.compress(baseline)),len(gzip.compress(candidate)))
+          PYBASE
+        shell: bash
+      - run: |
           set -o pipefail
-          python3 -m http.server 8000 --directory /tmp/qpjb-public > /tmp/qpjb-server.log 2>&1 &
-          curl --retry 5 --retry-connrefused -fsS http://localhost:8000/ -o /dev/null
-          node tests/quiz-motion-diagnostics.cjs http://localhost:8000/quizz-parcours-fixe-preview.html | tee motion.jsonl
+          mkdir -p /tmp/qpjb-host
+          ln -s /tmp/qpjb-public /tmp/qpjb-host/QPJB
+          python3 -m http.server 8000 --directory /tmp/qpjb-host > /tmp/qpjb-server.log 2>&1 &
+          curl --retry 5 --retry-connrefused -fsS http://localhost:8000/QPJB/ -o /dev/null
+          status=0
+          node tests/quiz-motion-diagnostics.cjs http://localhost:8000/QPJB/quizz-parcours-fixe-preview.html | tee motion.jsonl || status=1
+          node tests/qpjb-functional-diagnostics.cjs http://localhost:8000/QPJB/ | tee functional.jsonl || status=1
+          node tests/v55-load-benchmark.cjs http://localhost:8000/QPJB/ | tee benchmark.jsonl || status=1
+          exit "$status"
         shell: bash
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: motion-measurements
-          path: motion.jsonl
+          path: |
+            motion.jsonl
+            functional.jsonl
+            benchmark.jsonl
+
