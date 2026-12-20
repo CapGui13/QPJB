@@ -25,8 +25,8 @@ async function measure(engine,viewport,embedded){
  await doc.evaluate(()=>window.__motion=[]);
  await frame.locator('#show-choices').click();
  await page.waitForTimeout(750);
- assert(await frame.locator('#show-choices').isDisabled(),'reveal must be irreversible');
- assert(await toggle.isDisabled(),'keyboard must be disabled after reveal');
+ assert(await frame.locator('#show-choices').count()===0 || await frame.locator('#show-choices').isDisabled(),'reveal must be irreversible');
+ assert(await frame.locator('#bid-key-toggle').isDisabled(),'keyboard must be disabled after reveal');
  console.log(JSON.stringify({browser:engine.name(),viewport,embedded,action:'reveal',samples:await doc.evaluate(()=>window.__motion)}));
  const choices=frame.locator('#answers button:not([disabled])');
  assert(await choices.count()>0,'answer choices must be available');
