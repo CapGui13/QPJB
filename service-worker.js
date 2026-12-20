@@ -1,7 +1,7 @@
 // QPJB — ressources essentielles disponibles sans réseau après la première installation.
 // Le cache dynamique reste réseau-d'abord afin que les documents et séances publiés
 // soient actualisés dès qu'une connexion est disponible.
-const CACHE = 'qpjb-v130-v55-packed';
+const CACHE = 'qpjb-v131-v55-offline';
 const BASE = '/QPJB/';
 // Les documents inchangés restent disponibles lors des mises à jour de l'application.
 const MEDIA_CACHE = 'qpjb-media-v1';
@@ -218,7 +218,7 @@ self.addEventListener('fetch', event => {
       }).catch(()=>null);
       quizWarm.set(url.href,{time:Date.now(),promise});
       const hit=await promise;
-      return hit?hit.clone():new Response(null,{status:503});
+      return hit?hit.clone():((await cache.match(request)) || (await cache.match(url.pathname,{ignoreSearch:true})) || new Response(null,{status:503}));
     }
     const kind = mediaKind(url);
     const immutableMedia = !!kind;
