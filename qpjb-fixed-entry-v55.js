@@ -26,6 +26,14 @@
   const p=document.createElement('p');p.textContent='65 séances, 13 révisions générales et des révisions personnalisées de tes erreurs.';
   const open=document.createElement('button');open.id='qpjb-fixed-start';open.className='primary';open.type='button';open.textContent='Accéder à mon parcours →';
   const destination=href('quizz-parcours-fixe-preview.html');
+  let warmed=false;
+  const prewarm=()=>{
+    if(warmed||typeof navigator==='undefined'||!navigator.serviceWorker?.controller||navigator.connection?.saveData)return;
+    warmed=true;
+    fetch(destination,{headers:{'X-QPJB-Prewarm':'1'}}).then(r=>r.body?.cancel()).catch(()=>{warmed=false});
+  };
+  open.addEventListener('pointerenter',prewarm,{once:true});
+  open.addEventListener('focus',prewarm,{once:true});
   open.onclick=()=>{open.disabled=true;open.textContent='Chargement du parcours…';open.setAttribute('aria-busy','true');location.assign(destination);};
   const archive=document.createElement('a');archive.href=href('quizz.html',true);archive.textContent='Ancien parcours : consulter ou exporter ma progression';
   const note=document.createElement('p');note.append(archive);
