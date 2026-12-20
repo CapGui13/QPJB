@@ -1202,8 +1202,8 @@ function quizFollowTarget(target, duration=320){
    try{if(quizParentScroll){page=window.parent;offset=window.frameElement.getBoundingClientRect().top}}catch(_){}
    const viewport=page===window&&window.visualViewport?window.visualViewport.height:page.innerHeight;
    const delta=target.getBoundingClientRect().bottom+offset-viewport+16;
-   if(delta>2)page.scrollBy({top:reduced?delta:Math.min(delta,Math.max(3,delta*.22)),behavior:'instant'});
-   if(!reduced&&now-start<duration)requestAnimationFrame(tick);
+   if(delta>2)page.scrollBy({top:reduced?delta:Math.min(delta,12),behavior:'instant'});
+   if(!reduced&&now-start<duration+160)requestAnimationFrame(tick);
  };
  requestAnimationFrame(tick);
 }
@@ -1241,7 +1241,7 @@ function quizReplaceContent(renderContent,target){
  renderContent();
  const after=body.getBoundingClientRect().height;
  if(!reduced&&body.animate&&Math.abs(before-after)>1){
-   body.animate([{height:before+'px'},{height:after+'px'}],{duration:280,easing:'cubic-bezier(.22,1,.36,1)'});
+   body.animate([{minHeight:before+'px'},{minHeight:after+'px'}],{duration:280,easing:'ease-in-out'});
  }
  quizReportHeight();
  const node=target?.();if(node)quizFollowTarget(node,420);
