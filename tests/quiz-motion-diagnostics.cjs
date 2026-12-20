@@ -7,6 +7,10 @@ async function measure(engine,viewport,embedded){
  const pageErrors=[];page.on('pageerror',e=>{pageErrors.push(e.message);console.error(engine.name(),e.message)});
  let frame=page;
  if(embedded){await page.goto(new URL('./',url).href);await page.evaluate(()=>qpjbQuizzShow());frame=page.frameLocator('#quizz-frame');const t=Date.now();await frame.locator('#qpjb-fixed-start').click();await frame.locator('#parcours-start').waitFor({timeout:30000});console.log(JSON.stringify({browser:engine.name(),viewport,embedded,loadMs:Date.now()-t}));}else await page.goto(url);
+ const resourceProfile=await frame.locator('body').evaluate(()=>({navigationMs:Math.round(performance.getEntriesByType('navigation')[0]?.duration||0),resourceCount:performance.getEntriesByType('resource').length,resourceTransferBytes:performance.getEntriesByType('resource').reduce((n,r)=>n+(r.transferSize||0),0),candidateBannerVisible:!!document.querySelector('#qpjb-build-identification'),bootClassPresent:document.documentElement.classList.contains('qpjb-fixed-boot')}));
+ assert.equal(resourceProfile.candidateBannerVisible,false,'candidate banner must never appear in published V55');
+ assert.equal(resourceProfile.bootClassPresent,false,'embedded loading veil must clear');
+ console.log(JSON.stringify({browser:engine.name(),viewport,embedded,action:'resource-profile',resourceProfile}));
  const startAt=Date.now();
  const preStart=await frame.locator('body').evaluate(()=>({scrollY:window.scrollY,activeId:document.activeElement?.id||''}));
  await frame.locator('#parcours-start').click();
