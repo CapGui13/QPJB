@@ -4,7 +4,7 @@ async function measure(engine,viewport,embedded){
  const browser=await engine.launch();
  try{
  const page=await browser.newPage({viewport,hasTouch:viewport.width<500});
- page.on('pageerror',e=>console.error(engine.name(),e.message));
+ const pageErrors=[];page.on('pageerror',e=>{pageErrors.push(e.message);console.error(engine.name(),e.message)});
  let frame=page;
  if(embedded){await page.goto(new URL('./',url).href);await page.evaluate(()=>qpjbQuizzShow());frame=page.frameLocator('#quizz-frame');const t=Date.now();await frame.locator('#qpjb-fixed-start').click();await frame.locator('#parcours-start').waitFor({timeout:30000});console.log(JSON.stringify({browser:engine.name(),viewport,embedded,loadMs:Date.now()-t}));}else await page.goto(url);
  await frame.locator('#parcours-start').click();
@@ -18,7 +18,9 @@ async function measure(engine,viewport,embedded){
  await page.waitForTimeout(700);
  const samples=await doc.evaluate(()=>window.__motion);
  const parentYs=samples.map(p=>p.parentY);const scrollJump=parentYs.length?Math.max(...parentYs)-Math.min(...parentYs):0;
- console.log(JSON.stringify({browser:engine.name(),viewport,embedded,action,iteration:i,scrollJump,samples}));
+ const frameHeights=samples.map(p=>p.frameHeight);const frameHeightRange=frameHeights.length?Math.max(...frameHeights)-Math.min(...frameHeights):0;
+ const keypadHeights=samples.map(p=>p.keypad);const keypadHeightRange=keypadHeights.length?Math.max(...keypadHeights)-Math.min(...keypadHeights):0;
+ console.log(JSON.stringify({browser:engine.name(),viewport,embedded,action,iteration:i,scrollJump,frameHeightRange,keypadHeightRange,samples}));
  if(action==='collapse' && scrollJump>80)throw new Error(`Unexpected parent scroll jump ${scrollJump}px on keyboard collapse (${engine.name()}, ${viewport.width}px, embedded=${embedded})`);
  }
  const assert=require('node:assert/strict');
@@ -43,6 +45,7 @@ async function measure(engine,viewport,embedded){
  assert.equal(nextState.minHeight,'','keyboard height reservation must be released on next question');
  assert(await frame.locator('#bid-key-toggle').count()>0,'next question must display the bidding controls');
  console.log(JSON.stringify({browser:engine.name(),viewport,embedded,action:'next',nextState,keyboardExpanded:await frame.locator('#bid-key-toggle').getAttribute('aria-expanded').catch(()=>null)}));
+ assert.deepEqual(pageErrors,[],`unexpected page errors in ${engine.name()} ${viewport.width}px embedded=${embedded}`);
  await page.close();
  }finally{await browser.close()}
 }
