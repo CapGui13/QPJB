@@ -76,6 +76,13 @@ async function measure(engine,viewport,embedded){
  assert.equal(rapid.openClass,rapid.expanded,'keypad CSS state must agree with expanded state');
  if(rapid.expanded)assert.equal(rapid.minHeight,'','expanded keypad must not retain stale collapsed-height reservation');
  console.log(JSON.stringify({browser:engine.name(),viewport,embedded,action:'rapid-toggle',rapid}));
+ // A full document reload must not erase the saved guided-quiz state.
+ const saved=await doc.evaluate(()=>Object.fromEntries(Object.entries(localStorage).filter(([k])=>/fixed|qpjb|parcours/i.test(k))));
+ await frame.locator('body').evaluate(()=>location.reload());
+ await frame.locator('#parcours-start').waitFor({timeout:30000});
+ const restored=await frame.locator('body').evaluate(()=>Object.fromEntries(Object.entries(localStorage).filter(([k])=>/fixed|qpjb|parcours/i.test(k))));
+ assert.deepEqual(restored,saved,'progress storage must survive a full document reload');
+ console.log(JSON.stringify({browser:engine.name(),viewport,embedded,action:'persistence-reload',keys:Object.keys(restored).length}));
  console.log(JSON.stringify({browser:engine.name(),viewport,embedded,action:'next',nextState,keyboardExpanded:await frame.locator('#bid-key-toggle').getAttribute('aria-expanded').catch(()=>null)}));
  assert.deepEqual(pageErrors,[],`unexpected page errors in ${engine.name()} ${viewport.width}px embedded=${embedded}`);
  await page.close();
