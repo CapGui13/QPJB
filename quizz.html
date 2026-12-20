@@ -288,6 +288,7 @@ body.parcours-session .parcours-session-banner{display:block}
 .difficulty-feedback p{font-size:.92rem;line-height:1.5}
 .difficulty-feedback-actions{display:flex;gap:10px;flex-wrap:wrap}
 .difficulty-feedback-actions button{flex:1 1 200px;white-space:normal;min-height:48px}
+.quiz-bid-actions{display:grid;grid-template-columns:2fr 3fr;gap:8px;margin:0}.quiz-bid-actions button{width:100%;min-width:0;min-height:44px;align-self:stretch;font-size:13px;border-radius:12px}.quiz-bid-actions button:disabled{opacity:.45;cursor:default}@media(min-width:768px) and (pointer:fine){body.session-mode .app-shell{padding-bottom:12px}}
 </style><link rel="stylesheet" href="./qpjb-design-tokens.css?v=20261113b"><link rel="stylesheet" href="./qpjb-bridge-ui.css?v=20261113e"><style id="quizz-ui-vnext">
 /* Mission 3 — lisibilité du Quiz et du parcours, sans refonte graphique. */
 #body .question{font-size:clamp(16px,3.8vw,18px);line-height:1.5;margin:15px 0 12px}
@@ -1110,13 +1111,12 @@ function normalizeBid(input){
 
 function bidKeypadHTML(){
  const row=(values,kind)=>`<div class='bid-key-row bid-key-${kind}'>${values.map(v=>`<button type='button' data-bid-key='${v}' aria-label='${v==="⌫"?"Effacer":v}'>${v}</button>`).join('')}</div>`;
- return `<button type='button' id='bid-key-toggle' class='bid-key-toggle' aria-controls='bid-keypad' aria-expanded='false'>♠ Clavier bridge</button>
+ return `<div class='quiz-bid-actions'><button type='button' id='bid-key-toggle' class='bid-key-toggle' aria-controls='bid-keypad' aria-expanded='false'>♠ Clavier bridge</button><button type='button' id='show-choices' class='free-reveal'>Voir les 4 propositions</button></div>
  <div id='bid-keypad' class='bid-keypad' hidden aria-label='Clavier de bridge'>
  ${row(['1','2','3','4','5','6','7','⌫'],'levels')}
  ${row(['♣','♦','♥','♠','SA'],'suits')}
  ${row(['Passe','Contre','Surcontre'],'calls')}
- <p id='bid-key-help' class='bid-key-help' role='status'>Choisis un palier puis une couleur, ou une action.</p>
- <button type='button' id='bid-key-close' class='bid-key-close'>Terminé</button>
+
  </div>`;
 }
 function updateBidEntryDisplay(){
@@ -1157,7 +1157,10 @@ function setBidKeyboardOpen(open,afterClose){
      }catch(_){}
      const viewport=page===window&&window.visualViewport?window.visualViewport.height:page.innerHeight;
      const delta=Math.max(0,Math.round(bottom-viewport));
+     const nav=$('next')?.closest('.nextrow');
+     const reveal=()=>{if(token!==bidKeyboardMotionToken||!bidKeyboardOpen||!nav)return;let offset=0;try{if(page!==window)offset=window.frameElement.getBoundingClientRect().top}catch(_){}const d=nav.getBoundingClientRect().bottom+offset-page.innerHeight+16;if(d>2)page.scrollBy({top:d,behavior:reduceMotion?'instant':'smooth'});};
      if(delta>0)page.scrollBy({top:delta,behavior:reduceMotion?'instant':'smooth'});
+     setTimeout(reveal,550);
    });
    return;
  }
@@ -1645,7 +1648,7 @@ function render(){
  const choices=sessionChoices[x.id];
  const displayChoices=stage.choicesShown||Boolean(current?.assisted);
  const answers=displayChoices?`<div class="answers" id="answers" role="group" aria-label="Quatre propositions de réponse">${choices.map((o,i)=>`<button type="button" data-choice="${i}" aria-label="Proposition ${i+1} : ${escapeHTML(o)}" class="${answered?(o===x.answer?'good':o===selection?'bad':''):''}" ${answered?'disabled':''}>${richBid(o)}</button>`).join('')}</div>`:'';
- const prompt=!answered&&!displayChoices?`<form id="free-form" class="free-answer-form" autocomplete="off"><label for="free-answer">Ton enchère, sans propositions</label><div class="free-entry-row"><input id="free-answer" name="bid" type="text" value="${escapeHTML(stage.draft)}" placeholder="Écris ton enchère" enterkeyhint="done" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-invalid="${Boolean(stage.error)}" ${stage.error?'aria-describedby="bid-free-error"':''}/><span class="bid-entry-display" id="bid-entry-display" aria-hidden="true"></span><button type="submit" class="primary">Valider</button></div>${bidKeypadHTML()}${stage.error?`<p id="bid-free-error" class="free-entry-error" role="alert">${escapeHTML(stage.error)}</p>`:''}<button type="button" id="show-choices" class="free-reveal">Voir les 4 propositions</button></form>`:'';
+ const prompt=!answered&&!displayChoices?`<form id="free-form" class="free-answer-form" autocomplete="off"><label for="free-answer">Ton enchère, sans propositions</label><div class="free-entry-row"><input id="free-answer" name="bid" type="text" value="${escapeHTML(stage.draft)}" placeholder="Écris ton enchère" enterkeyhint="done" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-invalid="${Boolean(stage.error)}" ${stage.error?'aria-describedby="bid-free-error"':''}/><span class="bid-entry-display" id="bid-entry-display" aria-hidden="true"></span><button type="submit" class="primary">Valider</button></div>${bidKeypadHTML()}${stage.error?`<p id="bid-free-error" class="free-entry-error" role="alert">${escapeHTML(stage.error)}</p>`:''}</form>`:!answered&&displayChoices?`<div class="quiz-bid-actions"><button type="button" class="bid-key-toggle" disabled>♠ Clavier bridge</button><button type="button" class="free-reveal" disabled>Voir les 4 propositions</button></div>`:'';
  const freeError=!answered&&stage.freeWrong?`<p class="free-retry-note" role="status">Ta première enchère (${richBid(stage.firstGuess)}) n’est pas la réponse attendue. À toi de choisir parmi ces quatre propositions.</p>`:'';
  const verdict=current?.result==='skipped'?'Question passée · Bonne réponse : '+richBid(x.answer):
    current?.result==='correct'?(current.assisted?'✓ Bonne réponse avec les propositions !':'✓ Bonne réponse sans aide !'):'Bonne réponse : '+richBid(x.answer);
@@ -1664,7 +1667,7 @@ function render(){
    field.addEventListener('click',()=>{if(isTouch)setBidKeyboardOpen(true)});
    field.addEventListener('focus',()=>{if(isTouch)setBidKeyboardOpen(true)});
    $('bid-key-toggle').onclick=()=>setBidKeyboardOpen(!bidKeyboardOpen);
-   $('bid-key-close').onclick=()=>setBidKeyboardOpen(false);
+
    $('bid-keypad').querySelectorAll('[data-bid-key]').forEach(btn=>
      btn.addEventListener('click',()=>pressBidKey(btn.dataset.bidKey)));
    setBidKeyboardOpen(bidKeyboardOpen);
