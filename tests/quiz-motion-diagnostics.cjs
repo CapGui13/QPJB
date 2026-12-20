@@ -5,7 +5,7 @@ const url=process.argv[2]||'http://localhost:8000/quizz-parcours-fixe-preview.ht
 async function measure(engine,viewport,embedded){
  const browser=await engine.launch();
  try{
- const page=await browser.newPage({viewport,hasTouch:viewport.width<500});
+ const page=await browser.newPage({viewport,hasTouch:viewport.width<500,reducedMotion:'no-preference'});
  const badAssets=[];page.on('response',r=>{if(r.status()>=400&&new URL(r.url()).origin===new URL(url).origin&&/\.(?:js|css|html)(?:\?|$)/i.test(r.url()))badAssets.push([r.status(),r.url()])});
  const label=`${engine.name()}-${viewport.width}-${embedded?'iframe':'standalone'}`;
  const pageErrors=[];page.on('pageerror',e=>{pageErrors.push(e.message);console.error(engine.name(),e.message)});
@@ -27,7 +27,7 @@ async function measure(engine,viewport,embedded){
  assert.equal(startState.scrollY,0,'starting parcours must land at top of quiz');
  assert(['question-heading','free-answer'].includes(startState.activeId),'parcours must focus its question or answer');
  console.log(JSON.stringify({browser:engine.name(),viewport,embedded,action:'start-parcours',startLatencyMs,preStart,startState}));
- const doc=frame.locator('body'); await doc.evaluate(()=>{window.__motion=[];let last=0;function sample(t){if(t-last>=12){last=t;const k=document.querySelector('#bid-keypad');window.__motion.push({t,y:scrollY,parentY:parent.scrollY,h:document.documentElement.scrollHeight,frameHeight:window.frameElement?.getBoundingClientRect().height||0,keypad:k?.getBoundingClientRect().height||0});if(window.__motion.length>3000)window.__motion.shift()}requestAnimationFrame(sample)}requestAnimationFrame(sample)});
+ const doc=frame.locator('body'); await doc.evaluate(()=>{window.__motion=[];let last=0;function sample(t){if(t-last>=12){last=t;const k=document.querySelector('#bid-keypad');window.__motion.push({t,y:scrollY,parentY:parent.scrollY,h:document.documentElement.scrollHeight,frameHeight:window.frameElement?.getBoundingClientRect().height||0,keypad:k?.getBoundingClientRect().height||0,hidden:k?.hidden,open:k?.classList.contains('is-open'),margin:k?getComputedStyle(k).marginTop:null,form:document.querySelector('.free-answer-form')?.getBoundingClientRect().height,gap:getComputedStyle(document.querySelector('.free-answer-form')||document.body).rowGap,display:getComputedStyle(document.querySelector('.free-answer-form')||document.body).display,children:[...(document.querySelector('.free-answer-form')?.children||[])].map(e=>({id:e.id,cls:e.className,h:e.getBoundingClientRect().height,mt:getComputedStyle(e).marginTop,mb:getComputedStyle(e).marginBottom})),nextTop:document.querySelector('.nextrow')?.getBoundingClientRect().top,bodyHeight:document.querySelector('#body')?.getBoundingClientRect().height,parentMax:parent.document.documentElement.scrollHeight-parent.innerHeight,frameTop:window.frameElement?.getBoundingClientRect().top||0,viewport:innerHeight});if(window.__motion.length>3000)window.__motion.shift()}requestAnimationFrame(sample)}requestAnimationFrame(sample)});
  for(let i=0;i<4;i++){
  const action=await toggle.getAttribute('aria-expanded')==='true'?'collapse':'open';
  await toggle.scrollIntoViewIfNeeded();
@@ -35,6 +35,7 @@ async function measure(engine,viewport,embedded){
  await toggle.click();
  await page.waitForTimeout(700);
  const samples=await doc.evaluate(()=>window.__motion);
+ if(action==='collapse'){const end=samples.findIndex(p=>p.hidden);assert(end>0,'collapse must reach hidden');const before=samples[end-1],after=samples[end];console.log('HIDE_CHECK '+JSON.stringify({label,before,after}));assert(Math.abs(after.form-before.form)<=2,'Final hide must not change form height by more than 2px');assert.equal(after.gap,'0px','Effective form gap must be zero');const settled=samples.slice(end,end+8);assert(settled.every(p=>Math.abs(p.parentY-after.parentY)<=2&&Math.abs(p.y-after.y)<=2&&Math.abs(p.frameHeight-after.frameHeight)<=2),'No delayed scroll or iframe jump after hide');console.log('FINAL_FRAME_TRACE '+JSON.stringify({label,iteration:i,frames:samples.slice(Math.max(0,end-10),end+8),lateSteps:samples.slice(Math.max(0,end-5),end+8).map((p,j,a)=>j?{dt:p.t-a[j-1].t,scroll:p.parentY-a[j-1].parentY,own:p.y-a[j-1].y,frame:p.frameHeight-a[j-1].frameHeight,next:p.nextTop-a[j-1].nextTop}:null)}));}
  const parentYs=samples.map(p=>p.parentY);const scrollJump=parentYs.length?Math.max(...parentYs)-Math.min(...parentYs):0;
  if(action==='collapse'){const ownYs=samples.map(p=>p.y);const ownJump=ownYs.reduce((max,y,i)=>i?Math.max(max,Math.abs(y-ownYs[i-1])):max,0);assert(ownJump<=80,`Unexpected single-frame quiz scroll jump ${ownJump}px during keypad collapse`);
  const collapsed=await doc.evaluate(()=>({spacer:document.querySelector('#body').style.minHeight,keypadHeight:document.querySelector('#bid-keypad').getBoundingClientRect().height,hidden:document.querySelector('#bid-keypad').hidden}));assert.deepEqual(collapsed,{spacer:'',keypadHeight:0,hidden:true},'No residual keypad spacer');if(i<2)await page.screenshot({path:`motion-screenshots/${label}-collapsed.png`});}
