@@ -209,7 +209,7 @@ def compile_v55(root):
     result=result.replace("Math.min(delta,Math.max(3,delta*.22))","Math.min(delta,12)").replace("now-start<duration","now-start<duration+160")
     start=result.index("function quizReplaceContent(")
     end=result.index("function transitionToChoices(",start)
-    result=result[:start]+"function quizReplaceContent(renderContent,target){\n const body=$('body'),reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;\n const before=body.getBoundingClientRect().height;\n ++bidKeyboardMotionToken;bidKeyboardOpen=false;bidKeyboardScrollOrigin=null;\n body.getAnimations?.().forEach(a=>a.cancel());\n renderContent();\n const after=body.getBoundingClientRect().height;\n if(!reduced&&body.animate&&Math.abs(before-after)>1){\n   body.animate([{minHeight:before+'px'},{minHeight:after+'px'}],{duration:280,easing:'ease-in-out'});\n }\n quizReportHeight();\n const node=target?.();if(node)quizFollowTarget(node,420);\n}\n"+result[end:]
+    result=result[:start]+"function quizReplaceContent(renderContent,target){\n const body=$('body'),reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;\n body.style.minHeight='';\n const before=body.getBoundingClientRect().height;\n ++bidKeyboardMotionToken;bidKeyboardOpen=false;bidKeyboardScrollOrigin=null;\n body.getAnimations?.().forEach(a=>a.cancel());\n renderContent();\n const after=body.getBoundingClientRect().height;\n if(!reduced&&body.animate&&Math.abs(before-after)>1){\n   body.animate([{minHeight:before+'px'},{minHeight:after+'px'}],{duration:280,easing:'ease-in-out'});\n }\n quizReportHeight();\n const node=target?.();if(node)quizFollowTarget(node,420);\n}\n"+result[end:]
     return result.encode("utf-8")
 
 def build_thumbnails(root, out):
