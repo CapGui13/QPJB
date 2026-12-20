@@ -1111,7 +1111,7 @@ function normalizeBid(input){
 
 function bidKeypadHTML(){
  const row=(values,kind)=>`<div class='bid-key-row bid-key-${kind}'>${values.map(v=>`<button type='button' data-bid-key='${v}' aria-label='${v==="⌫"?"Effacer":v}'>${v}</button>`).join('')}</div>`;
- return `<div class='quiz-bid-actions'><button type='button' id='bid-key-toggle' class='bid-key-toggle' aria-controls='bid-keypad' aria-expanded='false'>♠ Clavier bridge</button><button type='button' id='show-choices' class='free-reveal'>Voir les 4 propositions</button></div>
+ return `<div class='quiz-bid-actions'><button type='button' id='bid-key-toggle' class='bid-key-toggle' aria-controls='bid-keypad' aria-expanded='false'>♠ Clavier bridge</button><button type='button' id="show-choices" class='free-reveal'>Voir les 4 propositions</button></div>
  <div id='bid-keypad' class='bid-keypad' hidden aria-label='Clavier de bridge'>
  ${row(['1','2','3','4','5','6','7','⌫'],'levels')}
  ${row(['♣','♦','♥','♠','SA'],'suits')}
