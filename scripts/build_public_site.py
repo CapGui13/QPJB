@@ -196,6 +196,8 @@ def compile_v55(root):
         if before not in result:
             raise ValueError("Unexpected V55 unified motion target: "+before[:100])
         result=result.replace(before,after,1)
+    result=result.replace(" closing.classList.remove('is-open');"," closing.classList.remove('is-open');\n if(!reduceMotion){\n   const sync=()=>{if(token!==bidKeyboardMotionToken||finished||!closing.isConnected)return;quizReportHeight();requestAnimationFrame(sync)};\n   requestAnimationFrame(sync);\n }",1)
+    result=result.replace("</head>","<style>.free-answer-form{gap:0}.free-answer-form>*+*{margin-top:9px}.free-answer-form>.bid-keypad{flex:none;min-height:0;margin-top:0;transition-property:max-height,opacity,transform,padding,border-width,margin-top;transition-duration:.28s,.22s,.28s,.28s,.28s,.28s}.free-answer-form>.bid-keypad.is-open{margin-top:9px}.free-answer-form>.bid-keypad[hidden]{display:none!important}.free-answer-form>.bid-keypad:not(.is-open){min-height:0;max-height:0}.free-answer-form>.bid-keypad:not(.is-open)+*{margin-top:9px}</style>"+"</head>",1)
     return result.encode("utf-8")
 
 def build_thumbnails(root, out):
