@@ -8,12 +8,15 @@ async function measure(engine,viewport,embedded){
  let frame=page;
  if(embedded){await page.goto(new URL('./',url).href);await page.evaluate(()=>qpjbQuizzShow());frame=page.frameLocator('#quizz-frame');const t=Date.now();await frame.locator('#qpjb-fixed-start').click();await frame.locator('#parcours-start').waitFor({timeout:30000});console.log(JSON.stringify({browser:engine.name(),viewport,embedded,loadMs:Date.now()-t}));}else await page.goto(url);
  const startAt=Date.now();
+ const preStart=await frame.locator('body').evaluate(()=>({scrollY:window.scrollY,activeId:document.activeElement?.id||''}));
  await frame.locator('#parcours-start').click();
  const toggle=frame.locator('#bid-key-toggle');
  await toggle.waitFor({timeout:15000});
  const startLatencyMs=Date.now()-startAt;
  const startState=await frame.locator('body').evaluate(()=>({scrollY:window.scrollY,parentY:parent.scrollY,activeId:document.activeElement?.id||'',scrollHeight:document.documentElement.scrollHeight}));
- console.log(JSON.stringify({browser:engine.name(),viewport,embedded,action:'start-parcours',startLatencyMs,startState}));
+ assert.equal(startState.scrollY,0,'starting parcours must land at top of quiz');
+ assert(['question-heading','free-answer'].includes(startState.activeId),'parcours must focus its question or answer');
+ console.log(JSON.stringify({browser:engine.name(),viewport,embedded,action:'start-parcours',startLatencyMs,preStart,startState}));
  const doc=frame.locator('body'); await doc.evaluate(()=>{window.__motion=[];let last=0;function sample(t){if(t-last>=12){last=t;const k=document.querySelector('#bid-keypad');window.__motion.push({t,y:scrollY,parentY:parent.scrollY,h:document.documentElement.scrollHeight,frameHeight:window.frameElement?.getBoundingClientRect().height||0,keypad:k?.getBoundingClientRect().height||0});if(window.__motion.length>3000)window.__motion.shift()}requestAnimationFrame(sample)}requestAnimationFrame(sample)});
  for(let i=0;i<4;i++){
  const action=await toggle.getAttribute('aria-expanded')==='true'?'collapse':'open';
@@ -53,4 +56,4 @@ async function measure(engine,viewport,embedded){
  await page.close();
  }finally{await browser.close()}
 }
-(async()=>{const results=await Promise.allSettled([chromium,webkit].flatMap(engine=>[{width:1649,height:790},{width:390,height:844}].flatMap(viewport=>[false,true].map(embedded=>measure(engine,viewport,embedded)))));for(const r of results)if(r.status==='rejected'){console.error(r.reason);process.exitCode=1}})();
+(async()=>{const cases=[chromium,webkit].flatMap(engine=>[{width:1649,height:790},{width:390,height:844}].flatMap(viewport=>[false,true].map(embedded=>({engine,viewport,embedded}))));let failures=0;for(let i=0;i<cases.length;i+=2){const results=await Promise.allSettled(cases.slice(i,i+2).map(c=>measure(c.engine,c.viewport,c.embedded)));for(const r of results)if(r.status==='rejected'){failures++;console.error(r.reason)}}console.log(JSON.stringify({action:'suite-summary',scenarios:cases.length,failures}));if(failures)process.exitCode=1})().catch(e=>{console.error(e);process.exitCode=1});
