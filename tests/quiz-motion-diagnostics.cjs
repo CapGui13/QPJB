@@ -51,8 +51,12 @@ async function measure(engine,viewport,embedded){
  await page.waitForTimeout(750);
  assert(await frame.locator('#next').isEnabled(),'next must be enabled after answer');
  console.log(JSON.stringify({browser:engine.name(),viewport,embedded,action:'answer',samples:await doc.evaluate(()=>window.__motion)}));
+ const persistedBefore=await doc.evaluate(()=>Object.fromEntries(Object.entries(localStorage).filter(([k])=>/fixed|qpjb|parcours/i.test(k))));
  await frame.locator('#next').click();
  await page.waitForTimeout(750);
+ const persistedAfter=await doc.evaluate(()=>Object.fromEntries(Object.entries(localStorage).filter(([k])=>/fixed|qpjb|parcours/i.test(k))));
+ assert(Object.keys(persistedAfter).length>0,'guided quiz must persist progression in localStorage');
+ console.log(JSON.stringify({browser:engine.name(),viewport,embedded,action:'persistence-write',keys:Object.keys(persistedAfter),changed:Object.keys(persistedAfter).filter(k=>persistedAfter[k]!==persistedBefore[k])}));
  const nextState=await doc.evaluate(()=>({minHeight:document.querySelector('#body')?.style.minHeight||'',height:document.documentElement.scrollHeight,scrollY:window.scrollY,parentY:parent.scrollY}));
  assert.equal(nextState.minHeight,'','keyboard height reservation must be released on next question');
  assert(await frame.locator('#bid-key-toggle').count()>0,'next question must display the bidding controls');
