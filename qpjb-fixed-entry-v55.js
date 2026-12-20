@@ -40,6 +40,12 @@
   };
   open.addEventListener('pointerenter',prewarm,{once:true});
   open.addEventListener('focus',prewarm,{once:true});
+  // Allow the browser to prefetch after the user reaches the guided-quiz entry,
+  // including touch-only devices without hover. Respect data-saver settings.
+  const observer=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{
+    if(entries.some(entry=>entry.isIntersecting)){prewarm();observer.disconnect();}
+  },{rootMargin:'180px'}):null;
+  observer?.observe(section);
   open.onclick=()=>{open.disabled=true;open.textContent='Chargement du parcours…';open.setAttribute('aria-busy','true');location.assign(destination);};
   const archive=document.createElement('a');archive.href=href('quizz.html',true);archive.textContent='Ancien parcours : consulter ou exporter ma progression';
   const note=document.createElement('p');note.append(archive);
