@@ -30,6 +30,7 @@ async function measure(engine,viewport,embedded){
  await page.waitForTimeout(700);
  const samples=await doc.evaluate(()=>window.__motion);
  const parentYs=samples.map(p=>p.parentY);const scrollJump=parentYs.length?Math.max(...parentYs)-Math.min(...parentYs):0;
+ if(action==='collapse'){const ownYs=samples.map(p=>p.y);const ownJump=ownYs.length?Math.max(...ownYs)-Math.min(...ownYs):0;assert(ownJump<=80,`Unexpected quiz scroll jump ${ownJump}px during keypad collapse`);}
  const frameHeights=samples.map(p=>p.frameHeight);const frameHeightRange=frameHeights.length?Math.max(...frameHeights)-Math.min(...frameHeights):0;
  const keypadHeights=samples.map(p=>p.keypad);const keypadHeightRange=keypadHeights.length?Math.max(...keypadHeights)-Math.min(...keypadHeights):0;
  console.log(JSON.stringify({browser:engine.name(),viewport,embedded,action,iteration:i,scrollJump,frameHeightRange,keypadHeightRange,samples}));
