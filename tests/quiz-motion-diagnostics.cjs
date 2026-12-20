@@ -17,7 +17,9 @@ async function measure(engine,viewport,embedded){
  await toggle.click();
  await page.waitForTimeout(700);
  const samples=await doc.evaluate(()=>window.__motion);
- console.log(JSON.stringify({browser:engine.name(),viewport,embedded,action,iteration:i,samples}));
+ const parentYs=samples.map(p=>p.parentY);const scrollJump=parentYs.length?Math.max(...parentYs)-Math.min(...parentYs):0;
+ console.log(JSON.stringify({browser:engine.name(),viewport,embedded,action,iteration:i,scrollJump,samples}));
+ if(action==='collapse' && scrollJump>80)throw new Error(`Unexpected parent scroll jump ${scrollJump}px on keyboard collapse (${engine.name()}, ${viewport.width}px, embedded=${embedded})`);
  }
  const assert=require('node:assert/strict');
  if(await toggle.getAttribute('aria-expanded')!=='true')await toggle.click();
@@ -26,7 +28,7 @@ async function measure(engine,viewport,embedded){
  await frame.locator('#show-choices').click();
  await page.waitForTimeout(750);
  assert(await frame.locator('#show-choices').count()===0 || await frame.locator('#show-choices').isDisabled(),'reveal must be irreversible');
- assert(await frame.locator('#bid-key-toggle').isDisabled(),'keyboard must be disabled after reveal');
+ assert(await frame.locator('#bid-key-toggle').count()===0 || await frame.locator('#bid-key-toggle').isDisabled(),'keyboard must be removed or disabled after reveal');
  console.log(JSON.stringify({browser:engine.name(),viewport,embedded,action:'reveal',samples:await doc.evaluate(()=>window.__motion)}));
  const choices=frame.locator('#answers button:not([disabled])');
  assert(await choices.count()>0,'answer choices must be available');
