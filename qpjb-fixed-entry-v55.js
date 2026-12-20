@@ -7,7 +7,7 @@
   const href=(file,archive=false)=>{
     const u=new URL(file,location.href);
     if(params.get('embedded')==='1')u.searchParams.set('embedded','1');
-    if(file==='quizz-parcours-fixe-preview.html')u.searchParams.set('v','55-fast1');
+    if(file==='quizz-parcours-fixe-preview.html')u.searchParams.set('v','55-ui2');
     if(archive)u.searchParams.set('legacy','1');
     return u.href;
   };
