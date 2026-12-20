@@ -15,6 +15,7 @@ jobs:
       - run: npm install --no-save playwright
       - run: npx playwright install --with-deps chromium webkit
       - run: python3 -m pip install Pillow==12.0.0
+      - run: python3 scripts/check_original_exercises.py
       - run: python3 scripts/build_catalogue.py
       - run: python3 scripts/build_public_site.py --output /tmp/qpjb-public
       - run: |
