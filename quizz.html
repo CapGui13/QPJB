@@ -1186,6 +1186,8 @@ function setBidKeyboardOpen(open,afterClose){
    if(event.target===closing&&event.propertyName==='max-height')complete();
  };
  if(!reduceMotion)closing.addEventListener('transitionend',onEnd);
+ closing.style.setProperty('--bid-keypad-open-height',Math.ceil(closing.getBoundingClientRect().height)+'px');
+ void closing.offsetHeight;
  closing.classList.remove('is-open');
 
  if(reduceMotion)complete();
@@ -1221,20 +1223,27 @@ function focusQuizQuestion(){const el=$('question-heading');if(el){setQuizSkipTa
 function renderChoicesWithFocus(){render();announceQuizChange('Quatre propositions disponibles.');$('answers')?.querySelector('button')?.focus({preventScroll:true})}
 
 /* Montrer le corrigé vers le bas sans replacer l'exercice en haut. */
+function quizFollowTarget(target, duration=320){
+ const token=++bidKeyboardMotionToken;
+ const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const start=performance.now();
+ const tick=now=>{
+   if(token!==bidKeyboardMotionToken||!target?.isConnected)return;
+   quizReportHeight();
+   let page=window,offset=0;
+   try{if(quizParentScroll){page=window.parent;offset=window.frameElement.getBoundingClientRect().top}}catch(_){}
+   const viewport=page===window&&window.visualViewport?window.visualViewport.height:page.innerHeight;
+   const delta=target.getBoundingClientRect().bottom+offset-viewport+16;
+   if(delta>2)page.scrollBy({top:reduced?delta:Math.min(delta,Math.max(3,delta*.22)),behavior:'instant'});
+   if(!reduced&&now-start<duration)requestAnimationFrame(tick);
+ };
+ requestAnimationFrame(tick);
+}
 function revealQuizFeedback(){
  const feedback=$('answer-feedback'),next=$('next');
  if(!feedback||!next)return;
  feedback.focus({preventScroll:true});
- quizReportHeight();
- const reveal=()=>{
-   if($('next')!==next||next.disabled)return;
-   let page=window,rect=next.getBoundingClientRect(),offset=0;
-   try{if(quizParentScroll){page=window.parent;offset=window.frameElement.getBoundingClientRect().top;}}catch(_){}
-   const bottom=rect.bottom+offset,top=rect.top+offset;
-   const distance=bottom>page.innerHeight-24?bottom-page.innerHeight+24:top<0?top-24:0;
-   if(Math.abs(distance)>2)page.scrollBy({top:distance,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
- };
- requestAnimationFrame(()=>requestAnimationFrame(()=>{reveal();setTimeout(reveal,550);}));
+ quizFollowTarget(next,420);
 }
 
 function finalizeAnswer(x,choice,mode){
@@ -1245,28 +1254,32 @@ function finalizeAnswer(x,choice,mode){
  recordAttempt(x,result,choice,{mode,assisted,firstGuess:stage.firstGuess,hadFreeError:stage.freeWrong});
  try{localStorage.removeItem(revealStorageKey(position))}catch(_){}
  const finish=()=>{render();announceQuizChange('Réponse enregistrée. Le corrigé est disponible.');revealQuizFeedback()};
- if(bidKeyboardOpen&&$('bid-keypad'))setBidKeyboardOpen(false,finish);
- else finish();
+ quizReplaceContent(finish,()=>$('next'));
 }
 function submitFreeAnswer(x){
  if(answered||stageAt(position).choicesShown)return;
  const stage=stageAt(position),bid=normalizeBid(stage.draft);
- if(!bid){stage.error='Enchère non reconnue. Écris un palier et une couleur (P, C, K, T ou SA), ou Passe, Contre, Surcontre.';render();$('free-answer')?.focus();return}
+ if(!bid){stage.error='Enchère non reconnue. Écris un palier et une couleur (P, C, K, T ou SA), ou Passe, Contre, Surcontre.';render();$('free-answer')?.focus({preventScroll:true});return}
  stage.error='';
  if(bid===x.answer){finalizeAnswer(x,bid,'libre');return}
  stage.firstGuess=bid;stage.freeWrong=true;stage.choicesShown=true;persistReveal(position,stage);
  transitionToChoices();
 }
-function transitionToChoices(){
- const old=$('bid-keypad'),body=$('body'),reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function quizReplaceContent(renderContent,target){
+ const body=$('body'),reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
  const before=body.getBoundingClientRect().height;
  ++bidKeyboardMotionToken;bidKeyboardOpen=false;bidKeyboardScrollOrigin=null;
- renderChoicesWithFocus();
- if(!reduce&&old&&body.animate){
-   const after=body.getBoundingClientRect().height;
-   if(Math.abs(before-after)>1)body.animate([{minHeight:before+'px'},{minHeight:after+'px'}],{duration:280,easing:'cubic-bezier(.22,1,.36,1)'});
+ body.getAnimations?.().forEach(a=>a.cancel());
+ renderContent();
+ const after=body.getBoundingClientRect().height;
+ if(!reduced&&body.animate&&Math.abs(before-after)>1){
+   body.animate([{height:before+'px'},{height:after+'px'}],{duration:280,easing:'cubic-bezier(.22,1,.36,1)'});
  }
  quizReportHeight();
+ const node=target?.();if(node)quizFollowTarget(node,420);
+}
+function transitionToChoices(){
+ quizReplaceContent(renderChoicesWithFocus,()=>$('answers'));
 }
 function showChoices(){if(answered)return;const stage=stageAt(position);stage.choicesShown=true;stage.error='';persistReveal(position,stage);
  transitionToChoices();
@@ -1687,7 +1700,7 @@ function render(){
 
    $('bid-keypad').querySelectorAll('[data-bid-key]').forEach(btn=>
      btn.addEventListener('click',()=>pressBidKey(btn.dataset.bidKey)));
-   setBidKeyboardOpen(bidKeyboardPreferred);
+   if(bidKeyboardPreferred){bidKeyboardOpen=true;const keypad=$('bid-keypad');keypad.hidden=false;keypad.classList.add('is-open');keypad.style.setProperty('--bid-keypad-open-height','none');$('bid-key-toggle').setAttribute('aria-expanded','true');field.setAttribute('aria-expanded','true');}else setBidKeyboardOpen(false);
    $('free-form').addEventListener('submit',e=>{e.preventDefault();stage.draft=$('free-answer').value;submitFreeAnswer(x)});
    $('show-choices').onclick=showChoices;
  }
