@@ -27,8 +27,11 @@ async function offline(engine,viewport){
  const state=()=>page.evaluate(()=>QPJBFixedPilot.state());
  const active=await state();assert.equal(active.active.answers.length,1);
  await page.reload();await boot();assert.deepEqual(await state(),active);
+ // Reload deliberately returns to the dashboard with the active session saved.
+ await page.locator('#parcours-start').click();
+ await page.locator('#show-choices').waitFor();
  await page.locator('#back-home').click();
- const saved=await state();
+ const saved=await state();assert.deepEqual(saved,active);
  const download=page.waitForEvent('download');await page.locator('#progress-export').click();
  const file=await download;const exported=JSON.parse(await fs.readFile(await file.path(),'utf8'));assert.deepEqual(exported,saved);
  await page.locator('#fixed-import-file').setInputFiles({name:'invalid.json',mimeType:'application/json',buffer:Buffer.from('{}')});
