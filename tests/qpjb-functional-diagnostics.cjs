@@ -40,8 +40,22 @@ async function guided(engine,viewport){
  const beforeRestore=await state();assert(beforeRestore.history.length===completed.history.length);
  await page.locator('#fixed-import-file').setInputFiles({name:'restore.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(exported))});
  await page.waitForFunction(()=>document.querySelector('#progress-export-status').textContent.includes('Parcours restauré'));
- assert.deepEqual(await state(),completed,'restore must recreate exact exported state');assert.deepEqual(errors,[]);
- console.log(JSON.stringify({action:'guided-roundtrip',browser:engine.name(),viewport,questions:size,pending:facts.pending.length,remedyAllowed:facts.allowed,export:true,restore:true,invalidImportRejected:true}));
+ assert.deepEqual(await state(),completed,'restore must recreate exact exported state');
+ // Deliberately reveal a question then reset: a new course must not inherit its reveal flag.
+ await page.locator('#parcours-start').click();await page.locator('#show-choices').click();await page.locator('#back-home').click();
+ await page.locator('#progress-reset').click();assert.equal((await state()).history.length,0);assert.equal((await state()).active,null);
+ await page.locator('#parcours-start').click();await page.locator('#show-choices').click();await page.locator('#back-home').click();await page.locator('#progress-reset').click();
+ await page.locator('#parcours-start').click();await page.locator('#show-choices').waitFor();await page.locator('#back-home').click();await page.locator('#progress-reset').click();
+ // Build a valid legacy export fixture from the real V55 card IDs; do not invent completed fixed blocks.
+ const legacy=await page.evaluate(()=>{const ids=QPJBFixedPilot.plan().blocks[0].ids;return {schema:'QPJB_V15_LOCAL',course:{version:1,completed:1,journal:[{mode:'parcours',session:1,answers:ids.map(id=>({id,result:'correct',choice:QPJBFixedPilot.card(id).answer,assisted:false}))}],entries:{}},reviews:[]}});
+ const summary=await page.evaluate(legacy=>QPJBFixedPilot.migrationPreview(legacy,'position'),legacy);assert.equal(summary.historicalPosition,1);assert.equal(summary.transferredBlocks,0);
+ await page.locator('#fixed-migration-policy').selectOption('position');
+ await page.locator('#fixed-import-file').setInputFiles({name:'legacy.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(legacy))});
+ await page.waitForFunction(()=>document.querySelector('#progress-export-status').textContent.includes('Parcours restauré'));
+ const migrated=await state();assert.equal(migrated.migrationStart,1);assert.equal(migrated.history.length,0);assert.deepEqual(migrated.migration.source,legacy);
+ await page.reload();await page.waitForFunction(()=>window.QPJBFixedPilot&&!document.documentElement.classList.contains('qpjb-fixed-boot'));assert.deepEqual(await state(),migrated);
+ assert.deepEqual(errors,[]);
+ console.log(JSON.stringify({action:'guided-roundtrip',browser:engine.name(),viewport,questions:size,pending:facts.pending.length,remedyAllowed:facts.allowed,export:true,restore:true,invalidImportRejected:true,migration:true,resetReveal:true}));
  }finally{await browser.close()}
 }
 async function originals(engine,viewport){
@@ -57,14 +71,15 @@ async function originals(engine,viewport){
   await ensureTrainingData('bidding');await ensureTrainingData('play');
   const all=[...D.bidding,...D.play].filter(x=>x.exerciseFormat==='original_free');
   const counts={},failures=[],ids=[];
+  const canonical=s=>String(s).replace(/[\uFE0E\uFE0F]/g,'').replace(/\r\n?/g,'\n');
   for(const [i,x] of all.entries()){
     try{
       cat=x.category==='encheres'?x.theme:'play';ptopic=x.category==='encheres'?'all':x.playTopic;status='all';sessionQuizStates.clear();id=x.id;
       if(!rel().some(q=>q.id===x.id))throw Error('missing from theme');
       trainingApplyPage('quiz',false,false);
-      if(!document.querySelector('.play-free-panel')||!document.querySelector('.play-free-panel .q').textContent.includes(x.prompt))throw Error('question not displayed');
+      if(!document.querySelector('.play-free-panel')||canonical(document.querySelector('.play-free-panel .q').textContent)!==canonical(x.prompt))throw Error('question not displayed');
       document.querySelector('button[onclick="revealPlay()"]').click();
-      const correction=document.querySelector('#original-analysis');if(!correction||!correction.textContent.includes(x.solution))throw Error('solution not displayed');
+      const correction=document.querySelector('#original-analysis');if(!correction||!canonical(correction.textContent).includes(canonical(x.solution)))throw Error('solution not displayed');
       const ok=i%2===0;document.querySelector(`button[onclick="assess(${ok})"]`).click();
       const savedRecord=JSON.parse(localStorage.getItem('QPJB_TRAINING_QCM_V1'))[x.id];
       if(!savedRecord?.done||savedRecord.validated!==ok||savedRecord.attempts!==1)throw Error('incorrect saved result');

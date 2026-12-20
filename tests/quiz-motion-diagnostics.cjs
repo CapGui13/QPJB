@@ -1,10 +1,13 @@
 const {chromium,webkit}=require('playwright');
 const assert=require('node:assert/strict');
+const fs=require('node:fs');fs.mkdirSync('motion-screenshots',{recursive:true});
 const url=process.argv[2]||'http://localhost:8000/quizz-parcours-fixe-preview.html';
 async function measure(engine,viewport,embedded){
  const browser=await engine.launch();
  try{
  const page=await browser.newPage({viewport,hasTouch:viewport.width<500});
+ const badAssets=[];page.on('response',r=>{if(r.status()>=400&&new URL(r.url()).origin===new URL(url).origin&&/\.(?:js|css|html)(?:\?|$)/i.test(r.url()))badAssets.push([r.status(),r.url()])});
+ const label=`${engine.name()}-${viewport.width}-${embedded?'iframe':'standalone'}`;
  const pageErrors=[];page.on('pageerror',e=>{pageErrors.push(e.message);console.error(engine.name(),e.message)});
  let frame=page;
  if(embedded){await page.goto(new URL('./',url).href);await page.evaluate(()=>qpjbQuizzShow());frame=page.frameLocator('#quizz-frame');const entry=frame.locator('#qpjb-fixed-start');await entry.focus();const prefetch=await frame.locator('link[rel="prefetch"]').evaluateAll(nodes=>nodes.filter(n=>n.href.includes('quizz-parcours-fixe-preview.html')).length);const saveData=await frame.locator('body').evaluate(()=>!!navigator.connection?.saveData);if(!saveData)assert.equal(prefetch,1,'guided parcours should prefetch on focus');const t=Date.now();await entry.click();await frame.locator('#parcours-start').waitFor({timeout:30000});console.log(JSON.stringify({browser:engine.name(),viewport,embedded,loadMs:Date.now()-t}));}else await page.goto(url);
@@ -27,13 +30,14 @@ async function measure(engine,viewport,embedded){
  const doc=frame.locator('body'); await doc.evaluate(()=>{window.__motion=[];let last=0;function sample(t){if(t-last>=12){last=t;const k=document.querySelector('#bid-keypad');window.__motion.push({t,y:scrollY,parentY:parent.scrollY,h:document.documentElement.scrollHeight,frameHeight:window.frameElement?.getBoundingClientRect().height||0,keypad:k?.getBoundingClientRect().height||0});if(window.__motion.length>3000)window.__motion.shift()}requestAnimationFrame(sample)}requestAnimationFrame(sample)});
  for(let i=0;i<4;i++){
  const action=await toggle.getAttribute('aria-expanded')==='true'?'collapse':'open';
+ await toggle.scrollIntoViewIfNeeded();
  await doc.evaluate(()=>window.__motion=[]);
  await toggle.click();
  await page.waitForTimeout(700);
  const samples=await doc.evaluate(()=>window.__motion);
  const parentYs=samples.map(p=>p.parentY);const scrollJump=parentYs.length?Math.max(...parentYs)-Math.min(...parentYs):0;
  if(action==='collapse'){const ownYs=samples.map(p=>p.y);const ownJump=ownYs.reduce((max,y,i)=>i?Math.max(max,Math.abs(y-ownYs[i-1])):max,0);assert(ownJump<=80,`Unexpected single-frame quiz scroll jump ${ownJump}px during keypad collapse`);
- const spacer=await doc.evaluate(()=>document.querySelector('#body').style.minHeight);assert.equal(spacer,'','No residual keypad spacer');}
+ const collapsed=await doc.evaluate(()=>({spacer:document.querySelector('#body').style.minHeight,keypadHeight:document.querySelector('#bid-keypad').getBoundingClientRect().height,hidden:document.querySelector('#bid-keypad').hidden}));assert.deepEqual(collapsed,{spacer:'',keypadHeight:0,hidden:true},'No residual keypad spacer');if(i<2)await page.screenshot({path:`motion-screenshots/${label}-collapsed.png`});}
  const frameHeights=samples.map(p=>p.frameHeight);const frameHeightRange=frameHeights.length?Math.max(...frameHeights)-Math.min(...frameHeights):0;
  const keypadHeights=samples.map(p=>p.keypad);const keypadHeightRange=keypadHeights.length?Math.max(...keypadHeights)-Math.min(...keypadHeights):0;
  console.log(JSON.stringify({browser:engine.name(),viewport,embedded,action,iteration:i,scrollJump,frameHeightRange,keypadHeightRange,samples}));
@@ -91,6 +95,7 @@ async function measure(engine,viewport,embedded){
  assert.deepEqual(restored,saved,'progress storage must survive a full document reload');
  console.log(JSON.stringify({browser:engine.name(),viewport,embedded,action:'persistence-reload',keys:Object.keys(restored).length}));
  console.log(JSON.stringify({browser:engine.name(),viewport,embedded,action:'next',nextState,keyboardExpanded:rapid.expanded}));
+ assert.deepEqual(badAssets,[],'no missing runtime assets');
  assert.deepEqual(pageErrors,[],`unexpected page errors in ${engine.name()} ${viewport.width}px embedded=${embedded}`);
  await page.close();
  }finally{await browser.close()}
