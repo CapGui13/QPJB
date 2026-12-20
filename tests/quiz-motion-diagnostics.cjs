@@ -55,6 +55,21 @@ async function measure(engine,viewport,embedded){
  const nextState=await doc.evaluate(()=>({minHeight:document.querySelector('#body')?.style.minHeight||'',height:document.documentElement.scrollHeight,scrollY:window.scrollY,parentY:parent.scrollY}));
  assert.equal(nextState.minHeight,'','keyboard height reservation must be released on next question');
  assert(await frame.locator('#bid-key-toggle').count()>0,'next question must display the bidding controls');
+ // Stress cancellation of in-flight keypad animations after changing question.
+ // DOM clicks avoid Playwright's actionability wait and exercise the actual handler.
+ const rapid=await doc.evaluate(async()=>{
+   const toggle=document.querySelector('#bid-key-toggle');
+   const start=toggle.getAttribute('aria-expanded')==='true';
+   for(let i=0;i<6;i++){toggle.click();await new Promise(r=>setTimeout(r,45))}
+   await new Promise(r=>setTimeout(r,650));
+   const keypad=document.querySelector('#bid-keypad');
+   return {start,expanded:toggle.getAttribute('aria-expanded')==='true',hidden:keypad.hidden,
+     openClass:keypad.classList.contains('is-open'),minHeight:document.querySelector('#body')?.style.minHeight||''};
+ });
+ assert.equal(rapid.expanded,rapid.start,'even number of rapid toggles must preserve starting state');
+ assert.equal(rapid.hidden,!rapid.expanded,'keypad hidden state must agree with expanded state');
+ assert.equal(rapid.openClass,rapid.expanded,'keypad CSS state must agree with expanded state');
+ console.log(JSON.stringify({browser:engine.name(),viewport,embedded,action:'rapid-toggle',rapid}));
  console.log(JSON.stringify({browser:engine.name(),viewport,embedded,action:'next',nextState,keyboardExpanded:await frame.locator('#bid-key-toggle').getAttribute('aria-expanded').catch(()=>null)}));
  assert.deepEqual(pageErrors,[],`unexpected page errors in ${engine.name()} ${viewport.width}px embedded=${embedded}`);
  await page.close();
