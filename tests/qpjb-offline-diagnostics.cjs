@@ -1,7 +1,7 @@
 const {chromium,webkit}=require('playwright');
 const assert=require('node:assert/strict');
 const base=process.argv[2];
-(async()=>{for(const engine of [chromium,webkit])for(const viewport of [{width:1649,height:790},{width:390,height:844}]){
+(async()=>{let failures=0;for(const engine of [chromium,webkit])for(const viewport of [{width:1649,height:790},{width:390,height:844}]){
 const browser=await engine.launch();try{
 const context=await browser.newContext({viewport,hasTouch:viewport.width<500,reducedMotion:'reduce'});
 const page=await context.newPage();await page.goto(base);
@@ -19,4 +19,4 @@ await page.goto(new URL('entrainement/qp-training-corrige.html',base).href);
 await page.waitForFunction(()=>typeof ensureTrainingData==='function');
 const counts=await page.evaluate(async()=>{await ensureTrainingData('bidding');await ensureTrainingData('play');return [...D.bidding,...D.play].filter(x=>x.exerciseFormat==='original_free').length});assert.equal(counts,139);
 console.log(JSON.stringify({action:'offline-pass',browser:engine.name(),viewport,counts,progress:true}));
-}finally{await browser.close()}}})().catch(e=>{console.error(e);process.exitCode=1});
+}catch(e){failures++;console.error(engine.name(),viewport,e)}finally{await browser.close()}}if(failures)process.exitCode=1;})().catch(e=>{console.error(e);process.exitCode=1});
