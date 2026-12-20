@@ -39,7 +39,10 @@ async function measure(engine,viewport,embedded){
  console.log(JSON.stringify({browser:engine.name(),viewport,embedded,action:'answer',samples:await doc.evaluate(()=>window.__motion)}));
  await frame.locator('#next').click();
  await page.waitForTimeout(750);
- console.log(JSON.stringify({browser:engine.name(),viewport,embedded,action:'next',keyboardExpanded:await frame.locator('#bid-key-toggle').getAttribute('aria-expanded').catch(()=>null)}));
+ const nextState=await doc.evaluate(()=>({minHeight:document.querySelector('#body')?.style.minHeight||'',height:document.documentElement.scrollHeight,scrollY:window.scrollY,parentY:parent.scrollY}));
+ assert.equal(nextState.minHeight,'','keyboard height reservation must be released on next question');
+ assert(await frame.locator('#bid-key-toggle').count()>0,'next question must display the bidding controls');
+ console.log(JSON.stringify({browser:engine.name(),viewport,embedded,action:'next',nextState,keyboardExpanded:await frame.locator('#bid-key-toggle').getAttribute('aria-expanded').catch(()=>null)}));
  await page.close();
  }finally{await browser.close()}
 }
