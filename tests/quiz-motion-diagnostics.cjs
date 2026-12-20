@@ -19,6 +19,25 @@ async function measure(engine,viewport,embedded){
  const samples=await doc.evaluate(()=>window.__motion);
  console.log(JSON.stringify({browser:engine.name(),viewport,embedded,action,iteration:i,samples}));
  }
+ const assert=require('node:assert/strict');
+ if(await toggle.getAttribute('aria-expanded')!=='true')await toggle.click();
+ await page.waitForTimeout(450);
+ await doc.evaluate(()=>window.__motion=[]);
+ await frame.locator('#show-choices').click();
+ await page.waitForTimeout(750);
+ assert(await frame.locator('#show-choices').isDisabled(),'reveal must be irreversible');
+ assert(await toggle.isDisabled(),'keyboard must be disabled after reveal');
+ console.log(JSON.stringify({browser:engine.name(),viewport,embedded,action:'reveal',samples:await doc.evaluate(()=>window.__motion)}));
+ const choices=frame.locator('#answers button:not([disabled])');
+ assert(await choices.count()>0,'answer choices must be available');
+ await doc.evaluate(()=>window.__motion=[]);
+ await choices.first().click();
+ await page.waitForTimeout(750);
+ assert(await frame.locator('#next').isEnabled(),'next must be enabled after answer');
+ console.log(JSON.stringify({browser:engine.name(),viewport,embedded,action:'answer',samples:await doc.evaluate(()=>window.__motion)}));
+ await frame.locator('#next').click();
+ await page.waitForTimeout(750);
+ console.log(JSON.stringify({browser:engine.name(),viewport,embedded,action:'next',keyboardExpanded:await frame.locator('#bid-key-toggle').getAttribute('aria-expanded').catch(()=>null)}));
  await page.close();
  }finally{await browser.close()}
 }
