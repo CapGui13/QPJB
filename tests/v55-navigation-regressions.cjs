@@ -12,6 +12,7 @@ function fixture(search='?embedded=1'){
     set id(id){this._id=id;elements.set(id,this)}
     get id(){return this._id}
     setAttribute(k,v){this.attrs[k]=v;if(k==='href')this.href=v}
+    addEventListener(type,callback){(this.listeners??={})[type]=callback}
     append(...nodes){this.children.push(...nodes)}
     before(...nodes){this.beforeNodes=nodes}
     querySelector(tag){return this.children.find(e=>e.tagName===tag)||null}
@@ -23,10 +24,10 @@ function fixture(search='?embedded=1'){
   const intro=new El('p'),banner=el('qpjb-build-identification'),box=el('fixed-migration-note');
   card.append(intro);nav.append(back);
   const classes=new Set();
-  const document={title:'Candidat',body:{classList:{contains:c=>classes.has(c)}},getElementById:id=>elements.get(id)||null,
+  const document={head:{appendChild(){}},title:'Candidat',body:{classList:{contains:c=>classes.has(c)}},getElementById:id=>elements.get(id)||null,
     querySelector:q=>({'.qpjb-quiz-skip':skip,'.qpjb-quiz-nav':nav,'#parcours-card > p':intro})[q]||null,createElement:t=>new El(t)};
   const location={href:'https://test.invalid/QPJB/quizz.html'+search,search,assign:v=>location.assigned=v};
-  const ctx=vm.createContext({document,location,URL,URLSearchParams,MutationObserver:class{
+  const ctx=vm.createContext({document,location,navigator:{},URL,URLSearchParams,MutationObserver:class{
     constructor(cb){observer=cb} observe(){}
   }});
   return {ctx,document,location,card,skip,nav,back,intro,banner,box,el,classes,notify(){observer?.()}};
@@ -87,7 +88,7 @@ module.exports={testSummary};
 if(require.main===module){
   const {execFileSync}=require('node:child_process');
   const source=execFileSync('python3',['-c',
-    "import sys; sys.path.insert(0,'scripts'); import build_public_site as b; h=b.compile_v55(b.ROOT).decode(); assert '<title>QPJB — Parcours guidé V55</title>' in h; assert 'QPJB V55 — ESSAI ISOLÉ — NON HOMOLOGUÉ' not in h; a=h.index('function fixedFinish(){'); z=h.index('function fixedExport()',a); print(h[a:z])"
+    "import sys; sys.path.insert(0,'scripts'); import build_public_site as b; h=b.compile_v55(b.ROOT, packed=False).decode(); assert '<title>QPJB — Parcours guidé V55</title>' in h; assert 'QPJB V55 — ESSAI ISOLÉ — NON HOMOLOGUÉ' not in h; a=h.index('function fixedFinish(){'); z=h.index('function fixedExport()',a); print(h[a:z])"
   ],{cwd:root,encoding:'utf8'});
   testSummary(source);
 }
