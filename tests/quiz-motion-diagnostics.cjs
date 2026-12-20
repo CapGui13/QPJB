@@ -69,6 +69,7 @@ async function measure(engine,viewport,embedded){
  assert.equal(rapid.expanded,rapid.start,'even number of rapid toggles must preserve starting state');
  assert.equal(rapid.hidden,!rapid.expanded,'keypad hidden state must agree with expanded state');
  assert.equal(rapid.openClass,rapid.expanded,'keypad CSS state must agree with expanded state');
+ if(rapid.expanded)assert.equal(rapid.minHeight,'','expanded keypad must not retain stale collapsed-height reservation');
  console.log(JSON.stringify({browser:engine.name(),viewport,embedded,action:'rapid-toggle',rapid}));
  console.log(JSON.stringify({browser:engine.name(),viewport,embedded,action:'next',nextState,keyboardExpanded:await frame.locator('#bid-key-toggle').getAttribute('aria-expanded').catch(()=>null)}));
  assert.deepEqual(pageErrors,[],`unexpected page errors in ${engine.name()} ${viewport.width}px embedded=${embedded}`);
