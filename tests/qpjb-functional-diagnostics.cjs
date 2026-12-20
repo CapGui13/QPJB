@@ -51,7 +51,7 @@ async function guided(engine,viewport){
  const summary=await page.evaluate(legacy=>QPJBFixedPilot.migrationPreview(legacy,'position'),legacy);assert.equal(summary.historicalPosition,1);assert.equal(summary.transferredBlocks,0);
  await page.locator('#fixed-migration-policy').selectOption('position');
  await page.locator('#fixed-import-file').setInputFiles({name:'legacy.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(legacy))});
- await page.waitForFunction(()=>document.querySelector('#progress-export-status').textContent.includes('Parcours restauré'));
+ await page.waitForFunction(()=>document.querySelector('#progress-export-status').textContent.includes('Parcours restauré')&&QPJBFixedPilot.state().migrationStart===1);
  const migrated=await state();assert.equal(migrated.migrationStart,1);assert.equal(migrated.history.length,0);assert.deepEqual(migrated.migration.source,legacy);
  await page.reload();await page.waitForFunction(()=>window.QPJBFixedPilot&&!document.documentElement.classList.contains('qpjb-fixed-boot'));assert.deepEqual(await state(),migrated);
  assert.deepEqual(errors,[]);

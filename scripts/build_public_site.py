@@ -248,7 +248,14 @@ def compile_v55(root, *, packed=True):
             raise ValueError('Unexpected V55 restore/reset target: '+target)
     result=result.replace(reset_target,reveal_helper+reset_target,1)
     result=result.replace(reset_apply,"fixedClearRevealMarkers();"+reset_apply,1)
-    result=result.replace(import_target,"if(!confirm(message))return;fixedClearRevealMarkers();fixedSetRuntime(runtime);",1)
+    result=result.replace(import_target,"if(!confirm(message)){$('progress-export-status').textContent='Import annulé.';return;}fixedClearRevealMarkers();fixedSetRuntime(runtime);",1)
+    import_begin="input.onchange=async()=>{try{if(!input.files[0])return;const file=input.files[0];if(file.size>8*1024*1024)"
+    reset_end="fixedState=fixedEngine.empty();fixedSave();exitSession();renderHomePlaceholder();stats()}"
+    for target in (import_begin,reset_end):
+        if result.count(target)!=1:
+            raise ValueError('Unexpected V55 import/reset status target: '+target)
+    result=result.replace(import_begin,"input.onchange=async()=>{try{if(!input.files[0])return;$('progress-export-status').textContent='Import en cours…';const file=input.files[0];if(file.size>8*1024*1024)",1)
+    result=result.replace(reset_end,"fixedState=fixedEngine.empty();fixedSave();exitSession();renderHomePlaceholder();stats();$('progress-export-status').textContent='Parcours remis à zéro.'}",1)
     if packed:
         # Notify the parent only after the compressed runtime and navigation are ready.
         ready="window.parent.postMessage({type:'qpjb-quizz-ready'},location.origin);"
