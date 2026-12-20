@@ -26,11 +26,17 @@
   const p=document.createElement('p');p.textContent='65 séances, 13 révisions générales et des révisions personnalisées de tes erreurs.';
   const open=document.createElement('button');open.id='qpjb-fixed-start';open.className='primary';open.type='button';open.textContent='Accéder à mon parcours →';
   const destination=href('quizz-parcours-fixe-preview.html');
+  // Warm the destination using browser-managed prefetch so the complete response
+  // can enter the HTTP cache. Cancelling a streaming fetch after headers does not.
   let warmed=false;
   const prewarm=()=>{
-    if(warmed||typeof navigator==='undefined'||!navigator.serviceWorker?.controller||navigator.connection?.saveData)return;
+    if(warmed||navigator.connection?.saveData)return;
     warmed=true;
-    fetch(destination,{headers:{'X-QPJB-Prewarm':'1'}}).then(r=>r.body?.cancel()).catch(()=>{warmed=false});
+    const link=document.createElement('link');
+    link.rel='prefetch';
+    link.as='document';
+    link.href=destination;
+    document.head.appendChild(link);
   };
   open.addEventListener('pointerenter',prewarm,{once:true});
   open.addEventListener('focus',prewarm,{once:true});
