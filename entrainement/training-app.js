@@ -657,13 +657,304 @@ const ORIGINAL_ADDITIONAL_HANDS = {
   "SRC-BH-111-S01-01": "♠ D 8 6 5 | ♥ 6 4 | ♦ D 8 3 2 | ♣ D 6 3",
   "SRC-BH-111-S01-06": "♠ D 8 3 | ♥ D 6 5 | ♦ A D V 9 8 2 | ♣ 6"
 };
+const ORIGINAL_PLAY_DIAGRAMS = {
+  "SRC-BH-048-S02-01": {
+    "north": [
+      "A R V 10 6",
+      "7 5 2",
+      "A V 2",
+      "R 5"
+    ],
+    "south": [
+      "D 5",
+      "R D V",
+      "D 6 4 3",
+      "A D 10 2"
+    ],
+    "contract": "6 Sans-Atout",
+    "lead": "10 de Cœur"
+  },
+  "SRC-BH-049-S02-01": {
+    "north": [
+      "A 4 3",
+      "9 8 4",
+      "V 10 9 6 2",
+      "A 8"
+    ],
+    "south": [
+      "9 2",
+      "A R D",
+      "R D 8 5 3",
+      "D 7 3"
+    ],
+    "contract": "3 Sans-Atout",
+    "lead": "5 de Pique"
+  },
+  "SRC-BH-050-S02-01": {
+    "north": [
+      "R D 10 3",
+      "D V",
+      "6 3",
+      "A R D V 8"
+    ],
+    "south": [
+      "A 6 4 2",
+      "7 6",
+      "A 8 4",
+      "7 5 3 2"
+    ],
+    "contract": "4 Piques",
+    "lead": "As de Coeur"
+  },
+  "SRC-BH-051-S02-01": {
+    "north": [
+      "R 4 2",
+      "A D 5",
+      "A 9 8 4",
+      "9 5 3"
+    ],
+    "south": [
+      "A D V 10 9 6",
+      "8 4",
+      "6",
+      "A 7 4 2"
+    ],
+    "contract": "4 Piques",
+    "lead": "3 de Cœur"
+  },
+  "SRC-BH-061-S02-01": {
+    "north": [
+      "D 10 7 2",
+      "8 6",
+      "D V 7 2",
+      "D V 5"
+    ],
+    "south": [
+      "A R V 6 3",
+      "9 5",
+      "A 4",
+      "R 10 4 3"
+    ],
+    "contract": "4 Piques",
+    "lead": "Dame de Cœur"
+  },
+  "SRC-BH-064-S02-01": {
+    "north": [
+      "D 10 7 2",
+      "8 6",
+      "D V 7 2",
+      "D V 5"
+    ],
+    "south": [
+      "A R V 6 3",
+      "9 5",
+      "A 4",
+      "R 10 4 3"
+    ],
+    "contract": "4 Piques",
+    "lead": "Dame de Cœur"
+  },
+  "SRC-BH-072-S02-01": {
+    "north": [
+      "A R D 9 8",
+      "V 5",
+      "A R D",
+      "R D 3"
+    ],
+    "south": [
+      "V 10 4 3",
+      "9 6 3",
+      "10 4 2",
+      "8 7 2"
+    ],
+    "contract": "4 Piques",
+    "lead": "As de Cœur"
+  },
+  "SRC-BH-083-S02-01": {
+    "north": [
+      "A D",
+      "7 5 2",
+      "R D V 8 2",
+      "R V 10"
+    ],
+    "south": [
+      "7 4",
+      "A D 4",
+      "A 10 6 3",
+      "8 7 6 3"
+    ],
+    "contract": "3 Sans-Atout",
+    "lead": "6 de Pique"
+  },
+  "SRC-BH-085-S02-01": {
+    "north": [
+      "A R D",
+      "7 5 4 3 2",
+      "A R D",
+      "A 4"
+    ],
+    "south": [
+      "V 10 4",
+      "8 6",
+      "V 10 8 2",
+      "R V 5 2"
+    ],
+    "contract": "3 Sans-Atout",
+    "lead": "3 de Trèfle"
+  },
+  "SRC-BH-090-S02-01": {
+    "north": [
+      "A R 10 9",
+      "A R 5",
+      "A 7 5 3 2",
+      "9"
+    ],
+    "south": [
+      "D V 3 2",
+      "8 7 2",
+      "4",
+      "R 7 6 4 2"
+    ],
+    "contract": "4 Piques",
+    "lead": "Dame de Cœur"
+  },
+  "SRC-BH-098-S02-01": {
+    "north": [
+      "6 4 3",
+      "A D 8",
+      "A D 10 4",
+      "8 7 3"
+    ],
+    "south": [
+      "A R 2",
+      "R V 4",
+      "V 3 2",
+      "V 6 5 2"
+    ],
+    "contract": "3 Sans-Atout",
+    "lead": "Dame de Pique"
+  },
+  "SRC-BH-101-S02-01": {
+    "north": [
+      "A 8 5",
+      "A 8 5",
+      "A 9 6 4 2",
+      "10 2"
+    ],
+    "south": [
+      "D V 2",
+      "6 4 3",
+      "8 5",
+      "R D V 9 8"
+    ],
+    "contract": "1 Sans-Atout",
+    "lead": "4 de Pique"
+  },
+  "SRC-BH-103-S02-01": {
+    "north": [
+      "6 4 3",
+      "A 9 5 4",
+      "10 8",
+      "A 8 6 3"
+    ],
+    "south": [
+      "A R 9 8 2",
+      "R 3 2",
+      "7 5 4",
+      "5 2"
+    ],
+    "contract": "2 Piques",
+    "lead": "Valet de Trèfle"
+  },
+  "SRC-BH-105-S02-01": {
+    "north": [
+      "A 7 5 2",
+      "A V 10 9",
+      "A D 6",
+      "9 2"
+    ],
+    "south": [
+      "R V 3",
+      "R D 8 4 2",
+      "7 5",
+      "V 8 3"
+    ],
+    "contract": "4 Coeurs",
+    "lead": "petit atout"
+  },
+  "SRC-BH-112-S02-01": {
+    "north": [
+      "R D 9",
+      "V 4",
+      "D 8 7",
+      "A 7 5 4 3"
+    ],
+    "south": [
+      "A V 10 8 7 5 2",
+      "A 3",
+      "6 4 2",
+      "D"
+    ],
+    "contract": "4 Piques",
+    "lead": "10 de Carreau"
+  },
+  "SRC-BH-095-S02-01": {
+    "north": [
+      "A 5 2",
+      "9 8 4",
+      "6 4 3",
+      "D V 9 8"
+    ],
+    "south": [
+      "R 6 3",
+      "A 7 3 2",
+      "A 9 5 2",
+      "A 10"
+    ],
+    "contract": "1 Sans-Atout",
+    "lead": "Dame de Pique"
+  },
+  "SRC-BH-096-S02-01": {
+    "north": [
+      "A D 7",
+      "8 6 3",
+      "R 5 2",
+      "8 6 5 4"
+    ],
+    "south": [
+      "R 9 8 6 3",
+      "A 5 2",
+      "A 10",
+      "R D 2"
+    ],
+    "contract": "4 Piques",
+    "lead": "Dame de Cœur"
+  },
+  "SRC-BH-097-S02-01": {
+    "north": [
+      "R D 10 8",
+      "R 10 4",
+      "V 4",
+      "9 7 5 2"
+    ],
+    "south": [
+      "A V 7 5 3",
+      "A V 6 2",
+      "A D",
+      "6 4"
+    ],
+    "contract": "4 Piques",
+    "lead": "Roi de Trèfle"
+  }
+};
+function originalPlayDiagram(x){const d=ORIGINAL_PLAY_DIAGRAMS[x.id];if(!d)return '';const hand=h=>'♠ '+h[0]+' | ♥ '+h[1]+' | ♦ '+h[2]+' | ♣ '+h[3];return '<p><strong>Contrat :</strong> '+esc(d.contract)+' · <strong>Entame :</strong> '+esc(d.lead)+'</p><p><strong>Nord</strong></p>'+originalStructuredHand(hand(d.north))+'<p><strong>Sud</strong></p>'+originalStructuredHand(hand(d.south));}
 function quizOriginal(x){
  const reviewedHand=ORIGINAL_REVIEWED_HANDS[x.id]||ORIGINAL_ADDITIONAL_HANDS[x.id];
  const p=visibleAnswer(id),back=cat==='play'?playBackTarget():biddingBackTarget();
  const block=(value)=>value?`<div class="game-solution" style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(value)}</div>`:'';
  return `<div class="qpjb-quiz-nav"><button class="back" onclick="go('${back}')">← ${esc(title())}</button><span class="badge">Exercice ${seqNum(x)}</span></div>
  <section class="panel play-free-panel"><span class="muted">Réponse libre · Niveau ${esc(x.level)}</span><h2>À vous de jouer</h2><p class="q">${esc(x.prompt)}</p>
- ${reviewedHand?`<div class="game-solution">${originalContext(reviewedHand)}</div><details ${ORIGINAL_ADDITIONAL_HANDS[x.id]?'open':''}><summary>Énoncé source</summary>${block(x.situation)}</details>`:x.situation?`<div class="game-solution" style="white-space:pre-wrap;overflow-wrap:anywhere">${originalContext(x.situation)}</div>`:''}${x.contextSupplement?`<div class="game-solution" style="white-space:pre-wrap;overflow-wrap:anywhere">${originalContext(x.contextSupplement)}</div>`:''}
+ ${originalPlayDiagram(x)}${reviewedHand?`<div class="game-solution">${originalContext(reviewedHand)}</div><details ${ORIGINAL_ADDITIONAL_HANDS[x.id]?'open':''}><summary>Énoncé source</summary>${block(x.situation)}</details>`:x.situation?`<div class="game-solution" style="white-space:pre-wrap;overflow-wrap:anywhere">${originalContext(x.situation)}</div>`:''}${x.contextSupplement?`<div class="game-solution" style="white-space:pre-wrap;overflow-wrap:anywhere">${originalContext(x.contextSupplement)}</div>`:''}
  ${playSeen||p?.done?'':`<button class="btn primary" onclick="revealPlay()">Découvrir le corrigé →</button>`}
  ${playSeen||p?.done?`<div class="feedback" id="original-analysis"><h3>Réponse et analyse</h3>${x.originalPrintedResponse?`<p><strong>Réponse relevée :</strong> ${esc(x.originalPrintedResponse)}</p>`:''}<div class="game-solution analysis-body">${formatPlayAnalysis(x.solution)}</div>${x.correctionNote?`<div class="learning-point"><strong>Précision éditoriale</strong>${block(x.correctionNote)}</div>`:''}${x.originalCorrectionExcerpt?`<details><summary>Extrait du corrigé original</summary>${block(x.originalCorrectionExcerpt)}</details>`:''}
  ${p?.done?`<p class="completion-notice" role="status">${p.ok?'✓ Exercice terminé — réussi':'✓ Exercice terminé — à revoir'}</p>`:`<p>Votre raisonnement correspondait-il à la réponse ?</p><div class="gamecheck"><button class="btn" onclick="assess(true)">✓ J’avais trouvé</button><button class="btn" onclick="assess(false)">↻ À retravailler</button></div>`}</div>`:''}
