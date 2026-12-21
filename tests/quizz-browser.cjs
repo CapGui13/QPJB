@@ -551,9 +551,10 @@ const server=http.createServer((req,res)=>{
     await app.mouse.wheel(0,-240);
     await app.waitForFunction(()=>scrollY<20);
     assert.equal(await child.evaluate(()=>scrollY),0);
-    const settingsHeight=await app.locator('#quizz-frame').evaluate(el=>el.clientHeight);
     await embedded.locator('#qpjb-fixed-start').waitFor({state:'visible'});
     await embedded.locator('a[href*="legacy=1"]').click();
+    await embedded.locator('#parcours-start').waitFor({state:'visible'});
+    const settingsHeight=await app.locator('#quizz-frame').evaluate(el=>el.clientHeight);
     await embedded.locator('#parcours-start').click();
     await embedded.locator('body.parcours-session').waitFor({state:'visible'});
     await app.waitForFunction(old=>{
