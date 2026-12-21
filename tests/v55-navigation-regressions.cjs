@@ -8,7 +8,7 @@ function fixture(search='?embedded=1'){
   let observer;
   const elements=new Map();
   class El{
-    constructor(tag){this.tagName=tag;this.children=[];this.attrs={};this.hidden=false;this.textContent='';}
+    constructor(tag){this.tagName=tag;this.children=[];this.attrs={};this.style={cssText:''};this.hidden=false;this.textContent='';}
     set id(id){this._id=id;elements.set(id,this)}
     get id(){return this._id}
     setAttribute(k,v){this.attrs[k]=v;if(k==='href')this.href=v}
@@ -26,7 +26,7 @@ function fixture(search='?embedded=1'){
   const classes=new Set();
   const document={head:{appendChild(){}},title:'Candidat',body:{classList:{contains:c=>classes.has(c)}},getElementById:id=>elements.get(id)||null,
     querySelector:q=>({'.qpjb-quiz-skip':skip,'.qpjb-quiz-nav':nav,'#parcours-card > p':intro})[q]||null,createElement:t=>new El(t)};
-  const location={href:'https://test.invalid/QPJB/quizz.html'+search,search,assign:v=>location.assigned=v};
+  const location={href:'https://test.invalid/QPJB/quizz.html'+search,search,assign:v=>location.assigned=v,replace:v=>location.replaced=v};
   const ctx=vm.createContext({document,location,navigator:{},URL,URLSearchParams,MutationObserver:class{
     constructor(cb){observer=cb} observe(){}
   }});
@@ -55,6 +55,13 @@ for(const search of ['?embedded=1','']){
   assert.equal(n.back.textContent,'← Accueil QPJB');
   assert.equal(n.document.getElementById('qpjb-v55-free-return').href,'https://test.invalid/QPJB/quizz.html'+search);
   assert(n.banner.removed);
+  const free=n.document.getElementById('qpjb-v55-free-return');
+  if(search){
+    let prevented=false;
+    free.listeners.click({button:0,preventDefault(){prevented=true}});
+    assert.equal(prevented,true);
+    assert.equal(n.location.replaced,free.href,'Embedded navigation replaces joint history');
+  }else assert.equal(free.listeners?.click,undefined);
 }
 console.log('PASS V55 navigation: sortie de séance, archive, retour accueil, retour quiz libre');
 
