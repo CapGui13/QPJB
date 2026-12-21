@@ -63,6 +63,25 @@ const base=process.argv[2]||'http://127.0.0.1:8765/QPJB/';
   await page.waitForFunction(()=>document.querySelector('#progress-export-status').textContent.includes('Parcours restauré'));
   assert.deepEqual(await page.evaluate(()=>QPJBFixedPilot.state()),saved,'Valid import restores active progress');
   console.log('PASS progress reload, invalid import and restoration');
+  // Open the actual archive route and capture its native export without altering storage.
+  const beforeArchive=await page.evaluate(()=>localStorage.getItem('qpjb-fixed-interface-v53'));
+  await page.locator('a[href*="legacy=1"]').click();
+  await page.waitForURL(/legacy=1/);
+  await page.locator('#progress-export').waitFor({state:'attached'});
+  const historical=await page.evaluate(async()=>{
+   const original=URL.createObjectURL;let blob;
+   URL.createObjectURL=function(value){blob=value;return original.call(URL,value)};
+   try{document.querySelector('#progress-export').click();if(!blob)throw Error('Archive export missing');return await blob.text()}
+   finally{URL.createObjectURL=original}
+  });
+  assert.equal(JSON.parse(historical).format,'QPJB_PROGRESS_EXPORT_1');
+  await page.goto(new URL('quizz-parcours-fixe-preview.html',base).href);
+  await page.waitForFunction(()=>window.QPJBFixedPilot);
+  assert.equal(await page.evaluate(()=>localStorage.getItem('qpjb-fixed-interface-v53')),beforeArchive,'Archive navigation preserves V55 storage');
+  await page.locator('#fixed-import-file').setInputFiles({name:'historical.json',mimeType:'application/json',buffer:Buffer.from(historical)});
+  await page.waitForFunction(()=>document.querySelector('#progress-export-status').textContent.includes('Import refusé'));
+  assert.deepEqual(await page.evaluate(()=>QPJBFixedPilot.state()),saved,'Historical import cannot overwrite active V55');
+  console.log('PASS historical export and active progress protection');
   await context.setOffline(true);
   await page.goto(new URL('quizz-parcours-fixe-preview.html?embedded=1',base).href);
   await page.waitForFunction(()=>window.QPJBFixedPilot&&!document.documentElement.classList.contains('qpjb-fixed-boot'),null,{timeout:30000});
