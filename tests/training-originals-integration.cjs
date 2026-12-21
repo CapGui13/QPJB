@@ -38,6 +38,12 @@ const run=code=>vm.runInContext(code,ctx);
  assert.equal(run("PLAY_TOPICS.flatMap(t=>D.play.filter(x=>playTopicId(x)===t.id)).length"),235);
  run("typ('play');playTopic('entames');item('SRC-BH-079-S01-01');revealPlay();assess(false)");
  assert.equal(JSON.parse(data.get(KEY))['SRC-BH-079-S01-01'].validated,false);
+ assert.match(run("originalContext('Main : ♠ D 9 2 | ♥ 8 4 3 2 | ♦ 7 5 | ♣ A 9 4 3 ; Enchères : N 1♠ | E passe | S ?')"),/class="original-hand"/);
+ assert.match(run("originalContext('Enchères : N 1♠ | E passe | S ?')"),/class="auc"/);
+ assert.doesNotMatch(run("originalContext('Enchères : N 1♠ | S ?')"),/class="auc"/);
+ assert.match(run("originalStructuredHand('♠ R D 10 9 8 6 3 2 | ♥ chicane | ♦ D 6 | ♣ 7 5 2')"),/class="original-hand"/);
+ assert.doesNotMatch(run("originalStructuredHand('♠ A | ♥ R | ♦ D | ♣ V')"),/class="original-hand"/);
+ assert.equal(run("Object.keys(ORIGINAL_REVIEWED_HANDS).length+Object.keys(ORIGINAL_ADDITIONAL_HANDS).length"),16);
  // Test all 139 active renderer routes, both revealed and unrevealed.
  assert.equal(run(`(()=>{
   let n=0;
