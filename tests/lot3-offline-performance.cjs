@@ -1,0 +1,47 @@
+const {chromium,webkit}=require('playwright');
+const assert=require('node:assert/strict');
+const base=process.argv[2]||'http://127.0.0.1:8765/QPJB/';
+(async()=>{
+ const engine=process.env.PW_BROWSER==='webkit'?webkit:chromium;
+ const browser=await engine.launch();
+ try{
+  for(const viewport of [{width:390,height:844},{width:1280,height:800}]){
+   const results=[];
+   for(const route of ['quizz.html','quizz-parcours-fixe-preview.html']){
+    const context=await browser.newContext({viewport,serviceWorkers:'block'});
+    const page=await context.newPage();
+    const start=Date.now();
+    await page.goto(new URL(route+'?embedded=1',base).href);
+    if(route==='quizz.html'){
+     await page.locator('#qpjb-fixed-start').waitFor({state:'visible'});
+     await page.locator('#qpjb-fixed-start').click();
+    }
+    await page.waitForFunction(()=>window.QPJBFixedPilot&&!document.documentElement.classList.contains('qpjb-fixed-boot'),null,{timeout:30000});
+    const bytes=await page.evaluate(()=>[...performance.getEntriesByType('navigation'),...performance.getEntriesByType('resource')].reduce((n,e)=>n+(e.transferSize||0),0));
+    results.push({route,wallMs:Date.now()-start,finalDocumentTransferBytes:bytes});
+    await context.close();
+   }
+   console.log(JSON.stringify({browser:engine.name(),viewport,results}));
+  }
+  const context=await browser.newContext({viewport:{width:390,height:844}});
+  const page=await context.newPage();
+  await page.goto(base);
+  const ready=await page.evaluate(async()=>{
+   const registration=await navigator.serviceWorker.ready;
+   return new Promise(resolve=>{
+    const channel=new MessageChannel();
+    const timeout=setTimeout(()=>resolve(false),90000);
+    channel.port1.onmessage=e=>{clearTimeout(timeout);resolve(e.data.ok)};
+    (navigator.serviceWorker.controller||registration.active).postMessage({type:'QPJB_PREFETCH_OFFLINE'},[channel.port2]);
+   });
+  });
+  assert.equal(ready,true,'Offline resources cached');
+  await context.setOffline(true);
+  await page.goto(new URL('quizz-parcours-fixe-preview.html?embedded=1',base).href);
+  await page.waitForFunction(()=>window.QPJBFixedPilot&&!document.documentElement.classList.contains('qpjb-fixed-boot'),null,{timeout:30000});
+  await page.locator('#qpjb-v55-free-return').click();
+  await page.locator('#new').waitFor({state:'visible',timeout:30000});
+  console.log('PASS offline V55 and legacy quiz');
+  await context.close();
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});
