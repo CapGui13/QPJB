@@ -608,13 +608,23 @@ function assess(ok){
  if(cat==='play'){if(current()?.exerciseFormat!=='carte_qcm'||!updateCardAnswer(current(),true))render();}
   else if(!updateBiddingAnswer(current(),true))render();
 }
+function originalStructuredHand(value){
+ const raw=String(value||'');
+ const re=/♠\s*([ARDV0-9 ]+)\s*♥\s*([ARDV0-9 ]+)\s*♦\s*([ARDV0-9 ]+)\s*♣\s*([ARDV0-9 ]+)/g;
+ return raw.split(re).map((part,i,parts)=>{
+ if(i%5!==0)return '';
+ const ranks=parts.slice(i+1,i+5).map(s=>(s.match(/10|[ARDV2-9]/g)||[]));
+ if(ranks.length!==4||ranks.flat().length!==13||ranks.some(s=>new Set(s).size!==s.length)||ranks.some((s,j)=>s.join('')!==parts[i+j+1].replace(/\s/g,'')))return esc(part)+(ranks.length===4?esc('♠ '+parts[i+1]+' ♥ '+parts[i+2]+' ♦ '+parts[i+3]+' ♣ '+parts[i+4]):'');
+ return esc(part)+`<div class="original-hand" style="display:grid;gap:4px;margin:12px 0;padding:12px;border:1px solid currentColor;border-radius:8px;white-space:normal">${ranks.map((cards,j)=>`<div><span class="${suitClass('♠♥♦♣'[j])}" style="display:inline-block;width:1.6em;font-weight:700">${'♠♥♦♣'[j]}</span><strong>${esc(cards.join(' '))}</strong></div>`).join('')}</div>`;
+ }).join('');
+}
 function quizOriginal(x){
  const p=visibleAnswer(id),back=cat==='play'?playBackTarget():biddingBackTarget();
  const block=(value)=>value?`<div class="game-solution" style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(value)}</div>`:'';
  return `<div class="qpjb-quiz-nav"><button class="back" onclick="go('${back}')">← ${esc(title())}</button><span class="badge">Exercice ${seqNum(x)}</span></div>
  <section class="panel play-free-panel"><span class="muted">Réponse libre · Niveau ${esc(x.level)}</span><h2>À vous de jouer</h2><p class="q">${esc(x.prompt)}</p>
- ${block(x.situation)}${block(x.contextSupplement)}
- <button class="btn primary" onclick="revealPlay()">${playSeen?'Revoir le corrigé':'Découvrir le corrigé'} →</button>
+ ${x.situation?`<div class="game-solution" style="white-space:pre-wrap;overflow-wrap:anywhere">${originalStructuredHand(x.situation)}</div>`:''}${x.contextSupplement?`<div class="game-solution" style="white-space:pre-wrap;overflow-wrap:anywhere">${originalStructuredHand(x.contextSupplement)}</div>`:''}
+ ${playSeen||p?.done?'':`<button class="btn primary" onclick="revealPlay()">Découvrir le corrigé →</button>`}
  ${playSeen||p?.done?`<div class="feedback" id="original-analysis"><h3>Réponse et analyse</h3>${x.originalPrintedResponse?`<p><strong>Réponse relevée :</strong> ${esc(x.originalPrintedResponse)}</p>`:''}${block(x.solution)}${x.correctionNote?`<div class="learning-point"><strong>Précision éditoriale</strong>${block(x.correctionNote)}</div>`:''}${x.originalCorrectionExcerpt?`<details><summary>Extrait du corrigé original</summary>${block(x.originalCorrectionExcerpt)}</details>`:''}
  ${p?.done?`<p class="completion-notice" role="status">${p.ok?'✓ Exercice terminé — réussi':'✓ Exercice terminé — à revoir'}</p>`:`<p>Votre raisonnement correspondait-il à la réponse ?</p><div class="gamecheck"><button class="btn" onclick="assess(true)">✓ J’avais trouvé</button><button class="btn" onclick="assess(false)">↻ À retravailler</button></div>`}</div>`:''}
  <details class="muted" style="margin-top:16px;overflow-wrap:anywhere"><summary>Sources et références</summary><p>${esc(x.warning)}</p><p>Sujet : ${esc(x.pdfSujet)} · page ${esc(x.page)}<br>Corrigé : ${esc(x.pdfCorrige)}<br>Référence : ${esc(x.sourceId)} · décision ${esc(x.origin)}</p><p>SHA-256 sujet : ${esc(x.shaSujet)}<br>SHA-256 corrigé : ${esc(x.shaCorrige)}</p></details>
