@@ -17,7 +17,7 @@ if(trainingOuterScroll){
  document.documentElement.style.setProperty('--qpjb-training-viewport-height',window.parent.innerHeight+'px');
 }
 function trainingScrollY(){return trainingOuterScroll?window.parent.scrollY:window.scrollY}
-function trainingScrollTo(y){(trainingOuterScroll?window.parent:window).scrollTo(0,y)}
+function trainingScrollTo(y){(trainingOuterScroll?window.parent:window).scrollTo({top:y,left:0,behavior:'instant'})}
 function trainingReportHeight(){
  if(!trainingOuterScroll||!embeddedMode)return;
  const root=document.getElementById('root');if(!root)return;
