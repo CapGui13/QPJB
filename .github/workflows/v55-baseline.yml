@@ -4,9 +4,11 @@ on:
     branches: [main]
     paths:
       - 'scripts/capture_v55_baseline.py'
+      - 'scripts/build_public_site.py'
+      - 'v55-src/**'
       - '.github/workflows/v55-baseline.yml'
 permissions:
-  contents: write
+  contents: read
 jobs:
   baseline:
     runs-on: ubuntu-latest
@@ -131,16 +133,18 @@ jobs:
           cd /tmp/reference
           node tests/v55-navigation-regressions.cjs
       - run: node tests/v55-navigation-regressions.cjs
-      - name: Commit validated candidate to isolated refactor branch
-        if: github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'refactor/v55-baseline'
+      - name: Verify actual checked-in candidate
         run: |
-          test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha }}"
-          git switch -c validated-v55-candidate
-          cp -r /tmp/reference/v55-src .
-          cp /tmp/reference/scripts/build_public_site.py scripts/build_public_site.py
-          git add v55-src scripts/build_public_site.py
-          git -c user.name='QPJB CI' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'refactor(v55): integrate byte-identical separated sources'
-          git push origin HEAD:refs/heads/refactor/v55-baseline
+          python scripts/build_public_site.py --output /tmp/checked-in
+          python - <<'PY'
+          import pathlib,hashlib,json
+          root=pathlib.Path('/tmp/checked-in')
+          actual={p.relative_to(root).as_posix():hashlib.sha256(p.read_bytes()).hexdigest() for p in root.rglob('*') if p.is_file()}
+          expected=json.loads(pathlib.Path('/tmp/baseline/manifest.json').read_text())
+          assert actual==expected
+          print('CHECKED IN SITE IDENTICAL',len(actual))
+          PY
+          git grep -l 'audit/v55-preview' -- scripts tests .github/workflows || true
       - uses: actions/upload-artifact@v4
         with:
           name: v55-baseline-70444e85
