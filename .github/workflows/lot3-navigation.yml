@@ -32,3 +32,10 @@ jobs:
           cp tests/quizz-browser.cjs /tmp/public/tests/
           ln -s "$PWD/node_modules" /tmp/public/node_modules
           PW_BROWSER=${{ matrix.browser }} node /tmp/public/tests/quizz-browser.cjs
+      - name: Offline and entry benchmark
+        if: always()
+        run: |
+          test -d /tmp/public
+          ln -s . /tmp/public/QPJB
+          python -m http.server 8765 --directory /tmp/public --bind 127.0.0.1 >/tmp/lot3-http.log 2>&1 &
+          PW_BROWSER=${{ matrix.browser }} node tests/lot3-offline-performance.cjs
