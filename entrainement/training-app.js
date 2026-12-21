@@ -610,20 +610,39 @@ function assess(ok){
 }
 function originalStructuredHand(value){
  const raw=String(value||'');
- const re=/♠\s*([ARDV0-9 ]+)\s*♥\s*([ARDV0-9 ]+)\s*♦\s*([ARDV0-9 ]+)\s*♣\s*([ARDV0-9 ]+)/g;
- return raw.split(re).map((part,i,parts)=>{
- if(i%5!==0)return '';
- const ranks=parts.slice(i+1,i+5).map(s=>(s.match(/10|[ARDV2-9]/g)||[]));
- if(ranks.length!==4||ranks.flat().length!==13||ranks.some(s=>new Set(s).size!==s.length)||ranks.some((s,j)=>s.join('')!==parts[i+j+1].replace(/\s/g,'')))return esc(part)+(ranks.length===4?esc('♠ '+parts[i+1]+' ♥ '+parts[i+2]+' ♦ '+parts[i+3]+' ♣ '+parts[i+4]):'');
- return esc(part)+`<div class="original-hand" style="display:grid;gap:4px;margin:12px 0;padding:12px;border:1px solid currentColor;border-radius:8px;white-space:normal">${ranks.map((cards,j)=>`<div><span class="${suitClass('♠♥♦♣'[j])}" style="display:inline-block;width:1.6em;font-weight:700">${'♠♥♦♣'[j]}</span><strong>${esc(cards.join(' '))}</strong></div>`).join('')}</div>`;
- }).join('');
+ const rank='(?:10|[ARDV2-9])';
+ const suitRanks='((?:'+rank+'\\s*)+|chicane|[-—])';
+ const re=new RegExp('♠\\s*'+suitRanks+'\\s*\\|?\\s*♥\\s*'+suitRanks+'\\s*\\|?\\s*♦\\s*'+suitRanks+'\\s*\\|?\\s*♣\\s*'+suitRanks,'g');
+ return renderOriginalHands(raw,re);
+}
+function renderOriginalHands(raw,re){
+ let out='',last=0;
+ for(const m of raw.matchAll(re)){
+ const ranks=m.slice(1,5).map(s=>s.match(/10|[ARDV2-9]/g)||[]);
+ if(ranks.flat().length!==13||ranks.some(s=>new Set(s).size!==s.length))continue;
+ out+=esc(raw.slice(last,m.index))+'<div class="original-hand" style="display:grid;gap:4px;margin:12px 0;padding:12px;border:1px solid currentColor;border-radius:8px;white-space:normal">'+ranks.map((cards,j)=>'<div><span class="'+suitClass('♠♥♦♣'[j])+'" style="display:inline-block;width:1.6em;font-weight:700">'+'♠♥♦♣'[j]+'</span><strong>'+esc(cards.join(' ')||'—')+'</strong></div>').join('')+'</div>';
+ last=m.index+m[0].length;
+ }
+ return out+esc(raw.slice(last));
+}
+function originalContext(value){
+ const raw=String(value||'');
+ const m=raw.match(/(?:Enchères|Séquence reconstituée(?: à partir du corrigé)?)\s*:\s*([^\n]+)$/i);
+ if(!m)return originalStructuredHand(raw);
+ const tokens=m[1].split(/\s*[|–]\s*/);
+ const parsed=tokens.map(t=>t.trim().match(/^([SONE])\s+([1-7](?:SA|[♠♥♦♣])|passe|contre|surcontre|X|XX|\?|—)$/i));
+ if(!parsed.length||parsed.some(t=>!t))return originalStructuredHand(raw);
+ const seats='SONE',rows=[];let row=['','','',''],prev=-1;
+ for(const t of parsed){const pos=seats.indexOf(t[1].toUpperCase());if(prev>=0&&pos!==(prev+1)%4)return originalStructuredHand(raw);if(pos<=prev){rows.push(row);row=['','','',''];}row[pos]=t[2];prev=pos;}
+ rows.push(row);
+ return originalStructuredHand(raw.slice(0,m.index))+ '<p class="muted">'+esc(m[0].slice(0,m[0].indexOf(':')))+ '</p>'+auction({auction:rows});
 }
 function quizOriginal(x){
  const p=visibleAnswer(id),back=cat==='play'?playBackTarget():biddingBackTarget();
  const block=(value)=>value?`<div class="game-solution" style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(value)}</div>`:'';
  return `<div class="qpjb-quiz-nav"><button class="back" onclick="go('${back}')">← ${esc(title())}</button><span class="badge">Exercice ${seqNum(x)}</span></div>
  <section class="panel play-free-panel"><span class="muted">Réponse libre · Niveau ${esc(x.level)}</span><h2>À vous de jouer</h2><p class="q">${esc(x.prompt)}</p>
- ${x.situation?`<div class="game-solution" style="white-space:pre-wrap;overflow-wrap:anywhere">${originalStructuredHand(x.situation)}</div>`:''}${x.contextSupplement?`<div class="game-solution" style="white-space:pre-wrap;overflow-wrap:anywhere">${originalStructuredHand(x.contextSupplement)}</div>`:''}
+ ${x.situation?`<div class="game-solution" style="white-space:pre-wrap;overflow-wrap:anywhere">${originalContext(x.situation)}</div>`:''}${x.contextSupplement?`<div class="game-solution" style="white-space:pre-wrap;overflow-wrap:anywhere">${originalContext(x.contextSupplement)}</div>`:''}
  ${playSeen||p?.done?'':`<button class="btn primary" onclick="revealPlay()">Découvrir le corrigé →</button>`}
  ${playSeen||p?.done?`<div class="feedback" id="original-analysis"><h3>Réponse et analyse</h3>${x.originalPrintedResponse?`<p><strong>Réponse relevée :</strong> ${esc(x.originalPrintedResponse)}</p>`:''}${block(x.solution)}${x.correctionNote?`<div class="learning-point"><strong>Précision éditoriale</strong>${block(x.correctionNote)}</div>`:''}${x.originalCorrectionExcerpt?`<details><summary>Extrait du corrigé original</summary>${block(x.originalCorrectionExcerpt)}</details>`:''}
  ${p?.done?`<p class="completion-notice" role="status">${p.ok?'✓ Exercice terminé — réussi':'✓ Exercice terminé — à revoir'}</p>`:`<p>Votre raisonnement correspondait-il à la réponse ?</p><div class="gamecheck"><button class="btn" onclick="assess(true)">✓ J’avais trouvé</button><button class="btn" onclick="assess(false)">↻ À retravailler</button></div>`}</div>`:''}
