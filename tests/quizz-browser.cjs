@@ -310,8 +310,14 @@ const server=http.createServer((req,res)=>{
   await page.locator('#new').click();
   // Attendre le montage de la séance, pas seulement le clic pendant le fondu.
   await page.locator('body.session-mode').waitFor({state:'visible',timeout:12000});
-  const hand=await page.locator('#body .hand .suit .rank').allTextContents();
   const source=JSON.parse(await page.locator('#training-data').textContent());
+  // Session mode can precede rendering of the first exercise on WebKit.
+  await page.waitForFunction(()=>{
+    const hand=[...document.querySelectorAll('#body .hand .suit .rank')].map(e=>e.textContent).join('|');
+    const data=JSON.parse(document.querySelector('#training-data').textContent);
+    return data.exercises.some(x=>x.theme==='ouv'&&x.hand.map(s=>s.join('')).join('|')===hand&&x.auction.length===0);
+  },null,{timeout:12000});
+  const hand=await page.locator('#body .hand .suit .rank').allTextContents();
   const chosen=source.exercises.find(x=>x.theme==='ouv'&&x.hand.map(s=>s.join('')).join('|')===hand.join('|')&&x.auction.length===0);
   assert.ok(chosen,'Opening case is identifiable');
   assert.equal(await page.locator('#answers button').count(),0,'Free entry precedes QCM on a fresh question');
