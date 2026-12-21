@@ -47,7 +47,7 @@
   },{rootMargin:'180px'}):null;
   observer?.observe(section);
   open.onclick=()=>{open.disabled=true;open.textContent='Chargement du parcours…';open.setAttribute('aria-busy','true');if(parent!==window)parent.postMessage({type:'qpjb-quizz-loading-fixed'},location.origin);location.assign(destination);};
-  const archive=document.createElement('a');archive.href=href('quizz.html',true);archive.textContent='Ancien parcours : consulter ou exporter ma progression';
+  const archive=document.createElement('a');archive.href=href('quizz.html',true);archive.textContent='Ancien parcours : consulter ou exporter ma progression';archive.style.cssText='display:inline-flex;align-items:center;min-height:44px;max-width:100%;';
   const note=document.createElement('p');note.append(archive);
   section.append(h,p,open,note);card.before(section);
   const skip=document.querySelector('.qpjb-quiz-skip');
