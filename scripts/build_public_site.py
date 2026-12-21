@@ -130,6 +130,9 @@ def compile_v55(root, *, packed=True):
     for part in parts:
         if isinstance(part,str):
             chunks.append(part)
+        elif 'unpacked' in part:
+            if not packed:
+                chunks.append(part['unpacked'])
         else:
             name=safe_path(part['file'])
             data=(source/name).read_bytes()
@@ -141,13 +144,7 @@ def compile_v55(root, *, packed=True):
     sri=base64.b64encode(hashlib.sha256(engine).digest()).decode('ascii')
     if result.count('integrity="sha256-'+sri+'"')!=1:
         raise ValueError('V55 engine integrity failure')
-    ready="window.parent.postMessage({type:'qpjb-quizz-ready'},location.origin);"
-    if result.count(ready)!=1:
-        raise ValueError('Unexpected V55 ready signal')
-    if packed:
-        return pack_v55(result.replace(ready,'',1))
-    boot="<style>html.qpjb-fixed-boot body{visibility:hidden}html.qpjb-fixed-boot:after{content:'Chargement du parcours…';position:fixed;inset:0;display:grid;place-items:center;color:#e5d4f4;font:600 14px system-ui;pointer-events:none}</style><script>document.documentElement.classList.add('qpjb-fixed-boot');window.addEventListener('DOMContentLoaded',()=>document.documentElement.classList.remove('qpjb-fixed-boot'),{once:true})</script>"
-    return (result[:62066]+boot+result[62066:]).encode('utf-8')
+    return pack_v55(result) if packed else result.encode('utf-8')
 
 
 def pack_v55(html):

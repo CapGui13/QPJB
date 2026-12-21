@@ -1500,6 +1500,4 @@ if(quizEmbedded){
  quizParentMedia?.addEventListener('change',()=>{syncQuizScrollMode();quizReportHeight()});
  quizReportView();
  quizReportHeight();
- window.parent.postMessage({type:'qpjb-quizz-ready'},location.origin);
-}
-})();
+ 

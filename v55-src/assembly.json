@@ -44,7 +44,11 @@
     "file": "008.css",
     "sha256": "44c00909e41764199ca1dd12897b5334317477cfe66777d62a8ebaba32804ab2"
   },
-  "</style><style>",
+  "</style>",
+  {
+    "unpacked": "<style>html.qpjb-fixed-boot body{visibility:hidden}html.qpjb-fixed-boot:after{content:'Chargement du parcours…';position:fixed;inset:0;display:grid;place-items:center;color:#e5d4f4;font:600 14px system-ui;pointer-events:none}</style><script>document.documentElement.classList.add('qpjb-fixed-boot');window.addEventListener('DOMContentLoaded',()=>document.documentElement.classList.remove('qpjb-fixed-boot'),{once:true})</script>"
+  },
+  "<style>",
   {
     "file": "009.css",
     "sha256": "d16328fd74bd160a85484f1c88f3517c56ca156023625d5b199823722ef12df3"
@@ -201,8 +205,15 @@
   },
   "</script>\n<script src=\"./qpjb-fixed-engine-v55.js?v=55-fast1\" integrity=\"sha256-37Kn/rX1EMV6jj9llW7zG/1X1VtPMLRQkZ3bFnbQK8U=\"></script>\n<script>",
   {
-    "file": "041.js",
-    "sha256": "6cb31c545065ffc2f7402d5ff285f35190abf303194215de038c6a7a807dd284"
+    "file": "041.js.before.js",
+    "sha256": "b9cd2c9037006d7f44f0db93e8e2d35a4634130779a4521a2a1f97956738f350"
+  },
+  {
+    "unpacked": "window.parent.postMessage({type:'qpjb-quizz-ready'},location.origin);"
+  },
+  {
+    "file": "041.js.after.js",
+    "sha256": "4bb20f9e0dfc003965a6b410af185f8b09ee628de590e57e561c790a3c067f20"
   },
   "</script><script src=\"./qpjb-fixed-nav-v55.js?v=55-fast1\"></script></body></html>\n"
 ]
