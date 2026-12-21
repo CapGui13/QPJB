@@ -1,7 +1,7 @@
 // QPJB — ressources essentielles disponibles sans réseau après la première installation.
 // Le cache dynamique reste réseau-d'abord afin que les documents et séances publiés
 // soient actualisés dès qu'une connexion est disponible.
-const CACHE = 'qpjb-v131-v55-offline';
+const CACHE = 'qpjb-v132-v55-offline';
 const BASE = '/QPJB/';
 // Les documents inchangés restent disponibles lors des mises à jour de l'application.
 const MEDIA_CACHE = 'qpjb-media-v1';
@@ -36,7 +36,8 @@ const TRAINING_FACSIMILES = Array.from({length:23}, (_,i)=>
 // L'installation ne récupère que le squelette, pas les ~1,1 Mo de QCM
 // ni les 23 images d'origine. Ils seront téléchargés après l'affichage.
 const BACKGROUND_TRAINING = [...TRAINING_MODULES, ...TRAINING_FACSIMILES];
-const BACKGROUND_QUIZZ = [BASE + 'quizz.html?rev=55-recovery1', BASE + 'quizz.html', BASE + 'qpjb-design-tokens.css?v=20261113b', BASE + 'qpjb-bridge-ui.css?v=20261113e', BASE + 'quizz-prerequis.js?v=5', BASE + 'quizz-pedagogie-initiation.js?v=1', BASE + 'quizz-pedagogie-intermediaire.js?v=1', BASE + 'quizz-pedagogie-avancee.js?v=1', BASE + 'quizz-session-plan.js?v=2', BASE + 'quizz-parcours.js?v=37-20261130', BASE + 'quizz-editorial-s1.js?v=33-20261130', BASE + 'quizz-revisions-v17.js?v=37-20261130', BASE + 'quizz-auction-notes-v17.js?v=38-20261201', BASE + 'quizz-coherence-m3-prerequis.js?v=1', BASE + 'quizz-coherence-m2-ordre.js?v=2', BASE + 'quizz-coherence-m5-study.js?v=1', BASE + 'quizz-coherence-study-ui.js?v=1', BASE + 'parcours-recommandations.js?v=1', BASE + 'quizz-apprentissage-concepts.js?v=1', BASE + 'quizz-diagnostic-erreurs.js?v=1', BASE + 'quizz-remediation.js?v=1', BASE + 'quizz-professeur.js?v=1', BASE + 'quizz-durable-m1-adaptation.js?v=2', BASE + 'quizz-durable-m1-guard.js?v=2', BASE + 'quizz-durable-m2-data.js?v=2', BASE + 'quizz-durable-m2-remediation.js?v=2', BASE + 'quizz-durable-m3-maitrise.js?v=2', BASE + 'quizz-durable-m4-transfert.js?v=2', BASE + 'quizz-durable-m5-lecons.js?v=2', BASE + 'quizz-durable-integration.js?v=2'];
+// Les scripts du quiz sont intégrés dans quizz.html à la publication : ne pas les retélécharger.
+const BACKGROUND_QUIZZ = [BASE + 'quizz.html', BASE + 'qpjb-design-tokens.css?v=20261113b', BASE + 'qpjb-bridge-ui.css?v=20261113e'];
 // Parcours fixe V55 : préchargement en arrière-plan, jamais bloquant pour l'installation.
 const BACKGROUND_FIXED = [
   BASE + 'quizz-parcours-fixe-preview.html?v=55-ui3',
@@ -49,7 +50,7 @@ async function cacheOfflineResources() {
   const cache = await caches.open(CACHE);
   for (const resource of [...BACKGROUND_TRAINING, ...BACKGROUND_QUIZZ, ...BACKGROUND_FIXED]) {
     if (await cache.match(resource)) continue;
-    const response = await fetch(resource, {cache: 'no-store'});
+    const response = await fetch(resource, {cache: 'no-cache'});
     if (!response.ok) throw new Error('Cache QPJB incomplet: ' + resource);
     await cache.put(resource, response);
   }
@@ -211,7 +212,7 @@ self.addEventListener('fetch', event => {
       if(existing&&Date.now()-existing.time<30000){
         const hit=await existing.promise;if(hit)return hit.clone();
       }
-      const promise=fetch(url.href,{cache:'no-store',signal:AbortSignal.timeout(30000)}).then(async response=>{
+      const promise=fetch(url.href,{cache:'no-cache',signal:AbortSignal.timeout(30000)}).then(async response=>{
         if(!response.ok)return null;
         try{await cache.put(url.href,response.clone())}catch(_){}
         return response;
@@ -235,7 +236,7 @@ self.addEventListener('fetch', event => {
       // leurs URL ne contiennent pas de nouveau numéro de version.
       const freshCode = /\.(?:html?|css|js|json|webmanifest)$/i.test(url.pathname);
       const response = await fetch(request, {
-        cache: freshTraining || freshCode ? 'no-store' : 'default',
+        cache: freshTraining || freshCode ? 'no-cache' : 'default',
         signal: AbortSignal.timeout(/\/quizz(?:-parcours-fixe-preview)?\.html$/.test(url.pathname)?30000:6500)
       });
       if (response.ok && response.status !== 204) {

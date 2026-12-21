@@ -877,7 +877,7 @@ async function fetchPBN(url) {
 // ── helpers ────────────────────────────────────────────────────────────
 const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 const _splashShown = Date.now();
-const _SPLASH_MIN = 3000;
+const _SPLASH_MIN = 2000;
 function finishSplash() {
   if (_splashCompleted) return;
   _splashCompleted = true;
