@@ -557,10 +557,10 @@ const server=http.createServer((req,res)=>{
     const settingsHeight=await app.locator('#quizz-frame').evaluate(el=>el.clientHeight);
     await embedded.locator('#parcours-start').click();
     await embedded.locator('body.parcours-session').waitFor({state:'visible'});
-    await app.waitForFunction(old=>{
+    try{await app.waitForFunction(old=>{
       const f=document.getElementById('quizz-frame'),shell=f.contentDocument.querySelector('.app-shell');
       return f.clientHeight<old&&Math.abs(f.clientHeight-Math.max(innerHeight,Math.ceil(shell.getBoundingClientRect().bottom)+2))<=4;
-    },settingsHeight);
+    },settingsHeight);}catch(e){console.log('IFRAME_DIAGNOSTIC',JSON.stringify(await app.evaluate(old=>{const f=document.getElementById('quizz-frame'),d=f.contentDocument,shell=d.querySelector('.app-shell');return {old,height:f.clientHeight,viewport:innerHeight,shellBottom:shell.getBoundingClientRect().bottom,documentHeight:d.documentElement.scrollHeight,bodyHeight:d.body.scrollHeight,url:f.src,parentScroll:scrollY,childScroll:f.contentWindow.scrollY}},settingsHeight)));throw e;}
     await embedded.locator('#show-choices').click();
     await embedded.locator('#answers button').first().click();
     await embedded.locator('#answer-feedback').waitFor({state:'visible'});
@@ -618,8 +618,10 @@ const server=http.createServer((req,res)=>{
     const keys=m?[m[1],m[2]]:[motionExercise.answer];
     for(const key of keys)await motion.locator('#bid-keypad [data-bid-key="'+key+'"]').click();
     assert.equal(await motion.locator('#free-answer').inputValue(),motionExercise.answer);
+    await motion.evaluate(()=>{window.__foldTrace=[];const start=performance.now();const tick=()=>{const k=document.getElementById('bid-keypad');window.__foldTrace.push({t:performance.now()-start,height:k?.getBoundingClientRect().height,hidden:k?.hidden,feedback:!!document.querySelector('.feedback')});if(performance.now()-start<1800)requestAnimationFrame(tick)};requestAnimationFrame(tick)});
     await motion.locator('#free-form button[type=submit]').click();
     await motion.waitForTimeout(80);
+    console.log('FOLD_DIAGNOSTIC',JSON.stringify(await motion.evaluate(()=>window.__foldTrace)));
     assert.equal(await motion.locator('.feedback').count(),0,'No corrected answer before the keyboard folds');
     await motion.locator('.feedback').waitFor({state:'visible',timeout:2000});
     assert.equal(await motion.locator('#bid-keypad').count(),0,'Keyboard removed only after the folding transition');
