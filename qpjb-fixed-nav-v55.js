@@ -1,5 +1,7 @@
 (() => {
  document.title='QPJB — Parcours guidé V55';
+ const importButton=document.getElementById('fixed-import');
+ if(importButton)importButton.textContent='Importer un fichier de progression (JSON)';
  document.getElementById('qpjb-build-identification')?.remove();
  const intro=document.querySelector('#parcours-card > p');
  if(intro)intro.textContent='65 séances et 13 révisions générales. Une révision personnalisée est proposée à partir de cinq cartes en erreur.';
