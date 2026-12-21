@@ -104,7 +104,7 @@ jobs:
               if packed:
                   return pack_v55(result.replace(ready,'',1))
               boot=BOOT_PLACEHOLDER
-              return result.replace('</head>',boot+'</head>',1).encode('utf-8')
+              return (result[:BOOT_INDEX]+boot+result[BOOT_INDEX:]).encode('utf-8')
 
 
           """
@@ -114,10 +114,10 @@ jobs:
           canonical=pathlib.Path('/tmp/baseline/v55-source.html').read_text()
           import difflib
           # The only unpacked-only insertion is the original boot block.
-          start=canonical.index('</head>')
+          start=raw.index('<style>html.qpjb-fixed-boot body{visibility:hidden}')
           boot=raw[start:start+len(raw)-len(canonical)]
           assert canonical[:start]+boot+canonical[start:]==raw
-          p.write_text(s[:a]+replacement.replace('BOOT_PLACEHOLDER',repr(boot))+s[z:])
+          p.write_text(s[:a]+replacement.replace('BOOT_PLACEHOLDER',repr(boot)).replace('BOOT_INDEX',str(start))+s[z:])
           PY
           python /tmp/reference/scripts/build_public_site.py --output /tmp/refactored
           python - <<'PY'
