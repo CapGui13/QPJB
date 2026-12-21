@@ -21,11 +21,12 @@ jobs:
           set -euo pipefail
           mkdir -p /tmp/inventory
           gh api --paginate "repos/$GITHUB_REPOSITORY/pulls?state=open&per_page=100" --jq '.[] | [.head.ref,.base.ref] | @tsv' > /tmp/inventory/open-prs.tsv
+          gh api --paginate "repos/$GITHUB_REPOSITORY/branches?per_page=100" --jq '.[] | select(.protected) | .name' > /tmp/inventory/protected.txt
           python - <<'PY'
           import subprocess,csv,collections
           def git(*args):
               return subprocess.check_output(['git',*args],text=True).strip()
-          protected={'main'}
+          protected={'main',*open('/tmp/inventory/protected.txt').read().splitlines()}
           for line in open('/tmp/inventory/open-prs.tsv'):
               protected.update(line.strip().split('\t'))
           rows=[]
@@ -38,8 +39,12 @@ jobs:
           with open('/tmp/inventory/branches.csv','w') as f:
               w=csv.writer(f);w.writerow(['branch','sha','ancestry','open_pr_or_main']);w.writerows(rows)
           print(collections.Counter((r[2],r[3]) for r in rows))
+          with open('/tmp/inventory/archive-candidates.csv','w') as f:
+              w=csv.writer(f);w.writerow(['branch','sha','ancestry','protected']);w.writerows(r for r in rows if r[2]=='ancestor-of-main' and not r[3] and not r[0].startswith(('archive/','backup/','stable/','production/','release/','refactor/')))
+          print('Archive candidates:',sum(1 for _ in open('/tmp/inventory/archive-candidates.csv'))-1)
           PY
           git grep -nE '(^|[^[:alnum:]_])(audits/|audit/)' -- scripts tests .github/workflows > /tmp/inventory/audit-references.txt || test "$?" = 1
+          git grep -lE '(^|[^[:alnum:]_])(audits/|audit/)' -- ':!audit' ':!audits' > /tmp/inventory/all-reference-files.txt || test "$?" = 1
           git ls-files audit audits > /tmp/inventory/audit-files.txt
           git ls-files .github/workflows > /tmp/inventory/workflows.txt
           wc -l /tmp/inventory/*
