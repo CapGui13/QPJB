@@ -966,13 +966,64 @@ const ORIGINAL_PLAY_DIAGRAMS = {
   }
 };
 function originalPlayDiagram(x){const d=ORIGINAL_PLAY_DIAGRAMS[x.id];if(!d)return '';return dealViewer(buildCardSeats({north:d.north,south:d.south,northLabel:'Mort · Nord',southLabel:'Sud'}),{perspective:'south',title:'Plan de jeu',contract:d.contract,lead:d.lead})+'<p class="q">'+esc(d.statement)+'</p>';}
+const ORIGINAL_LEAD_HANDS = {
+  "SRC-BH-079-S01-04": [
+    "D 10 2",
+    "A 9 4",
+    "8 7 5 4 2",
+    "R 6"
+  ],
+  "SRC-BH-079-S01-06": [
+    "10 9 7 5",
+    "6 4 2",
+    "9",
+    "A R 7 5 2"
+  ],
+  "SRC-BH-080-S01-04": [
+    "A V 8 3",
+    "9 7 5 2",
+    "R 9 7 2",
+    "6"
+  ],
+  "SRC-BH-080-S01-06": [
+    "A D 8 7 5",
+    "6",
+    "9 7 4 2",
+    "V 9 7"
+  ],
+  "SRC-BH-091-S01-06": [
+    "A V 10 3",
+    "A 6 2",
+    "9 4",
+    "R D 9 3"
+  ],
+  "SRC-BH-132-S01-02": [
+    "V 6",
+    "R D V 3",
+    "D V 10 9 2",
+    "10 5"
+  ],
+  "SRC-BH-132-S01-03": [
+    "R 2",
+    "7 5 3",
+    "A 8 4 2",
+    "A 9 5 2"
+  ],
+  "SRC-BH-132-S01-04": [
+    "D V 10 3",
+    "10 9 4",
+    "D V 9 4 2",
+    "4"
+  ]
+};
+function originalLeadDiagram(x){const h=ORIGINAL_LEAD_HANDS[x.id];return h?dealViewer(buildCardSeats({south:h,southLabel:'Sud'}),{perspective:'south',title:'Choisissez votre entame'}):'';}
 function quizOriginal(x){
  const reviewedHand=ORIGINAL_REVIEWED_HANDS[x.id]||ORIGINAL_ADDITIONAL_HANDS[x.id];
  const p=visibleAnswer(id),back=cat==='play'?playBackTarget():biddingBackTarget();
  const block=(value)=>value?`<div class="game-solution" style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(value)}</div>`:'';
  return `<div class="qpjb-quiz-nav"><button class="back" onclick="go('${back}')">← ${esc(title())}</button><span class="badge">Exercice ${seqNum(x)}</span></div>
  <section class="panel play-free-panel"><span class="muted">Réponse libre · Niveau ${esc(x.level)}</span><h2>À vous de jouer</h2><p class="q">${esc(x.prompt)}</p>
- ${originalPlayDiagram(x)}${ORIGINAL_PLAY_DIAGRAMS[x.id]?`<details><summary>Énoncé source et enchères</summary>${block(x.situation)}</details>`:reviewedHand?`<div class="game-solution">${originalContext(reviewedHand)}</div><details ${ORIGINAL_ADDITIONAL_HANDS[x.id]?'open':''}><summary>Énoncé source</summary>${block(x.situation)}</details>`:x.situation?`<div class="game-solution" style="white-space:pre-wrap;overflow-wrap:anywhere">${originalContext(x.situation)}</div>`:''}${x.contextSupplement?`<div class="game-solution" style="white-space:pre-wrap;overflow-wrap:anywhere">${originalContext(x.contextSupplement)}</div>`:''}
+ ${originalPlayDiagram(x)}${originalLeadDiagram(x)}${ORIGINAL_LEAD_HANDS[x.id]?`<details open><summary>Enchères et énoncé source</summary>${block(x.situation)}</details>`:ORIGINAL_PLAY_DIAGRAMS[x.id]?`<details><summary>Énoncé source et enchères</summary>${block(x.situation)}</details>`:reviewedHand?`<div class="game-solution">${originalContext(reviewedHand)}</div><details ${ORIGINAL_ADDITIONAL_HANDS[x.id]?'open':''}><summary>Énoncé source</summary>${block(x.situation)}</details>`:x.situation?`<div class="game-solution" style="white-space:pre-wrap;overflow-wrap:anywhere">${originalContext(x.situation)}</div>`:''}${x.contextSupplement?`<div class="game-solution" style="white-space:pre-wrap;overflow-wrap:anywhere">${originalContext(x.contextSupplement)}</div>`:''}
  ${playSeen||p?.done?'':`<button class="btn primary" onclick="revealPlay()">Découvrir le corrigé →</button>`}
  ${playSeen||p?.done?`<div class="feedback" id="original-analysis"><h3>Réponse et analyse</h3>${x.originalPrintedResponse?`<p><strong>Réponse relevée :</strong> ${esc(x.originalPrintedResponse)}</p>`:''}<div class="game-solution analysis-body">${formatPlayAnalysis(x.solution)}</div>${x.correctionNote?`<div class="learning-point"><strong>Précision éditoriale</strong>${block(x.correctionNote)}</div>`:''}${x.originalCorrectionExcerpt?`<details><summary>Extrait du corrigé original</summary>${block(x.originalCorrectionExcerpt)}</details>`:''}
  ${p?.done?`<p class="completion-notice" role="status">${p.ok?'✓ Exercice terminé — réussi':'✓ Exercice terminé — à revoir'}</p>`:`<p>Votre raisonnement correspondait-il à la réponse ?</p><div class="gamecheck"><button class="btn" onclick="assess(true)">✓ J’avais trouvé</button><button class="btn" onclick="assess(false)">↻ À retravailler</button></div>`}</div>`:''}
