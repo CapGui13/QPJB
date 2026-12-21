@@ -1,0 +1,90 @@
+name: QPJB V55 consolidated refactor
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/v55-structural-migration.py'
+      - '.github/workflows/v55-consolidated.yml'
+permissions:
+  contents: read
+jobs:
+  structural:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install Pillow==12.0.0
+      - run: |
+          git worktree add --detach /tmp/candidate HEAD
+          python scripts/capture_v55_baseline.py /tmp/candidate /tmp/before
+          python scripts/v55-structural-migration.py /tmp/candidate /tmp/report
+          python scripts/capture_v55_baseline.py /tmp/candidate /tmp/after
+          cmp /tmp/before/manifest.json /tmp/after/manifest.json
+          cmp /tmp/before/storage-expressions.json /tmp/after/storage-expressions.json
+          cd /tmp/candidate
+          node tests/v55-navigation-regressions.cjs
+          git add -A
+          git diff --cached --binary > /tmp/report/structural.patch
+          git grep -nE 'audit/v55-preview|compile_v55' -- scripts tests .github/workflows > /tmp/report/references.txt || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: structural-candidate
+          path: /tmp/report/
+  historical-comparison:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          git worktree add --detach /tmp/reference 70444e8591b3e3f4bf450e38bd3f0afd63b63293
+          mkdir /tmp/report
+          set +e
+          (cd /tmp/reference && node tests/durable-m6-campaign.cjs pair intermediaire 47 20) > /tmp/report/reference.json
+          a=$?
+          node tests/durable-m6-campaign.cjs pair intermediaire 47 20 > /tmp/report/candidate.json
+          b=$?
+          set -e
+          echo "reference=$a candidate=$b" | tee /tmp/report/status.txt
+          test "$a" = "$b"
+          cmp /tmp/report/reference.json /tmp/report/candidate.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: historical-comparison
+          path: /tmp/report/
+  performance:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          pip install Pillow==12.0.0
+          npm install --no-save --package-lock=false playwright
+          npx playwright install --with-deps chromium webkit
+          git worktree add --detach /tmp/reference 70444e8591b3e3f4bf450e38bd3f0afd63b63293
+          python scripts/build_public_site.py --output /tmp/public
+          python -c "import runpy,pathlib; r=pathlib.Path('/tmp/reference'); pathlib.Path('/tmp/public/v55-benchmark-baseline.html').write_bytes(runpy.run_path(str(r/'scripts/build_public_site.py'))['compile_v55'](r,packed=False))"
+          ln -s . /tmp/public/QPJB
+          python -m http.server 8765 --directory /tmp/public --bind 127.0.0.1 >/tmp/http.log 2>&1 &
+          node tests/v55-load-benchmark.cjs http://127.0.0.1:8765/QPJB/ | tee /tmp/benchmark.jsonl
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v55-performance
+          path: /tmp/benchmark.jsonl
