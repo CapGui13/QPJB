@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <script>
 // Empêcher le navigateur (y compris iOS/PWA et le cache arrière-avant)
 // de rouvrir QPJB à l'ancienne position de défilement.
@@ -569,9 +569,9 @@ header{
 .training-toolbar{flex:none;background:#30263c;padding:12px;border-bottom:1px solid rgba(171,130,214,.28)}
 .training-toolbar-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
 .training-toolbar-label{color:#eee3fa;font:700 14px 'Exo 2',system-ui,sans-serif}
-.training-return{cursor:pointer;border:1px solid #806797;border-radius:10px;padding:8px 10px;background:transparent;color:white;font:650 13px 'Exo 2',system-ui,sans-serif}
+.training-return{min-height:44px;cursor:pointer;border:1px solid #806797;border-radius:10px;padding:8px 10px;background:transparent;color:white;font:650 13px 'Exo 2',system-ui,sans-serif}
 .training-switch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.training-tab{cursor:pointer;border:1px solid #806797;border-radius:10px;min-height:42px;background:#3d3454;color:white;font:700 14px 'Exo 2',system-ui,sans-serif}
+.training-tab{cursor:pointer;border:1px solid #806797;border-radius:10px;min-height:44px;background:#3d3454;color:white;font:700 14px 'Exo 2',system-ui,sans-serif}
 .training-tab.active{background:#e8d9f8;color:#382650;border-color:#e8d9f8}
 .training-return:focus-visible,.training-tab:focus-visible{outline:3px solid #c8a6ff;outline-offset:2px}
 #training-frame-wrap{position:relative;flex:1;min-height:0;background:#211d27}
@@ -603,7 +603,7 @@ html.qpjb-quizz-loading #quizz-frame{height:100%!important}
 .quizz-loading-spinner{width:27px;height:27px;border:3px solid #665475;border-top-color:#d4b5ef;border-radius:50%;animation:qpjbTrainingSpin .85s linear infinite}
 @media(prefers-reduced-motion:reduce){.quizz-loading-spinner{animation:none}}
 </style>
-</head>
+<style>button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible,[tabindex='0']:focus-visible{outline:3px solid #7955b5;outline-offset:3px;box-shadow:0 0 0 2px #fff}@media(prefers-color-scheme:dark){button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible,[tabindex='0']:focus-visible{outline-color:#d6baff;box-shadow:0 0 0 2px #211d27}}</style></head>
 <body>
 
 <div id="splash"><div class="splash-stack"><img class="splash-original" id="splash-original" alt="QPJB — L’app du Quai"><img class="splash-blue" id="splash-blue" alt="" aria-hidden="true"></div></div>
@@ -2181,6 +2181,7 @@ document.addEventListener('keydown', e => {
     else if (e.key === 'Escape') { e.preventDefault(); closeLightbox(); }
     return;
   }
+  if(e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.target?.closest?.('input,textarea,select,button,a,[contenteditable=true]'))return;
   const dealVisible = document.getElementById('vdeal').style.display !== 'none';
   if (!dealVisible) return;
   if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); nav(1); }

@@ -13,6 +13,7 @@ const html=fs.readFileSync(path.join(dir,'quizz.html'),'utf8');
 const ctx=vm.createContext({console,window:null,structuredClone});ctx.window=ctx;
 let program;
 for(const m of html.matchAll(/<script src="\.\/([^"?]+)[^"]*"/g)){
+ if(m[1]==='qpjb-fixed-entry-v55.js')continue;
  let src=fs.readFileSync(path.join(dir,m[1]),'utf8');
  if(m[1]==='quizz-parcours.js'){
   const anchor='return {eligibility,adaptiveDiagnostics,';

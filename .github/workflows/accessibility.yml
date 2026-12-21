@@ -1,0 +1,29 @@
+name: QPJB accessibility targeted
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'quizz.html'
+      - 'scripts/build_public_site.py'
+      - 'entrainement/training-core.css'
+      - 'tests/accessibility.cjs'
+      - '.github/workflows/accessibility.yml'
+  workflow_dispatch:
+jobs:
+  readability:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: python3 -m pip install Pillow && python3 scripts/build_public_site.py --output /tmp/pub
+      - run: npm install --no-save playwright && npx playwright install --with-deps chromium webkit
+      - run: |
+          mkdir -p /tmp/host
+          ln -s /tmp/pub /tmp/host/QPJB
+          python3 -m http.server 8000 --directory /tmp/host &
+          curl --retry 5 --retry-connrefused -fsS http://localhost:8000/QPJB/ -o /dev/null
+          node tests/accessibility.cjs http://localhost:8000/QPJB/
