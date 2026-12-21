@@ -1,7 +1,8 @@
 name: Lot 6 final recipe
 on:
   pull_request:
-    branches: [refactor/lot5-repository-inventory]
+    branches: [main, refactor/lot5-repository-inventory]
+  workflow_dispatch:
   push:
     branches: [refactor/lot6-final-recipe]
 permissions:
