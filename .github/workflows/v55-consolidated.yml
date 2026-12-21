@@ -50,13 +50,13 @@ jobs:
       - run: |
           git worktree add --detach /tmp/reference 70444e8591b3e3f4bf450e38bd3f0afd63b63293
           mkdir /tmp/report
-          for profile in intermediaire autonome faible cible aide passe; do
-          for seed in 11 47 103; do
-          key="$profile-$seed"
+          for scenario in 'pair intermediaire 11' 'pair intermediaire 47' 'pair intermediaire 103' 'pair autonome 11' 'pair autonome 47' 'pair autonome 103' 'pair faible 11' 'pair faible 47' 'pair faible 103' 'pair cible 11' 'pair cible 47' 'pair cible 103' 'pair aide 11' 'pair aide 47' 'pair aide 103' 'pair passe 11' 'pair passe 47' 'pair passe 103' 'semantic-pair aide 11' 'semantic-pair cible 47' 'semantic-pair faible 103' 'sensitivity-pair intermediaire 47'; do
+          read -r mode profile seed <<< "$scenario"
+          key="$mode-$profile-$seed"
           set +e
-          (cd /tmp/reference && node tests/durable-m6-campaign.cjs pair "$profile" "$seed" 180) > /tmp/report/reference-$key.json
+          (cd /tmp/reference && node tests/durable-m6-campaign.cjs "$mode" "$profile" "$seed" 180) > /tmp/report/reference-$key.json
           a=$?
-          node tests/durable-m6-campaign.cjs pair "$profile" "$seed" 180 > /tmp/report/candidate-$key.json
+          node tests/durable-m6-campaign.cjs "$mode" "$profile" "$seed" 180 > /tmp/report/candidate-$key.json
           b=$?
           set -e
           echo "$key reference=$a candidate=$b" | tee -a /tmp/report/status.txt
@@ -75,7 +75,6 @@ jobs:
           assert review(a)==review(b), 'Non-timing differences remain; inspect differences.txt'
           print('Equivalent pedagogical outputs, seed',seed)
           PY
-          done
           done
       - uses: actions/upload-artifact@v4
         if: always()
