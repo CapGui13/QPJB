@@ -43,7 +43,7 @@ const caches={open:async()=>({
 })};
 const fetch=async url=>{
  requests.push(url);
- return {ok:!(fail&&url.includes('quizz-prerequis.js'))};
+ return {ok:!(fail&&url.endsWith('/quizz.html'))};
 };
 vm.runInNewContext(read('service-worker.js'),{self,caches,fetch});
 async function warm(){
@@ -54,11 +54,12 @@ async function warm(){
  return messages[0].ok;
 }
 (async()=>{
- assert.equal(await warm(),false,'Missing prerequisites must not report offline ready');
+ assert.equal(await warm(),false,'Missing compiled quiz must not report offline ready');
  fail=false;
  assert.equal(await warm(),true);
- for(const url of ['/QPJB/quizz.html','/QPJB/qpjb-bridge-ui.css?v=20261113e','/QPJB/quizz-prerequis.js?v=5','/QPJB/quizz-pedagogie-initiation.js?v=1','/QPJB/quizz-pedagogie-intermediaire.js?v=1','/QPJB/quizz-pedagogie-avancee.js?v=1','/QPJB/quizz-session-plan.js?v=2','/QPJB/quizz-parcours.js?v=37-20261130','/QPJB/quizz-editorial-s1.js?v=33-20261130','/QPJB/quizz-revisions-v17.js?v=37-20261130','/QPJB/quizz-auction-notes-v17.js?v=38-20261201','/QPJB/quizz-coherence-m3-prerequis.js?v=1','/QPJB/quizz-coherence-m2-ordre.js?v=2','/QPJB/quizz-coherence-m5-study.js?v=1','/QPJB/quizz-coherence-study-ui.js?v=1','/QPJB/parcours-recommandations.js?v=1','/QPJB/quizz-apprentissage-concepts.js?v=1','/QPJB/quizz-diagnostic-erreurs.js?v=1','/QPJB/quizz-remediation.js?v=1','/QPJB/quizz-professeur.js?v=1',...durable.map(n=>'/QPJB/'+n+'?v=2')])
+ for(const url of ['/QPJB/quizz.html','/QPJB/qpjb-design-tokens.css?v=20261113b','/QPJB/qpjb-bridge-ui.css?v=20261113e'])
   assert.ok(cached.has(url),'Offline resource '+url);
+ assert.ok(!requests.some(url=>/\/quizz-[^/]+\.js\?/.test(url)),'Compiled quiz must not download redundant scripts');
  const before=requests.length;
  assert.equal(await warm(),true);
  assert.equal(requests.length,before,'Already warmed: no redundant fetch');

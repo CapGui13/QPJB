@@ -66,10 +66,14 @@ def main(base, head):
         run("node","tests/quizz-catalogue-live.cjs","--early")
         run("node","tests/quizz-distractors.cjs")
         run("node","tests/quizz-free-input.cjs")
-        # Cache must serve the same engine version as the actual HTML.
+        # Published quiz embeds its exact versioned engine; cache the compiled HTML.
         import re
-        version=re.search(r'quizz-parcours\.js\?v=[^"\']+', (ROOT/"quizz.html").read_text(encoding="utf-8"))
-        quick.require(version and "BASE + '"+version[0]+"'" in (ROOT/"service-worker.js").read_text(encoding="utf-8"),"Quiz cache version mismatch")
+        source=(ROOT/"quizz.html").read_text(encoding="utf-8")
+        version=re.search(r'quizz-parcours\.js\?v=[^"\']+', source)
+        compiled=builder.compile_quizz(ROOT).decode("utf-8")
+        worker=(ROOT/"service-worker.js").read_text(encoding="utf-8")
+        engine=(ROOT/"quizz-parcours.js").read_text(encoding="utf-8")
+        quick.require(version and "<script>\n"+engine+"\n</script>" in compiled and "BASE + 'quizz.html'" in worker,"Quiz compiled engine/cache mismatch")
     if training:
         run("node","tests/training-card-integrity.cjs")
         run("node","tests/training-originals.cjs")
