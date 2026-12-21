@@ -26,6 +26,23 @@ jobs:
           cmp /tmp/baseline/manifest.json /tmp/repeat/manifest.json
           cmp /tmp/baseline/v55-unpacked.html /tmp/repeat/v55-unpacked.html
           cmp /tmp/baseline/v55-packed.html /tmp/repeat/v55-packed.html
+      - name: Extract editable source candidate without changing runtime
+        run: |
+          python - <<'PY'
+          import runpy, pathlib, hashlib
+          root=pathlib.Path('/tmp/reference')
+          b=runpy.run_path(str(root/'scripts/build_public_site.py'))
+          raw=b['compile_v55'](root,packed=False).decode()
+          boot="<style>html.qpjb-fixed-boot body{visibility:hidden}html.qpjb-fixed-boot:after{content:'Chargement du parcours…';position:fixed;inset:0;display:grid;place-items:center;color:#e5d4f4;font:600 14px system-ui;pointer-events:none}</style><script>document.documentElement.classList.add('qpjb-fixed-boot');window.addEventListener('DOMContentLoaded',()=>document.documentElement.classList.remove('qpjb-fixed-boot'),{once:true})</script>"
+          assert raw.count(boot)==1
+          source=raw.replace(boot,'',1)
+          ready="window.parent.postMessage({type:'qpjb-quizz-ready'},location.origin);"
+          assert source.count(ready)==1
+          assert b['pack_v55'](source.replace(ready,'',1))==b['compile_v55'](root)
+          pathlib.Path('/tmp/baseline/v55-source.html').write_bytes(source.encode())
+          print('SOURCE VERIFIED',hashlib.sha256(source.encode()).hexdigest())
+          PY
+      - run: node tests/v55-navigation-regressions.cjs
       - uses: actions/upload-artifact@v4
         with:
           name: v55-baseline-70444e85
@@ -34,3 +51,4 @@ jobs:
             /tmp/baseline/storage-expressions.json
             /tmp/baseline/v55-unpacked.html
             /tmp/baseline/v55-packed.html
+            /tmp/baseline/v55-source.html
