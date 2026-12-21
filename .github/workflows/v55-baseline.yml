@@ -71,6 +71,65 @@ jobs:
           assert b['pack_v55'](rebuilt.replace(ready,'',1))==(out/'v55-packed.html').read_bytes()
           print('SPLIT VERIFIED',len(list(dest.iterdir())),'files')
           PY
+      - name: Verify candidate build using separated sources
+        run: |
+          cp -r /tmp/baseline/v55-src /tmp/reference/v55-src
+          python - <<'PY'
+          import pathlib
+          p=pathlib.Path('/tmp/reference/scripts/build_public_site.py')
+          s=p.read_text()
+          a=s.index('def compile_v55(')
+          z=s.index('def pack_v55(',a)
+          replacement="""def compile_v55(root, *, packed=True):
+              source=root/'v55-src'
+              parts=json.loads((source/'assembly.json').read_text(encoding='utf-8'))
+              chunks=[]
+              for part in parts:
+                  if isinstance(part,str):
+                      chunks.append(part)
+                  else:
+                      name=safe_path(part['file'])
+                      data=(source/name).read_bytes()
+                      if hashlib.sha256(data).hexdigest()!=part['sha256']:
+                          raise ValueError('V55 source integrity failure: '+str(name))
+                      chunks.append(data.decode('utf-8'))
+              result=''.join(chunks)
+              engine=(root/'qpjb-fixed-engine-v55.js').read_bytes()
+              sri=base64.b64encode(hashlib.sha256(engine).digest()).decode('ascii')
+              if result.count('integrity="sha256-'+sri+'"')!=1:
+                  raise ValueError('V55 engine integrity failure')
+              ready="window.parent.postMessage({type:'qpjb-quizz-ready'},location.origin);"
+              if result.count(ready)!=1:
+                  raise ValueError('Unexpected V55 ready signal')
+              if packed:
+                  return pack_v55(result.replace(ready,'',1))
+              boot=BOOT_PLACEHOLDER
+              return result.replace('</head>',boot+'</head>',1).encode('utf-8')
+
+
+          """
+          import runpy
+          b=runpy.run_path(str(p))
+          raw=b['compile_v55'](p.parents[1],packed=False).decode()
+          canonical=pathlib.Path('/tmp/baseline/v55-source.html').read_text()
+          import difflib
+          # The only unpacked-only insertion is the original boot block.
+          start=canonical.index('</head>')
+          boot=raw[start:start+len(raw)-len(canonical)]
+          assert canonical[:start]+boot+canonical[start:]==raw
+          p.write_text(s[:a]+replacement.replace('BOOT_PLACEHOLDER',repr(boot))+s[z:])
+          PY
+          python /tmp/reference/scripts/build_public_site.py --output /tmp/refactored
+          python - <<'PY'
+          import pathlib,hashlib,json
+          root=pathlib.Path('/tmp/refactored')
+          actual={p.relative_to(root).as_posix():hashlib.sha256(p.read_bytes()).hexdigest() for p in root.rglob('*') if p.is_file()}
+          expected=json.loads(pathlib.Path('/tmp/baseline/manifest.json').read_text())
+          assert actual==expected, [k for k in actual.keys()|expected.keys() if actual.get(k)!=expected.get(k)]
+          print('REFACTORED PUBLIC SITE IDENTICAL',len(actual))
+          PY
+          cd /tmp/reference
+          node tests/v55-navigation-regressions.cjs
       - run: node tests/v55-navigation-regressions.cjs
       - uses: actions/upload-artifact@v4
         with:
@@ -82,3 +141,4 @@ jobs:
             /tmp/baseline/v55-packed.html
             /tmp/baseline/v55-source.html
             /tmp/baseline/v55-src/
+            /tmp/reference/scripts/build_public_site.py
