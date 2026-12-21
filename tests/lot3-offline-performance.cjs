@@ -82,6 +82,22 @@ const base=process.argv[2]||'http://127.0.0.1:8765/QPJB/';
   await page.waitForFunction(()=>document.querySelector('#progress-export-status').textContent.includes('Import refusé'));
   assert.deepEqual(await page.evaluate(()=>QPJBFixedPilot.state()),saved,'Historical import cannot overwrite active V55');
   console.log('PASS historical export and active progress protection');
+  // A separate fresh profile verifies migration without touching the active profile.
+  const fresh=await browser.newContext({viewport:{width:390,height:844}});
+  try{
+   const target=await fresh.newPage();
+   target.on('dialog',d=>d.accept());
+   await target.goto(new URL('quizz-parcours-fixe-preview.html',base).href);
+   await target.waitForFunction(()=>window.QPJBFixedPilot&&!document.documentElement.classList.contains('qpjb-fixed-boot'));
+   await target.locator('#fixed-import-file').setInputFiles({name:'historical.json',mimeType:'application/json',buffer:Buffer.from(historical)});
+   await target.waitForFunction(()=>document.querySelector('#progress-export-status').textContent.includes('Parcours restauré'));
+   const migrated=await target.evaluate(()=>QPJBFixedPilot.state());
+   assert.deepEqual(migrated.migration.source,JSON.parse(historical),'Original historical export preserved');
+   await target.reload();
+   await target.waitForFunction(()=>window.QPJBFixedPilot&&!document.documentElement.classList.contains('qpjb-fixed-boot'));
+   assert.deepEqual(await target.evaluate(()=>QPJBFixedPilot.state()),migrated,'Migration persists after reload');
+   console.log('PASS historical migration into fresh profile');
+  }finally{await fresh.close()}
   await context.setOffline(true);
   await page.goto(new URL('quizz-parcours-fixe-preview.html?embedded=1',base).href);
   await page.waitForFunction(()=>window.QPJBFixedPilot&&!document.documentElement.classList.contains('qpjb-fixed-boot'),null,{timeout:30000});
