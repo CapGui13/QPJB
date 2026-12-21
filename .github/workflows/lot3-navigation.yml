@@ -1,0 +1,34 @@
+name: Lot 3 navigation
+on:
+  pull_request:
+    branches: [refactor/v55-baseline]
+  push:
+    branches: [refactor/lot3-direct-v55]
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          pip install Pillow==12.0.0
+          npm install --no-save --package-lock=false playwright
+          npx playwright install --with-deps ${{ matrix.browser }}
+          python scripts/build_public_site.py --output /tmp/public
+          mkdir -p /tmp/public/tests
+          cp tests/quizz-browser.cjs /tmp/public/tests/
+          ln -s "$PWD/node_modules" /tmp/public/node_modules
+          PW_BROWSER=${{ matrix.browser }} node /tmp/public/tests/quizz-browser.cjs
