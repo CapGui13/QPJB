@@ -4,47 +4,34 @@ on:
     branches: [main]
     paths:
       - 'scripts/v55-structural-migration.py'
+      - 'v55-src/**'
+      - 'scripts/build_public_site.py'
+      - 'tests/durable-m6-campaign.cjs'
       - '.github/workflows/v55-consolidated.yml'
 permissions:
   contents: read
 jobs:
   structural:
-    permissions:
-      contents: write
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - run: pip install Pillow==12.0.0
       - run: |
-          git worktree add --detach /tmp/candidate HEAD
-          python scripts/capture_v55_baseline.py /tmp/candidate /tmp/before
-          python scripts/v55-structural-migration.py /tmp/candidate /tmp/report
-          python scripts/capture_v55_baseline.py /tmp/candidate /tmp/after
+          git worktree add --detach /tmp/reference 70444e8591b3e3f4bf450e38bd3f0afd63b63293
+          python scripts/capture_v55_baseline.py /tmp/reference /tmp/before
+          python scripts/capture_v55_baseline.py "$PWD" /tmp/after
           cmp /tmp/before/manifest.json /tmp/after/manifest.json
           cmp /tmp/before/storage-expressions.json /tmp/after/storage-expressions.json
-          cd /tmp/candidate
+          cmp /tmp/before/v55-unpacked.html /tmp/after/v55-unpacked.html
+          cmp /tmp/before/v55-packed.html /tmp/after/v55-packed.html
           node tests/v55-navigation-regressions.cjs
-          git add -A
-          git diff --cached --binary > /tmp/report/structural.patch
-      - name: Integrate verified migration on isolated branch
-        if: github.event.pull_request.head.ref == 'refactor/v55-baseline' && github.event.pull_request.head.repo.full_name == github.repository
-        run: |
-          git fetch origin refactor/v55-baseline
-          git switch --detach FETCH_HEAD
-          test "$(git rev-parse HEAD)" = '${{ github.event.pull_request.head.sha }}'
-          git apply --index /tmp/report/structural.patch
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -m 'refactor(v55): integrate byte-identical structural assembly slots'
-          git push origin HEAD:refs/heads/refactor/v55-baseline
-      - name: Record references
-        run: |
-          cd /tmp/candidate
+          mkdir -p /tmp/report
           git grep -nE 'audit/v55-preview|compile_v55' -- scripts tests .github/workflows > /tmp/report/references.txt || true
       - uses: actions/upload-artifact@v4
         if: always()
@@ -63,25 +50,29 @@ jobs:
       - run: |
           git worktree add --detach /tmp/reference 70444e8591b3e3f4bf450e38bd3f0afd63b63293
           mkdir /tmp/report
+          for seed in 47 83 137; do
           set +e
-          (cd /tmp/reference && node tests/durable-m6-campaign.cjs pair intermediaire 47 20) > /tmp/report/reference.json
+          (cd /tmp/reference && node tests/durable-m6-campaign.cjs pair intermediaire "$seed" 60) > /tmp/report/reference-$seed.json
           a=$?
-          node tests/durable-m6-campaign.cjs pair intermediaire 47 20 > /tmp/report/candidate.json
+          node tests/durable-m6-campaign.cjs pair intermediaire "$seed" 60 > /tmp/report/candidate-$seed.json
           b=$?
           set -e
-          echo "reference=$a candidate=$b" | tee /tmp/report/status.txt
+          echo "reference=$a candidate=$b" | tee -a /tmp/report/status.txt
           test "$a" = "$b"
-          diff -u /tmp/report/reference.json /tmp/report/candidate.json | tee /tmp/report/differences.txt || true
-          python - <<'PY'
-          import json
-          a=json.load(open('/tmp/report/reference.json')); b=json.load(open('/tmp/report/candidate.json'))
+          diff -u /tmp/report/reference-$seed.json /tmp/report/candidate-$seed.json | tee /tmp/report/differences-$seed.txt || true
+          python - "$seed" <<'PY'
+          import json,sys
+          seed=sys.argv[1]
+          a=json.load(open(f'/tmp/report/reference-{seed}.json')); b=json.load(open(f'/tmp/report/candidate-{seed}.json'))
           def review(x):
               if isinstance(x,dict):
-                  return {k:review(v) for k,v in x.items() if k not in ('elapsedMs','durationMs','timestamp','generatedAt','wallMs')}
+                  return {k:review(v) for k,v in x.items() if k not in ('elapsedMs','durationMs','timestamp','generatedAt','wallMs','selectionP50','selectionP95') and not (k in ('memory','cpu') and 'node' in x)}
               if isinstance(x,list): return [review(v) for v in x]
               return x
           assert review(a)==review(b), 'Non-timing differences remain; inspect differences.txt'
+          print('Equivalent pedagogical outputs, seed',seed)
           PY
+          done
       - uses: actions/upload-artifact@v4
         if: always()
         with:
