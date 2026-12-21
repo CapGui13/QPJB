@@ -311,14 +311,16 @@ const server=http.createServer((req,res)=>{
   // Attendre le montage de la séance, pas seulement le clic pendant le fondu.
   await page.locator('body.session-mode').waitFor({state:'visible',timeout:12000});
   const source=JSON.parse(await page.locator('#training-data').textContent());
-  // Session mode can precede rendering of the first exercise on WebKit.
+  // Match the actual opening-theme exercise, including auctions with prior passes.
   await page.waitForFunction(()=>{
     const hand=[...document.querySelectorAll('#body .hand .suit .rank')].map(e=>e.textContent).join('|');
     const data=JSON.parse(document.querySelector('#training-data').textContent);
-    return data.exercises.some(x=>x.theme==='ouv'&&x.hand.map(s=>s.join('')).join('|')===hand&&x.auction.length===0);
+    return data.exercises.some(x=>x.theme==='ouv'&&x.hand.map(s=>s.join('')).join('|')===hand);
   },null,{timeout:12000});
   const hand=await page.locator('#body .hand .suit .rank').allTextContents();
-  const chosen=source.exercises.find(x=>x.theme==='ouv'&&x.hand.map(s=>s.join('')).join('|')===hand.join('|')&&x.auction.length===0);
+  const matches=source.exercises.filter(x=>x.theme==='ouv'&&x.hand.map(s=>s.join('')).join('|')===hand.join('|'));
+  assert.ok(matches.length&&matches.every(x=>x.answer===matches[0].answer),'Opening hand identifies an unambiguous answer');
+  const chosen=matches[0];
   assert.ok(chosen,'Opening case is identifiable');
   assert.equal(await page.locator('#answers button').count(),0,'Free entry precedes QCM on a fresh question');
   await tapBid(chosen.answer);
@@ -482,6 +484,9 @@ const server=http.createServer((req,res)=>{
     await app.locator('.training-button-quizz').click();
     await app.waitForFunction(()=>document.getElementById('vquizz').style.display==='block',null,{timeout:12000});
     const embedded=app.frameLocator('#quizz-frame');
+    await embedded.locator('#qpjb-v55-free-return').waitFor({state:'visible',timeout:20000});
+    assert.ok(app.frames().some(f=>new URL(f.url()).pathname.endsWith('/quizz-parcours-fixe-preview.html')),'Home opens V55 directly');
+    await embedded.locator('#qpjb-v55-free-return').click();
     await embedded.locator('#new').waitFor({state:'visible',timeout:12000});
     // #new existe dans le HTML avant la fin du chargement et de l'initialisation de l'iframe.
     // Attendre le signal prêt et la classe intégrée avant d'évaluer les règles CSS.
@@ -540,6 +545,8 @@ const server=http.createServer((req,res)=>{
     await app.addStyleTag({content:'#splash{opacity:0!important;visibility:hidden!important;pointer-events:none!important}'});
     await app.locator('.training-button-quizz').click();
     const embedded=app.frameLocator('#quizz-frame');
+    await embedded.locator('#qpjb-v55-free-return').waitFor({state:'visible',timeout:20000});
+    await embedded.locator('#qpjb-v55-free-return').click();
     await embedded.locator('html.quizz-parent-scroll').waitFor({state:'attached'});
     await app.waitForFunction(()=>{
       const f=document.getElementById('quizz-frame'),d=f.contentDocument;
