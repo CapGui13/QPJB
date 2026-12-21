@@ -5,7 +5,7 @@ const [reference,candidate,outDir]=process.argv.slice(2);
 assert(reference&&candidate&&outDir);
 function load(dir,preFinal=false,beforeCourseReview=false){
  const html=fs.readFileSync(path.join(dir,'quizz.html'),'utf8'),ctx=vm.createContext({console,window:null,structuredClone});ctx.window=ctx;
- for(const m of html.matchAll(/<script src="\.\/([^"?]+)[^"]*"/g))vm.runInContext(fs.readFileSync(path.join(dir,m[1]),'utf8'),ctx,{filename:m[1]});
+ for(const m of html.matchAll(/<script src="\.\/([^"?]+)[^"]*"/g))if(!/^qpjb-fixed-entry-v55\.js$/.test(m[1]))vm.runInContext(fs.readFileSync(path.join(dir,m[1]),'utf8'),ctx,{filename:m[1]});
  const raw=JSON.parse(html.match(/<script id="training-data" type="application\/json">([\s\S]*?)<\/script>/)[1]);
  const meta=ctx.QPJBPrerequis.byId;
  const cards=ctx.QPJBRevisionsV17.prepare(ctx.QPJBEditorialS1.prepare(raw.exercises,ctx.QPJBPrerequis),meta);
