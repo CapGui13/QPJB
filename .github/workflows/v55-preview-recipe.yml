@@ -425,8 +425,8 @@ jobs:
                       }""")
                       assert prefetch['ok'],prefetch
                       count=op.evaluate("""async () => {
-                          const c=await caches.open('qpjb-v127-quizz-navigation1');
-                          const keys=await c.keys();
+                          const names=await caches.keys();
+                          const keys=(await Promise.all(names.map(async name=>(await caches.open(name)).keys()))).flat();
                           return keys.filter(r=>r.url.includes('/quizz-parcours-fixe-preview.html?v=55-fast1')).length;
                       }""")
                       assert count==1,count
