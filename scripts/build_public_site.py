@@ -124,148 +124,30 @@ def compile_quizz(root):
     return result.encode("utf-8")
 
 def compile_v55(root, *, packed=True):
-    """Assemble the validated candidate at build time, never in the browser."""
-    raw=b"".join((root/f"audit/v55-preview/parts/{i:02}.txt").read_bytes() for i in range(14))
-    expected="2f8d7f1770ee9c48d406479ec85213c33ca1d97e561994ef8bc1c1c5181c605e"
-    if len(raw)!=12443538 or hashlib.sha256(raw).hexdigest()!=expected:
-        raise ValueError("V55 reference payload integrity failure")
-    html=raw.decode("utf-8")
-    a=html.index("function createFixedEngine(program, cards) {")
-    b=html.index("const fixedData=JSON.parse(document.getElementById('fixed-data').textContent);",a)
-    script=html.rindex("<script>",0,a)
-    if "</script>" in html[script:a]:
-        raise ValueError("Unexpected V55 script boundary")
-    engine=html[a:b].encode("utf-8")
-    if engine!=(root/"qpjb-fixed-engine-v55.js").read_bytes():
-        raise ValueError("V55 engine integrity failure")
-    sri=base64.b64encode(hashlib.sha256(engine).digest()).decode("ascii")
-    tag=f'<script src="./qpjb-fixed-engine-v55.js?v=55-fast1" integrity="sha256-{sri}"></script>\n'
-    modular=html[:script]+tag+html[script:a]+html[b:]
-    end=modular.rindex("</body></html>")
-    if modular[end+len("</body></html>"):].strip():
-        raise ValueError("Unexpected V55 document ending")
-    nav='<script src="./qpjb-fixed-nav-v55.js?v=55-fast1"></script>'
-    result=modular[:end]+nav+modular[end:]
-    # Reversibility: only the verified externalisation and navigation tag differ.
-    inverse=result.replace(nav,"",1).replace(tag,"",1)
-    inverse=inverse[:a]+engine.decode("utf-8")+inverse[a:]
-    if inverse.encode("utf-8")!=raw:
-        raise ValueError("V55 compilation changed reference content")
-    # Explicit UI-only correction after verifying the pristine reference and reversible extraction.
-    # Publish the approved title immediately; the immutable candidate banner must
-    # never flash while its external engine and navigation script are loading.
-    old_title="<title>QPJB V55 — candidat non homologué</title>"
-    candidate_banner=r'<div id="qpjb-build-identification"[^>]*>QPJB V55 — ESSAI ISOLÉ — NON HOMOLOGUÉ</div>'
-    if result.count(old_title)!=1 or len(re.findall(candidate_banner,result))!=1:
-        raise ValueError("Unexpected V55 candidate identification")
-    result=result.replace(old_title,"<title>QPJB — Parcours guidé V55</title>",1)
-    result=re.sub(candidate_banner,"",result,count=1)
-    old_parser="function normalizeBid(input){\n const raw=String(input||'').trim();if(!raw)return null;\n const value=raw.normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/œ/gi,'oe').toUpperCase().replace(/[\\s.'’_\\-]/g,'');\n if(['P','PAS','PASS','PASSE'].includes(value))return 'Passe';\n if(['X','DBL','DOUBLE','CONTRE','CTRE'].includes(value))return 'Contre';\n if(['XX','RDBL','REDOUBLE','SURCONTRE'].includes(value))return 'Surcontre';\n const m=value.match(/^([1-7])(.+)$/);if(!m)return null;\n const aliases={'♣':'♣',T:'♣',TREFLE:'♣',TREFLES:'♣',CLUB:'♣',CLUBS:'♣','♦':'♦',K:'♦',D:'♦',CARREAU:'♦',CARREAUX:'♦',DIAMOND:'♦',DIAMONDS:'♦','♥':'♥',C:'♥',H:'♥',COEUR:'♥',COEURS:'♥',HEART:'♥',HEARTS:'♥','♠':'♠',P:'♠',S:'♠',PIQUE:'♠',PIQUES:'♠',SPADE:'♠',SPADES:'♠',SA:'SA',NT:'SA',SANSATOUT:'SA',SANSATOUTS:'SA',NOTRUMP:'SA'};\n const suit=aliases[m[2]];return suit?m[1]+suit:null;\n}\n"
-    french_parser="function normalizeBid(input){\n const raw=String(input||'').trim();if(!raw)return null;\n const value=raw.normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/œ/gi,'oe').toUpperCase().replace(/[\\s.'’_\\-]/g,'');\n if(['P','PAS','PASSE'].includes(value))return 'Passe';\n if(['X','CONTRE','CTRE'].includes(value))return 'Contre';\n if(['XX','SURCONTRE'].includes(value))return 'Surcontre';\n const m=value.match(/^([1-7])(.+)$/);if(!m)return null;\n const aliases={'♣':'♣',T:'♣',TREFLE:'♣',TREFLES:'♣','♦':'♦',K:'♦',CARREAU:'♦',CARREAUX:'♦','♥':'♥',C:'♥',COEUR:'♥',COEURS:'♥','♠':'♠',P:'♠',PIQUE:'♠',PIQUES:'♠',SA:'SA',SANSATOUT:'SA',SANSATOUTS:'SA'};\n const suit=aliases[m[2]];return suit?m[1]+suit:null;\n}\n"
-    if result.count(old_parser)!=1:
-        raise ValueError("Unexpected V55 keyboard parser")
-    result=result.replace(old_parser,french_parser,1)
-    # Summary categories must be exclusive, as in the journal/dashboard.
-    # A correct QCM after an incorrect free bid is an error, not also a success.
-    old_summary_count="fixedSave();const f=fixedEngine.facts(fixedState),outcomes=Object.values(sessionResults),ind=outcomes.filter(r=>r.result==='correct'&&!r.assisted&&!r.hadFreeError).length,help=outcomes.filter(r=>r.result==='correct'&&r.assisted).length,wrong=outcomes.filter(r=>r.result==='wrong'||r.hadFreeError).length;"
-    new_summary_count="fixedSave();const f=fixedEngine.facts(fixedState),outcomes=a.answers.map(r=>fixedEngine.outcome(r)),ind=outcomes.filter(r=>r==='correct').length,help=outcomes.filter(r=>r==='help').length,wrong=outcomes.filter(r=>r==='wrong').length,skipped=outcomes.filter(r=>r==='skip').length;"
-    old_summary_row="<div><dt>Erreurs (première enchère comprise)</dt><dd>${wrong}</dd></div></dl><p>${f.pending.length} carte(s) en erreur.</p>"
-    new_summary_row="<div><dt>Erreurs (première enchère comprise)</dt><dd>${wrong}</dd></div><div><dt>Passées</dt><dd>${skipped}</dd></div></dl><p>${f.pending.length} carte(s) en erreur.</p>"
-    if result.count(old_summary_count)!=1 or result.count(old_summary_row)!=1:
-        raise ValueError("Unexpected V55 summary structure")
-    result=result.replace(old_summary_count,new_summary_count,1).replace(old_summary_row,new_summary_row,1)
-    # Apply the same UI changes to the actual published HTML.
-    ui_edits = [
-        [" <p id='bid-key-help' class='bid-key-help' role='status'>Choisis un palier puis une couleur, ou une action.</p>\n <button type='button' id='bid-key-close' class='bid-key-close'>Terminé</button>", ''],
-        ["   $('bid-key-close').onclick=()=>setBidKeyboardOpen(false);", ''],
-        ["return `<button type='button' id='bid-key-toggle' class='bid-key-toggle' aria-controls='bid-keypad' aria-expanded='false'>♠ Clavier bridge</button>", "return `<div class='quiz-bid-actions'><button type='button' id='bid-key-toggle' class='bid-key-toggle' aria-controls='bid-keypad' aria-expanded='false'>♠ Clavier bridge</button><button type='button' id='show-choices' class='free-reveal'>Voir les 4 propositions</button></div>"],
-        ['<button type="button" id="show-choices" class="free-reveal">Voir les 4 propositions</button></form>`:\'\';', '</form>`:!answered&&displayChoices?`<div class="quiz-bid-actions"><button type="button" class="bid-key-toggle" disabled>♠ Clavier bridge</button><button type="button" class="free-reveal" disabled>Voir les 4 propositions</button></div>`:\'\';'],
-        ['let bidKeyboardMotionToken=0;', 'let bidKeyboardMotionToken=0, bidKeyboardScrollOrigin=null;'],
-        [' if(answered)return;\n const stage=stageAt(position),bid=normalizeBid(stage.draft);', ' if(answered||stageAt(position).choicesShown)return;\n const stage=stageAt(position),bid=normalizeBid(stage.draft);'],
-        ["function showChoices(){if(answered)return;const stage=stageAt(position);stage.choicesShown=true;stage.error='';", "function showChoices(){if(answered)return;const stage=stageAt(position);stage.choicesShown=true;stage.error='';\n if(sessionType==='fixed'){try{localStorage.setItem(fixedRevealKey(),'1')}catch(_){}}"],
-        ["function fixedStart(kind='main'){", "function fixedRevealKey(){const a=fixedState.active;return fixedKey+':revealed:'+JSON.stringify([fixedState.history.length,a.kind,a.ids,position]);}\nfunction fixedStart(kind='main'){"],
-        [' fixedSave();enterSession();render();focusQuizQuestion();', " try{if(!answered&&localStorage.getItem(fixedRevealKey())==='1')stageAt(position).choicesShown=true}catch(_){}\n fixedSave();enterSession();render();focusQuizQuestion();"],
-        [' fixedSave();\n}\nfunction fixedFinish(){', ' try{localStorage.removeItem(fixedRevealKey())}catch(_){}\n fixedSave();\n}\nfunction fixedFinish(){'],
-    ]
-    for before, after in ui_edits:
-        if result.count(before)!=1:
-            raise ValueError("Unexpected V55 UI patch target: "+before[:100])
-        result=result.replace(before,after,1)
-    result=result.replace("</head>","<style>.quiz-bid-actions{display:grid;grid-template-columns:2fr 3fr;gap:8px;margin:0}.quiz-bid-actions button{width:100%;min-width:0;min-height:44px;align-self:stretch;font-size:13px;border-radius:12px}.quiz-bid-actions button:disabled{opacity:.45;cursor:default}@media(min-width:768px) and (pointer:fine){body.session-mode .app-shell{padding-bottom:12px}}</style>"+"</head>",1)
-    motion_edits = [
-        ['function showChoices(){', "function transitionToChoices(){\n const old=$('bid-keypad'),body=$('body'),reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;\n const before=body.getBoundingClientRect().height;\n ++bidKeyboardMotionToken;bidKeyboardOpen=false;bidKeyboardScrollOrigin=null;\n renderChoicesWithFocus();\n if(!reduce&&old&&body.animate){\n   const after=body.getBoundingClientRect().height;\n   if(Math.abs(before-after)>1)body.animate([{minHeight:before+'px'},{minHeight:after+'px'}],{duration:280,easing:'cubic-bezier(.22,1,.36,1)'});\n }\n quizReportHeight();\n}\nfunction showChoices(){"],
-        ["if(bidKeyboardOpen&&$('bid-keypad'))setBidKeyboardOpen(false,renderChoicesWithFocus);\n else renderChoicesWithFocus();", 'transitionToChoices();'],
-        ["if(!level){if(help)help.textContent='Choisis d’abord un chiffre de 1 à 7.';return}", "if(!level){const keys=$('bid-keypad')?.querySelectorAll('[data-bid-key]');keys?.forEach(btn=>{if(/^[1-7]$/.test(btn.dataset.bidKey)){btn.classList.add('bid-key-invalid');setTimeout(()=>btn.classList.remove('bid-key-invalid'),350)}});return}"],
-    ]
-    for before, after in motion_edits:
-        if before not in result:
-            raise ValueError("Unexpected V55 motion target: "+before[:100])
-        result=result.replace(before,after)
-    result=result.replace("</head>","<style>.quiz-bid-actions button{background:#43344f;color:#f6ebff;border:1px solid #8e72a5;font:750 13px var(--qpjb-font-ui);padding:6px 10px}.quiz-bid-actions button:not(:disabled):hover{background:#554062}.quiz-bid-actions button:disabled{background:#43344f;opacity:.45}.bid-keypad{transition-duration:.28s,.22s,.28s,.28s,.28s}.bid-keypad .bid-key-invalid{outline:2px solid #e6a66b;outline-offset:-2px}</style>"+"</head>",1)
-    preference_edits = [
-        ['let bidKeyboardOpen=false;', 'let bidKeyboardOpen=false,bidKeyboardPreferred=false;'],
-        ['function enterSession(){', 'function enterSession(){\n bidKeyboardPreferred=false;'],
-        ["$('bid-key-toggle').onclick=()=>setBidKeyboardOpen(!bidKeyboardOpen);", "$('bid-key-toggle').onclick=()=>{bidKeyboardPreferred=!bidKeyboardOpen;setBidKeyboardOpen(bidKeyboardPreferred)};"],
-        ['if(isTouch)setBidKeyboardOpen(true)', 'if(isTouch){bidKeyboardPreferred=true;setBidKeyboardOpen(true)}'],
-        ['setBidKeyboardOpen(bidKeyboardOpen);', 'setBidKeyboardOpen(bidKeyboardPreferred);'],
-    ]
-    for before, after in preference_edits:
-        if before not in result:
-            raise ValueError("Unexpected V55 keypad preference target: "+before[:100])
-        result=result.replace(before,after)
-    unified_motion_edits = [
-        ["function revealQuizFeedback(){\n const feedback=$('answer-feedback'),next=$('next');\n if(!feedback||!next)return;\n feedback.focus({preventScroll:true});\n quizReportHeight();\n const reveal=()=>{\n   if($('next')!==next||next.disabled)return;\n   let page=window,rect=next.getBoundingClientRect(),offset=0;\n   try{if(quizParentScroll){page=window.parent;offset=window.frameElement.getBoundingClientRect().top;}}catch(_){}\n   const bottom=rect.bottom+offset,top=rect.top+offset;\n   const distance=bottom>page.innerHeight-24?bottom-page.innerHeight+24:top<0?top-24:0;\n   if(Math.abs(distance)>2)page.scrollBy({top:distance,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});\n };\n requestAnimationFrame(()=>requestAnimationFrame(()=>{reveal();setTimeout(reveal,550);}));\n}", "function quizFollowTarget(target, duration=320){\n const token=++bidKeyboardMotionToken;\n const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;\n const start=performance.now();\n const tick=now=>{\n   if(token!==bidKeyboardMotionToken||!target?.isConnected)return;\n   quizReportHeight();\n   let page=window,offset=0;\n   try{if(quizParentScroll){page=window.parent;offset=window.frameElement.getBoundingClientRect().top}}catch(_){}\n   const viewport=page===window&&window.visualViewport?window.visualViewport.height:page.innerHeight;\n   const delta=target.getBoundingClientRect().bottom+offset-viewport+16;\n   if(delta>2)page.scrollBy({top:reduced?delta:Math.min(delta,Math.max(3,delta*.22)),behavior:'instant'});\n   if(!reduced&&now-start<duration)requestAnimationFrame(tick);\n };\n requestAnimationFrame(tick);\n}\nfunction revealQuizFeedback(){\n const feedback=$('answer-feedback'),next=$('next');\n if(!feedback||!next)return;\n feedback.focus({preventScroll:true});\n quizFollowTarget(next,420);\n}"],
-        ["function transitionToChoices(){\n const old=$('bid-keypad'),body=$('body'),reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;\n const before=body.getBoundingClientRect().height;\n ++bidKeyboardMotionToken;bidKeyboardOpen=false;bidKeyboardScrollOrigin=null;\n renderChoicesWithFocus();\n if(!reduce&&old&&body.animate){\n   const after=body.getBoundingClientRect().height;\n   if(Math.abs(before-after)>1)body.animate([{minHeight:before+'px'},{minHeight:after+'px'}],{duration:280,easing:'cubic-bezier(.22,1,.36,1)'});\n }\n quizReportHeight();\n}\n", "function quizReplaceContent(renderContent,target){\n const body=$('body'),reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;\n // A collapsed keypad may retain a minimum height to protect scroll position.\n // Release that reservation when replacing the question content.\n body.style.minHeight='';\n const before=body.getBoundingClientRect().height;\n ++bidKeyboardMotionToken;bidKeyboardOpen=false;bidKeyboardScrollOrigin=null;\n body.getAnimations?.().forEach(a=>a.cancel());\n renderContent();\n const after=body.getBoundingClientRect().height;\n if(!reduced&&body.animate&&Math.abs(before-after)>1){\n   body.animate([{height:before+'px'},{height:after+'px'}],{duration:280,easing:'cubic-bezier(.22,1,.36,1)'});\n }\n quizReportHeight();\n const node=target?.();if(node)quizFollowTarget(node,420);\n}\nfunction transitionToChoices(){\n quizReplaceContent(renderChoicesWithFocus,()=>$('answers'));\n}\n"],
-        ["if(bidKeyboardOpen&&$('bid-keypad'))setBidKeyboardOpen(false,finish);\n else finish();", "quizReplaceContent(finish,()=>$('next'));"],
-        ['setBidKeyboardOpen(bidKeyboardPreferred);', "if(bidKeyboardPreferred){bidKeyboardOpen=true;const keypad=$('bid-keypad');keypad.hidden=false;keypad.classList.add('is-open');keypad.style.setProperty('--bid-keypad-open-height','none');$('bid-key-toggle').setAttribute('aria-expanded','true');field.setAttribute('aria-expanded','true');}else setBidKeyboardOpen(false);"],
-        ["render();$('free-answer')?.focus();return", "render();$('free-answer')?.focus({preventScroll:true});return"],
-    ]
-    for before, after in unified_motion_edits:
-        if before not in result:
-            raise ValueError("Unexpected V55 unified motion target: "+before[:100])
-        result=result.replace(before,after,1)
-    result=result.replace("</head>","<style>#body .free-answer-form{gap:0!important}#body .free-answer-form>*+*{margin-top:19px}#body .free-answer-form>.bid-keypad{flex:none;min-height:0;margin-top:0;transition-property:max-height,opacity,transform,padding,border-width,margin-top;transition-duration:.28s,.22s,.28s,.28s,.28s,.28s}#body .free-answer-form>.bid-keypad.is-open{margin-top:19px}.free-answer-form>.bid-keypad[hidden]{display:none!important}.free-answer-form>.bid-keypad:not(.is-open){min-height:0;max-height:0}#body .free-answer-form>.bid-keypad:not(.is-open)+*{margin-top:19px}</style>"+"</head>",1)
-    result=result.replace("quizScrollTo(0);focusQuizQuestion();","quizScrollTo(0);focusQuizQuestion();\n   if(bidKeyboardPreferred&&$('bid-keypad')?.classList.contains('is-open'))quizFollowTarget($('next')?.closest('.nextrow')||$('bid-keypad'),500);",1)
-    if not packed:
-        result=result.replace("</head>","<style>html.qpjb-fixed-boot body{visibility:hidden}html.qpjb-fixed-boot:after{content:'Chargement du parcours…';position:fixed;inset:0;display:grid;place-items:center;color:#e5d4f4;font:600 14px system-ui;pointer-events:none}</style><script>document.documentElement.classList.add('qpjb-fixed-boot');window.addEventListener('DOMContentLoaded',()=>document.documentElement.classList.remove('qpjb-fixed-boot'),{once:true})</script></head>",1)
-    # Shared motion policy: one frame loop, no direct parent iframe writes.
-    motion_start=result.index("function setBidKeyboardOpen(")
-    motion_end=result.index("function pressBidKey(",motion_start)
-    result=result[:motion_start]+"function setBidKeyboardOpen(open,afterClose){\n const token=++bidKeyboardMotionToken;\n bidKeyboardOpen=Boolean(open);\n const keypad=$('bid-keypad'),toggle=$('bid-key-toggle'),input=$('free-answer');\n if(!keypad){if(!open&&afterClose)afterClose();return}\n const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;\n toggle?.setAttribute('aria-expanded',String(bidKeyboardOpen));\n input?.setAttribute('aria-expanded',String(bidKeyboardOpen));\n if(!open&&keypad.hidden){if(afterClose)afterClose();return}\n const current=keypad.hidden?0:keypad.getBoundingClientRect().height;\n // The keypad itself animates the document extent. Never leave a minimum-height spacer behind.\n const shell=$('body');if(shell)shell.style.minHeight='';\n if(!open&&keypad.contains(document.activeElement))toggle?.focus({preventScroll:true});\n keypad.hidden=false;\n keypad.style.setProperty('--bid-keypad-open-height',Math.ceil(open?keypad.scrollHeight+22:current)+'px');\n void keypad.offsetHeight;\n keypad.classList.toggle('is-open',Boolean(open));\n const start=performance.now();\n const tick=now=>{\n   if(token!==bidKeyboardMotionToken||!keypad.isConnected)return;\n   quizReportHeight();\n   if(open){\n     let page=window,offset=0;\n     try{if(quizParentScroll){page=window.parent;offset=window.frameElement.getBoundingClientRect().top}}catch(_){}\n     const nav=$('next')?.closest('.nextrow')||keypad;\n     const delta=nav.getBoundingClientRect().bottom+offset-(page.visualViewport?.height||page.innerHeight)+16;\n     if(delta>2)page.scrollBy({top:reduced?delta:Math.min(delta,12),behavior:'instant'});\n   }\n   if(!reduced&&now-start<360){requestAnimationFrame(tick);return}\n   if(!open){keypad.hidden=true;bidKeyboardScrollOrigin=null;if(afterClose)afterClose()}\n   quizReportHeight();\n };\n requestAnimationFrame(tick);\n}\n"+result[motion_end:]
-    result=result.replace("</head>","<style>#body .feedback .feedback-explanation,#body .feedback .feedback-contrast p,#body .feedback .feedback-lesson p{font-size:15px;line-height:1.75;max-width:72ch;overflow-wrap:anywhere;hyphens:manual}#body .feedback-heading{margin-top:16px;margin-bottom:8px}#body .feedback .feedback-explanation strong{display:inline;font-size:inherit;line-height:inherit}#body .feedback .professeur-feedback{margin-top:14px}</style></head>",1)
-    result=result.replace("</head>","<style>button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible,[tabindex='0']:focus-visible{outline:3px solid #d6baff;outline-offset:3px;box-shadow:0 0 0 2px #211d27}</style></head>",1)
-    result=result.replace("</head>","<style>html,body{overflow-anchor:none}.free-answer-form>.bid-keypad{transition-timing-function:ease-in-out!important}</style></head>",1)
-    result=result.replace("Math.min(delta,Math.max(3,delta*.22))","Math.min(delta,12)").replace("now-start<duration","now-start<duration+160")
-    start=result.index("function quizReplaceContent(")
-    end=result.index("function transitionToChoices(",start)
-    result=result[:start]+"function quizReplaceContent(renderContent,target){\n const body=$('body'),reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;\n body.style.minHeight='';\n const before=body.getBoundingClientRect().height;\n ++bidKeyboardMotionToken;bidKeyboardOpen=false;bidKeyboardScrollOrigin=null;\n body.getAnimations?.().forEach(a=>a.cancel());\n renderContent();\n const after=body.getBoundingClientRect().height;\n if(!reduced&&body.animate&&Math.abs(before-after)>1){\n   body.animate([{minHeight:before+'px'},{minHeight:after+'px'}],{duration:280,easing:'ease-in-out'});\n }\n quizReportHeight();\n const node=target?.();if(node)quizFollowTarget(node,420);\n}\n"+result[end:]
-    # A reset or a successful restore must not reuse reveal flags from a discarded session.
-    # They are UI state, not pedagogical progress: leave all other storage untouched.
-    reveal_helper="function fixedClearRevealMarkers(){try{const keys=Object.keys(localStorage).filter(k=>k.startsWith(fixedKey+':revealed:'));for(const k of keys)localStorage.removeItem(k)}catch(_){}}\n"
-    reset_target="function fixedReset(){"
-    import_target="if(!confirm(message))return;fixedSetRuntime(runtime);"
-    reset_apply="fixedError='';fixedSetRuntime(fixedRuntimeFor(fixedData.program));fixedState=fixedEngine.empty();"
-    for target in (reset_target,import_target,reset_apply):
-        if result.count(target)!=1:
-            raise ValueError('Unexpected V55 restore/reset target: '+target)
-    result=result.replace(reset_target,reveal_helper+reset_target,1)
-    result=result.replace(reset_apply,"fixedClearRevealMarkers();"+reset_apply,1)
-    result=result.replace(import_target,"if(!confirm(message)){$('progress-export-status').textContent='Import annulé.';return;}fixedClearRevealMarkers();fixedSetRuntime(runtime);",1)
-    import_begin="input.onchange=async()=>{try{if(!input.files[0])return;const file=input.files[0];if(file.size>8*1024*1024)"
-    reset_end="fixedState=fixedEngine.empty();fixedSave();exitSession();renderHomePlaceholder();stats()}"
-    for target in (import_begin,reset_end):
-        if result.count(target)!=1:
-            raise ValueError('Unexpected V55 import/reset status target: '+target)
-    result=result.replace(import_begin,"input.onchange=async()=>{try{if(!input.files[0])return;$('progress-export-status').textContent='Import en cours…';const file=input.files[0];if(file.size>8*1024*1024)",1)
-    result=result.replace(reset_end,"fixedState=fixedEngine.empty();fixedSave();exitSession();renderHomePlaceholder();stats();$('progress-export-status').textContent='Parcours remis à zéro.'}",1)
+    source=root/'v55-src'
+    parts=json.loads((source/'assembly.json').read_text(encoding='utf-8'))
+    chunks=[]
+    for part in parts:
+        if isinstance(part,str):
+            chunks.append(part)
+        else:
+            name=safe_path(part['file'])
+            data=(source/name).read_bytes()
+            if hashlib.sha256(data).hexdigest()!=part['sha256']:
+                raise ValueError('V55 source integrity failure: '+str(name))
+            chunks.append(data.decode('utf-8'))
+    result=''.join(chunks)
+    engine=(root/'qpjb-fixed-engine-v55.js').read_bytes()
+    sri=base64.b64encode(hashlib.sha256(engine).digest()).decode('ascii')
+    if result.count('integrity="sha256-'+sri+'"')!=1:
+        raise ValueError('V55 engine integrity failure')
+    ready="window.parent.postMessage({type:'qpjb-quizz-ready'},location.origin);"
+    if result.count(ready)!=1:
+        raise ValueError('Unexpected V55 ready signal')
     if packed:
-        # Notify the parent only after the compressed runtime and navigation are ready.
-        ready="window.parent.postMessage({type:'qpjb-quizz-ready'},location.origin);"
-        if result.count(ready)!=1:
-            raise ValueError('Unexpected V55 ready signal')
-        result=result.replace(ready,'',1)
-        return pack_v55(result)
-    return result.encode("utf-8")
+        return pack_v55(result.replace(ready,'',1))
+    boot="<style>html.qpjb-fixed-boot body{visibility:hidden}html.qpjb-fixed-boot:after{content:'Chargement du parcours…';position:fixed;inset:0;display:grid;place-items:center;color:#e5d4f4;font:600 14px system-ui;pointer-events:none}</style><script>document.documentElement.classList.add('qpjb-fixed-boot');window.addEventListener('DOMContentLoaded',()=>document.documentElement.classList.remove('qpjb-fixed-boot'),{once:true})</script>"
+    return (result[:62066]+boot+result[62066:]).encode('utf-8')
 
 
 def pack_v55(html):
