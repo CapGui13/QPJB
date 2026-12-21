@@ -1188,3 +1188,9 @@ body.theme-dark .review-transfer,body.dark .review-transfer,[data-theme="dark"] 
 /* BH-086 : classification de la distribution avant l'ouverture. */
 .distribution-options{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0 18px}
 .distribution-options .choice{font-size:17px;min-height:55px}
+
+/* Corrigés : rythme de lecture commun, sans modification du contenu. */
+#root .feedback p,#root .feedback .game-solution.analysis-body,#root .feedback .learning-point p,#root .feedback .distractor-why p{font-size:15px;line-height:1.75;max-width:72ch;overflow-wrap:anywhere;hyphens:manual}
+#root .feedback p+p{margin-top:10px}
+#root .feedback h3{line-height:1.4;margin-bottom:10px}
+#root .feedback .learning-point,#root .feedback .distractor-why{margin-top:14px}
