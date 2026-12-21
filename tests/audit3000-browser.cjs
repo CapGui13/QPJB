@@ -43,7 +43,7 @@ const server=http.createServer((req,res)=>{
 async function main(){
  assert(['chromium','webkit'].includes(engine));
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
- const origin='http://127.0.0.1:'+server.address().port,url=origin+'/QPJB/quizz.html';
+ const origin='http://127.0.0.1:'+server.address().port,url=origin+'/QPJB/quizz.html?legacy=1';
  const browser=await ({chromium,webkit})[engine].launch({headless:true,args:engine==='chromium'?['--no-sandbox']:[]});
  const rows=[];
  try{
@@ -57,8 +57,14 @@ async function main(){
    },{key,raw:oldRaw,origin});
    const page=await context.newPage(),errors=[];
    await page.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():r.abort());
-   if(mode==='old-engine')await page.route('**/quizz-parcours.js?v=*',r=>r.fulfill({contentType:'application/javascript',body:git('quizz-parcours.js')}));
-   if(mode==='old-metadata')await page.route('**/quizz-prerequis.js?v=5',r=>r.fulfill({contentType:'application/javascript',body:git('quizz-prerequis.js')}));
+   if(mode!=='compatible')await page.route('**/quizz.html?legacy=1',async r=>{
+    const name=mode==='old-engine'?'quizz-parcours.js':'quizz-prerequis.js';
+    const current=fs.readFileSync(path.join(root,name),'utf8');
+    const response=await r.fetch(),html=await response.text();
+    const marker='<script>\n'+current+'\n</script>';
+    assert.equal(html.split(marker).length,2,'Exactly one inline module to replace: '+name);
+    await r.fulfill({response,body:html.replace(marker,()=>'<script>\n'+git(name)+'\n</script>')});
+   });
    page.on('pageerror',e=>errors.push(e.message));
    const snapshot=()=>page.evaluate(k=>localStorage.getItem(k),key);
    const currentSnapshot=()=>page.evaluate(()=>localStorage.getItem('qpjb-sef-parcours-v22'));

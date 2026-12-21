@@ -40,7 +40,7 @@ const server=http.createServer((req,res)=>{
   // Derive exact versioned dependencies from the built Quiz, not the worker's own list.
   const quiz=fs.readFileSync(path.join(root,'quizz.html'),'utf8');
   const required=[...new Set(['/QPJB/quizz.html',...Array.from(quiz.matchAll(/<(?:script|link)\b[^>]*\b(?:src|href)="\.\/([^"]+)"/g),m=>'/QPJB/'+m[1]).filter(x=>/\.(?:js|css)(?:\?|$)/.test(x))])];
-  for(const name of ['quizz-prerequis.js','quizz-parcours.js','quizz-editorial-s1.js','quizz-revisions-v17.js','quizz-auction-notes-v17.js','qpjb-bridge-ui.css'])assert(required.some(x=>x.split('?')[0]==='/QPJB/'+name),'Required asset missing from HTML: '+name);
+  for(const name of ['quizz-prerequis.js','quizz-parcours.js','quizz-editorial-s1.js','quizz-revisions-v17.js','quizz-auction-notes-v17.js','qpjb-bridge-ui.css'])assert(required.some(x=>x.split('?')[0]==='/QPJB/'+name)||(name.endsWith('.js')&&quiz.includes('<script>\n'+fs.readFileSync(path.join(root,name),'utf8')+'\n</script>')),'Required asset missing from HTML: '+name);
   const missing=await page.evaluate(async required=>{
    const keys=(await Promise.all((await caches.keys()).map(async k=>(await (await caches.open(k)).keys()).map(r=>r.url)))).flat();
    return required.filter(x=>!keys.some(k=>new URL(k).pathname+new URL(k).search===x));
@@ -49,7 +49,7 @@ const server=http.createServer((req,res)=>{
   // Server is also forced to refuse network, for browsers whose offline
   // emulation is incomplete. Cached worker responses must be sufficient.
   offline=true;await context.setOffline(true);
-  await page.goto(url+'quizz.html',{waitUntil:'domcontentloaded'});
+  await page.goto(url+'quizz.html?legacy=1',{waitUntil:'domcontentloaded'});
   await page.locator('#parcours-start').waitFor({state:'visible'});
   assert(await page.evaluate(()=>window.QPJBPrerequis?.schema==='QPJB_PREREQUIS_V1'&&window.QPJBSessionPlan?.schema==='QPJB_SESSION_PLAN_V1'&&window.QPJBSessionPlan.pedagogyReady&&window.QPJBPedagogieInitiation?.schema==='QPJB_PEDAGOGIE_V1'&&window.QPJBPedagogieIntermediaire?.schema==='QPJB_PEDAGOGIE_V1'&&window.QPJBPedagogieAvancee?.schema==='QPJB_PEDAGOGIE_V1'&&typeof window.QPJBParcours?.adaptiveDiagnostics==='function'&&window.QPJBEditorialS1?.ids?.length===10&&window.QPJBDurableIntegration?.schema==='QPJB_DURABLE_INTEGRATION_V1'));
   assert(await page.evaluate(()=>Array.isArray(window.QPJB_COHERENCE_M3?.TEXAS)&&window.QPJBCoherenceM2?.schema==='QPJB_COHERENCE_M2_V1'&&window.QPJBCoherenceM5?.schema==='QPJB_COHERENCE_M5_V1'&&window.QPJBCoherenceStudyUI?.schema==='QPJB_COHERENCE_STUDY_UI_V1'));
@@ -75,7 +75,7 @@ const server=http.createServer((req,res)=>{
   const clean=await browser.newContext({serviceWorkers:'allow',reducedMotion:'reduce'});
   const live=await clean.newPage(),liveErrors=[];
   live.on('pageerror',e=>liveErrors.push(e.message));
-  await live.goto(url+'quizz.html',{waitUntil:'domcontentloaded'});
+  await live.goto(url+'quizz.html?legacy=1',{waitUntil:'domcontentloaded'});
   await live.locator('#parcours-start').click();
   async function answerCurrent(correct){
    await live.locator('#free-answer').waitFor({state:'visible'});

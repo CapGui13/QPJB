@@ -27,6 +27,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - run: python3 -m pip install Pillow
       - name: Build exact reference and candidate
         run: |
           git worktree add --detach "$RUNNER_TEMP/v36" 805310d854d4c9e283f8bb0e58a4447d42bd746b

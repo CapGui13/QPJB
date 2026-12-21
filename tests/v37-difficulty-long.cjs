@@ -11,7 +11,11 @@ assert(Number.isInteger(limit)&&limit>=1&&limit<=65);
 const html=fs.readFileSync(path.join(dir,'quizz.html'),'utf8');
 const ctx=vm.createContext({console,window:null,structuredClone});ctx.window=ctx;
 let program;
-for(const m of html.matchAll(/<script src="\.\/([^"?]+)[^"]*"/g)){
+const sourceHtml=fs.readFileSync(path.join(__dirname,"..","quizz.html"),"utf8");
+const external=[...html.matchAll(/<script src="\.\/([^"?]+)[^"]*"/g)];
+const scripts=external.length?external:[...sourceHtml.matchAll(/<script src="\.\/([^"?]+)[^"]*"/g)];
+for(const m of scripts){
+ if(["qpjb-fixed-entry-v55.js","quizz-coherence-study-ui.js"].includes(m[1]))continue;
  let src=fs.readFileSync(path.join(dir,m[1]),'utf8');
  if(m[1]==='quizz-parcours.js'){
   const anchor='return {eligibility,adaptiveDiagnostics,';

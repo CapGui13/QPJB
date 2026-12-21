@@ -34,7 +34,7 @@ const server=http.createServer((req,res)=>{
      {viewport:{width:1365,height:768},locale:'fr-FR',reducedMotion:'reduce'});
    const page=await context.newPage(),errors=[];
    page.on('pageerror',e=>errors.push(e.message));
-   await page.goto('http://127.0.0.1:8801/QPJB/quizz.html',{waitUntil:'domcontentloaded'});
+   await page.goto('http://127.0.0.1:8801/QPJB/quizz.html?legacy=1',{waitUntil:'domcontentloaded'});
    await page.locator('#parcours-start').waitFor({state:'visible'});
    assert.match(await page.locator('#parcours-status').textContent(),useHistorical?/Séances terminées : 0/:/0\/65 apprentissages/);
    const dash=page.locator('#parcours-dashboard');
