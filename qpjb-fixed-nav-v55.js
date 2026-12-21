@@ -19,5 +19,5 @@
  }
  if(nav){const a=document.createElement('a');a.id='qpjb-v55-free-return';a.href=href(false);a.textContent='Quiz libre';replaceEmbedded(a);a.className='qpjb-quiz-back';nav.append(a);}
  const box=document.getElementById('fixed-migration-note');
- if(box){const note=document.createElement('p');note.textContent='Tu as déjà un parcours ? Exporte ta progression ancienne puis importe le fichier JSON ici. ';const a=document.createElement('a');a.href=href(true);a.textContent='Accéder à mon ancienne progression';replaceEmbedded(a);note.append(a);box.before(note);}
+ if(box){const note=document.createElement('p');note.textContent='Tu as déjà un parcours ? Exporte ta progression ancienne puis importe le fichier JSON ici. ';const a=document.createElement('a');a.href=href(true);a.textContent='Accéder à mon ancienne progression';a.style.cssText='display:inline-flex;align-items:center;min-height:44px;max-width:100%;';replaceEmbedded(a);note.append(a);box.before(note);}
 })();
