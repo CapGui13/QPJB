@@ -1,0 +1,28 @@
+name: QPJB mobile navigation targeted
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'entrainement/training-app.js'
+      - 'tests/mobile-navigation.cjs'
+      - '.github/workflows/mobile-navigation.yml'
+  workflow_dispatch:
+jobs:
+  mobile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --check entrainement/training-app.js && node --check tests/mobile-navigation.cjs
+      - run: python3 -m pip install Pillow && python3 scripts/build_public_site.py --output /tmp/pub
+      - run: npm install --no-save playwright && npx playwright install --with-deps chromium webkit
+      - run: |
+          mkdir -p /tmp/host
+          ln -s /tmp/pub /tmp/host/QPJB
+          python3 -m http.server 8000 --directory /tmp/host &
+          curl --retry 5 --retry-connrefused -fsS http://localhost:8000/QPJB/ -o /dev/null
+          node tests/mobile-navigation.cjs http://localhost:8000/QPJB/
