@@ -22,6 +22,7 @@ const base='http://127.0.0.1:8765/QPJB/';
    await page.screenshot({path:'/tmp/lot4-screenshots/'+name+'-'+width+'.png',fullPage:true});
    console.log(JSON.stringify({name,width,geometry}));
    assert.ok(geometry.scrollWidth<=geometry.width+1,'No horizontal overflow');
+   assert.deepEqual(geometry.smallTargets,[],'Visible controls have at least 40px touch targets');
    if(name==='legacy'){
     assert.equal(geometry.title,'QPJB — Quiz libre');
     if(width===360)assert.ok(geometry.controls.filter(e=>['difficulty','mode'].includes(e.id)).every(e=>e.width>=250),'Narrow selects use full row');
