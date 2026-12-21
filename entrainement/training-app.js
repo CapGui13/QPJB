@@ -1014,9 +1014,46 @@ const ORIGINAL_LEAD_HANDS = {
     "10 9 4",
     "D V 9 4 2",
     "4"
+  ],
+  "SRC-BH-079-S01-01": [
+    "R D V 8",
+    "7 5 2",
+    "R 6 4 2",
+    "D 7"
+  ],
+  "SRC-BH-079-S01-05": [
+    "V 9 7 6",
+    "8 7 2",
+    "4",
+    "D V 10 6 2"
+  ],
+  "SRC-BH-080-S01-01": [
+    "R V 6 2",
+    "7",
+    "D V 8 4 3",
+    "9 7 5"
+  ],
+  "SRC-BH-080-S01-02": [
+    "A 8 4 2",
+    "D 10 8 2",
+    "7 5",
+    "V 9 6"
+  ],
+  "SRC-BH-080-S01-03": [
+    "A V 10 9 2",
+    "R 4 3",
+    "6 2",
+    "7 5 4"
+  ],
+  "SRC-BH-080-S01-05": [
+    "A V 9 2",
+    "9 5 4",
+    "R 8 6 5",
+    "A 4"
   ]
 };
-function originalLeadDiagram(x){const h=ORIGINAL_LEAD_HANDS[x.id];return h?dealViewer(buildCardSeats({south:h,southLabel:'Sud'}),{perspective:'south',title:'Choisissez votre entame'}):'';}
+const ORIGINAL_LEAD_AUCTIONS = {"SRC-BH-132-S01-02":[["","","","1♠"],["passe","2♠","fin",""]],"SRC-BH-132-S01-03":[["","","","1♥"],["passe","4♥","fin",""]],"SRC-BH-132-S01-04":[["","","","1♠"],["passe","2♠","passe","4♠"],["fin","","",""]]};
+function originalLeadDiagram(x){const h=ORIGINAL_LEAD_HANDS[x.id];return h?(ORIGINAL_LEAD_AUCTIONS[x.id]?auction({auction:ORIGINAL_LEAD_AUCTIONS[x.id]}):'')+dealViewer(buildCardSeats({south:h,southLabel:'Sud'}),{perspective:'south',title:'Choisissez votre entame'}):'';}
 function quizOriginal(x){
  const reviewedHand=ORIGINAL_REVIEWED_HANDS[x.id]||ORIGINAL_ADDITIONAL_HANDS[x.id];
  const p=visibleAnswer(id),back=cat==='play'?playBackTarget():biddingBackTarget();
