@@ -1,0 +1,54 @@
+name: Lot 6 final recipe
+on:
+  pull_request:
+    branches: [refactor/lot5-repository-inventory]
+  push:
+    branches: [refactor/lot6-final-recipe]
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          pip install Pillow==12.0.0
+          npm install --no-save --package-lock=false playwright
+          npx playwright install --with-deps ${{ matrix.browser }}
+          python scripts/build_public_site.py --output /tmp/public
+          mkdir -p /tmp/public/tests
+          cp tests/quizz-browser.cjs /tmp/public/tests/
+          ln -s "$PWD/node_modules" /tmp/public/node_modules
+          PW_BROWSER=${{ matrix.browser }} node /tmp/public/tests/quizz-browser.cjs
+      - name: Offline and entry benchmark
+        if: always()
+        run: |
+          test -d /tmp/public
+          ln -s . /tmp/public/QPJB
+          python -m http.server 8765 --directory /tmp/public --bind 127.0.0.1 >/tmp/lot3-http.log 2>&1 &
+          PW_BROWSER=${{ matrix.browser }} node tests/lot3-offline-performance.cjs
+      - name: Interface screenshots and geometry
+        if: always()
+        run: PW_BROWSER=${{ matrix.browser }} node tests/lot4-interface.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lot4-interface-${{ matrix.browser }}
+          path: /tmp/lot4-screenshots/
+      - name: Service worker and navigation regressions
+        run: |
+          node tests/site-update.cjs
+          node tests/document-media-cache.cjs
+          node tests/v55-navigation-regressions.cjs
