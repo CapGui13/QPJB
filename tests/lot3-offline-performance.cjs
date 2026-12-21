@@ -45,11 +45,21 @@ const base=process.argv[2]||'http://127.0.0.1:8765/QPJB/';
   await page.reload();
   await page.waitForFunction(()=>window.QPJBFixedPilot&&!document.documentElement.classList.contains('qpjb-fixed-boot'));
   assert.deepEqual(await page.evaluate(()=>QPJBFixedPilot.state()),saved,'Active progress survives reload');
+  // Exercise the real export handler and use its downloaded bytes for restoration.
+  const exported=await page.evaluate(async()=>{
+   const button=document.querySelector('#progress-export');
+   const original=URL.createObjectURL;
+   let blob;
+   URL.createObjectURL=function(value){blob=value;return original.call(URL,value)};
+   try{button.click();if(!blob)throw Error('Export did not create a file');return await blob.text()}
+   finally{URL.createObjectURL=original}
+  });
+  assert.deepEqual(JSON.parse(exported),saved,'Export contains the complete active state');
   page.on('dialog',d=>d.accept());
   await page.locator('#fixed-import-file').setInputFiles({name:'invalid.json',mimeType:'application/json',buffer:Buffer.from('{')});
   await page.waitForFunction(()=>document.querySelector('#progress-export-status').textContent.includes('Import refusé'));
   assert.deepEqual(await page.evaluate(()=>QPJBFixedPilot.state()),saved,'Invalid import preserves progress');
-  await page.locator('#fixed-import-file').setInputFiles({name:'restore.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(saved))});
+  await page.locator('#fixed-import-file').setInputFiles({name:'restore.json',mimeType:'application/json',buffer:Buffer.from(exported)});
   await page.waitForFunction(()=>document.querySelector('#progress-export-status').textContent.includes('Parcours restauré'));
   assert.deepEqual(await page.evaluate(()=>QPJBFixedPilot.state()),saved,'Valid import restores active progress');
   console.log('PASS progress reload, invalid import and restoration');
