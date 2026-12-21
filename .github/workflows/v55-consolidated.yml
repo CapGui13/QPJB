@@ -50,17 +50,20 @@ jobs:
       - run: |
           git worktree add --detach /tmp/reference 70444e8591b3e3f4bf450e38bd3f0afd63b63293
           mkdir /tmp/report
-          for seed in 47 83 137; do
+          for profile in intermediaire autonome faible cible aide passe; do
+          for seed in 11 47 103; do
+          key="$profile-$seed"
           set +e
-          (cd /tmp/reference && node tests/durable-m6-campaign.cjs pair intermediaire "$seed" 60) > /tmp/report/reference-$seed.json
+          (cd /tmp/reference && node tests/durable-m6-campaign.cjs pair "$profile" "$seed" 180) > /tmp/report/reference-$key.json
           a=$?
-          node tests/durable-m6-campaign.cjs pair intermediaire "$seed" 60 > /tmp/report/candidate-$seed.json
+          node tests/durable-m6-campaign.cjs pair "$profile" "$seed" 180 > /tmp/report/candidate-$key.json
           b=$?
           set -e
-          echo "reference=$a candidate=$b" | tee -a /tmp/report/status.txt
+          echo "$key reference=$a candidate=$b" | tee -a /tmp/report/status.txt
           test "$a" = "$b"
-          diff -u /tmp/report/reference-$seed.json /tmp/report/candidate-$seed.json | tee /tmp/report/differences-$seed.txt || true
-          python - "$seed" <<'PY'
+          test "$a" = 0 || test "$a" = 2
+          diff -u /tmp/report/reference-$key.json /tmp/report/candidate-$key.json | tee /tmp/report/differences-$key.txt || true
+          python - "$key" <<'PY'
           import json,sys
           seed=sys.argv[1]
           a=json.load(open(f'/tmp/report/reference-{seed}.json')); b=json.load(open(f'/tmp/report/candidate-{seed}.json'))
@@ -72,6 +75,7 @@ jobs:
           assert review(a)==review(b), 'Non-timing differences remain; inspect differences.txt'
           print('Equivalent pedagogical outputs, seed',seed)
           PY
+          done
           done
       - uses: actions/upload-artifact@v4
         if: always()
