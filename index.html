@@ -2571,7 +2571,7 @@ function qpjbQuizzExit(){
  if(document.getElementById('vquizz').style.display==='none')return;
  qpjbTrainingWithFade(()=>{
    qpjbQuizzHide(true);
-   if(history.state?.qpjbQuizz)history.back();
+   if(history.state?.qpjbQuizz)history.replaceState(null,'',location.pathname+location.search);
    else history.replaceState(null,'',location.pathname+location.search);
  });
 }
