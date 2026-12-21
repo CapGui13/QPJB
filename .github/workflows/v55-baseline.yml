@@ -42,6 +42,35 @@ jobs:
           pathlib.Path('/tmp/baseline/v55-source.html').write_bytes(source.encode())
           print('SOURCE VERIFIED',hashlib.sha256(source.encode()).hexdigest())
           PY
+      - name: Split canonical source into editable components
+        run: |
+          python - <<'PY'
+          import pathlib,re,json,hashlib,runpy
+          out=pathlib.Path('/tmp/baseline')
+          source=(out/'v55-source.html').read_text()
+          dest=out/'v55-src'
+          dest.mkdir()
+          pattern=re.compile(r'<(script|style)(\s[^>]*|)>([\s\S]*?)</\1>')
+          parts=[]
+          cursor=0
+          for i,m in enumerate(pattern.finditer(source)):
+              tag,attrs,body=m.groups()
+              if not body: continue
+              ext='css' if tag=='style' else 'json' if 'application/json' in attrs else 'js'
+              name=f'{i:03d}.{ext}'
+              (dest/name).write_bytes(body.encode())
+              parts.append(source[cursor:m.start(3)])
+              parts.append({'file':name,'sha256':hashlib.sha256(body.encode()).hexdigest()})
+              cursor=m.end(3)
+          parts.append(source[cursor:])
+          (dest/'assembly.json').write_text(json.dumps(parts,ensure_ascii=False,indent=2))
+          rebuilt=''.join(p if isinstance(p,str) else (dest/p['file']).read_bytes().decode() for p in parts)
+          assert rebuilt.encode()==source.encode()
+          b=runpy.run_path('/tmp/reference/scripts/build_public_site.py')
+          ready="window.parent.postMessage({type:'qpjb-quizz-ready'},location.origin);"
+          assert b['pack_v55'](rebuilt.replace(ready,'',1))==(out/'v55-packed.html').read_bytes()
+          print('SPLIT VERIFIED',len(list(dest.iterdir())),'files')
+          PY
       - run: node tests/v55-navigation-regressions.cjs
       - uses: actions/upload-artifact@v4
         with:
@@ -52,3 +81,4 @@ jobs:
             /tmp/baseline/v55-unpacked.html
             /tmp/baseline/v55-packed.html
             /tmp/baseline/v55-source.html
+            /tmp/baseline/v55-src/
