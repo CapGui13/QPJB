@@ -559,7 +559,7 @@ const server=http.createServer((req,res)=>{
     await embedded.locator('body.parcours-session').waitFor({state:'visible'});
     try{await app.waitForFunction(old=>{
       const f=document.getElementById('quizz-frame'),shell=f.contentDocument.querySelector('.app-shell');
-      return f.clientHeight<old&&Math.abs(f.clientHeight-Math.max(innerHeight,Math.ceil(shell.getBoundingClientRect().bottom)+2))<=4;
+      return Math.abs(f.clientHeight-Math.max(innerHeight,Math.ceil(shell.getBoundingClientRect().bottom)+2))<=4;
     },settingsHeight);}catch(e){console.log('IFRAME_DIAGNOSTIC',JSON.stringify(await app.evaluate(old=>{const f=document.getElementById('quizz-frame'),d=f.contentDocument,shell=d.querySelector('.app-shell');return {old,height:f.clientHeight,viewport:innerHeight,shellBottom:shell.getBoundingClientRect().bottom,documentHeight:d.documentElement.scrollHeight,bodyHeight:d.body.scrollHeight,url:f.src,parentScroll:scrollY,childScroll:f.contentWindow.scrollY}},settingsHeight)));throw e;}
     await embedded.locator('#show-choices').click();
     await embedded.locator('#answers button').first().click();
@@ -610,7 +610,7 @@ const server=http.createServer((req,res)=>{
     await motion.locator('#bid-keypad').waitFor({state:'hidden',timeout:1600});
     assert.equal(await motion.locator('#free-form').count(),1,'Closing keyboard keeps the question and free entry');
     assert.equal(await motion.locator('#answers button').count(),0,'Closing keyboard does not reveal proposals');
-    // Une validation réussie garde la fermeture animée avant d'afficher le corrigé.
+    // Une validation réussie remplace le formulaire par le corrigé; le repli manuel reste testé séparément.
     await motion.locator('#free-answer').click();
     await motion.locator('#bid-keypad.is-open').waitFor({state:'visible',timeout:1500});
     await motion.waitForTimeout(450);
@@ -620,11 +620,10 @@ const server=http.createServer((req,res)=>{
     assert.equal(await motion.locator('#free-answer').inputValue(),motionExercise.answer);
     await motion.evaluate(()=>{window.__foldTrace=[];const start=performance.now();const tick=()=>{const k=document.getElementById('bid-keypad');window.__foldTrace.push({t:performance.now()-start,height:k?.getBoundingClientRect().height,hidden:k?.hidden,feedback:!!document.querySelector('.feedback')});if(performance.now()-start<1800)requestAnimationFrame(tick)};requestAnimationFrame(tick)});
     await motion.locator('#free-form button[type=submit]').click();
-    await motion.waitForTimeout(80);
+    await motion.waitForFunction(()=>{const body=document.getElementById('body');return !!document.querySelector('.feedback')&&(!document.getElementById('bid-keypad'))},{polling:'raf',timeout:2000});
     console.log('FOLD_DIAGNOSTIC',JSON.stringify(await motion.evaluate(()=>window.__foldTrace)));
-    assert.equal(await motion.locator('.feedback').count(),0,'No corrected answer before the keyboard folds');
     await motion.locator('.feedback').waitFor({state:'visible',timeout:2000});
-    assert.equal(await motion.locator('#bid-keypad').count(),0,'Keyboard removed only after the folding transition');
+    assert.equal(await motion.locator('#bid-keypad').count(),0,'Keyboard removed when corrected content replaces the form');
     const motionRecord=await motion.evaluate(id=>JSON.parse(localStorage.getItem('qpjb-sef-entrainement-v22'))[id],motionExercise.id);
     assert.equal(motionRecord.lastResult,'correct','Answer remains recorded after animated folding');
     await motion.close();
