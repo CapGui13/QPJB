@@ -645,13 +645,25 @@ const ORIGINAL_REVIEWED_HANDS = {
   "SRC-BH-089-S01-05": "♠ R 5 | ♥ A 8 6 3 | ♦ V 8 6 4 | ♣ R 10 3",
   "SRC-BH-089-S01-06": "♠ 7 3 | ♥ A 5 4 | ♦ A V 6 2 | ♣ R D 8 6"
 };
+const ORIGINAL_ADDITIONAL_HANDS = {
+  "SRC-BH-047-S01-01": "♠ D 8 4 2 | ♥ A D 6 3 | ♦ 5 | ♣ A 9 4 2",
+  "SRC-BH-049-S01-01": "♠ 6 | ♥ R 5 | ♦ D 4 2 | ♣ D V 9 8 6 4 2",
+  "SRC-BH-050-S01-03": "♠ 9 | ♥ A D 6 4 | ♦ A D V 10 8 | ♣ R D 5",
+  "SRC-BH-052-S01-02": "♠ V 7 5 3 | ♥ R D 8 | ♦ D 7 5 | ♣ A 8 3",
+  "SRC-BH-052-S01-03": "♠ 8 2 | ♥ R V 10 | ♦ R D 8 5 2 | ♣ D 6 3",
+  "SRC-BH-053-S01-06": "♠ R V 10 4 | ♥ 9 3 | ♦ 8 7 2 | ♣ A D 5 2",
+  "SRC-BH-107-S01-03": "♠ A V 8 2 | ♥ R V 5 | ♦ A 9 2 | ♣ A D 9",
+  "SRC-BH-107-S01-06": "♠ 6 | ♥ R V 9 | ♦ D V 8 6 5 2 | ♣ D 9 2",
+  "SRC-BH-111-S01-01": "♠ D 8 6 5 | ♥ 6 4 | ♦ D 8 3 2 | ♣ D 6 3",
+  "SRC-BH-111-S01-06": "♠ D 8 3 | ♥ D 6 5 | ♦ A D V 9 8 2 | ♣ 6"
+};
 function quizOriginal(x){
- const reviewedHand=ORIGINAL_REVIEWED_HANDS[x.id];
+ const reviewedHand=ORIGINAL_REVIEWED_HANDS[x.id]||ORIGINAL_ADDITIONAL_HANDS[x.id];
  const p=visibleAnswer(id),back=cat==='play'?playBackTarget():biddingBackTarget();
  const block=(value)=>value?`<div class="game-solution" style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(value)}</div>`:'';
  return `<div class="qpjb-quiz-nav"><button class="back" onclick="go('${back}')">← ${esc(title())}</button><span class="badge">Exercice ${seqNum(x)}</span></div>
  <section class="panel play-free-panel"><span class="muted">Réponse libre · Niveau ${esc(x.level)}</span><h2>À vous de jouer</h2><p class="q">${esc(x.prompt)}</p>
- ${reviewedHand?`<div class="game-solution">${originalContext(reviewedHand)}</div><details><summary>Énoncé source</summary>${block(x.situation)}</details>`:x.situation?`<div class="game-solution" style="white-space:pre-wrap;overflow-wrap:anywhere">${originalContext(x.situation)}</div>`:''}${x.contextSupplement?`<div class="game-solution" style="white-space:pre-wrap;overflow-wrap:anywhere">${originalContext(x.contextSupplement)}</div>`:''}
+ ${reviewedHand?`<div class="game-solution">${originalContext(reviewedHand)}</div><details ${ORIGINAL_ADDITIONAL_HANDS[x.id]?'open':''}><summary>Énoncé source</summary>${block(x.situation)}</details>`:x.situation?`<div class="game-solution" style="white-space:pre-wrap;overflow-wrap:anywhere">${originalContext(x.situation)}</div>`:''}${x.contextSupplement?`<div class="game-solution" style="white-space:pre-wrap;overflow-wrap:anywhere">${originalContext(x.contextSupplement)}</div>`:''}
  ${playSeen||p?.done?'':`<button class="btn primary" onclick="revealPlay()">Découvrir le corrigé →</button>`}
  ${playSeen||p?.done?`<div class="feedback" id="original-analysis"><h3>Réponse et analyse</h3>${x.originalPrintedResponse?`<p><strong>Réponse relevée :</strong> ${esc(x.originalPrintedResponse)}</p>`:''}${block(x.solution)}${x.correctionNote?`<div class="learning-point"><strong>Précision éditoriale</strong>${block(x.correctionNote)}</div>`:''}${x.originalCorrectionExcerpt?`<details><summary>Extrait du corrigé original</summary>${block(x.originalCorrectionExcerpt)}</details>`:''}
  ${p?.done?`<p class="completion-notice" role="status">${p.ok?'✓ Exercice terminé — réussi':'✓ Exercice terminé — à revoir'}</p>`:`<p>Votre raisonnement correspondait-il à la réponse ?</p><div class="gamecheck"><button class="btn" onclick="assess(true)">✓ J’avais trouvé</button><button class="btn" onclick="assess(false)">↻ À retravailler</button></div>`}</div>`:''}
