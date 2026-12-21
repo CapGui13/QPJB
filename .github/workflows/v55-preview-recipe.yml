@@ -427,7 +427,7 @@ jobs:
                       count=op.evaluate("""async () => {
                           const names=await caches.keys();
                           const keys=(await Promise.all(names.map(async name=>(await caches.open(name)).keys()))).flat();
-                          return keys.filter(r=>r.url.includes('/quizz-parcours-fixe-preview.html?v=55-fast1')).length;
+                          return keys.filter(r=>new URL(r.url).pathname.endsWith('/quizz-parcours-fixe-preview.html')).length;
                       }""")
                       assert count==1,count
                       offline.set_offline(True)
