@@ -482,6 +482,9 @@ const server=http.createServer((req,res)=>{
     await app.locator('.training-button-quizz').click();
     await app.waitForFunction(()=>document.getElementById('vquizz').style.display==='block',null,{timeout:12000});
     const embedded=app.frameLocator('#quizz-frame');
+    await embedded.locator('#qpjb-v55-free-return').waitFor({state:'visible',timeout:20000});
+    assert.ok(app.frames().some(f=>new URL(f.url()).pathname.endsWith('/quizz-parcours-fixe-preview.html')),'Home opens V55 directly');
+    await embedded.locator('#qpjb-v55-free-return').click();
     await embedded.locator('#new').waitFor({state:'visible',timeout:12000});
     // #new existe dans le HTML avant la fin du chargement et de l'initialisation de l'iframe.
     // Attendre le signal prêt et la classe intégrée avant d'évaluer les règles CSS.
@@ -540,6 +543,8 @@ const server=http.createServer((req,res)=>{
     await app.addStyleTag({content:'#splash{opacity:0!important;visibility:hidden!important;pointer-events:none!important}'});
     await app.locator('.training-button-quizz').click();
     const embedded=app.frameLocator('#quizz-frame');
+    await embedded.locator('#qpjb-v55-free-return').waitFor({state:'visible',timeout:20000});
+    await embedded.locator('#qpjb-v55-free-return').click();
     await embedded.locator('html.quizz-parent-scroll').waitFor({state:'attached'});
     await app.waitForFunction(()=>{
       const f=document.getElementById('quizz-frame'),d=f.contentDocument;
