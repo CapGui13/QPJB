@@ -672,7 +672,8 @@ const ORIGINAL_PLAY_DIAGRAMS = {
       "A D 10 2"
     ],
     "contract": "6 Sans-Atout",
-    "lead": "10 de Cœur"
+    "lead": "10 de Cœur",
+    "statement": "Est s’empare de l’entame avec son As de Cœur et rejoue la couleur. Comment jouez-vous pour vous donner les meilleures chances de réaliser les douze levées demandées ?"
   },
   "SRC-BH-049-S02-01": {
     "north": [
@@ -688,7 +689,8 @@ const ORIGINAL_PLAY_DIAGRAMS = {
       "D 7 3"
     ],
     "contract": "3 Sans-Atout",
-    "lead": "5 de Pique"
+    "lead": "5 de Pique",
+    "statement": "Quel est votre plan de jeu ? Laissez-vous passer l’entame ? Si oui, combien de fois ?"
   },
   "SRC-BH-050-S02-01": {
     "north": [
@@ -704,7 +706,8 @@ const ORIGINAL_PLAY_DIAGRAMS = {
       "7 5 3 2"
     ],
     "contract": "4 Piques",
-    "lead": "As de Coeur"
+    "lead": "As de Coeur",
+    "statement": "Les adversaires encaissent deux levées de Cœur et rejouent Carreau que vous prenez de l’As. Vous allez, bien entendu, faire tomber les atouts. Quelle carte jouez-vous à la quatrième levée ? a) un petit Pique b) l’As de Pique c) ça n’a aucune importance"
   },
   "SRC-BH-051-S02-01": {
     "north": [
@@ -720,7 +723,8 @@ const ORIGINAL_PLAY_DIAGRAMS = {
       "A 7 4 2"
     ],
     "contract": "4 Piques",
-    "lead": "3 de Cœur"
+    "lead": "3 de Cœur",
+    "statement": "Comment envisagez-vous de réaliser dix levées sur l’entame du 3 de Cœur ?"
   },
   "SRC-BH-061-S02-01": {
     "north": [
@@ -736,7 +740,8 @@ const ORIGINAL_PLAY_DIAGRAMS = {
       "R 10 4 3"
     ],
     "contract": "4 Piques",
-    "lead": "Dame de Cœur"
+    "lead": "Dame de Cœur",
+    "statement": "Comment envisagez-vous de réaliser dix levées sur l’entame de la Dame de Cœur ?"
   },
   "SRC-BH-064-S02-01": {
     "north": [
@@ -752,7 +757,8 @@ const ORIGINAL_PLAY_DIAGRAMS = {
       "R 10 4 3"
     ],
     "contract": "4 Piques",
-    "lead": "Dame de Cœur"
+    "lead": "Dame de Cœur",
+    "statement": "Après deux tours de Cœur, Est, en main rejoue Pique. Envisagez-vous la suite de façon sereine après cette entame de la Dame de Cœur ?"
   },
   "SRC-BH-072-S02-01": {
     "north": [
@@ -768,7 +774,8 @@ const ORIGINAL_PLAY_DIAGRAMS = {
       "8 7 2"
     ],
     "contract": "4 Piques",
-    "lead": "As de Cœur"
+    "lead": "As de Cœur",
+    "statement": "Ouest joue As, Roi et Dame de Cœur. À vous de prendre les choses en main…"
   },
   "SRC-BH-083-S02-01": {
     "north": [
@@ -784,7 +791,8 @@ const ORIGINAL_PLAY_DIAGRAMS = {
       "8 7 6 3"
     ],
     "contract": "3 Sans-Atout",
-    "lead": "6 de Pique"
+    "lead": "6 de Pique",
+    "statement": "Vous prenez le Roi de Pique de l’As et constatez que trois différentes impasses se proposent vous pour établir la neuvième levée. Laquelle choisissez-vous ?"
   },
   "SRC-BH-085-S02-01": {
     "north": [
@@ -800,7 +808,8 @@ const ORIGINAL_PLAY_DIAGRAMS = {
       "R V 5 2"
     ],
     "contract": "3 Sans-Atout",
-    "lead": "3 de Trèfle"
+    "lead": "3 de Trèfle",
+    "statement": "Il semble que vous ayez vos neuf levées. Y a-t-il un problème ?"
   },
   "SRC-BH-090-S02-01": {
     "north": [
@@ -816,7 +825,8 @@ const ORIGINAL_PLAY_DIAGRAMS = {
       "R 7 6 4 2"
     ],
     "contract": "4 Piques",
-    "lead": "Dame de Cœur"
+    "lead": "Dame de Cœur",
+    "statement": "Mission dix levées ! À vous."
   },
   "SRC-BH-098-S02-01": {
     "north": [
@@ -832,7 +842,8 @@ const ORIGINAL_PLAY_DIAGRAMS = {
       "V 6 5 2"
     ],
     "contract": "3 Sans-Atout",
-    "lead": "Dame de Pique"
+    "lead": "Dame de Pique",
+    "statement": "Vous devez réaliser quatre levées de Carreau pour gagner ce contrat. Que faut-il espérer et comment procéder ?"
   },
   "SRC-BH-101-S02-01": {
     "north": [
@@ -848,7 +859,8 @@ const ORIGINAL_PLAY_DIAGRAMS = {
       "R D V 9 8"
     ],
     "contract": "1 Sans-Atout",
-    "lead": "4 de Pique"
+    "lead": "4 de Pique",
+    "statement": "L’entame Pique semble favorable ; comment jouez-vous ?"
   },
   "SRC-BH-103-S02-01": {
     "north": [
@@ -864,7 +876,8 @@ const ORIGINAL_PLAY_DIAGRAMS = {
       "5 2"
     ],
     "contract": "2 Piques",
-    "lead": "Valet de Trèfle"
+    "lead": "Valet de Trèfle",
+    "statement": "Vous prenez l’entame Trèfle de l’As. Quelle carte jouez-vous à la deuxième levée ?"
   },
   "SRC-BH-105-S02-01": {
     "north": [
@@ -880,7 +893,8 @@ const ORIGINAL_PLAY_DIAGRAMS = {
       "V 8 3"
     ],
     "contract": "4 Coeurs",
-    "lead": "petit atout"
+    "lead": "petit atout",
+    "statement": "Vous êtes à la tête de huit levées et il sera toujours de possible de couper un Trèfle au mort pour la neuvième. La dixième levée peut provenir des impasses à la Dame de Pique ou au Roi de Carreau. Laquelle faut-il choisir ? Nous vous donnons quand même un indice : Ouest n’a pas entamé Trèfle."
   },
   "SRC-BH-112-S02-01": {
     "north": [
@@ -896,7 +910,8 @@ const ORIGINAL_PLAY_DIAGRAMS = {
       "D"
     ],
     "contract": "4 Piques",
-    "lead": "10 de Carreau"
+    "lead": "10 de Carreau",
+    "statement": "Les adversaires encaissent trois levées de Carreau et rejouent Cœur. Comment réaliser toutes les levées restantes ?"
   },
   "SRC-BH-095-S02-01": {
     "north": [
@@ -912,7 +927,8 @@ const ORIGINAL_PLAY_DIAGRAMS = {
       "A 10"
     ],
     "contract": "1 Sans-Atout",
-    "lead": "Dame de Pique"
+    "lead": "Dame de Pique",
+    "statement": "Il vous manque deux levées, comment les trouver ?"
   },
   "SRC-BH-096-S02-01": {
     "north": [
@@ -928,7 +944,8 @@ const ORIGINAL_PLAY_DIAGRAMS = {
       "R D 2"
     ],
     "contract": "4 Piques",
-    "lead": "Dame de Cœur"
+    "lead": "Dame de Cœur",
+    "statement": "Neuf levées sont visibles, comment se procurer la dixième ?"
   },
   "SRC-BH-097-S02-01": {
     "north": [
@@ -944,17 +961,18 @@ const ORIGINAL_PLAY_DIAGRAMS = {
       "6 4"
     ],
     "contract": "4 Piques",
-    "lead": "Roi de Trèfle"
+    "lead": "Roi de Trèfle",
+    "statement": "Après avoir coupé le troisième tour de Trèfle, pouvez-vous assurer ce contrat ?"
   }
 };
-function originalPlayDiagram(x){const d=ORIGINAL_PLAY_DIAGRAMS[x.id];if(!d)return '';const hand=h=>'♠ '+h[0]+' | ♥ '+h[1]+' | ♦ '+h[2]+' | ♣ '+h[3];return '<p><strong>Contrat :</strong> '+esc(d.contract)+' · <strong>Entame :</strong> '+esc(d.lead)+'</p><p><strong>Nord</strong></p>'+originalStructuredHand(hand(d.north))+'<p><strong>Sud</strong></p>'+originalStructuredHand(hand(d.south));}
+function originalPlayDiagram(x){const d=ORIGINAL_PLAY_DIAGRAMS[x.id];if(!d)return '';return dealViewer(buildCardSeats({north:d.north,south:d.south,northLabel:'Mort · Nord',southLabel:'Sud'}),{perspective:'south',title:'Plan de jeu',contract:d.contract,lead:d.lead})+'<p class="q">'+esc(d.statement)+'</p>';}
 function quizOriginal(x){
  const reviewedHand=ORIGINAL_REVIEWED_HANDS[x.id]||ORIGINAL_ADDITIONAL_HANDS[x.id];
  const p=visibleAnswer(id),back=cat==='play'?playBackTarget():biddingBackTarget();
  const block=(value)=>value?`<div class="game-solution" style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(value)}</div>`:'';
  return `<div class="qpjb-quiz-nav"><button class="back" onclick="go('${back}')">← ${esc(title())}</button><span class="badge">Exercice ${seqNum(x)}</span></div>
  <section class="panel play-free-panel"><span class="muted">Réponse libre · Niveau ${esc(x.level)}</span><h2>À vous de jouer</h2><p class="q">${esc(x.prompt)}</p>
- ${originalPlayDiagram(x)}${reviewedHand?`<div class="game-solution">${originalContext(reviewedHand)}</div><details ${ORIGINAL_ADDITIONAL_HANDS[x.id]?'open':''}><summary>Énoncé source</summary>${block(x.situation)}</details>`:x.situation?`<div class="game-solution" style="white-space:pre-wrap;overflow-wrap:anywhere">${originalContext(x.situation)}</div>`:''}${x.contextSupplement?`<div class="game-solution" style="white-space:pre-wrap;overflow-wrap:anywhere">${originalContext(x.contextSupplement)}</div>`:''}
+ ${originalPlayDiagram(x)}${ORIGINAL_PLAY_DIAGRAMS[x.id]?`<details><summary>Énoncé source et enchères</summary>${block(x.situation)}</details>`:reviewedHand?`<div class="game-solution">${originalContext(reviewedHand)}</div><details ${ORIGINAL_ADDITIONAL_HANDS[x.id]?'open':''}><summary>Énoncé source</summary>${block(x.situation)}</details>`:x.situation?`<div class="game-solution" style="white-space:pre-wrap;overflow-wrap:anywhere">${originalContext(x.situation)}</div>`:''}${x.contextSupplement?`<div class="game-solution" style="white-space:pre-wrap;overflow-wrap:anywhere">${originalContext(x.contextSupplement)}</div>`:''}
  ${playSeen||p?.done?'':`<button class="btn primary" onclick="revealPlay()">Découvrir le corrigé →</button>`}
  ${playSeen||p?.done?`<div class="feedback" id="original-analysis"><h3>Réponse et analyse</h3>${x.originalPrintedResponse?`<p><strong>Réponse relevée :</strong> ${esc(x.originalPrintedResponse)}</p>`:''}<div class="game-solution analysis-body">${formatPlayAnalysis(x.solution)}</div>${x.correctionNote?`<div class="learning-point"><strong>Précision éditoriale</strong>${block(x.correctionNote)}</div>`:''}${x.originalCorrectionExcerpt?`<details><summary>Extrait du corrigé original</summary>${block(x.originalCorrectionExcerpt)}</details>`:''}
  ${p?.done?`<p class="completion-notice" role="status">${p.ok?'✓ Exercice terminé — réussi':'✓ Exercice terminé — à revoir'}</p>`:`<p>Votre raisonnement correspondait-il à la réponse ?</p><div class="gamecheck"><button class="btn" onclick="assess(true)">✓ J’avais trouvé</button><button class="btn" onclick="assess(false)">↻ À retravailler</button></div>`}</div>`:''}
