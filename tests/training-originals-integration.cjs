@@ -43,7 +43,10 @@ const run=code=>vm.runInContext(code,ctx);
  assert.doesNotMatch(run("originalContext('Enchères : N 1♠ | S ?')"),/class="auc"/);
  assert.match(run("originalStructuredHand('♠ R D 10 9 8 6 3 2 | ♥ chicane | ♦ D 6 | ♣ 7 5 2')"),/class="original-hand"/);
  assert.doesNotMatch(run("originalStructuredHand('♠ A | ♥ R | ♦ D | ♣ V')"),/class="original-hand"/);
- assert.equal(run("Object.keys(ORIGINAL_REVIEWED_HANDS).length+Object.keys(ORIGINAL_ADDITIONAL_HANDS).length"),16);
+ assert.equal(run("Object.keys(ORIGINAL_REVIEWED_HANDS).length+Object.keys(ORIGINAL_ADDITIONAL_HANDS).length"),48);
+ assert.equal(run("Object.values({...ORIGINAL_REVIEWED_HANDS,...ORIGINAL_ADDITIONAL_HANDS}).every(h=>{const suits=h.split(' | ').map(s=>s.match(/10|[ARDV2-9]/g)||[]);return suits.length===4&&suits.flat().length===13&&suits.every(s=>new Set(s).size===s.length)})"),true);
+ assert.equal(run("Object.values(ORIGINAL_LEAD_HANDS).every(h=>h.join(' ').match(/10|[ARDV2-9]/g).length===13)"),true);
+ assert.equal(run("Object.values(ORIGINAL_PLAY_DIAGRAMS).every(d=>[d.north,d.south].every(h=>h.join(' ').match(/10|[ARDV2-9]/g).length===13)&&d.statement.length>0)"),true);
  // Test all 139 active renderer routes, both revealed and unrevealed.
  assert.equal(run(`(()=>{
   let n=0;
