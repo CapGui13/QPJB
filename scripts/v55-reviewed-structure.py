@@ -21,19 +21,28 @@ def storage_hashes(data):
 
 def compare(before,after,reviewed,base):
     before,after=Path(before),Path(after)
-    for name in ("v55-unpacked.html","v55-packed.html"):
-        assert (before/name).read_bytes()==(after/name).read_bytes(),"V55 bytes changed: "+name
-    public=changed(read(before/"manifest.json"), read(after/"manifest.json"))
+    # Both build forms remain subject to exact-byte comparison. A deliberate
+    # presentation migration must declare the independently reviewed old and new
+    # SHA-256 for each changed form, just as every public file is declared.
+    forms=("v55-unpacked.html","v55-packed.html")
+    v55_before={name:hashlib.sha256((before/name).read_bytes()).hexdigest() for name in forms}
+    v55_after={name:hashlib.sha256((after/name).read_bytes()).hexdigest() for name in forms}
+    v55=changed(v55_before,v55_after)
+    public_before,public_after=read(before/"manifest.json"),read(after/"manifest.json")
+    for manifest,form in ((public_before,v55_before),(public_after,v55_after)):
+        assert manifest["quizz-parcours-fixe-preview.html"]==form["v55-packed.html"],"Published V55 differs from captured packed bytes"
+    public=changed(public_before,public_after)
     # Source line offsets can move after a presentation-only change; preserve
     # every actual storage expression and its order, including dynamic keys.
     storage=changed(storage_hashes(read(before/"storage-expressions.json")),
                     storage_hashes(read(after/"storage-expressions.json")))
-    if not public and not storage:
-        return {"public":0,"storage":0,"base":base}
+    if not public and not storage and not v55:
+        return {"public":0,"storage":0,"v55":0,"base":base}
     assert reviewed["base"]==base,"Reviewed base differs from trusted deployment"
     assert public==reviewed["publicChanges"],"Unexpected/missing public byte changes: "+json.dumps(public,ensure_ascii=False)
+    assert v55==reviewed.get("v55Changes",{}),"Unexpected/missing V55 byte changes: "+json.dumps(v55,ensure_ascii=False)
     assert storage==reviewed["storageChanges"],"Unexpected/missing storage expression changes: "+json.dumps(storage,ensure_ascii=False)
-    return {"public":len(public),"storage":len(storage),"base":base}
+    return {"public":len(public),"storage":len(storage),"v55":len(v55),"base":base}
 
 if __name__=="__main__":
     result=compare(sys.argv[1],sys.argv[2],read(Path(sys.argv[3])),sys.argv[4])
