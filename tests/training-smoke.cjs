@@ -73,8 +73,10 @@ check(app.includes('sessionQuizStates')&&app.includes('rememberCurrentQuiz')&&ap
 check(integrated.includes('suit-club')&&integrated.includes('suit-diamond'),'Four bridge suit colors are available');
 check(app.includes('FE0E')&&app.includes('FE0F'),
  'Suit normalization handles the iPhone emoji variation selectors');
-check(worker.includes("CACHE = 'qpjb-v")&&worker.includes('cache.addAll(TRAINING_SHELL)'),
- 'service worker installs only the small training shell before activation');
+// Run the actual install handler with fresh/reused/corrupted resources; the
+// former cache.addAll string is no longer an adequate behavioral assertion.
+require('node:child_process').execFileSync(process.execPath,[path.join(__dirname,'runtime-cache-install.cjs')],{stdio:'inherit'});
+checks++;
 check(worker.includes('BACKGROUND_TRAINING = [...TRAINING_MODULES, ...TRAINING_FACSIMILES]')&&
  worker.includes("event.data?.type !== 'QPJB_PREFETCH_OFFLINE'"),
  'Both exercise modules and 23 images are cached progressively in the background');
@@ -392,7 +394,7 @@ check(/const CACHE = 'qpjb-v\d+(?:-[^']+)?'/.test(worker) &&
  cachedQuiz.includes("BASE + 'quizz.html'")&&
  ['quizz-parcours-fixe-preview.html?v=55-ui3','qpjb-fixed-engine-v55.js?v=55-fast1',
   'qpjb-fixed-entry-v55.js','qpjb-fixed-nav-v55.js?v=55-fast1'].every(p=>cachedFixed.includes("BASE + '"+p+"'"))&&
- worker.includes('...BACKGROUND_QUIZZ, ...BACKGROUND_FIXED')&&
+ /\.\.\.BACKGROUND_QUIZZ\s*,\s*\.\.\.BACKGROUND_FIXED/.test(worker)&&
  /<script src="\.\/quizz-parcours\.js\?v=[^"]+"><\/script>/.test(quizSource)&&
  /<script src="\.\/quizz-prerequis\.js\?v=[^"]+"><\/script>/.test(quizSource)&&
  read('scripts/build_public_site.py').includes('target.write_bytes(compile_quizz(root))'),
