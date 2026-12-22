@@ -47,13 +47,19 @@ const run=code=>vm.runInContext(code,ctx);
  assert.equal(run("Object.values({...ORIGINAL_REVIEWED_HANDS,...ORIGINAL_ADDITIONAL_HANDS}).every(h=>{const suits=h.split(' | ').map(s=>s.match(/10|[ARDV2-9]/g)||[]);return suits.length===4&&suits.flat().length===13&&suits.every(s=>new Set(s).size===s.length)})"),true);
  assert.equal(run("Object.values(ORIGINAL_LEAD_HANDS).every(h=>h.join(' ').match(/10|[ARDV2-9]/g).length===13)"),true);
  assert.equal(run("Object.values(ORIGINAL_PLAY_DIAGRAMS).every(d=>[d.north,d.south].every(h=>h.join(' ').match(/10|[ARDV2-9]/g).length===13)&&d.statement.length>0)"),true);
+ assert.equal(run("new Set([...Object.keys(ORIGINAL_REVIEWED_HANDS),...Object.keys(ORIGINAL_ADDITIONAL_HANDS),...Object.keys(ORIGINAL_PLAY_DIAGRAMS),...Object.keys(ORIGINAL_LEAD_HANDS),...Object.keys(ORIGINAL_STRUCTURED_BIDDING),...Object.keys(ORIGINAL_PAIR_HANDS),...Object.keys(ORIGINAL_DEFENSE_DIAGRAMS)]).size"),139);
+ assert.equal(run("Object.values(ORIGINAL_PAIR_HANDS).every(pair=>pair.length===2&&pair.every(h=>h.join(' ').match(/10|[ARDV2-9]/g).length===13)&&pair[0].every((s,i)=>!(s.match(/10|[ARDV2-9]/g)||[]).some(k=>(pair[1][i].match(/10|[ARDV2-9]/g)||[]).includes(k))))"),true);
+ assert.equal(run("Object.values(ORIGINAL_STRUCTURED_BIDDING).every(d=>d.hand.join(' ').match(/10|[ARDV2-9]/g).length===13&&d.auction.at(-1)['SONE'.indexOf(d.seat)]==='?')"),true);
  // Test all 139 active renderer routes, both revealed and unrevealed.
  assert.equal(run(`(()=>{
   let n=0;
   for(const [mode,arr] of [['bidding',D.bidding],['play',D.play]])for(const x of arr.filter(x=>x.exerciseFormat==='original_free')){
    cat=mode==='bidding'?trainingBiddingTheme(x):'play';ptopic=mode==='play'?playTopicId(x):'all';id=x.id;sessionIds=[];view='quiz';redoAttempt=null;playSeen=false;
    render();if(document.getElementById('root').innerHTML.includes('id="original-analysis"'))throw Error(x.id);
-   revealPlay();if(!document.getElementById('root').innerHTML.includes('id="original-analysis"'))throw Error(x.id);
+   const before=document.getElementById('root').innerHTML;
+   if(!/class="(?:original-hand|deal-seat|deal-viewer)|cartes connues/.test(before))throw Error('Missing structured presentation '+x.id);
+   revealPlay();const after=document.getElementById('root').innerHTML;
+   if(!after.includes('id="original-analysis"')||after.includes('Découvrir le corrigé →'))throw Error('Reveal '+x.id);
    n++;
   }
   return n;
