@@ -38,13 +38,47 @@ const run=code=>vm.runInContext(code,ctx);
  assert.equal(run("PLAY_TOPICS.flatMap(t=>D.play.filter(x=>playTopicId(x)===t.id)).length"),235);
  run("typ('play');playTopic('entames');item('SRC-BH-079-S01-01');revealPlay();assess(false)");
  assert.equal(JSON.parse(data.get(KEY))['SRC-BH-079-S01-01'].validated,false);
+ assert.match(run("originalContext('Main : ♠ D 9 2 | ♥ 8 4 3 2 | ♦ 7 5 | ♣ A 9 4 3 ; Enchères : N 1♠ | E passe | S ?')"),/class="original-hand"/);
+ assert.match(run("originalContext('Enchères : N 1♠ | E passe | S ?')"),/class="auc"/);
+ assert.doesNotMatch(run("originalContext('Enchères : N 1♠ | S ?')"),/class="auc"/);
+ assert.match(run("originalStructuredHand('♠ R D 10 9 8 6 3 2 | ♥ chicane | ♦ D 6 | ♣ 7 5 2')"),/class="original-hand"/);
+ assert.doesNotMatch(run("originalStructuredHand('♠ A | ♥ R | ♦ D | ♣ V')"),/class="original-hand"/);
+ assert.equal(run("Object.keys(ORIGINAL_REVIEWED_HANDS).length+Object.keys(ORIGINAL_ADDITIONAL_HANDS).length"),51);
+ assert.equal(run("Object.values({...ORIGINAL_REVIEWED_HANDS,...ORIGINAL_ADDITIONAL_HANDS}).every(h=>{const suits=h.split(' | ').map(s=>s.match(/10|[ARDV2-9]/g)||[]);return suits.length===4&&suits.flat().length===13&&suits.every(s=>new Set(s).size===s.length)})"),true);
+ assert.equal(run("Object.values(ORIGINAL_LEAD_HANDS).every(h=>h.join(' ').match(/10|[ARDV2-9]/g).length===13)"),true);
+ assert.equal(run("Object.values(ORIGINAL_PLAY_DIAGRAMS).every(d=>[d.north,d.south].every(h=>h.join(' ').match(/10|[ARDV2-9]/g).length===13)&&d.statement.length>0)"),true);
+ assert.equal(run("new Set([...Object.keys(ORIGINAL_REVIEWED_HANDS),...Object.keys(ORIGINAL_ADDITIONAL_HANDS),...Object.keys(ORIGINAL_PLAY_DIAGRAMS),...Object.keys(ORIGINAL_LEAD_HANDS),...Object.keys(ORIGINAL_STRUCTURED_BIDDING),...Object.keys(ORIGINAL_PAIR_HANDS),...Object.keys(ORIGINAL_DEFENSE_DIAGRAMS)]).size"),139);
+ assert.equal(run("Object.values(ORIGINAL_PAIR_HANDS).every(pair=>pair.length===2&&pair.every(h=>h.join(' ').match(/10|[ARDV2-9]/g).length===13)&&pair[0].every((s,i)=>!(s.match(/10|[ARDV2-9]/g)||[]).some(k=>(pair[1][i].match(/10|[ARDV2-9]/g)||[]).includes(k))))"),true);
+ assert.equal(run("Object.values(ORIGINAL_STRUCTURED_BIDDING).every(d=>d.hand.join(' ').match(/10|[ARDV2-9]/g).length===13&&d.auction.at(-1)['SONE'.indexOf(d.seat)]==='?')"),true);
+ assert.equal(run("displayHandRanks('ARV1082')"),'A R V 10 8 2');
+ assert.equal(run("displayHandRanks('')"),'—');
+ assert.equal(run("displayHandRanks('A R 10')"),'A R 10');
+ assert.equal(run("biddingPlayerHeading({auction:[['','2SA','passe','?']]})"),'Vous êtes en Est');
+ assert.equal(run("biddingPlayerHeading({playerSeat:'Nord',auction:[['?','','','']]})"),'Vous êtes en Nord');
+ assert.match(run("hand({hand:['ARV1082','7','R65','AV9']})"),/A R V 10 8 2/);
+ // Independent content assertions: actual East cards must be visible, not merely a diagram shell.
+ for(const id of ['SRC-BH-113-S02-01','SRC-BH-121-S02-01']){
+  const markup=run("originalDefenseDiagram({id:'"+id+"'})");
+  assert.match(markup,/data-seat="east"/,id+' east seat absent');
+  assert.match(markup,/data-seat="north"/,id+' north seat absent');
+  assert.match(markup,/class="deal-seat [^"]+" data-seat="east"/,id+' east hand hidden behind marker');
+  assert.match(markup,/class="deal-seat [^"]+" data-seat="north"/,id+' north hand hidden behind marker');
+ }
+ assert.match(run("originalDefenseDiagram({id:'SRC-BH-113-S02-01'})"),/V 10 3/);
+ assert.match(run("originalDefenseDiagram({id:'SRC-BH-113-S02-01'})"),/10 9 6 4 2/);
+ assert.match(run("originalDefenseDiagram({id:'SRC-BH-121-S02-01'})"),/6 4 3 2/);
+ assert.match(run("originalDefenseDiagram({id:'SRC-BH-121-S02-01'})"),/V 9 5/);
+ assert.equal(run("Object.values(ORIGINAL_DEFENSE_DIAGRAMS).filter(d=>!d.partial).every(d=>{const s=buildCardSeats({north:d.north,east:d.east});return s.north.rows.length===4&&s.east.rows.length===4})"),true);
  // Test all 139 active renderer routes, both revealed and unrevealed.
  assert.equal(run(`(()=>{
   let n=0;
   for(const [mode,arr] of [['bidding',D.bidding],['play',D.play]])for(const x of arr.filter(x=>x.exerciseFormat==='original_free')){
    cat=mode==='bidding'?trainingBiddingTheme(x):'play';ptopic=mode==='play'?playTopicId(x):'all';id=x.id;sessionIds=[];view='quiz';redoAttempt=null;playSeen=false;
    render();if(document.getElementById('root').innerHTML.includes('id="original-analysis"'))throw Error(x.id);
-   revealPlay();if(!document.getElementById('root').innerHTML.includes('id="original-analysis"'))throw Error(x.id);
+   const before=document.getElementById('root').innerHTML;
+   if(!/class="(?:original-hand|deal-seat|deal-viewer)|cartes connues/.test(before))throw Error('Missing structured presentation '+x.id);
+   revealPlay();const after=document.getElementById('root').innerHTML;
+   if(!after.includes('id="original-analysis"')||after.includes('Découvrir le corrigé →'))throw Error('Reveal '+x.id);
    n++;
   }
   return n;
