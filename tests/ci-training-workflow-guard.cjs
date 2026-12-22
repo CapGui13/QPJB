@@ -36,7 +36,7 @@ assert.match(quick,/node tests\/quizz-catalogue-live\.cjs/);
 assert.match(long,/node tests\/quizz-catalogue-live\.cjs --simulate/);
 assert.match(job('quick'),/node scripts\/ci-routine\.cjs --qcm/);
 assert.match(job('quick'),/python3 scripts\/ci-targeted\.py --base/);
-assert.match(job('quick'),/needs\.plan\.outputs\.level == 'TARGETED'/);
+assert(job('quick').includes('["QUICK","UI","TARGETED","BIDDING","RESILIENCE","DOMAINS"]'));
 assert.match(job('quick'),/node tests\/quizz-catalogue-live\.cjs/);
 // QUICK and FULL are mutually exclusive; count each legacy command once in FULL or the manual archive.
 const commands = (ci.replace(job('quick'),'')+'\n'+archive).split(/\r?\n/).map(line => line.trim());
@@ -69,8 +69,39 @@ for(const browser of ['chromium','webkit']) {
   assert.match(job('ui-'+browser), /needs\.plan\.outputs\.level == 'UI'/);
 }
 assert.match(job('verdict'), /if: always\(\)/);
-assert.match(job('verdict'), /needs: \[plan, quick, ui-chromium, ui-webkit, integrity, parcours-long, smoke, webkit\]/);
+assert.match(job('verdict'), /needs: \[plan, quick, ui-chromium, ui-webkit, integrity, parcours-long, smoke, webkit, domain-archive, domain-chromium, domain-webkit\]/);
 assert.match(job('verdict'), /node scripts\/ci-orchestration-verdict\.cjs/);
+// Lot 6 coverage remains available manually, and every domain browser job
+// becomes an attested dependency of the source verdict (including FULL).
+const domainArchive=job('domain-archive');
+assert(domainArchive.includes('["BIDDING","RESILIENCE","DOMAINS","FULL"]'));
+assert(domainArchive.includes('sha256sum public.tar'));
+assert(domainArchive.includes('if-no-files-found: error'));
+assert(domainArchive.includes('github.run_attempt'));
+for(const engine of ['chromium','webkit']){
+ const body=job('domain-'+engine);
+ assert.match(body,/needs: \[plan, domain-archive\]/);
+ assert(body.includes('sha256sum -c public.tar.sha256'));
+ assert(body.includes('qpjb-domain-archive-'));
+ assert(body.includes('github.run_attempt'));
+ assert(body.includes('site-version.json'));
+ assert(body.includes('["BIDDING","RESILIENCE","DOMAINS","FULL"]'));
+ assert(body.includes('["BIDDING","DOMAINS","FULL"]'));
+ assert(body.includes('["RESILIENCE","DOMAINS","FULL"]'));
+ for(const script of ['training-bidding-unified.cjs','lot3-offline-performance.cjs','v55-multitab.cjs','qpjb-progress-backup-browser.cjs','post-audit-resilience.cjs','lot4-interface.cjs','quizz-browser.cjs','training-originals-browser.cjs','qpjb-offline-diagnostics.cjs']){
+  assert(body.includes(script),'Domain '+engine+' missing '+script);
+ }
+ assert.doesNotMatch(body,/continue-on-error:\s*true/);
+}
+for(const recipe of ['lot6-final-recipe.yml','cache-revalidation.yml','exercises-quality.yml']){
+ const manual=read('.github/workflows/'+recipe);
+ assert.match(manual,/^  workflow_dispatch:/m);
+ assert.doesNotMatch(manual,/^  pull_request:/m);
+}
+for(const script of ['site-update.cjs','document-media-cache.cjs','v55-navigation-regressions.cjs','qpjb-progress-backup.cjs','cache-revalidation-browser.cjs','training-historical-quality.cjs']){
+ assert(job('domain-chromium').includes('node tests/'+script),'Missing single engine-independent '+script);
+}
+
 assert.match(pages, /needs\.pages-source\.outputs\.publish == 'true'/);
 console.log('PASS: ' + baseline.requiredCommands.length +
   ' CLI tests preserved (current or manual historical edition), 7 browser scripts per engine, guarded Pages.');

@@ -1,14 +1,16 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs');
 const {validSha}=require('./ci-orchestration-core.cjs');
+const {plannedLevel}=require('./ci-orchestration-plan.cjs');
 const {api,git,checkpoint,effectiveBase,exactMain,verifiedSourceRun}=require('./ci-publication-state.cjs');
-function guard({id,attempt,head,workflowSha},deps={api,git,checkpoint,effectiveBase,exactMain,verifiedSourceRun}){
+function guard({id,attempt,head,workflowSha},deps={api,git,checkpoint,effectiveBase,exactMain,verifiedSourceRun,plannedLevel}){
  assert(validSha(head)&&head===workflowSha,'Publisher workflow revision differs from tested commit');
  const verdict=deps.verifiedSourceRun(id,attempt,head);
- if(verdict.level!=='FULL'&&!(verdict.level==='TARGETED'&&verdict.base==='none')){
+ if(verdict.level!=='FULL'&&!(verdict.level==='DOMAINS'&&verdict.base==='none')){
   const cp=deps.checkpoint();
   assert(cp,'Reduced verdict without current trusted deployment');
   assert.equal(deps.effectiveBase(cp.sha,head),verdict.base,'Publication base changed since validation');
+  assert.equal(deps.plannedLevel(verdict.base,head),verdict.level,'Publication domain differs from independent plan');
  }
  deps.exactMain(head);
  return verdict;

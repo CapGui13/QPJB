@@ -64,7 +64,13 @@ def main(base, head):
         run("node", "tests/site-update.cjs")
     infrastructure = any(p.startswith((".github/workflows/","scripts/ci-","scripts/build_public_site","scripts/build_catalogue","tests/ci-")) for p in changed)
     quiz = infrastructure or any(p in {"quizz.html","quizz-parcours.js","quizz-prerequis.js","parcours-recommandations.js","service-worker.js"} for p in changed)
-    training = any(p.startswith("entrainement/") for p in changed)
+    # A test/helper-only change must validate its domain, too. Shared public
+    # shell/cache/build changes can affect both modules.
+    training = infrastructure or any(
+        p.startswith(("entrainement/", "tests/training-")) or
+        p in {"tests/qpjb-original-bidding-diagnostic.cjs", "index.html",
+              "service-worker.js", "site-update.js", "qpjb-bridge-ui.css",
+              "qpjb-design-tokens.css"} for p in changed)
     if quiz:
         run(sys.executable,"scripts/verify_quiz_sef.py","--html","quizz.html","--min-count","1523")
         run("node","tests/quizz-catalogue-live.cjs","--early")
