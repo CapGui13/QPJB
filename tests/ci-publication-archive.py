@@ -50,11 +50,23 @@ with tempfile.TemporaryDirectory() as directory:
     metadata_case([meta(size_in_bytes=0)],False)
     metadata_case([meta()],False,2)
 
-    def tar_bytes(*, revision=sha, omit=None, extra=None):
+    def tar_bytes(*, revision=sha, omit=None, extra=None, bad_runtime=False, corrupt_asset=False, omit_runtime=False, bad_worker=False):
         data = io.BytesIO()
         with tarfile.open(fileobj=data, mode="w") as tf:
             files = {name:b"fixture" for name in aliases|{".nojekyll"}}
-            files["site-version.json"] = json.dumps({"revision":revision}).encode()
+            assets={"index.html","site-update.js","quizz.html","quizz-parcours-fixe-preview.html",
+                    "entrainement/training-app.js","entrainement/training-data-bootstrap.js","entrainement/training-bidding-presentation.js"}
+            files.update({name:b"verified runtime" for name in assets})
+            hashes={name:hashlib.sha256(files[name]).hexdigest() for name in assets}
+            encoded=json.dumps(hashes,sort_keys=True,separators=(",",":"),ensure_ascii=True).encode()
+            worker=b"const CACHE = 'qpjb-v133-runtime-source';\nconst RUNTIME_HASHES = null;\n"
+            stamp=hashlib.sha256(worker+b"\0"+encoded).hexdigest()
+            files["service-worker.js"]=worker.replace(b'qpjb-v133-runtime-source',('qpjb-v133-runtime-'+stamp).encode()).replace(b'const RUNTIME_HASHES = null;',b'const RUNTIME_HASHES = '+encoded+b';')
+            version={"revision":revision,"runtime":"f"*64 if bad_runtime else stamp}
+            if omit_runtime:del version["runtime"]
+            files["site-version.json"]=json.dumps(version).encode()
+            if corrupt_asset:files["index.html"]=b"corrupt"
+            if bad_worker:files["service-worker.js"]+=b"changed"
             if omit: files.pop(omit)
             for name, content in files.items():
                 m=tarfile.TarInfo("./"+name);m.size=len(content)
@@ -78,6 +90,10 @@ with tempfile.TemporaryDirectory() as directory:
     archive_case(good,False,digest="sha256:"+"0"*64)
     archive_case(good,False,zip_extra=True)
     archive_case(tar_bytes(revision="b"*40),False)
+    archive_case(tar_bytes(bad_runtime=True),False)
+    archive_case(tar_bytes(corrupt_asset=True),False)
+    archive_case(tar_bytes(omit_runtime=True),False)
+    archive_case(tar_bytes(bad_worker=True),False)
     archive_case(tar_bytes(omit="icon-192.png"),False)
     archive_case(tar_bytes(extra="../bad"),False)
     archive_case(tar_bytes(extra="/bad"),False)

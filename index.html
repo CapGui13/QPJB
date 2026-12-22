@@ -2245,8 +2245,10 @@ document.addEventListener('keydown', e => {
     function warmTrainingOffline(immediate=false){
       if(warmScheduled||trainingOfflineBusy)return;
       warmScheduled=true;
+      const scheduledGeneration=trainingOfflineGeneration;
       navigator.serviceWorker.ready.then(registration=>{
         const dispatch=()=>{
+          if(scheduledGeneration!==trainingOfflineGeneration)return;
           warmScheduled=false;
           const worker=navigator.serviceWorker.controller||registration.active;
           if(!worker)return;
@@ -2256,7 +2258,10 @@ document.addEventListener('keydown', e => {
           if(download){offlineStatus.textContent='Téléchargement des exercices…';offlineDownload.disabled=true;}
           const complete=result=>{
             clearTimeout(timeout);channel.port1.close();if(generation!==trainingOfflineGeneration)return;trainingOfflineBusy=false;
-            trainingOfflineComplete=!!result?.ok;updateOfflineControls();
+            let expected=null;
+            try{expected=sessionStorage.getItem('qpjb-pages-runtime-expected-v1')}catch(_){}
+            trainingOfflineComplete=!!result?.ok&&(!expected||result.runtime===expected);
+            updateOfflineControls();
           };
           const timeout=setTimeout(()=>complete(null),180000);
           channel.port1.onmessage=e=>{if(e.data?.type==='QPJB_OFFLINE_READY')complete(e.data)};
@@ -2265,7 +2270,7 @@ document.addEventListener('keydown', e => {
         if(immediate)dispatch();else setTimeout(()=>{
           if(typeof requestIdleCallback==='function')requestIdleCallback(dispatch,{timeout:5000});else dispatch();
         },2500);
-      }).catch(()=>{warmScheduled=false;trainingOfflineBusy=false;updateOfflineControls()});
+      }).catch(()=>{if(scheduledGeneration!==trainingOfflineGeneration)return;warmScheduled=false;trainingOfflineBusy=false;updateOfflineControls()});
     }
     offlineDownload.addEventListener('click',()=>{
       offlineRequested=true;try{sessionStorage.setItem('qpjb-offline-requested-v1','1')}catch(_){}
@@ -2349,12 +2354,23 @@ document.addEventListener('keydown', e => {
     document.addEventListener('visibilitychange',()=>{
       if (!document.hidden && !docsChannel) scheduleDocumentsOffline();
     });
+    function refreshTrainingGeneration(){
+      // A completion from the previous worker must never certify the new cache.
+      ++trainingOfflineGeneration;
+      warmScheduled=false;
+      trainingOfflineBusy=false;
+      trainingOfflineComplete=false;
+      updateOfflineControls();
+      warmTrainingOffline();
+    }
+    window.addEventListener('qpjb-runtime-expected',refreshTrainingGeneration);
     navigator.serviceWorker.addEventListener('controllerchange',()=>{
+      refreshTrainingGeneration();
       ++docsGeneration;
       docsChannel?.port1.close();
       docsChannel = null;
       docsReadyKey = null;
-      scheduleDocumentsOffline();warmTrainingOffline();
+      scheduleDocumentsOffline();
     });
     scheduleDocumentsOffline();
   }

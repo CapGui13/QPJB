@@ -314,8 +314,11 @@ jobs:
         with:
           python-version: '3.12'
       - name: Construire une seule archive exacte
+        env:
+          BASE: ${{ needs.plan.outputs.base }}
         run: |
           python3 -m pip install Pillow==12.0.0
+          python3 tests/runtime-cache-stamp.py
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           python3 scripts/build_catalogue.py
           python3 scripts/build_public_site.py --output /tmp/public
@@ -323,6 +326,18 @@ jobs:
           tar --sort=name -cf /tmp/qp-bundle/public.tar -C /tmp/public .
           (cd /tmp/qp-bundle && sha256sum public.tar > public.tar.sha256)
           printf '%s\n' "$GITHUB_SHA" > /tmp/qp-bundle/revision
+          printf 'false\n' > /tmp/qp-bundle/cycle
+          if [[ "$BASE" != none ]]; then
+            git fetch --no-tags --depth=1 origin "$BASE"
+            if [[ -n "$(git diff --name-only "$BASE" "$GITHUB_SHA" -- service-worker.js site-update.js index.html scripts/build_public_site.py tests/runtime-cache-release-cycle.cjs)" ]]; then
+              git worktree add --detach /tmp/qp-prior "$BASE"
+              (cd /tmp/qp-prior && python3 scripts/build_catalogue.py && python3 scripts/build_public_site.py --output /tmp/qp-before)
+              tar --sort=name -cf /tmp/qp-bundle/previous.tar -C /tmp/qp-before .
+              (cd /tmp/qp-bundle && sha256sum previous.tar > previous.tar.sha256)
+              printf '%s\n' "$BASE" > /tmp/qp-bundle/previous-revision
+              printf 'true\n' > /tmp/qp-bundle/cycle
+            fi
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: qpjb-domain-archive-${{ github.sha }}-${{ github.run_attempt }}
@@ -374,6 +389,23 @@ jobs:
         run: node tests/training-originals-browser.cjs
       - name: Diagnostics hors ligne
         run: node tests/qpjb-offline-diagnostics.cjs http://127.0.0.1:8765/QPJB/
+      - name: Détection et récupération d'un cache corrompu
+        run: node tests/runtime-cache-corruption.cjs http://127.0.0.1:8765/QPJB/
+      - name: Mise à jour entre deux archives publiques réellement construites
+        run: |
+          if [ "$(cat /tmp/qp-bundle/cycle)" = true ]; then
+            (cd /tmp/qp-bundle && sha256sum -c previous.tar.sha256)
+            mkdir -p /tmp/qp-before
+            tar -xf /tmp/qp-bundle/previous.tar -C /tmp/qp-before
+            node -e "require('node:assert/strict').equal(require('/tmp/qp-before/site-version.json').revision,require('fs').readFileSync('/tmp/qp-bundle/previous-revision','utf8').trim())"
+            set -- --fast
+            if ! node -e "process.exit(require('/tmp/qp-before/site-version.json').runtime?0:1)"; then
+              set -- --fast --legacy-forward
+            fi
+            node tests/runtime-cache-release-cycle.cjs /tmp/qp-before /tmp/public "$@"
+          else
+            echo "Pas de modification de la chaîne de cache depuis la base ou pas de base attestée."
+          fi
       - name: Quiz et parcours dans l'archive publiée
         if: ${{ contains(fromJSON('["RESILIENCE","DOMAINS","FULL"]'), needs.plan.outputs.level) }}
         run: |
@@ -461,6 +493,23 @@ jobs:
         run: node tests/training-originals-browser.cjs
       - name: Diagnostics hors ligne
         run: node tests/qpjb-offline-diagnostics.cjs http://127.0.0.1:8765/QPJB/
+      - name: Détection et récupération d'un cache corrompu
+        run: node tests/runtime-cache-corruption.cjs http://127.0.0.1:8765/QPJB/
+      - name: Mise à jour entre deux archives publiques réellement construites
+        run: |
+          if [ "$(cat /tmp/qp-bundle/cycle)" = true ]; then
+            (cd /tmp/qp-bundle && sha256sum -c previous.tar.sha256)
+            mkdir -p /tmp/qp-before
+            tar -xf /tmp/qp-bundle/previous.tar -C /tmp/qp-before
+            node -e "require('node:assert/strict').equal(require('/tmp/qp-before/site-version.json').revision,require('fs').readFileSync('/tmp/qp-bundle/previous-revision','utf8').trim())"
+            set -- --fast
+            if ! node -e "process.exit(require('/tmp/qp-before/site-version.json').runtime?0:1)"; then
+              set -- --fast --legacy-forward
+            fi
+            node tests/runtime-cache-release-cycle.cjs /tmp/qp-before /tmp/public "$@"
+          else
+            echo "Pas de modification de la chaîne de cache depuis la base ou pas de base attestée."
+          fi
       - name: Quiz et parcours dans l'archive publiée
         if: ${{ contains(fromJSON('["RESILIENCE","DOMAINS","FULL"]'), needs.plan.outputs.level) }}
         run: |

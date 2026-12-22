@@ -8,6 +8,9 @@ const code = fs.readFileSync(path.join(__dirname,'..','site-update.js'),'utf8');
 const storage=new Map(),events={};
 let clock=100000,sha='a'.repeat(40),reloads=0,swUpdates=0;
 let checks=0,online=true,hidden=false,inQuiz=false,inGuided=false,loadingGuided=false,interval=null,manifestUnavailable=false;
+let worker=null,controller=null,expectedRuntime=null;
+class TestChannel{constructor(){const one={onmessage:null,close(){}};this.port1=one;this.port2={postMessage(data){queueMicrotask(()=>one.onmessage?.({data}))}}}}
+const runtimeWorker=(state,runtime)=>({state,postMessage(_m,ports){ports[0].postMessage({type:'QPJB_RUNTIME_VERSION',runtime})}});
 const tick=()=>new Promise(resolve=>setImmediate(()=>setImmediate(resolve)));
 const context={
   location:{protocol:'https:',reload(){reloads++}},
@@ -22,8 +25,8 @@ const context={
   },
   navigator:{
     get onLine(){return online},
-    serviceWorker:{async getRegistration(scope){
-      assert.equal(scope,'/QPJB/');return {async update(){swUpdates++}};
+    serviceWorker:{get controller(){return controller},async getRegistration(scope){
+      assert.equal(scope,'/QPJB/');return {get installing(){return worker?.state==='installing'?worker:null},get active(){return worker},async update(){swUpdates++}};
     }}
   },
   sessionStorage:{
@@ -31,13 +34,13 @@ const context={
     setItem(k,v){storage.set(k,v)}
   },
   Date:{now(){return clock}},
-  AbortController,setTimeout,clearTimeout,
+  AbortController,setTimeout,clearTimeout,MessageChannel:TestChannel,
   setInterval(fn,ms){assert.equal(ms,180000);interval=fn;return 1},
   async fetch(url,opts){
     assert.equal(url,'/QPJB/site-version.json');
     assert.equal(opts.cache,'no-store');
     checks++;
-    return {ok:!manifestUnavailable,async json(){return {revision:sha}}};
+    return {ok:!manifestUnavailable,async json(){return {revision:sha,runtime:expectedRuntime}}};
   }
 };
 (async()=>{
@@ -69,5 +72,31 @@ const context={
   assert.equal(reloads,3,'Pending version waits while an embedded quiz loads');
   loadingGuided=false;events['qpjb-training-safe-update']();await tick();
   assert.equal(reloads,4,'The pending guided revision applies once the session has ended');
+  // A new release cannot be considered adopted before its service worker
+  // has actually taken control. A redundant install must not reload.
+  worker={state:'installing'};sha='f'.repeat(40);clock+=180000;interval();await tick();
+  assert.equal(reloads,4,'Wait for new controller');
+  worker.state='activated';controller=worker;
+  await new Promise(resolve=>setTimeout(resolve,150));
+  assert.equal(reloads,5,'Activation completes the deferred reload');
+  worker={state:'redundant'};sha='1'.repeat(40);clock+=180000;interval();await tick();
+  assert.equal(reloads,5,'Failed worker install cannot adopt the release');
+  assert.equal(storage.get('qpjb-pages-release-v2'),'f'.repeat(40));
+  worker={state:'activated'};controller=worker;events.online();await tick();
+  assert.equal(reloads,6,'A later successful installation can retry');
+  // The actual active worker fingerprint, not just revision.json, proves
+  // adoption. A legacy page may already have written the newer revision.
+  expectedRuntime='a'.repeat(64);sha='2'.repeat(40);
+  controller=runtimeWorker('activated','b'.repeat(64));
+  worker=runtimeWorker('installing',expectedRuntime);
+  storage.set('qpjb-pages-release-v2',sha);storage.set('qpjb-pages-reloaded-v2',sha);
+  clock+=180000;interval();await tick();
+  assert.equal(reloads,6,'A superficially updated revision with old controller cannot reload yet');
+  worker.state='activated';controller=worker;await new Promise(resolve=>setTimeout(resolve,150));
+  assert.equal(reloads,7,'Legacy migration retries despite existing revision marker');
+  assert.equal(storage.get('qpjb-pages-runtime-v1'),expectedRuntime);
+  assert.equal(storage.get('qpjb-pages-runtime-expected-v1'),expectedRuntime);
+  clock+=180000;interval();await tick();
+  assert.equal(reloads,7,'A verified runtime does not cause a reload loop');
   console.log(JSON.stringify({result:'PASS',checks,reloads,swUpdates}));
 })().catch(err=>{console.error(err);process.exitCode=1});
