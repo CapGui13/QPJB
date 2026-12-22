@@ -81,6 +81,30 @@ const server=http.createServer((req,res)=>{
    assert.equal(check.seatCount,2,id+' expected both known hands');
    for(const cards of expected)assert.ok(check.east.includes(cards),id+' missing actual cards '+cards);
   }
+  const diagramReport=await frame.evaluate(()=>{
+   const errors=[];let hands=0;
+   const ranks=v=>(String(v).match(/10|[ARDV2-9]/g)||[]).join(' ');
+   function verify(id,markup,expected){
+    const wrapper=document.createElement('div');wrapper.innerHTML=markup;
+    const sections=[...wrapper.querySelectorAll('.deal-seat')];
+    if(sections.length!==Object.keys(expected).length)errors.push(id+': unexpected seat count');
+    for(const [seat,hand] of Object.entries(expected)){
+     const section=sections.find(s=>s.dataset.seat===seat);
+     if(!section){errors.push(id+': missing '+seat);continue}
+     const rows=[...section.querySelectorAll('.deal-cards li')];
+     const actual=Object.fromEntries(rows.map(row=>[row.querySelector('.deal-suit').textContent,ranks(row.querySelector('.deal-ranks').textContent)]));
+     for(const [i,suit] of [...'♠♥♦♣'].entries())if((actual[suit]||'')!==ranks(hand[i]))errors.push(id+': '+seat+' '+suit+' card mismatch');
+     hands++;
+    }
+   }
+   for(const [id,d] of Object.entries(ORIGINAL_PLAY_DIAGRAMS))verify(id,originalPlayDiagram({id}),{north:d.north,south:d.south});
+   for(const [id,h] of Object.entries(ORIGINAL_LEAD_HANDS))verify(id,originalLeadDiagram({id}),{south:h});
+   for(const [id,d] of Object.entries(ORIGINAL_DEFENSE_DIAGRAMS))if(!d.partial)verify(id,originalDefenseDiagram({id}),{north:d.north,east:d.east});
+   return {hands,errors};
+  });
+  console.log('IMPORTED DIAGRAM CONTENT: '+JSON.stringify(diagramReport));
+  assert.ok(diagramReport.hands>0);
+  assert.deepEqual(diagramReport.errors,[]);
   // Tous les sujets intégrés doivent être rendables, sans correction visible par défaut.
   const rendered=await frame.evaluate(()=>{
    let n=0;
