@@ -14,6 +14,14 @@ const server=http.createServer((req,res)=>{
  try{
   if(fs.statSync(file).isDirectory())file=path.join(file,'index.html');
   res.writeHead(200,{'content-type':types[path.extname(file)]||'application/octet-stream'});
+  // Test-only observation of the exact selected card, inside the private runtime scope.
+  if(path.basename(file)==='quizz.html'){
+   const html=fs.readFileSync(file,'utf8');
+   const marker='function render(){\n const x=deck[position];stats();';
+   if(!html.includes(marker))throw Error('Missing quiz observation point');
+   res.end(html.replace(marker,marker+'\n window.__qpjbTestCurrent=x?JSON.parse(JSON.stringify(x)):null;'));
+   return;
+  }
   fs.createReadStream(file).pipe(res);
  }catch(e){res.writeHead(404);res.end()}
 });
@@ -312,7 +320,7 @@ const server=http.createServer((req,res)=>{
   await page.locator('body.session-mode').waitFor({state:'visible',timeout:12000});
   const source=await page.evaluate(()=>{const data=JSON.parse(document.querySelector('#training-data').textContent);data.exercises=window.QPJBRevisionsV17.prepare(window.QPJBEditorialS1.prepare(data.exercises,window.QPJBPrerequis),window.QPJBPrerequis.byId);return data;});
   // Identify the exact in-memory exercise selected by this session.
-  const chosen=await page.evaluate(()=>deck[position]);
+  const chosen=await page.evaluate(()=>window.__qpjbTestCurrent);
   assert.ok(chosen&&chosen.id&&chosen.theme==='ouv','Opening case is identifiable');
   assert.equal((await page.locator('#body .hand .suit .rank').allTextContents()).join('|'),chosen.hand.map(v=>v.join('')).join('|'),'Rendered opening hand matches selected exercise');
   assert.equal(await page.locator('#answers button').count(),0,'Free entry precedes QCM on a fresh question');
@@ -593,7 +601,7 @@ const server=http.createServer((req,res)=>{
     await motion.locator('#mode').selectOption('10');
     await motion.locator('#new').click();
     await motion.locator('body.session-mode').waitFor({state:'visible',timeout:12000});
-    const motionExercise=await motion.evaluate(()=>deck[position]);
+    const motionExercise=await motion.evaluate(()=>window.__qpjbTestCurrent);
     assert.ok(motionExercise&&motionExercise.id&&motionExercise.theme==='ouv','An opening exercise is identifiable for keyboard animation');
     assert.equal((await motion.locator('#body .hand .suit .rank').allTextContents()).join('|'),motionExercise.hand.map(v=>v.join('')).join('|'),'Rendered animation hand matches selected exercise');
     await motion.locator('#free-answer').click();
