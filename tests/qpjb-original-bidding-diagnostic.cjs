@@ -652,7 +652,7 @@ async function exerciseOriginalBidding(_,expected){
     if(read(x.id)||!canonical(correction.textContent).includes('pas une notation automatique fiable'))throw Error('unsafe automatic grade of ambiguous source');
     const assess=document.querySelector(`button[onclick="biddingAssessFree(${ok})"]`);if(!assess)throw Error('missing explicit self-assessment');assess.click();
    }else{
-    const expectedHeading=ok?'Bonne réponse':'À revoir';if(!canonical(correction.querySelector('h3')?.textContent).includes(expectedHeading))throw Error('wrong automatic grade');
+    const expectedHeading=ok?'Bonne réponse':'Mauvaise réponse';if(!canonical(correction.querySelector('h3')?.textContent).includes(expectedHeading))throw Error('wrong automatic grade');
     if(correction.querySelector('[onclick^="biddingAssessFree"]'))throw Error('unnecessary self-assessment');
    }
    const saved=read(x.id),last=saved?.history?.at(-1);
