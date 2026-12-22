@@ -1,10 +1,20 @@
 name: Entrainement - qualite des exercices
 on:
-  push:
-    branches: ['audit/exercises-quality']
+  pull_request:
+    branches: [main]
+    paths:
+      - 'entrainement/training-app.js'
+      - 'entrainement/training-originals-*.js'
+      - 'entrainement/training-data-*.js'
+      - 'tests/training-originals*.cjs'
+      - 'tests/training-historical-quality.cjs'
+      - '.github/workflows/exercises-quality.yml'
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   targeted:
     runs-on: ubuntu-latest
