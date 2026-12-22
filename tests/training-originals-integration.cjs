@@ -69,6 +69,8 @@ const run=code=>vm.runInContext(code,ctx);
  assert.match(run("originalDefenseDiagram({id:'SRC-BH-121-S02-01'})"),/6 4 3 2/);
  assert.match(run("originalDefenseDiagram({id:'SRC-BH-121-S02-01'})"),/V 9 5/);
  assert.equal(run("Object.values(ORIGINAL_DEFENSE_DIAGRAMS).filter(d=>!d.partial).every(d=>{const s=buildCardSeats({north:d.north,east:d.east});return s.north.rows.length===4&&s.east.rows.length===4})"),true);
+ assert.equal(run("pedagogicText('Tirer les atouts d’emblée conduirait, selon le corrigé, à perdre quatre levées.',{id:'JC-BH-047-01'})"),'Tirer les atouts d’emblée conduirait à perdre quatre levées.');
+ assert.match(run("ORIGINAL_CLARIFIED_SOLUTIONS['SRC-BH-135-S01-05']"),/2SA.*1♦.*Roi de Pique/);
  // Test all 139 active renderer routes, both revealed and unrevealed.
  assert.equal(run(`(()=>{
   let n=0;
@@ -76,8 +78,10 @@ const run=code=>vm.runInContext(code,ctx);
    cat=mode==='bidding'?trainingBiddingTheme(x):'play';ptopic=mode==='play'?playTopicId(x):'all';id=x.id;sessionIds=[];view='quiz';redoAttempt=null;playSeen=false;
    render();if(document.getElementById('root').innerHTML.includes('id="original-analysis"'))throw Error(x.id);
    const before=document.getElementById('root').innerHTML;
+   if(/Sources et références|SHA-256 sujet|Extrait du corrigé original|Précision éditoriale/.test(before))throw Error('Visible provenance '+x.id);
    if(!/class="(?:original-hand|deal-seat|deal-viewer)|cartes connues/.test(before))throw Error('Missing structured presentation '+x.id);
    revealPlay();const after=document.getElementById('root').innerHTML;
+   if(/Sources et références|SHA-256 sujet|Extrait du corrigé original|Précision éditoriale|selon le corrigé/i.test(after))throw Error('Visible provenance '+x.id);
    if(!after.includes('id="original-analysis"')||after.includes('Découvrir le corrigé →'))throw Error('Reveal '+x.id);
    n++;
   }

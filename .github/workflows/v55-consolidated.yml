@@ -35,8 +35,12 @@ jobs:
           cmp /tmp/before/v55-unpacked.html /tmp/after/v55-unpacked.html
           cmp /tmp/before/v55-packed.html /tmp/after/v55-packed.html
           git worktree add --detach /tmp/interface 836a4dfe4496d8693ab3a946ffa007ca970712f5
-          # Compose the independent expected integration from the two validated immutable references.
-          git show ffeabad384291d4b51f6fccb4ab5ff6c873c9535:entrainement/training-app.js > /tmp/interface/entrainement/training-app.js
+          # Approved exercise integration plus the exact, separately reviewed learner UI delta.
+          # Compare the entire expected manifest; do not ignore the training files.
+          git cat-file blob 60aa2b124c754ef14dd6d8228c2020f15964bc89 > /tmp/interface/entrainement/training-app.js
+          git cat-file blob 79a6f1a14155d99672fc32bf1a08a11450ded165 > /tmp/interface/entrainement/training-core.css
+          test "$(git hash-object entrainement/training-app.js)" = "60aa2b124c754ef14dd6d8228c2020f15964bc89"
+          test "$(git hash-object entrainement/training-core.css)" = "79a6f1a14155d99672fc32bf1a08a11450ded165"
           python scripts/capture_v55_baseline.py /tmp/interface /tmp/interface-baseline
           python scripts/capture_v55_baseline.py "$PWD" /tmp/final
           cmp /tmp/interface-baseline/manifest.json /tmp/final/manifest.json

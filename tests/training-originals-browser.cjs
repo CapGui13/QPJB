@@ -147,8 +147,10 @@ const server=http.createServer((req,res)=>{
      const root=document.getElementById('root');
      if(root.scrollWidth>root.clientWidth+4)failures.push(x.id+': horizontal overflow');
      if(root.querySelector('#original-analysis'))failures.push(x.id+': premature correction');
+     if(/Sources et références|SHA-256 sujet|Extrait du corrigé original|Précision éditoriale/.test(root.textContent))failures.push(x.id+': source metadata exposed');
      revealPlay();
      if(!root.querySelector('#original-analysis'))failures.push(x.id+': missing correction');
+     if(/Sources et références|SHA-256 sujet|Extrait du corrigé original|Précision éditoriale|selon le corrigé/i.test(root.textContent))failures.push(x.id+': source metadata exposed after reveal');
      if(root.querySelector('button[onclick="revealPlay()"]'))failures.push(x.id+': redundant reveal');
      count++;
     }
@@ -157,6 +159,21 @@ const server=http.createServer((req,res)=>{
    assert.equal(report.count,139);
    assert.deepEqual(report.failures,[],JSON.stringify(size));
    console.log('IMPORT DOM QUALITY '+size.width+'px: '+report.count);
+  }
+  // Actual West-oriented exercise shown by the user: contract is above the grid at every width.
+  for(const width of [320,360,390,1280]){
+   await page.setViewportSize({width,height:844});
+   await frame.evaluate(()=>{cat='play';const x=D.play.find(e=>e.id==='JC-BH-129-01');ptopic=playTopicId(x);id=x.id;sessionIds=[];playSeen=false;redoAttempt=null;view='quiz';render()});
+   const info=await frame.locator('.deal-viewer-shell').evaluate(shell=>{
+    const badge=shell.querySelector('.deal-heading .deal-contract'),heading=shell.querySelector('.deal-heading'),grid=shell.querySelector('.deal-viewer');
+    const b=badge.getBoundingClientRect(),h=heading.getBoundingClientRect(),g=grid.getBoundingClientRect(),r=shell.getBoundingClientRect(),c=getComputedStyle(badge);
+    return {text:badge.textContent.trim(),above:h.bottom<=g.top+1,inside:b.left>=r.left&&b.right<=r.right+1,
+      oneLine:b.height<=parseFloat(c.lineHeight)+parseFloat(c.paddingTop)+parseFloat(c.paddingBottom)+3,
+      overflow:shell.scrollWidth>shell.clientWidth+1,west:!!grid.querySelector('.deal-seat.south[data-seat="west"]'),
+      dummy:!!grid.querySelector('.deal-seat.west[data-seat="north"]'),centerContract:!!grid.querySelector('.deal-center .deal-contract')};
+   });
+   assert.equal(info.text.replace(/[\uFE0E\uFE0F]/g,''),'Contrat : 4♥ par Sud');
+   assert.ok(info.above&&info.inside&&info.oneLine&&!info.overflow&&info.west&&info.dummy&&!info.centerContract,JSON.stringify({width,info}));
   }
   for(const size of [{width:390,height:844},{width:1440,height:900}]){
    await page.setViewportSize(size);
