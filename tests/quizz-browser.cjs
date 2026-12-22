@@ -14,6 +14,14 @@ const server=http.createServer((req,res)=>{
  try{
   if(fs.statSync(file).isDirectory())file=path.join(file,'index.html');
   res.writeHead(200,{'content-type':types[path.extname(file)]||'application/octet-stream'});
+  // Test-only observation of the exact selected card, inside the private runtime scope.
+  if(path.basename(file)==='quizz.html'){
+   const html=fs.readFileSync(file,'utf8');
+   const marker='function render(){\n const x=deck[position];stats();';
+   if(!html.includes(marker))throw Error('Missing quiz observation point');
+   res.end(html.replace(marker,marker+'\n window.__qpjbTestCurrent=x?JSON.parse(JSON.stringify(x)):null;'));
+   return;
+  }
   fs.createReadStream(file).pipe(res);
  }catch(e){res.writeHead(404);res.end()}
 });
@@ -310,18 +318,11 @@ const server=http.createServer((req,res)=>{
   await page.locator('#new').click();
   // Attendre le montage de la séance, pas seulement le clic pendant le fondu.
   await page.locator('body.session-mode').waitFor({state:'visible',timeout:12000});
-  const source=JSON.parse(await page.locator('#training-data').textContent());
-  // Match the actual opening-theme exercise, including auctions with prior passes.
-  await page.waitForFunction(()=>{
-    const hand=[...document.querySelectorAll('#body .hand .suit .rank')].map(e=>e.textContent).join('|');
-    const data=JSON.parse(document.querySelector('#training-data').textContent);
-    return data.exercises.some(x=>x.theme==='ouv'&&x.hand.map(s=>s.join('')).join('|')===hand);
-  },null,{timeout:12000});
-  const hand=await page.locator('#body .hand .suit .rank').allTextContents();
-  const matches=source.exercises.filter(x=>x.theme==='ouv'&&x.hand.map(s=>s.join('')).join('|')===hand.join('|'));
-  assert.ok(matches.length&&matches.every(x=>x.answer===matches[0].answer),'Opening hand identifies an unambiguous answer');
-  const chosen=matches[0];
-  assert.ok(chosen,'Opening case is identifiable');
+  const source=await page.evaluate(()=>{const data=JSON.parse(document.querySelector('#training-data').textContent);data.exercises=window.QPJBRevisionsV17.prepare(window.QPJBEditorialS1.prepare(data.exercises,window.QPJBPrerequis),window.QPJBPrerequis.byId);return data;});
+  // Identify the exact in-memory exercise selected by this session.
+  const chosen=await page.evaluate(()=>window.__qpjbTestCurrent);
+  assert.ok(chosen&&chosen.id&&chosen.theme==='ouv','Opening case is identifiable');
+  assert.equal((await page.locator('#body .hand .suit .rank').allTextContents()).join('|'),chosen.hand.map(v=>v.join('')).join('|'),'Rendered opening hand matches selected exercise');
   assert.equal(await page.locator('#answers button').count(),0,'Free entry precedes QCM on a fresh question');
   await tapBid(chosen.answer);
   await page.locator('#free-form button[type=submit]').click();
@@ -600,10 +601,9 @@ const server=http.createServer((req,res)=>{
     await motion.locator('#mode').selectOption('10');
     await motion.locator('#new').click();
     await motion.locator('body.session-mode').waitFor({state:'visible',timeout:12000});
-    const motionHand=await motion.locator('#body .hand .suit .rank').allTextContents();
-    const motionData=JSON.parse(await motion.locator('#training-data').textContent());
-    const motionExercise=motionData.exercises.find(x=>x.theme==='ouv'&&x.auction.length===0&&x.hand.map(v=>v.join('')).join('|')===motionHand.join('|'));
-    assert.ok(motionExercise,'An opening exercise is identifiable for keyboard animation');
+    const motionExercise=await motion.evaluate(()=>window.__qpjbTestCurrent);
+    assert.ok(motionExercise&&motionExercise.id&&motionExercise.theme==='ouv','An opening exercise is identifiable for keyboard animation');
+    assert.equal((await motion.locator('#body .hand .suit .rank').allTextContents()).join('|'),motionExercise.hand.map(v=>v.join('')).join('|'),'Rendered animation hand matches selected exercise');
     await motion.locator('#free-answer').click();
     await motion.locator('#bid-keypad.is-open').waitFor({state:'visible',timeout:1500});
     await motion.waitForTimeout(520);

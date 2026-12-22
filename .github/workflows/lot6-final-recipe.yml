@@ -1,11 +1,13 @@
-name: Lot 3 navigation
+name: Lot 6 final recipe
 on:
   pull_request:
-    branches: [refactor/v55-baseline]
-  push:
-    branches: [refactor/lot3-direct-v55]
+    branches: [main, refactor/lot5-repository-inventory]
+  workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   browser:
     runs-on: ubuntu-latest
@@ -39,3 +41,16 @@ jobs:
           ln -s . /tmp/public/QPJB
           python -m http.server 8765 --directory /tmp/public --bind 127.0.0.1 >/tmp/lot3-http.log 2>&1 &
           PW_BROWSER=${{ matrix.browser }} node tests/lot3-offline-performance.cjs
+      - name: Interface screenshots and geometry
+        if: always()
+        run: PW_BROWSER=${{ matrix.browser }} node tests/lot4-interface.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lot4-interface-${{ matrix.browser }}
+          path: /tmp/lot4-screenshots/
+      - name: Service worker and navigation regressions
+        run: |
+          node tests/site-update.cjs
+          node tests/document-media-cache.cjs
+          node tests/v55-navigation-regressions.cjs

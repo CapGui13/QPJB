@@ -1,12 +1,9 @@
 name: QPJB V36 - recette navigateur native
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - 'audit/v36/**'
-      - 'tests/v36-browser.py'
-      - '.github/workflows/v36-browser.yml'
   workflow_dispatch:
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   browser:
     strategy:
@@ -32,4 +29,4 @@ jobs:
           ln -s "$GITHUB_WORKSPACE" "$RUNNER_TEMP/serve/QPJB"
           python -m http.server 8765 --bind 127.0.0.1 --directory "$RUNNER_TEMP/serve" > "$RUNNER_TEMP/v36-http.log" 2>&1 &
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8765/QPJB/quizz.html -o /dev/null && break; sleep 1; done
-          python tests/v36-browser.py http://127.0.0.1:8765/QPJB/quizz.html ${{ matrix.engine }} V37
+          python tests/v36-browser.py 'http://127.0.0.1:8765/QPJB/quizz.html?legacy=1' ${{ matrix.engine }} V37

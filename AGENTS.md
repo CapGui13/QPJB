@@ -19,3 +19,10 @@ Aucun changement des QCM ou de l'interface dans ce chantier de CI.
 
 ## Publication
 Le déploiement reste lié au SHA validé et à l'archive publique isolée. Le mécanisme de publication et de retour arrière existant est conservé. Ne pas déclarer publié avant le succès du déploiement Pages.
+
+## Coordination CI des chantiers parallèles
+- Regrouper les modifications liées en un commit atomique ; ne pas pousser de micro-corrections successives pendant une recette en attente.
+- Une recette automatique ciblée par besoin ; les recettes historiques V36/V37/V38, baseline immuable et laboratoire durable restent disponibles manuellement (le laboratoire conserve son calendrier). Les exécuter explicitement avant intégration si concernées et consigner les résultats, y compris les échecs.
+- Annuler automatiquement les recettes PR obsolètes par workflow et ref, jamais celles d'une autre PR. Ne pas annuler automatiquement une publication main.
+- Recette finale V55 sur PR ou déclenchement manuel, pas de doublon push/PR. FULL manuel avant publication. Aucun contrôle obligatoire ne doit être contourné.
+- En parallèle, chaque instance reste sur sa branche ; une seule instance coordonne la CI et la recette commune. Pas de fusion ni publication sans accord pour les chantiers en cours.

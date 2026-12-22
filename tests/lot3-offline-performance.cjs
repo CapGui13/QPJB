@@ -41,7 +41,26 @@ const base=process.argv[2]||'http://127.0.0.1:8765/QPJB/';
   await page.waitForFunction(()=>window.QPJBFixedPilot&&!document.documentElement.classList.contains('qpjb-fixed-boot'));
   await page.locator('#parcours-start').click();
   await page.waitForFunction(()=>QPJBFixedPilot.state().active);
+  // Complete an actual session through the UI before testing an active second session.
+  const first=await page.evaluate(()=>QPJBFixedPilot.state());
+  assert.ok(first.active.ids.length>0,'First session has cards');
+  for(let i=0;i<first.active.ids.length;i++){
+   const previous=await page.locator('#pass').elementHandle();
+   await page.locator('#pass').click();
+   await page.waitForFunction(n=>{const s=QPJBFixedPilot.state();return !s.active||s.active.answers.length===n},i+1);
+   // The answer is persisted before the asynchronous fade renders the next card.
+   await previous.waitForElementState('hidden');
+   await previous.dispose();
+  }
+  await page.locator('#session-summary-title').waitFor({state:'visible'});
+  const completed=await page.evaluate(()=>QPJBFixedPilot.state());
+  assert.ok(completed.history.length>0&&!completed.active,'Completed session retained in history');
+  await page.locator('#done-home').click();
+  await page.locator('#parcours-start').click();
+  await page.waitForFunction(()=>QPJBFixedPilot.state().active);
   const saved=await page.evaluate(()=>QPJBFixedPilot.state());
+  assert.deepEqual(saved.history,completed.history,'Starting another session retains completed history');
+  console.log('PASS completed session and active successor');
   await page.reload();
   await page.waitForFunction(()=>window.QPJBFixedPilot&&!document.documentElement.classList.contains('qpjb-fixed-boot'));
   assert.deepEqual(await page.evaluate(()=>QPJBFixedPilot.state()),saved,'Active progress survives reload');

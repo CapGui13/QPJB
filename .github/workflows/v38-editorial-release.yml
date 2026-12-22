@@ -1,19 +1,13 @@
 name: QPJB V38 - livraison editoriale seule
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - 'quizz.html'
-      - 'quizz-auction-notes-v17.js'
-      - 'service-worker.js'
-      - 'tests/v38-editorial-parity.cjs'
-      - 'tests/v38-context-inventory.cjs'
-      - '.github/workflows/v38-editorial-release.yml'
   workflow_dispatch:
 permissions:
   contents: read
 env:
   V37_REF: 9a192ed2c9f9171f8028d18e9feacbc656403d4d
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   inventory:
     runs-on: ubuntu-latest

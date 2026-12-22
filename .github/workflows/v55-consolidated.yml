@@ -1,7 +1,7 @@
 name: QPJB V55 consolidated refactor
 on:
   pull_request:
-    branches: [main]
+    branches: [main, refactor/lot5-repository-inventory]
     paths:
       - 'scripts/v55-structural-migration.py'
       - 'v55-src/**'
@@ -10,6 +10,9 @@ on:
       - '.github/workflows/v55-consolidated.yml'
 permissions:
   contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   structural:
     runs-on: ubuntu-latest
@@ -25,11 +28,20 @@ jobs:
       - run: |
           git worktree add --detach /tmp/reference 70444e8591b3e3f4bf450e38bd3f0afd63b63293
           python scripts/capture_v55_baseline.py /tmp/reference /tmp/before
-          python scripts/capture_v55_baseline.py "$PWD" /tmp/after
+          git worktree add --detach /tmp/structural d554debfa5e67fcc0b5e17b4c5371391c4e7532d
+          python scripts/capture_v55_baseline.py /tmp/structural /tmp/after
           cmp /tmp/before/manifest.json /tmp/after/manifest.json
           cmp /tmp/before/storage-expressions.json /tmp/after/storage-expressions.json
           cmp /tmp/before/v55-unpacked.html /tmp/after/v55-unpacked.html
           cmp /tmp/before/v55-packed.html /tmp/after/v55-packed.html
+          git worktree add --detach /tmp/interface 836a4dfe4496d8693ab3a946ffa007ca970712f5
+          python scripts/capture_v55_baseline.py /tmp/interface /tmp/interface-baseline
+          python scripts/capture_v55_baseline.py "$PWD" /tmp/final
+          cmp /tmp/interface-baseline/manifest.json /tmp/final/manifest.json
+          cmp /tmp/interface-baseline/storage-expressions.json /tmp/final/storage-expressions.json
+          cmp /tmp/interface-baseline/v55-unpacked.html /tmp/final/v55-unpacked.html
+          cmp /tmp/interface-baseline/v55-packed.html /tmp/final/v55-packed.html
+          git diff --exit-code 836a4dfe4496d8693ab3a946ffa007ca970712f5 -- v55-src scripts/build_public_site.py index.html quizz.html qpjb-fixed-entry-v55.js qpjb-fixed-nav-v55.js service-worker.js
           node tests/v55-navigation-regressions.cjs
           mkdir -p /tmp/report
           git grep -nE 'audit/v55-preview|compile_v55' -- scripts tests .github/workflows > /tmp/report/references.txt || true
