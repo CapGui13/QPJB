@@ -310,11 +310,12 @@ const server=http.createServer((req,res)=>{
   await page.locator('#new').click();
   // Attendre le montage de la séance, pas seulement le clic pendant le fondu.
   await page.locator('body.session-mode').waitFor({state:'visible',timeout:12000});
-  const source=JSON.parse(await page.locator('#training-data').textContent());
+  const source=await page.evaluate(()=>{const data=JSON.parse(document.querySelector('#training-data').textContent);data.exercises=window.QPJBRevisionsV17.prepare(window.QPJBEditorialS1.prepare(data.exercises,window.QPJBPrerequis),window.QPJBPrerequis.byId);return data;});
   // Match the actual opening-theme exercise, including auctions with prior passes.
   await page.waitForFunction(()=>{
     const hand=[...document.querySelectorAll('#body .hand .suit .rank')].map(e=>e.textContent).join('|');
     const data=JSON.parse(document.querySelector('#training-data').textContent);
+      data.exercises=window.QPJBRevisionsV17.prepare(window.QPJBEditorialS1.prepare(data.exercises,window.QPJBPrerequis),window.QPJBPrerequis.byId);
     return data.exercises.some(x=>x.theme==='ouv'&&x.hand.map(s=>s.join('')).join('|')===hand);
   },null,{timeout:12000});
   const hand=await page.locator('#body .hand .suit .rank').allTextContents();
@@ -603,10 +604,11 @@ const server=http.createServer((req,res)=>{
     await motion.waitForFunction(()=>{
       const hand=[...document.querySelectorAll('#body .hand .suit .rank')].map(e=>e.textContent).join('|');
       const data=JSON.parse(document.querySelector('#training-data').textContent);
+      data.exercises=window.QPJBRevisionsV17.prepare(window.QPJBEditorialS1.prepare(data.exercises,window.QPJBPrerequis),window.QPJBPrerequis.byId);
       return data.exercises.some(x=>x.theme==='ouv'&&x.hand.map(v=>v.join('')).join('|')===hand);
     },null,{timeout:12000});
     const motionHand=await motion.locator('#body .hand .suit .rank').allTextContents();
-    const motionData=JSON.parse(await motion.locator('#training-data').textContent());
+    const motionData=await motion.evaluate(()=>{const data=JSON.parse(document.querySelector('#training-data').textContent);data.exercises=window.QPJBRevisionsV17.prepare(window.QPJBEditorialS1.prepare(data.exercises,window.QPJBPrerequis),window.QPJBPrerequis.byId);return data;});
     const motionMatches=motionData.exercises.filter(x=>x.theme==='ouv'&&x.hand.map(v=>v.join('')).join('|')===motionHand.join('|'));
     assert.ok(motionMatches.length&&motionMatches.every(x=>x.answer===motionMatches[0].answer),'Opening animation hand has an unambiguous answer');
     const motionExercise=motionMatches[0];
