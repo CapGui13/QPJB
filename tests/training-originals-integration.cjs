@@ -50,6 +50,12 @@ const run=code=>vm.runInContext(code,ctx);
  assert.equal(run("new Set([...Object.keys(ORIGINAL_REVIEWED_HANDS),...Object.keys(ORIGINAL_ADDITIONAL_HANDS),...Object.keys(ORIGINAL_PLAY_DIAGRAMS),...Object.keys(ORIGINAL_LEAD_HANDS),...Object.keys(ORIGINAL_STRUCTURED_BIDDING),...Object.keys(ORIGINAL_PAIR_HANDS),...Object.keys(ORIGINAL_DEFENSE_DIAGRAMS)]).size"),139);
  assert.equal(run("Object.values(ORIGINAL_PAIR_HANDS).every(pair=>pair.length===2&&pair.every(h=>h.join(' ').match(/10|[ARDV2-9]/g).length===13)&&pair[0].every((s,i)=>!(s.match(/10|[ARDV2-9]/g)||[]).some(k=>(pair[1][i].match(/10|[ARDV2-9]/g)||[]).includes(k))))"),true);
  assert.equal(run("Object.values(ORIGINAL_STRUCTURED_BIDDING).every(d=>d.hand.join(' ').match(/10|[ARDV2-9]/g).length===13&&d.auction.at(-1)['SONE'.indexOf(d.seat)]==='?')"),true);
+ assert.equal(run("displayHandRanks('ARV1082')"),'A R V 10 8 2');
+ assert.equal(run("displayHandRanks('')"),'—');
+ assert.equal(run("displayHandRanks('A R 10')"),'A R 10');
+ assert.equal(run("biddingPlayerHeading({auction:[['','2SA','passe','?']]})"),'Vous êtes en Est');
+ assert.equal(run("biddingPlayerHeading({playerSeat:'Nord',auction:[['?','','','']]})"),'Vous êtes en Nord');
+ assert.match(run("hand({hand:['ARV1082','7','R65','AV9']})"),/A R V 10 8 2/);
  // Test all 139 active renderer routes, both revealed and unrevealed.
  assert.equal(run(`(()=>{
   let n=0;
