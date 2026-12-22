@@ -64,6 +64,23 @@ const server=http.createServer((req,res)=>{
    await frame.locator('button[onclick="assess(false)"]').click();
    assert.equal(await frame.evaluate(id=>JSON.parse(localStorage.getItem('QPJB_TRAINING_QCM_V1'))[id].validated,id),false);
   }
+  // Counter-audit: the actual East holdings must be present in rendered DOM.
+  for(const [id,expected] of [
+   ['SRC-BH-113-S02-01',['V 10 3','10 9 6 4 2']],
+   ['SRC-BH-121-S02-01',['6 4 3 2','V 9 5']]
+  ]){
+   const check=await frame.evaluate(id=>{
+    const x=D.play.find(e=>e.id===id);
+    const wrapper=document.createElement('div');
+    wrapper.innerHTML=originalDefenseDiagram(x);
+    const east=wrapper.querySelector('.deal-seat[data-seat="east"]');
+    const north=wrapper.querySelector('.deal-seat[data-seat="north"]');
+    return {east:east?.innerText||east?.textContent||'',north:!!north,seatCount:wrapper.querySelectorAll('.deal-seat').length};
+   },id);
+   assert.equal(check.north,true,id+' missing North');
+   assert.equal(check.seatCount,2,id+' expected both known hands');
+   for(const cards of expected)assert.ok(check.east.includes(cards),id+' missing actual cards '+cards);
+  }
   // Tous les sujets intégrés doivent être rendables, sans correction visible par défaut.
   const rendered=await frame.evaluate(()=>{
    let n=0;
