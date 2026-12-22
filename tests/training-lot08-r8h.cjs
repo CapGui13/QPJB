@@ -29,7 +29,7 @@ for(const s of specs){
 const app=read('entrainement/training-app.js');
 assert.ok(app.includes('function redemandeCourseNote()'));
 assert.ok(app.includes("cat==='redemande'?redemandeCourseNote():''"),'pre-course in redemande list');
-assert.ok(app.includes("LOT08_R8H_IDS.has(x.id)?redemandeCourseNote():''"),'pre-course on direct/random question');
+assert.ok(!app.includes("LOT08_R8H_IDS.has(x.id)?redemandeCourseNote():''"),'course reminders stay in the topic, without giving hints inside direct/random questions');
 for(const phrase of ['16 HL','mini-maxi','fast arrival'])assert.ok(app.includes(phrase),phrase+' missing');
 for(const id of ['EN-BH-082-02','EN-BH-139-04','EN-BH-111-01','EN-BH-089-04'])
  assert.ok(!D.bidding.some(x=>x.id===id),id+' intentionally unpublished');

@@ -33,6 +33,7 @@ function trainingReportHeight(){
  window.parent.postMessage({type:'qpjb-training-content-height',height},location.origin);
 }
 let view=initialMode==='bidding'?'topics':initialMode==='play'?'playtopics':'home',cat=initialMode==='play'?'play':'',id='',status='all',ptopic='all',sessionIds=[],chosen=null,revealed=false,playSeen=false,redoAttempt=null,redoAnswered=false,forcingChoice=null,distributionChoice=null;
+let biddingDraft='',biddingSequenceDraft=[],biddingSubmitted=null;
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 // Idempotente et indépendante de l'ordre de réception des événements storage.
 function mergeExercise(a,b){
@@ -140,7 +141,7 @@ function rememberCurrentQuiz(){
  if(view!=='quiz'||!id)return;
  sessionQuizStates.set(id,{
   redoAttempt:redoAttempt?{...redoAttempt}:null,redoAnswered,
-  activeVisitId,chosen,revealed,playSeen,forcingChoice,distributionChoice,
+  activeVisitId,chosen,revealed,playSeen,forcingChoice,distributionChoice,biddingDraft,biddingSequenceDraft:biddingSequenceDraft.slice(),biddingSubmitted,
   alternativesOpen:!!document.querySelector('.postsolution-notes.is-open')
  });
 }
@@ -179,12 +180,12 @@ let trainingTopicsScroll={topics:0,playtopics:0};
 function trainingApplyPage(next,restoreList=false,recordRoute=true){
  // An old browser route must never reopen a quarantined or unknown exercise.
  if(next==='quiz'&&!availableExercise(id)){next='list';id='';sessionIds=[];}
- view=next;redoAttempt=null;redoAnswered=false;activeVisitId=null;chosen=null;revealed=false;playSeen=false;forcingChoice=null;distributionChoice=null;
+ view=next;redoAttempt=null;redoAnswered=false;activeVisitId=null;chosen=null;revealed=false;playSeen=false;forcingChoice=null;distributionChoice=null;biddingDraft='';biddingSequenceDraft=[];biddingSubmitted=null;
  const previous=next==='quiz'?sessionQuizStates.get(id):null;
  if(previous){
   redoAttempt=previous.redoAttempt?{...previous.redoAttempt}:null;
   redoAnswered=previous.redoAnswered;activeVisitId=previous.activeVisitId;
-  chosen=previous.chosen;revealed=previous.revealed;playSeen=previous.playSeen;forcingChoice=previous.forcingChoice||null;distributionChoice=previous.distributionChoice||null;
+  chosen=previous.chosen;revealed=previous.revealed;playSeen=previous.playSeen;forcingChoice=previous.forcingChoice||null;distributionChoice=previous.distributionChoice||null;biddingDraft=previous.biddingDraft||'';biddingSequenceDraft=previous.biddingSequenceDraft||[];biddingSubmitted=previous.biddingSubmitted||null;
  }
  render();restoreQuizDetails(previous);
  if(restoreList&&trainingListScope===trainingScope()){
@@ -366,7 +367,7 @@ function neutralPlayListTitle(x){
   const m=String(x.questionText||'').match(/Contrat\s*:\s*([1-7])\s*(Sans[- ]?Atout|SA|Piques?|Cœurs?|Coeurs?|Carreaux?|Trèfles?)/i);
   return m?'Contrat : '+m[1]+' '+m[2]:'Situation à analyser';
 }
-function rows(arr){const numbers=new Map(rel().map((x,i)=>[x.id,String(i+1).padStart(2,'0')]));return arr.map(x=>`<button class="item" onclick="item('${x.id}')"><span class="num">Ex. ${numbers.get(x.id)||seqNum(x)}</span><span class="desc"><span class="exercise-title">${x.exerciseFormat==='original_free'?esc(x.prompt.length>110?(x.category==='encheres'?'Quelle est votre enchère ?':x.playTopic==='entames'?'Quelle est votre entame ?':'Situation à analyser'):x.prompt):cat==='play'?esc(neutralPlayListTitle(x)):esc(x.question||miniAuction(x))}</span>${x.exerciseFormat==='original_free'?'<small class="muted">Réponse libre · Niveau '+esc(x.level)+'</small>':''}</span><span class="state ${validatedState(saved[x.id])===true?'ok':validatedState(saved[x.id])===false?'no':''}" title="${resultLabel(x)}" aria-label="${resultLabel(x)}">${stat(x)}</span></button>`).join('')||'<div class="panel" style="padding:18px">Aucun exercice ne correspond à ces filtres.</div>'}
+function rows(arr){const numbers=new Map(rel().map((x,i)=>[x.id,String(i+1).padStart(2,'0')]));return arr.map(x=>`<button class="item" onclick="item('${x.id}')"><span class="num">Ex. ${numbers.get(x.id)||seqNum(x)}</span><span class="desc"><span class="exercise-title">${cat!=='play'?esc(biddingQuestion(x)):x.exerciseFormat==='original_free'?esc(x.prompt.length>110?(x.playTopic==='entames'?'Quelle est votre entame ?':'Situation à analyser'):x.prompt):esc(neutralPlayListTitle(x))}</span>${x.exerciseFormat==='original_free'?'<small class="muted">Réponse libre · Niveau '+esc(x.level)+'</small>':''}</span><span class="state ${validatedState(saved[x.id])===true?'ok':validatedState(saved[x.id])===false?'no':''}" title="${resultLabel(x)}" aria-label="${resultLabel(x)}">${stat(x)}</span></button>`).join('')||'<div class="panel" style="padding:18px">Aucun exercice ne correspond à ces filtres.</div>'}
 function redrawList(){
  // Le filtre ne change que la liste : conserver le select, le focus et le défilement.
  const entries=document.getElementById('entries'),count=document.getElementById('count');
@@ -383,14 +384,14 @@ function updateBiddingAnswer(x,guided=false){
  const quiz=document.querySelector('.qpjb-bid-quiz');
  const group=quiz?.querySelector('.choices');
  if(!group||!Array.isArray(x?.choices))return false;
- const p=visibleAnswer(id);
+ const options=biddingChoices(x),p=visibleAnswer(id);
  const selected=guided?chosen:(p?.done?p.pick:chosen);
  for(const button of group.querySelectorAll('.choice[data-answer-index]')){
-  const b=x.choices[Number(button.dataset.answerIndex)];
+  const b=options[Number(button.dataset.answerIndex)];
   const active=b===selected;
   button.classList.toggle('selected',active);
-  button.classList.toggle('correct',!guided&&!!p?.done&&active&&((x.forcingClassification||x.distributionClassification)?b===x.correct:!!p.ok));
-  button.classList.toggle('wrong',!guided&&!!p?.done&&active&&((x.forcingClassification||x.distributionClassification)?b!==x.correct:!p.ok));
+  button.classList.toggle('correct',!guided&&!!p?.done&&active&&((x.forcingClassification||x.distributionClassification)?biddingBidCorrect(x,b):!!p.ok));
+  button.classList.toggle('wrong',!guided&&!!p?.done&&active&&((x.forcingClassification||x.distributionClassification)?!biddingBidCorrect(x,b):!p.ok));
   button.setAttribute('aria-pressed',String(active));
  }
  let area=quiz.querySelector('.qpjb-answer-area');
@@ -411,7 +412,7 @@ function updateBiddingAnswer(x,guided=false){
  }
  area.dataset.openRequested='yes';
  const answerContent=area.querySelector('.qpjb-answer-content');
- answerContent.innerHTML=guided?sourceCorrection(x):correctDisplay(x);
+ answerContent.innerHTML=guided?biddingSourceCorrection(x):correctDisplay(x);
  // Le corrigé est injecté après render() : coloriser aussi ce nouveau DOM.
  // Ne traiter que le fragment ajouté, sans reconstruire la page ni l'animation.
  colorAllSuits(answerContent);
@@ -454,14 +455,14 @@ function chooseDistribution(value){
  if(button)button.focus({preventScroll:true});
 }
 function respond(b){
- const x=current();if(!x||!x.choices.includes(b))return;
+ const x=current();if(!x)return;const options=biddingChoices(x);if(!options.includes(b))return;
  if(x.forcingClassification&&!forcingChoice)return;
  if(x.distributionClassification&&!distributionChoice)return;
  if(visibleAnswer(id)?.done&&visibleAnswer(id).pick===b){uncheckBiddingAnswer(x);return}
- chosen=b;const idx=x.choices.indexOf(b);
+ chosen=b;const idx=options.indexOf(b);
  const classificationCorrect=(!x.forcingClassification||forcingChoice===x.forcingClassification)&&
   (!x.distributionClassification||distributionChoice===x.distributionClassification);
- const ok=b===x.correct&&classificationCorrect;
+ const ok=biddingBidCorrect(x,b)&&classificationCorrect;
  recordAnswer(id,b,ok,x.forcingClassification?{forcingPick:forcingChoice}:
    x.distributionClassification?{distributionPick:distributionChoice}:null);
  if(!updateBiddingAnswer(x))render();
@@ -501,7 +502,10 @@ function displayConventionWarning(x){
 }
 
 function safeDistractorNote(x,choice){
-  const enriched=x.pretryHints?.[choice];
+  const audited=x.presentation?.distractorNotes?.[choice];
+  const revised=!!(x.presentation?.analysis||x.presentation?.choices);
+  if(revised)return typeof audited==='string'&&audited.trim()?pedagogicText(audited,x):'';
+  const enriched=audited||x.pretryHints?.[choice];
   if(typeof enriched==='string' && enriched.trim())return pedagogicText(enriched,x);
   const note=x.distractorNotes&&x.distractorNotes[choice];
   const expected=REVIEWED_PRETRY_DISTRACTORS[x.id]?.[choice];
@@ -520,9 +524,11 @@ function postSolutionAlternatives(x){
   // Même commentaire court pendant l'essai et après la réussite ;
   // les anciennes notes restent intactes dans D et servent de repli
   // pour les rubriques qui n'ont pas encore été retravaillées.
-  const entries=(x.choices||[]).filter(choice=>choice!==x.correct).map(choice=>{
-    const short=x.pretryHints?.[choice];
-    const legacy=x.distractorNotes?.[choice];
+  const entries=(cat==='play'?(x.choices||[]):biddingChoices(x)).filter(choice=>!(cat==='play'?choice===x.correct:biddingBidCorrect(x,choice))).map(choice=>{
+    const audited=cat==='play'?null:x.presentation?.distractorNotes?.[choice];
+    const revised=cat!=='play'&&(x.presentation?.analysis||x.presentation?.choices);
+    const short=audited||(revised?null:x.pretryHints?.[choice]);
+    const legacy=revised?null:x.distractorNotes?.[choice];
     const note=typeof short==='string'&&short.trim()?short:legacy;
     return [choice,pedagogicText(note,x)];
   }).filter(([choice,note])=>typeof note==='string'&&note.trim());
@@ -531,33 +537,38 @@ function postSolutionAlternatives(x){
 }
 function forcingFeedback(x,p){
  const kind=x.forcingClassification==='forcing'?'forcing':'non forcing';
- const bidCorrect=p.pick===x.correct;
+ const bidCorrect=biddingBidCorrect(x,p.pick);
  const reason=bidCorrect
   ?'Votre enchère est correcte, mais sa classification ne l’est pas.'
   :'La classification et l’enchère sont incorrectes. L’enchère attendue est '+x.correct+'.';
- return `<div class="feedback qcm-feedback" role="status" aria-live="polite"><h3 class="feedno">✕ Au moins une décision incorrecte.</h3><p>L’enchère du partenaire est <strong>${kind}</strong>. ${esc(reason)}</p><p>${esc(pedagogicText(x.explanation||'',x))}</p></div>`;
+ return `<div class="feedback qcm-feedback" role="status" aria-live="polite"><h3 class="feedno">✕ Au moins une décision incorrecte.</h3><p>L’enchère du partenaire est <strong>${kind}</strong>. ${esc(reason)}</p><p>${esc(pedagogicText(x.presentation?.analysis||x.explanation||'',x))}</p></div>`;
 }
 function distributionFeedback(x,p){
  const types={reguliere:'régulière',unicolore:'unicolore',bicolore:'bicolore',tricolore:'tricolore'};
  const kind=types[x.distributionClassification]||x.distributionClassification;
- const bidCorrect=p.pick===x.correct;
+ const bidCorrect=biddingBidCorrect(x,p.pick);
  const reason=bidCorrect?
   'Votre enchère est correcte, mais le type de distribution n’est pas le bon.' :
   'La classification et l’enchère sont incorrectes. L’ouverture attendue est '+x.correct+'.';
- return `<div class="feedback qcm-feedback" role="status" aria-live="polite"><h3 class="feedno">✕ Au moins une décision incorrecte.</h3><p>Cette main est de type <strong>${esc(kind)}</strong>. ${esc(reason)}</p><p>${esc(pedagogicText(x.explanation||'',x))}</p></div>`;
+ return `<div class="feedback qcm-feedback" role="status" aria-live="polite"><h3 class="feedno">✕ Au moins une décision incorrecte.</h3><p>Cette main est de type <strong>${esc(kind)}</strong>. ${esc(reason)}</p><p>${esc(pedagogicText(x.presentation?.analysis||x.explanation||'',x))}</p></div>`;
 }
 function correctDisplay(x){const p=visibleAnswer(id);if(!p?.done)return '';if(x.forcingClassification&&p.forcingPick!==x.forcingClassification)return forcingFeedback(x,p);
   if(x.distributionClassification&&p.distributionPick!==x.distributionClassification)return distributionFeedback(x,p);
+  if(!x.forcingClassification&&!x.distributionClassification&&x.presentation?.acceptedBids?.length&&p.ok!==biddingBidCorrect(x,p.pick)){
+   const explanation=x.presentation?.analysis||x.explanation||'';
+   return '<div class="feedback qcm-feedback" role="status" aria-live="polite"><h3 class="'+(p.ok?'feedok':'feedno')+'">'+(p.ok?'✓ Bonne réponse !':'✕ À revoir')+'</h3><p>Ce résultat a été enregistré avant la révision du corrigé et reste inchangé.</p><p><strong>Réponse attendue désormais :</strong> '+esc(x.presentation.acceptedBids.join(' / '))+'</p><div class="analysis-body">'+formatPlayAnalysis(pedagogicText(explanation,x))+'</div></div>';
+  }
+  if(!p.ok&&x.presentation?.acceptedBids?.length&&x.presentation?.analysis)return '<div class="feedback qcm-feedback" role="status" aria-live="polite"><h3 class="feedno">✕ À revoir</h3><p><strong>Réponse attendue :</strong> '+esc((x.presentation.acceptedBids||[]).join(' / '))+'</p>'+formatPlayAnalysis(x.presentation.analysis)+'</div>';
   if(!p.ok){const note=safeDistractorNote(x,p.pick);return `<div class="feedback qcm-feedback" role="status" aria-live="polite"><h3 class="feedno">✕ Mauvaise réponse !</h3><p>${note?esc(note):'Ce choix ne correspond pas au corrigé retenu. Essayez une autre proposition.'}</p></div>`}
-  return `<div class="feedback qcm-feedback" role="status" aria-live="polite"><h3 class="feedok">✓ Bonne réponse !</h3><div class="analysis-body">${formatPlayAnalysis(pedagogicText(x.explanation||'Comparez votre raisonnement avec la réponse attendue.',x))}</div>${x.conventionWarning?`<p class="convention-note"><strong>Cadre conventionnel :</strong> ${esc(displayConventionWarning(x))}</p>`:''}${postSolutionAlternatives(x)}</div>`
+  return `<div class="feedback qcm-feedback" role="status" aria-live="polite"><h3 class="feedok">✓ Bonne réponse !</h3><div class="analysis-body">${formatPlayAnalysis(pedagogicText(x.presentation?.analysis||x.explanation||'Comparez votre raisonnement avec la réponse attendue.',x))}</div>${x.conventionWarning?`<p class="convention-note"><strong>Cadre conventionnel :</strong> ${esc(displayConventionWarning(x))}</p>`:''}${postSolutionAlternatives(x)}</div>`
 }
 function candidateHands(x){if(!x.handOptions)return '';return `<div class="compare-hands">${x.handOptions.map((h,i)=>`<div class="candidate-hand"><strong>Main ${i+1}</strong><div class="candidate-suits">${h.map((v,j)=>`<div><b class="${j===1||j===2?'red':'black'} ${j===2?'suit-diamond':j===3?'suit-club':''}">${'♠♥♦♣'[j]}</b> ${esc(displayHandRanks(v))}</div>`).join('')}</div></div>`).join('')}</div>`}
 
 function sourceGuided(x){return x?.reviewStatus==='transcrit_source'}
 function sourceExplanation(x){return pedagogicText(x.explanation||'',x)}
 function chooseSource(i){
- const x=current(),a=Array.isArray(x?.choices)?x.choices:x?.options;
- if(!sourceGuided(x)||!a||!Number.isInteger(i)||i<0||i>=a.length)return;
+ const x=current(),a=cat==='play'?(Array.isArray(x?.choices)?x.choices:x?.options):biddingChoices(x);
+ if(!(cat==='play'?sourceGuided(x):biddingSourceMode(x))||!a||!Number.isInteger(i)||i<0||i>=a.length)return;
  const pick=Array.isArray(x.choices)?a[i]:i;
  if(playSeen&&chosen===pick){if(cat==='play'&&x.exerciseFormat==='carte_qcm'){uncheckCardAnswer(x,true);return}if(cat!=='play'){uncheckBiddingAnswer(x,true);return}}
  chosen=pick;playSeen=true;
@@ -584,7 +595,11 @@ function biddingChoiceEntries(choices){
  if(entries.some(entry=>score(entry.value)===null))return entries;
  return entries.sort((a,b)=>score(a.value)-score(b.value)||a.index-b.index);
 }
-function quizBSource(x){const p=visibleAnswer(id),sel=p?.done&&p.pick!==undefined?p.pick:chosen;const special=x.exerciseFormat==='qcm_main'||x.exerciseFormat==='qcm_fit';return `<div class="qpjb-quiz-nav"><button class="back" onclick="go('${biddingBackTarget()}')">← ${esc(title())}</button><span class="badge">Exercice ${seqNum(x)}</span></div><div class="quizgrid qpjb-bid-quiz"><section class="panel"><h2>${special?'Analyser la séquence':biddingPlayerHeading(x)}</h2>${x.handOptions?candidateHands(x):x.hand&&x.hand.length?hand(x):''}<h3>Séquence d’enchères</h3>${auction(x)}${x.sourceContext?`<p class="source-context">${esc(x.sourceContext)}</p>`:''}</section><section class="panel"><h2>${esc(x.question||'Quelle est votre enchère ?')}</h2><p class="muted">Choisissez votre réponse, puis comparez-la au corrigé du document.</p><div class="choices">${biddingChoiceEntries(x.choices).map(({value:b,index:i})=>`<button data-answer-index="${i}" class="choice ${sel===b?'selected':''}" onclick="chooseSource(${i})" aria-pressed="${sel===b}">${esc(b)}</button>`).join('')}</div><div id="source-answer-status" role="status" class="sr-only"></div>${sourceCorrection(x)}</section></div>${nav()}`}
+function quizBSource(x){
+ const sel=visibleAnswer(id)?.done?visibleAnswer(id).pick:chosen;
+ const choices=biddingChoiceEntries(biddingChoices(x)).map(({value:b,index:i})=>'<button data-answer-index="'+i+'" class="choice '+(sel===b?'selected':'')+'" onclick="chooseSource('+i+')" aria-pressed="'+(sel===b)+'">'+esc(b)+'</button>').join('');
+ return biddingLayout(x,'<div class="choices" role="group" aria-label="Propositions">'+choices+'</div><div id="source-answer-status" role="status" class="sr-only"></div>'+biddingSourceCorrection(x));
+}
 function quizCardSource(x){const p=visibleAnswer(id),sel=p?.done&&p.pick!==undefined?p.pick:chosen;return `<div class="qpjb-quiz-nav"><button class="back" onclick="go('${playBackTarget()}')">← ${randomMode?'Thèmes de carte':'Jeu de la carte'}</button><span class="badge">Exercice ${seqNum(x)}</span></div><div class="panel cq-stage"><h2>À vous de jouer</h2><div class="cq-head">${x.contract?`<span class="pill">Contrat : ${esc(x.contract)}</span>`:''}${x.lead?`<span class="pill">Entame : ${esc(x.lead)}</span>`:''}</div><p class="q">${esc(x.prompt)}</p>${cardAuction(x)}${renderCardDiagram(x)}<p class="muted">${x.pedagogicalArbitration?'Sélectionnez une proposition pour découvrir l’explication pédagogique.':'Sélectionnez une proposition pour découvrir le corrigé d’origine.'}</p><div class="cq-options">${x.options.map((o,i)=>`<button data-answer-index="${i}" class="cq-option ${sel===i?'selected':''}" onclick="chooseSource(${i})" aria-pressed="${sel===i}">${esc(o)}</button>`).join('')}</div><div id="source-answer-status" role="status" class="sr-only"></div>${cardAnswerArea(x,true)}</div>${nav()}`}
 
 function biddingPlayerHeading(x){
@@ -600,11 +615,16 @@ function biddingAnswerPanel(x,p,selected){
  const nature=forcing?`<h2>1. L’enchère de votre partenaire est-elle forcing ?</h2><p class="muted">Répondez à cette question avant de choisir votre enchère.</p><div class="forcing-options" role="group" aria-label="L’enchère du partenaire est-elle forcing ?">${[['forcing','Forcing'],['non_forcing','Non forcing']].map(([v,label])=>`<button type="button" class="choice forcing-option ${forcingChoice===v?'selected':''} ${p?.done&&forcingChoice===v?(v===x.forcingClassification?'correct':'wrong'):''}" data-forcing-value="${v}" aria-pressed="${forcingChoice===v}" onclick="chooseForcing('${v}')">${label}</button>`).join('')}</div>`:
  x.distributionClassification?`<h2>1. Quel est le type de cette main ?</h2><p class="muted">Classez la distribution avant de choisir l’ouverture.</p><div class="distribution-options" role="group" aria-label="Type de distribution">${[['reguliere','Régulière'],['unicolore','Unicolore'],['bicolore','Bicolore'],['tricolore','Tricolore']].map(([v,label])=>`<button type="button" class="choice distribution-option ${distributionChoice===v?'selected':''} ${p?.done&&distributionChoice===v?(v===x.distributionClassification?'correct':'wrong'):''}" data-distribution-value="${v}" aria-pressed="${distributionChoice===v}" onclick="chooseDistribution('${v}')">${label}</button>`).join('')}</div>`:'';
  const firstAnswered=!dual||(forcing?!!forcingChoice:!!distributionChoice);
- const bids=firstAnswered?`<h2>${dual?'2. ':''}${esc(x.question||'Quelle est votre enchère ?')}</h2><p class="muted">Cliquez sur une réponse pour vérifier. Vous pouvez ensuite changer de choix.</p><div class="choices">${biddingChoiceEntries(x.choices).map(({value:b,index:ix})=>`<button data-answer-index="${ix}" class="choice ${selected===b?'selected':''} ${p?.done&&b===p.pick?(b===x.correct?'correct':'wrong'):''}" onclick="respond('${b}')" aria-pressed="${selected===b}">${esc(b)}</button>`).join('')}</div>`:
+ const bids=firstAnswered?`${dual?'<h2>2. Choisissez votre enchère.</h2>':''}<p class="muted">Cliquez sur une réponse pour vérifier. Vous pouvez ensuite changer de choix.</p><div class="choices">${biddingChoiceEntries(biddingChoices(x)).map(({value:b,index:ix})=>`<button data-answer-index="${ix}" class="choice ${selected===b?'selected':''} ${p?.done&&b===p.pick?((dual?biddingBidCorrect(x,b):!!p.ok)?'correct':'wrong'):''}" onclick="respond('${b}')" aria-pressed="${selected===b}">${esc(b)}</button>`).join('')}</div>`:
   '<p class="muted" role="status">Choisissez d’abord une classification pour afficher les enchères possibles.</p>';
  return nature+bids+(p?.done?correctDisplay(x):'');
 }
-function quizB(x){if(sourceGuided(x))return quizBSource(x);const p=visibleAnswer(id);let selected=p?.done?p.pick:chosen;const special=!!x.exerciseFormat&&/^qcm_(main|fit)$/.test(x.exerciseFormat);return `<div class="qpjb-quiz-nav"><button class="back" onclick="go('${biddingBackTarget()}')">← ${esc(title())}</button><span class="badge">Exercice ${seqNum(x)}</span></div>${LOT08_R8H_IDS.has(x.id)?redemandeCourseNote():''}<div class="quizgrid qpjb-bid-quiz"><section class="panel"><h2>${x.exerciseFormat==='qcm_fit'?'Analyser la séquence':x.exerciseFormat==='qcm_main'?'Reconnaître la bonne main':biddingPlayerHeading(x)}</h2><p class="muted">${special?'Examinez les informations avant de répondre.':'Étudiez votre main et la séquence.'}</p>${x.handOptions?candidateHands(x):x.hand&&x.hand.length?hand(x):''}<h3>Séquence d’enchères</h3>${auction(x)}</section><section class="panel">${biddingAnswerPanel(x,p,selected)}</section></div>${nav()}`}
+function quizB(x){
+ if(x.exerciseFormat==='original_free')return quizBFree(x);
+ if(biddingSourceMode(x))return quizBSource(x);
+ const p=visibleAnswer(id),selected=p?.done?p.pick:chosen;
+ return biddingLayout(x,biddingAnswerPanel(x,p,selected));
+}
 function revealPlay(){
  playSeen=true;render();
  // Le bouton disparaît après révélation : déplacer le focus vers l'analyse
@@ -1224,6 +1244,158 @@ const ORIGINAL_PEDAGOGICAL_NOTES = {
   "SRC-BH-096-S02-01": "Préservez le Roi de Carreau comme rentrée au mort après capture des atouts et avant la manœuvre Trèfle, pour éviter une promotion des atouts adverses.",
   "SRC-BH-097-S02-01": "Si Est couvre le 10 de Cœur de la Dame, adaptez le maniement vers l’As et le Valet."
 };
+
+// Shared bidding presentation. The separately audited presentation projection
+// does not modify exercise IDs, historical answers or the source catalogue.
+function bidSeatName(value){
+ const v=String(value||'').trim().toLowerCase();
+ return {s:'Sud',sud:'Sud',o:'Ouest',w:'Ouest',ouest:'Ouest',west:'Ouest',n:'Nord',nord:'Nord',e:'Est',est:'Est',east:'Est'}[v]||'';
+}
+function normalizeTrainingBid(value){
+ const v=String(value||'').normalize('NFD').replace(/[\u0300-\u036f\uFE0E\uFE0F]/g,'').replace(/œ/gi,'oe').toUpperCase().replace(/[\s.'’_\-]/g,'');
+ if(['P','PAS','PASSE'].includes(v))return 'Passe';
+ if(['X','CONTRE','CTRE'].includes(v))return 'Contre';
+ if(['XX','SURCONTRE'].includes(v))return 'Surcontre';
+ const m=v.match(/^([1-7])(.+)$/);if(!m)return null;
+ const suit={'♣':'♣',T:'♣',TREFLE:'♣',TREFLES:'♣','♦':'♦',K:'♦',CARREAU:'♦',CARREAUX:'♦','♥':'♥',C:'♥',COEUR:'♥',COEURS:'♥','♠':'♠',P:'♠',PIQUE:'♠',PIQUES:'♠',SA:'SA',SANSATOUT:'SA',SANSATOUTS:'SA'}[m[2]];
+ return suit?m[1]+suit:null;
+}
+function biddingMeta(x){
+ const p=x.presentation||{},legacy=ORIGINAL_STRUCTURED_BIDDING[x.id]||{};
+ const rows=Array.isArray(p.auction)?p.auction:Array.isArray(x.auction)?x.auction:legacy.auction||[];
+ const seats=['Sud','Ouest','Nord','Est'];
+ const questions=rows.flatMap(row=>Array.isArray(row)?row.map((v,i)=>String(v||'').trim()==='?'?seats[i]:null).filter(Boolean):[]);
+ let cards=p.hand||x.hand||legacy.hand;
+ if(!cards?.length){
+  const reviewed=ORIGINAL_REVIEWED_HANDS[x.id]||ORIGINAL_ADDITIONAL_HANDS[x.id];
+  if(reviewed){const parts=reviewed.split('|');if(parts.length===4)cards=parts.map(part=>part.trim().replace(/^[♠♥♦♣]\s*/,''));}
+ }
+ const pair=Array.isArray(p.hands)?p.hands:ORIGINAL_PAIR_HANDS[x.id]?.map((hand,i)=>({seat:i?'Sud':'Nord',hand}));
+ const seat=bidSeatName(p.seat||x.playerSeat||legacy.seat)||(questions.length===1?questions[0]:'');
+ return {p,rows,cards,seat,pair};
+}
+function biddingQuestion(x){
+ const p=x.presentation||{};
+ if(p.prompt)return String(p.prompt);
+ if(x.exerciseFormat==='qcm_main'||x.exerciseFormat==='qcm_fit')return x.question||'Analysez la séquence.';
+ if(x.exerciseFormat==='original_free'&&/quelle est votre séquence d.enchère/i.test(x.prompt||''))return 'Quelle séquence d’enchères proposez-vous ?';
+ return 'Quelle est votre enchère ?';
+}
+function biddingContext(x,p){
+ // The per-exercise source audit is authoritative, including intentionally
+ // empty context. Without it retain only clear vulnerability conditions.
+ if(Object.hasOwn(p,'context'))return String(p.context||'').trim();
+ const text=(x.question||'')+' '+(x.contextSupplement||'');
+ const candidates=[...text.matchAll(/(?:Personne n['’]est vulnérable|Tous vulnérables|Nord[– -]Sud vulnérables(?:\s*[,;]\s*Est[– -]Ouest non(?: vulnérables)?)?|Est[– -]Ouest vulnérables(?:\s*[,;]\s*Nord[– -]Sud non(?: vulnérables)?)?|Vulnérabilité\s*:\s*(?:personne|tous vulnérables|Nord[– -]Sud vulnérables|Est[– -]Ouest vulnérables)|vulnérabilité favorable)/gi)].map(m=>m[0]);
+ return [...new Set(candidates)].join(' · ');
+}
+function biddingHandCards(cards,label){
+ if(!Array.isArray(cards)||cards.length!==4)return '';
+ return (label?'<p class="bidding-hand-label">'+esc(label)+'</p>':'')+hand({hand:cards.map(s=>String(s??'').trim().replace(/^(?:chicane|[-—])$/i,''))});
+}
+function biddingAuction(rows){
+ if(!Array.isArray(rows)||!rows.length)return '';
+ // Keep physical S/W/N/E columns; do not invent calls or a '?' for
+ // exercises genuinely asking to interpret a completed auction.
+ return '<table class="auc bidding-auction" aria-label="Séquence d’enchères"><thead><tr>'+['Sud','Ouest','Nord','Est'].map(seat=>'<th scope="col">'+seat+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+[0,1,2,3].map(i=>{const v=String(row?.[i]??'').trim();return '<td class="'+(v==='?'?'ask':'')+'">'+esc(v||'—')+'</td>'}).join('')+'</tr>').join('')+'</tbody></table>';
+}
+function biddingLayout(x,answer){
+ const m=biddingMeta(x),context=biddingContext(x,m.p);
+ let hands=x.exerciseFormat==='qcm_main'?candidateHands(x):Array.isArray(m.pair)&&m.pair.length?m.pair.map(h=>biddingHandCards(h.hand,bidSeatName(h.seat)||'Main connue')).join(''):biddingHandCards(m.cards,m.seat?'Votre main · '+m.seat:'Votre main');
+ // Source transcription not yet structured: preserve the necessary statement
+ // openly rather than fabricate a hand or sequence. Final release requires mapping.
+ const incomplete=(!hands&&x.exerciseFormat!=='qcm_fit')||!m.rows.length;
+ let missing='';
+ if(incomplete&&x.exerciseFormat==='original_free'&&!Object.hasOwn(m.p,'context')){
+  missing='<p class="bidding-context">'+esc(x.situation||x.prompt||'')+'</p>';
+ }
+ return '<div class="qpjb-quiz-nav"><button class="back" onclick="go(\''+biddingBackTarget()+'\')">← '+esc(title())+'</button><span class="badge">Exercice '+seqNum(x)+'</span></div><div class="quizgrid qpjb-bid-quiz bidding-unified"><section class="panel bidding-panel"><h2 class="bidding-prompt">'+esc(biddingQuestion(x))+'</h2>'+hands+biddingAuction(m.rows)+(context?'<p class="bidding-context source-context">'+esc(context)+'</p>':'')+missing+'<div class="bidding-response">'+answer+'</div></section></div>'+nav();
+}
+function biddingChoices(x){
+ const original=x?.choices||[],projected=x?.presentation?.choices;
+ return Array.isArray(projected)&&projected.length===original.length&&new Set(projected).size===projected.length?projected:original;
+}
+function biddingBidCorrect(x,choice){
+ const accepted=x.presentation?.acceptedBids,normalized=normalizeTrainingBid(choice);
+ if(normalized&&Array.isArray(accepted)&&accepted.length)return accepted.map(normalizeTrainingBid).includes(normalized);
+ return choice===x.correct;
+}
+function biddingSourceMode(x){
+ return sourceGuided(x)||(!x.forcingClassification&&!x.distributionClassification&&x.presentation?.ambiguous===true);
+}
+function biddingSourceCorrection(x){
+ const p=visibleAnswer(id);if(!(playSeen||p?.done))return '';
+ const alternatives=x.presentation?.acceptedBids;
+ const ans=Array.isArray(alternatives)&&alternatives.length?alternatives.join(' / '):x.correct,explanation=x.presentation?.analysis||sourceExplanation(x);
+ return '<section class="feedback source-correction"><h3>'+(Array.isArray(alternatives)&&alternatives.length>1?'Réponses possibles':'Réponse attendue')+'</h3><p><strong>'+esc(ans)+'</strong></p>'+(explanation?'<div class="analysis-body">'+formatPlayAnalysis(explanation)+'</div>':'')+'<p class="muted">'+(x.presentation?.ambiguous?'Plusieurs décisions peuvent se défendre selon les accords. Comparez avec votre raisonnement.':'Comparez avec votre raisonnement.')+'</p>'+(x.pretryHints&&Object.keys(x.pretryHints).length?postSolutionAlternatives(x):'')+(p?.done?'<p class="completion-notice">'+(p.ok?'✓ Exercice terminé — conforme à mon raisonnement':'✓ Exercice terminé — à revoir')+'</p>':'<div class="gamecheck"><button class="btn" onclick="assess(true)">✓ Mon raisonnement correspond</button><button class="btn" onclick="assess(false)">↻ À revoir</button></div>')+'</section>';
+}
+function biddingIsSequence(x){
+ return !!x.presentation?.acceptedSequences?.length||x.presentation?.sequence===true||/quelle est votre séquence d.enchère/i.test(x.prompt||'');
+}
+function biddingAccepted(x){
+ const p=x.presentation||{};
+ const bids=Array.isArray(p.acceptedBids)?p.acceptedBids.map(normalizeTrainingBid).filter(Boolean):[];
+ const sequences=Array.isArray(p.acceptedSequences)?p.acceptedSequences.map(seq=>Array.isArray(seq)?seq.map(normalizeTrainingBid):String(seq).split(/\s*[–—;|,]\s*/).map(normalizeTrainingBid)).filter(seq=>seq.length&&seq.every(Boolean)):[];
+ return {bids:[...new Set(bids)],sequences,ambiguous:p.ambiguous===true||(biddingIsSequence(x)?!sequences.length:!bids.length)};
+}
+function biddingSetDraft(value){
+ biddingDraft=String(value||'');
+ const field=document.getElementById('bidding-free-input');if(field&&field.value!==biddingDraft)field.value=biddingDraft;
+ const status=document.getElementById('bidding-free-error');if(status)status.textContent='';
+}
+function biddingKey(v){
+ if(biddingSubmitted||visibleAnswer(id)?.done)return;
+ const normalized=normalizeTrainingBid(biddingDraft);
+ if(v==='⌫'){if(!biddingDraft&&biddingSequenceDraft.length){biddingSetDraft(biddingSequenceDraft.pop());biddingSequenceChips();return}biddingSetDraft(biddingDraft.replace(/(?:SA|.)$/u,''));return}
+ if(/^[1-7]$/.test(v)){
+  if(biddingIsSequence(current())&&normalized)biddingSequenceDraft.push(normalized);
+  biddingSetDraft(v);biddingSequenceChips();return;
+ }
+ if(['♣','♦','♥','♠','SA'].includes(v)){const m=biddingDraft.match(/^[1-7]/);if(m)biddingSetDraft(m[0]+v);else{const error=document.getElementById('bidding-free-error');if(error)error.textContent='Choisissez d’abord un palier.'}return}
+ if(biddingIsSequence(current())&&normalized)biddingSequenceDraft.push(normalized);
+ biddingSetDraft(v);biddingSequenceChips();
+}
+function biddingSequenceChips(){
+ const line=document.getElementById('bidding-sequence-chips');
+ if(line){line.textContent=biddingSequenceDraft.join(' – ');colorAllSuits(line)}
+}
+function biddingAddSequence(){
+ const bid=normalizeTrainingBid(biddingDraft);if(!bid)return;
+ biddingSequenceDraft.push(bid);biddingSetDraft('');biddingSequenceChips();
+ document.getElementById('bidding-free-input')?.focus({preventScroll:true});
+}
+function biddingSubmitFree(event){
+ event?.preventDefault();
+ const x=current();if(!x||x.exerciseFormat!=='original_free'||biddingSubmitted||visibleAnswer(id)?.done||!trainingProgressWriteAllowed())return;
+ const accepted=biddingAccepted(x),sequence=biddingIsSequence(x),bid=normalizeTrainingBid(biddingDraft);
+ const parts=sequence?[...biddingSequenceDraft,...(bid?[bid]:[])]:[];
+ if((sequence&&(!parts.length||(biddingDraft.trim()&&!bid)))||(!sequence&&!bid)){const error=document.getElementById('bidding-free-error');if(error)error.textContent='Saisissez une enchère valide (par exemple 2SA, Passe ou Contre).';return}
+ const pick=sequence?parts.join(' – '):bid;
+ biddingSubmitted={pick,ambiguity:accepted.ambiguous};chosen=pick;
+ if(!accepted.ambiguous){
+  const ok=sequence?accepted.sequences.some(expected=>expected.length===parts.length&&expected.every((v,i)=>v===parts[i])):accepted.bids.includes(bid);
+  recordAnswer(id,pick,ok,{answerMode:'free_bid'});
+ }
+ render();document.getElementById('bidding-free-analysis')?.focus({preventScroll:true});
+}
+function biddingAssessFree(ok){
+ const x=current();if(!x||!biddingSubmitted?.ambiguity||visibleAnswer(id)?.done||!trainingProgressWriteAllowed())return;
+ recordAnswer(id,biddingSubmitted.pick,!!ok,{answerMode:'free_bid_self'});
+ render();document.getElementById('bidding-free-analysis')?.focus({preventScroll:true});
+}
+function biddingFreeAnalysis(x){
+ if(!biddingSubmitted)return '';
+ const accepted=biddingAccepted(x),p=visibleAnswer(id),answers=biddingIsSequence(x)?accepted.sequences.map(seq=>seq.join(' – ')):accepted.bids;
+ const explanation=pedagogicText(x.presentation?.analysis||ORIGINAL_CLARIFIED_SOLUTIONS[x.id]||x.solution||'',x).replace(/\bSéquence imprimée dans le corrigé BH-[^.]+\.?/gi,'').trim();
+ return '<section class="feedback" id="bidding-free-analysis" tabindex="-1" aria-live="polite"><h3 class="'+(p?.done?(p.ok?'feedok':'feedno'):'')+'">'+(p?.done?(p.ok?'✓ Bonne réponse':'✕ À revoir'):'Réponse et analyse')+'</h3><p><strong>Votre réponse :</strong> '+esc(biddingSubmitted.pick)+'</p>'+(answers.length?'<p><strong>'+(answers.length>1?'Réponses possibles':'Réponse attendue')+' :</strong> '+esc(answers.join(' / '))+'</p>':'')+'<div class="game-solution analysis-body">'+formatPlayAnalysis(explanation)+'</div>'+(ORIGINAL_PEDAGOGICAL_NOTES[x.id]?'<p>'+esc(ORIGINAL_PEDAGOGICAL_NOTES[x.id])+'</p>':'')+(biddingSubmitted.ambiguity&&!p?.done?'<p>Cette situation ne permet pas une notation automatique fiable. Comparez votre proposition à l’analyse.</p><div class="gamecheck"><button class="btn" onclick="biddingAssessFree(true)">✓ J’avais trouvé</button><button class="btn" onclick="biddingAssessFree(false)">↻ À retravailler</button></div>':'')+'</section>';
+}
+function biddingKeyboard(x){
+ const sequence=biddingIsSequence(x);
+ const row=(keys,kind)=>'<div class="bidding-key-row bidding-key-'+kind+'">'+keys.map(key=>'<button type="button" class="btn bidding-key" data-bid-key="'+esc(key)+'" aria-label="'+(key==='⌫'?'Effacer':esc(key))+'" onclick="biddingKey(\''+key+'\')">'+esc(key)+'</button>').join('')+'</div>';
+ return '<form class="bidding-free-form" onsubmit="biddingSubmitFree(event)"><label for="bidding-free-input"><strong>'+(sequence?'Composez la séquence':'Votre enchère')+'</strong></label>'+(sequence?'<p id="bidding-sequence-chips" class="bidding-sequence-chips">'+esc(biddingSequenceDraft.join(' – '))+'</p>':'')+'<input class="field bidding-free-input" id="bidding-free-input" autocomplete="off" spellcheck="false" inputmode="none" value="'+esc(biddingDraft)+'" oninput="biddingSetDraft(this.value)" aria-describedby="bidding-free-error"><div class="bidding-keyboard" role="group" aria-label="Clavier de bridge">'+row(['1','2','3','4','5','6','7','⌫'],'levels')+row(['♣','♦','♥','♠','SA'],'suits')+row(['Passe','Contre','Surcontre'],'calls')+'</div>'+(sequence?'<button type="button" class="btn" onclick="biddingAddSequence()">Ajouter l’enchère</button>':'')+'<p id="bidding-free-error" role="status" class="feedno"></p><button type="submit" class="btn primary bidding-validate">Valider ma réponse</button></form>';
+}
+function quizBFree(x){return biddingLayout(x,biddingSubmitted?biddingFreeAnalysis(x):biddingKeyboard(x))}
+
 function quizOriginal(x){
  const reviewedHand=ORIGINAL_REVIEWED_HANDS[x.id]||ORIGINAL_ADDITIONAL_HANDS[x.id];
  const p=visibleAnswer(id),back=cat==='play'?playBackTarget():biddingBackTarget();
@@ -1488,7 +1660,7 @@ function nav(){
 }
 function colorAllSuits(root){if(!root)return;const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);const list=[];let node;while((node=walker.nextNode())){if(!/[♠♥♦♣]/.test(node.nodeValue||''))continue;const el=node.parentElement;if(!el||el.closest('script,style,select,option,textarea,.sym,.symbol-suit,.deal-suit,.deal-playing-card'))continue;list.push(node)}for(const n of list){const frag=document.createDocumentFragment();// Inclure FE0F/FE0E : Safari peut autrement afficher un glyphe emoji monochrome/blanc.
 const parts=n.nodeValue.split(/([♠♥♦♣])[\uFE0E\uFE0F]?/g);for(const piece of parts){if(/^[♠♥♦♣]$/.test(piece)){const span=document.createElement('span');span.className='symbol-suit '+(piece==='♣'?'suit-black suit-club':piece==='♦'?'suit-red suit-diamond':piece==='♥'?'suit-red':'suit-black');span.textContent=piece+'\uFE0E';frag.appendChild(span)}else if(piece){frag.appendChild(document.createTextNode(piece))}}n.parentNode.replaceChild(frag,n)}}
-function render(){document.documentElement.classList.toggle('qpjb-quiz-active',view==='quiz');const root=document.getElementById('root');root.innerHTML=view==='home'?pageHome():view==='topics'?pageTopics():view==='playtopics'?pagePlayTopics():view==='list'||view==='plays'?pageList():view==='quiz'?(current().exerciseFormat==='original_free'?quizOriginal(current()):cat==='play'?(current().exerciseFormat==='carte_qcm'?quizCard(current()):quizP(current())):quizB(current())):pageHome();if(storageWarning)root.insertAdjacentHTML('afterbegin',storageNotice());colorAllSuits(root);if(embeddedMode)window.parent.postMessage({type:'qpjb-training-view',quiz:view==='quiz'},location.origin);trainingReportHeight()}
+function render(){document.documentElement.classList.toggle('qpjb-quiz-active',view==='quiz');const root=document.getElementById('root');root.innerHTML=view==='home'?pageHome():view==='topics'?pageTopics():view==='playtopics'?pagePlayTopics():view==='list'||view==='plays'?pageList():view==='quiz'?(cat==='play'?(current().exerciseFormat==='original_free'?quizOriginal(current()):current().exerciseFormat==='carte_qcm'?quizCard(current()):quizP(current())):quizB(current())):pageHome();if(storageWarning)root.insertAdjacentHTML('afterbegin',storageNotice());colorAllSuits(root);if(embeddedMode)window.parent.postMessage({type:'qpjb-training-view',quiz:view==='quiz'},location.origin);trainingReportHeight()}
 // Un autre onglet du même navigateur vient de sauver des réponses.
 // L'événement contient aussi les changements perdus lors d'une écriture
 // concurrente : les fusionner et réécrire uniquement si nécessaire.

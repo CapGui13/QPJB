@@ -647,7 +647,7 @@ for(const [qid,expected,sourceAnswer] of [
   check(q.explanation?.includes('corrigé')&&q.distractorNotes?.[sourceAnswer]?.includes('chassé-croisé'),
     qid+' explique pourquoi le traitement naturel du fascicule reste recevable');
 }
-check(app.includes("x.sourceContext?")&&app.includes("x.question||'Quelle est votre enchère ?'"),
+check(app.includes('function biddingContext(x,p)')&&app.includes('function biddingQuestion(x)')&&app.includes('function biddingLayout(x,answer)'),
   'le rendu de la question contient le contexte pré-réponse et un énoncé éditorial');
 
 
@@ -667,7 +667,7 @@ check(JSON.stringify(Object.keys(p1Bh049.distractorNotes||{}).sort())===JSON.str
  p1Bh049.pretryHints['1♦'].includes('6 points H')&&
  !p1Bh049.pretryHints['1♦'].includes('Trois points H'),
  'P1 BH-049 has exactly three applicable notes and correct six-H count');
-check(app.includes('x.sourceContext?')&&app.includes("x.question||'Quelle est votre enchère ?'"),
+check(app.includes('function biddingContext(x,p)')&&app.includes('function biddingQuestion(x)')&&app.includes('function biddingLayout(x,answer)'),
  'P1 BH-049 context and question are rendered before the choice buttons');
 
 
@@ -785,7 +785,7 @@ for(const [qid,nature,answer] of bh085Targets){
 check(data.bidding.filter(x=>x.forcingClassification).length===5,'BH085 limité aux cinq fiches déjà publiées');
 check(app.includes('function chooseForcing(value)')&&app.includes('function biddingAnswerPanel(x,p,selected)')&&
  app.includes('if(x.forcingClassification&&!forcingChoice)return;')&&
- app.includes('const ok=b===x.correct&&classificationCorrect;')&&app.includes('forcingPick:forcingChoice'),
+ app.includes('const ok=biddingBidCorrect(x,b)&&classificationCorrect;')&&app.includes('forcingPick:forcingChoice'),
  'BH085 deux réponses notées ensemble dans la progression historique');
 
 // BH-086 : deux compétences sources, distribution puis choix de l'ouverture.

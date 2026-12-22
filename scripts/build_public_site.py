@@ -52,6 +52,7 @@ TRAINING={
     "entrainement/training-originals-integration.js",
     "entrainement/training-data-bootstrap.js","entrainement/training-data-bidding.js",
     "entrainement/training-data-play.js",
+    "entrainement/training-bidding-presentation.js",
     # Keep this public URL for older clients; it is also the generator's source.
     "entrainement/training-data.js",
 }

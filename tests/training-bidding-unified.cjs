@@ -1,0 +1,170 @@
+
+'use strict';
+const assert=require('node:assert/strict');
+const {chromium,webkit,devices}=require('playwright');
+const fs=require('node:fs'),path=require('node:path');
+const base=process.argv[2]||'http://127.0.0.1:8765/QPJB/';
+const artifact=process.env.PW_ARTIFACT_DIR;
+(async()=>{
+ const type=process.env.PW_BROWSER||'chromium';
+ const browser=await ({chromium,webkit})[type].launch({headless:true,args:type==='chromium'?['--no-sandbox','--disable-dev-shm-usage']:[],...(process.env.PW_EXECUTABLE?{executablePath:process.env.PW_EXECUTABLE}:{})});
+ const qcm='EN-1m-001',free='SRC-BH-126-S01-02',ambiguous='SRC-BH-136-S01-01',special='EN-BH-137-01';
+ try{
+  for(const viewport of [{width:1280,height:900},{width:390,height:844}]){
+   const context=await browser.newContext({...(viewport.width<500?devices['iPhone 12']:{}),viewport,locale:'fr-FR',reducedMotion:'reduce',serviceWorkers:'allow'});
+   const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
+   await page.addInitScript(()=>{if(!localStorage.getItem('QPJB_TRAINING_QCM_V1'))localStorage.setItem('QPJB_TRAINING_QCM_V1',JSON.stringify({'SRC-BH-126-S01-02':{done:true,ok:true,validated:true,attempts:2,history:[{pick:'auto-évaluation source',ok:true,at:'2026-01-01'}]},'EN-redemande-021':{done:true,ok:true,validated:true,attempts:4,pick:'4♠',history:[{pick:'4♠',ok:true,at:'2026-01-01'}]}}))});
+   await page.goto(base);
+   await page.waitForFunction(()=>!!navigator.serviceWorker?.controller,null,{timeout:35000});
+   const warmed=await page.evaluate(()=>new Promise((resolve,reject)=>{const channel=new MessageChannel(),timer=setTimeout(()=>reject(Error('Warm timeout')),90000);channel.port1.onmessage=e=>{clearTimeout(timer);resolve(e.data.ok)};navigator.serviceWorker.controller.postMessage({type:'QPJB_PREFETCH_OFFLINE'},[channel.port2])}));
+   assert.equal(warmed,true);
+   const getFrame=async()=>{
+    await page.locator('.training-button[data-training-mode="bidding"]').click();
+    await page.frameLocator('#training-frame').locator('.training-overview').waitFor();
+    return page.frames().find(f=>f.url().includes('qp-training-corrige.html'));
+   };
+   let frame=await getFrame();
+   const metadata=await frame.evaluate(()=>({bidding:D.bidding.length,free:D.bidding.filter(x=>x.exerciseFormat==='original_free').length,unmapped:D.bidding.filter(x=>!x.presentation).length}));
+   assert.deepEqual({bidding:metadata.bidding,free:metadata.free},{bidding:730,free:92});
+   // The independent pedagogical projection lands in a separate patch. UI-only
+   // regression may opt into verified fixtures, but release mode requires real data.
+   if(process.env.QPJB_UI_FIXTURES==='1')await frame.evaluate(()=>{D.bidding.find(x=>x.id==='SRC-BH-126-S01-02').presentation={context:'',acceptedBids:['2♠'],ambiguous:false};D.bidding.find(x=>x.id==='SRC-BH-136-S01-01').presentation={context:'',acceptedBids:['Passe','1♠'],ambiguous:true}});
+   else {
+    assert.equal(metadata.unmapped,0,'All bidding exercises need source-reviewed presentation');
+    const audit=await frame.evaluate(()=>{
+      const errors=[];const counts={bidding:0,free:0,ambiguous:0,fit:0,main:0};
+      for(const x of D.bidding){
+       const box=document.createElement('div');box.innerHTML=quizB(x);counts.bidding++;
+       if(x.exerciseFormat==='qcm_fit')counts.fit++;
+       else if(x.exerciseFormat==='qcm_main')counts.main++;
+       else if(!box.querySelector('.suits')||[...box.querySelectorAll('.suits')].some(h=>h.querySelectorAll('.suit').length!==4))errors.push(x.id+' four suit rows');
+       const grid=box.querySelector('.bidding-auction');
+       if(!grid)errors.push(x.id+' no grid');
+       else{
+        const marker=[...grid.querySelectorAll('.ask')];
+        if(!marker.length&&!['qcm_fit','qcm_main'].includes(x.exerciseFormat))errors.push(x.id+' no question marker');
+        if(marker.length===1){const actual=['Sud','Ouest','Nord','Est'][marker[0].cellIndex];if(actual!==biddingMeta(x).seat)errors.push(x.id+' wrong question seat');}
+       }
+       if(box.querySelector('details')||/Énoncé détaillé|Sources et références|SHA-256 sujet|Exercice ADAPTÉ/.test(box.textContent))errors.push(x.id+' redundant/provenance display');
+       if(x.exerciseFormat==='original_free'){counts.free++;if(biddingAccepted(x).ambiguous)counts.ambiguous++;if(!box.querySelector('.bidding-keyboard'))errors.push(x.id+' missing keyboard');}
+       else if(box.querySelectorAll('.choices>.choice').length!==x.choices.length&&!x.forcingClassification&&!x.distributionClassification)errors.push(x.id+' changed choices');
+      }
+      return {counts,errors};
+    });
+    assert.equal(audit.counts.bidding,730);assert.equal(audit.counts.free,92);assert.deepEqual(audit.errors,[]);console.log('PASS all 730 real bidding renderers '+JSON.stringify(audit.counts));
+   }
+   const open=async target=>{
+    await frame.evaluate(()=>topic('all'));
+    await frame.locator('.item').first().waitFor();
+    await frame.locator('button.item[onclick="item(\''+target+'\')"]').click();
+    await frame.locator('.bidding-unified').waitFor();
+    await frame.waitForFunction(target=>id===target,target);
+   };
+   const layout=async(seat,choices)=>{
+    const g=await frame.evaluate(()=>{const panel=document.querySelector('.bidding-unified');const hand=panel.querySelector('.suits'),rows=hand?[...hand.querySelectorAll('.suit')].map(e=>e.getBoundingClientRect().top):[];const auction=panel.querySelector('.bidding-auction'),ask=auction?.querySelector('td.ask');return {suits:rows,handBottom:hand?.getBoundingClientRect().bottom,auctionTop:auction?.getBoundingClientRect().top,seat:ask?auction.querySelectorAll('th')[ask.cellIndex]?.textContent:null,choiceCount:panel.querySelectorAll('.choices>.choice').length,details:panel.querySelectorAll('details').length,prompt:panel.querySelector('.bidding-prompt').textContent,overflow:document.documentElement.scrollWidth>document.documentElement.clientWidth+2,body:panel.innerText}});
+    assert.equal(g.suits.length,4);assert(g.suits.every((y,i)=>i===0||y>g.suits[i-1]+5),'Four distinct suit rows');
+    assert(g.auctionTop>=g.handBottom-1,'Auction below hand');assert.equal(g.seat,seat);
+    assert.equal(g.choiceCount,choices);assert.equal(g.details,0);assert.equal(g.overflow,false);
+    assert.equal(g.prompt,'Quelle est votre enchère ?');assert(!/Énoncé détaillé|PDF|Fichier source|Exercice ADAPTÉ/.test(g.body));
+   };
+   await open(qcm);await layout('Sud',4);
+   if(artifact){await page.waitForTimeout(500);await page.screenshot({path:path.join(artifact,'qcm-'+viewport.width+'.png'),fullPage:true});}
+   const correct=frame.locator('.choices>.choice').filter({hasText:'1♥'});await correct.click();
+   await frame.locator('.feedback').waitFor();assert.match(await frame.locator('.feedback').innerText(),/Bonne réponse/);
+   await open(free);await layout('Sud',0);
+   if(artifact){await page.waitForTimeout(500);await page.screenshot({path:path.join(artifact,'free-'+viewport.width+'.png'),fullPage:true});}
+   // Invalid textual input must not create an attempt or reveal a result.
+   await frame.locator('#bidding-free-input').fill('9SA');
+   await frame.locator('.bidding-validate').click();assert.match(await frame.locator('#bidding-free-error').innerText(),/enchère valide/);
+   assert.equal(await frame.locator('#bidding-free-analysis').count(),0);
+   await frame.locator('[data-bid-key="2"]').click();
+   const prior=await frame.evaluate(()=>sessionIds[sessionIds.indexOf(id)-1]);
+   if(prior){
+    await frame.locator('.footnav .btn').first().click();await frame.waitForFunction(v=>id===v,prior);
+    await frame.locator('.footnav .btn').last().click();await frame.waitForFunction(v=>id===v,free);
+    assert.equal(await frame.locator('#bidding-free-input').inputValue(),'2','Keyboard draft survives previous/next');
+   }
+   await frame.locator('[data-bid-key="♠"]').click();
+   await frame.locator('.bidding-validate').click();await frame.locator('#bidding-free-analysis').waitFor();
+   assert.match(await frame.locator('#bidding-free-analysis').innerText(),/Bonne réponse/);
+   const saved=await frame.evaluate(()=>JSON.parse(localStorage.getItem('QPJB_TRAINING_QCM_V1')));
+   assert.equal(saved[free].attempts,3);assert.equal(saved[free].history[0].pick,'auto-évaluation source');assert.equal(saved[free].history.at(-1).pick,'2♠');assert.equal(saved[free].history.at(-1).ok,true);
+   // Wrong attempt on a different visit retains the first-answer progress rule.
+   await open(free);await frame.locator('[data-bid-key="Passe"]').click();await frame.locator('.bidding-validate').click();
+   assert.match(await frame.locator('#bidding-free-analysis').innerText(),/À revoir/);
+   const incorrect=await frame.evaluate(()=>JSON.parse(localStorage.getItem('QPJB_TRAINING_QCM_V1')));
+   assert.equal(incorrect[free].attempts,4);assert.equal(incorrect[free].history.at(-1).pick,'Passe');assert.equal(incorrect[free].validated,false);
+   {
+    // Unresolved/conditional case must not make up a correct/incorrect score.
+    await open(ambiguous);await frame.locator('[data-bid-key="Passe"]').click();await frame.locator('.bidding-validate').click();
+    assert.match(await frame.locator('#bidding-free-analysis').innerText(),/pas une notation automatique fiable/);
+    const before=await frame.evaluate(()=>JSON.parse(localStorage.getItem('QPJB_TRAINING_QCM_V1')));assert(!before[ambiguous]);
+    await frame.locator('button[onclick="biddingAssessFree(true)"]').click();
+    assert.equal(await frame.evaluate(id=>JSON.parse(localStorage.getItem('QPJB_TRAINING_QCM_V1'))[id].history.at(-1).answerMode,ambiguous),'free_bid_self');
+   }
+   if(process.env.QPJB_UI_FIXTURES!=='1'){
+    const retained=await frame.evaluate(()=>JSON.parse(localStorage.getItem('QPJB_TRAINING_QCM_V1'))['EN-redemande-021']);
+    assert.equal(retained.validated,true);assert.equal(retained.pick,'4♠');assert.equal(retained.attempts,4);
+    await open('EN-redemande-021');assert.equal(await frame.locator('.choices>.choice').count(),4);
+    assert.deepEqual(await frame.evaluate(()=>current().choices),['4♠','4♣','4SA','Passe'],'Raw options and old accepted source answer are not rewritten');
+    assert.equal(await frame.evaluate(()=>current().correct),'4♠');
+    // Historic stored result stays validated; a fresh visit intentionally has no answer selected.
+    assert.equal(await frame.locator('.choices>.choice.selected').count(),0);
+    // Simulate restoring that historic visit state (rather than a fresh attempt).
+    await frame.evaluate(()=>{redoAttempt={...saved[id]};chosen=redoAttempt.pick;render()});
+    const historicChoice=frame.locator('.choices>.choice').filter({hasText:'4♠'});
+    assert.match(await historicChoice.getAttribute('class'),/selected correct/);
+    assert.match(await frame.locator('.feedback').innerText(),/Bonne réponse/);
+    assert.match(await frame.locator('.feedback').innerText(),/Réponse attendue désormais\s*:\s*3♠/);
+    assert.deepEqual(await frame.evaluate(()=>JSON.parse(localStorage.getItem('QPJB_TRAINING_QCM_V1'))[id]),retained);
+    await frame.evaluate(()=>{redoAttempt=null;chosen=null;render()});
+    await frame.locator('.choices>.choice').filter({hasText:'3♠'}).click();await frame.locator('.feedback').waitFor();
+    assert.match(await frame.locator('.feedback').innerText(),/Bonne réponse/,'Newly audited 3♠ is scored as correct');
+    const corrected=await frame.evaluate(()=>JSON.parse(localStorage.getItem('QPJB_TRAINING_QCM_V1'))['EN-redemande-021']);
+    assert.equal(corrected.attempts,5);assert.equal(corrected.history[0].pick,'4♠');assert.equal(corrected.history[0].ok,true);assert.equal(corrected.history.at(-1).pick,'3♠');assert.equal(corrected.history.at(-1).ok,true);
+    await frame.locator('.choices>.choice').filter({hasText:'4♠'}).click();
+    assert.match(await frame.locator('.feedback').innerText(),/À revoir/,'Old 4♠ no longer accepted for a new answer');
+    const changed=await frame.evaluate(()=>JSON.parse(localStorage.getItem('QPJB_TRAINING_QCM_V1'))['EN-redemande-021']);
+    assert.equal(changed.validated,true,'Changing an answer cannot rewrite its first-attempt evaluation');assert.equal(changed.history.at(-1).ok,false);
+    await open('EN-suite-repondant-003');await frame.locator('.choices>.choice').filter({hasText:'6♠'}).click();await frame.locator('.feedback').waitFor();
+    assert.match(await frame.locator('.feedback').innerText(),/Réponses possibles/,'Source-guided QCM retains the accepted alternatives and no invented grade');
+    assert.match(await frame.locator('.feedback').innerText(),/6♠/);
+    assert.equal(await frame.locator('.feedback .postsolution-item').filter({hasText:'Pourquoi pas 6♠'}).count(),0);
+    await open('SRC-BH-135-S01-05');await frame.locator('[data-bid-key="1"]').click();await frame.locator('[data-bid-key="♦"]').click();await frame.locator('.bidding-validate').click();
+    assert.match(await frame.locator('#bidding-free-analysis').innerText(),/Bonne réponse/,'Audited alternative free response accepted');
+    // Every pair task: three full sequences plus the two successive missing bids.
+    for(const [pair,bids] of [
+     ['SRC-BH-001-S01-01',['1SA','2SA','3SA']],
+     ['SRC-BH-004-1-S01-01',['2♠']],
+     ['SRC-BH-004-1-S01-02',['4♠']],
+     ['SRC-BH-004-2-S01-01',['1SA','2♣','2♠','3SA']],
+     ['SRC-BH-005-S01-01',['1♥','1♠','2♥','3♥','4♥']]
+    ]){
+     await open(pair);
+     for(const bid of bids){await frame.locator('[data-bid-key="'+bid[0]+'"]').click();await frame.locator('[data-bid-key="'+bid.slice(1)+'"]').click();}
+     await frame.locator('.bidding-validate').click();
+     assert.match(await frame.locator('#bidding-free-analysis').innerText(),/Bonne réponse/,pair+' must receive the audited automatic score');
+     assert.equal(await frame.evaluate(pair=>JSON.parse(localStorage.getItem('QPJB_TRAINING_QCM_V1'))[pair].history.at(-1).pick,pair),bids.join(' – '));
+    }
+    const projection=await frame.evaluate(()=>({ambiguous:D.bidding.filter(x=>x.presentation?.ambiguous).length,multi:D.bidding.filter(x=>x.presentation?.acceptedBids?.length>1).length,choices:D.bidding.filter(x=>x.presentation?.choices).length,analyses:D.bidding.filter(x=>x.presentation?.analysis).length}));
+    assert.deepEqual(projection,{ambiguous:35,multi:37,choices:15,analyses:181});
+    await open('EN-BH-078-05');await frame.locator('.choices>.choice').filter({hasText:'Passe'}).click();await frame.locator('.source-correction').waitFor();
+    assert.match(await frame.locator('.source-correction').innerText(),/Réponses possibles/);
+    assert.equal(await frame.evaluate(()=>JSON.parse(localStorage.getItem('QPJB_TRAINING_QCM_V1'))['EN-BH-078-05']||null),null,'No invented grade for underdetermined alternative');
+   }
+   await open(special);assert.equal(await frame.locator('.choices>.choice').count(),2);assert.match(await frame.locator('.bidding-prompt').innerText(),/fit majeur/);
+   await context.setOffline(true);await page.reload({waitUntil:'domcontentloaded'});frame=await getFrame();
+   assert.equal(await frame.evaluate(()=>D.bidding.length),730);
+   await open(free);await layout('Sud',0);
+   assert.equal(await frame.evaluate(id=>JSON.parse(localStorage.getItem('QPJB_TRAINING_QCM_V1'))[id].attempts,free),4);
+   if(process.env.QPJB_UI_FIXTURES!=='1'){
+    await frame.locator('[data-bid-key="2"]').click();await frame.locator('[data-bid-key="♠"]').click();await frame.locator('.bidding-validate').click();
+    assert.match(await frame.locator('#bidding-free-analysis').innerText(),/Bonne réponse/,'Real projection can grade offline');
+    assert.equal(await frame.evaluate(id=>JSON.parse(localStorage.getItem('QPJB_TRAINING_QCM_V1'))[id].attempts,free),5);
+   }
+   assert.deepEqual(errors,[]);
+   console.log('PASS unified bidding '+viewport.width+'px: QCM, free keyboard, safe score, old history, special fit, offline persistence '+JSON.stringify(metadata));
+   await context.close();
+  }
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});

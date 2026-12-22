@@ -21,11 +21,11 @@ const run=code=>vm.runInContext(code,ctx);
  assert.equal(loads.filter(x=>x.includes('originals-data')).length,1);
  assert.equal(run("D.categories.flatMap(c=>counted(c.id)).length"),730);
  run("topic('1sa');item('SRC-BH-001-S01-01')");
- assert.match(main.innerHTML,/Réponse libre/);
- assert.doesNotMatch(main.innerHTML,/id="original-analysis"/);
- run('revealPlay()');
+ assert.match(main.innerHTML,/bidding-keyboard/);
+ assert.doesNotMatch(main.innerHTML,/id="bidding-free-analysis"/);
+ run("biddingSequenceDraft=['1SA','2SA'];biddingDraft='3SA';biddingSubmitFree();if(biddingSubmitted?.ambiguity)biddingAssessFree(true);");
  assert.match(main.innerHTML,/17 H réguliers/);
- run('assess(true);assess(false)');
+ run('biddingAssessFree(false)');
  const progress=JSON.parse(data.get(KEY));
  assert.deepEqual(progress['EN-1m-001'],initial['EN-1m-001']);
  assert.equal(progress['SRC-BH-001-S01-01'].attempts,4);
@@ -75,14 +75,21 @@ const run=code=>vm.runInContext(code,ctx);
  assert.equal(run(`(()=>{
   let n=0;
   for(const [mode,arr] of [['bidding',D.bidding],['play',D.play]])for(const x of arr.filter(x=>x.exerciseFormat==='original_free')){
-   cat=mode==='bidding'?trainingBiddingTheme(x):'play';ptopic=mode==='play'?playTopicId(x):'all';id=x.id;sessionIds=[];view='quiz';redoAttempt=null;playSeen=false;
+   cat=mode==='bidding'?trainingBiddingTheme(x):'play';ptopic=mode==='play'?playTopicId(x):'all';id=x.id;sessionIds=[];view='quiz';redoAttempt=null;playSeen=false;biddingDraft='';biddingSequenceDraft=[];biddingSubmitted=null;
    render();if(document.getElementById('root').innerHTML.includes('id="original-analysis"'))throw Error(x.id);
    const before=document.getElementById('root').innerHTML;
    if(/Sources et références|SHA-256 sujet|Extrait du corrigé original|Précision éditoriale/.test(before))throw Error('Visible provenance '+x.id);
-   if(!/class="(?:original-hand|deal-seat|deal-viewer)|cartes connues/.test(before))throw Error('Missing structured presentation '+x.id);
-   revealPlay();const after=document.getElementById('root').innerHTML;
-   if(/Sources et références|SHA-256 sujet|Extrait du corrigé original|Précision éditoriale|selon le corrigé/i.test(after))throw Error('Visible provenance '+x.id);
-   if(!after.includes('id="original-analysis"')||after.includes('Découvrir le corrigé →'))throw Error('Reveal '+x.id);
+   if(mode==='bidding'){
+    if(!before.includes('bidding-unified')||!before.includes('bidding-keyboard')||before.includes('Énoncé détaillé'))throw Error('Bidding layout '+x.id);
+    biddingSubmitted={pick:'Passe',ambiguity:true};render();
+    const after=document.getElementById('root').innerHTML;
+    if(!after.includes('id="bidding-free-analysis"')||after.includes('bidding-keyboard'))throw Error('Bidding reveal '+x.id);
+   }else{
+    if(!/class="(?:original-hand|deal-seat|deal-viewer)|cartes connues/.test(before))throw Error('Missing structured presentation '+x.id);
+    revealPlay();const after=document.getElementById('root').innerHTML;
+    if(/Sources et références|SHA-256 sujet|Extrait du corrigé original|Précision éditoriale|selon le corrigé/i.test(after))throw Error('Visible provenance '+x.id);
+    if(!after.includes('id="original-analysis"')||after.includes('Découvrir le corrigé →'))throw Error('Reveal '+x.id);
+   }
    n++;
   }
   return n;

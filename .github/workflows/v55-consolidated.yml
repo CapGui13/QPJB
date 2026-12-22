@@ -64,11 +64,39 @@ jobs:
           test "$(git hash-object v55-src/assembly.json)" = "5c91ba887823d531423327657cd079afea761aa6"
           git -C /tmp/interface add qpjb-progress-backup.js
           python scripts/capture_v55_baseline.py /tmp/interface /tmp/interface-baseline
+          # The validated reliability release is an independent structural checkpoint.
+          git worktree add --detach /tmp/reliability c20dd4431dea4b7c01348cf9ee2c5216fcd10614
+          python scripts/capture_v55_baseline.py /tmp/reliability /tmp/reliability-baseline
+          cmp /tmp/interface-baseline/manifest.json /tmp/reliability-baseline/manifest.json
+          cmp /tmp/interface-baseline/storage-expressions.json /tmp/reliability-baseline/storage-expressions.json
+          cmp /tmp/interface-baseline/v55-unpacked.html /tmp/reliability-baseline/v55-unpacked.html
+          cmp /tmp/interface-baseline/v55-packed.html /tmp/reliability-baseline/v55-packed.html
+          # Apply only the reviewed bidding UI and lazy projection blobs.
+          # Exact archive bytes and the full storage inventory remain checked.
+          git cat-file blob 3903df39400363aaa9296b8d8c245dcf5c0ebba5 > /tmp/reliability/entrainement/training-app.js
+          test "$(git hash-object entrainement/training-app.js)" = "3903df39400363aaa9296b8d8c245dcf5c0ebba5"
+          git cat-file blob 02f2f27d52e9edac69e9cdd97946fcfca5ee8319 > /tmp/reliability/entrainement/training-core.css
+          test "$(git hash-object entrainement/training-core.css)" = "02f2f27d52e9edac69e9cdd97946fcfca5ee8319"
+          git cat-file blob a2dbb20f8b1560c425cf7681f9bcbecdf8e79d35 > /tmp/reliability/entrainement/training-integrated.css
+          test "$(git hash-object entrainement/training-integrated.css)" = "a2dbb20f8b1560c425cf7681f9bcbecdf8e79d35"
+          git cat-file blob 03ea31966ccc72cf8c1a6767f042cc6ee80830ba > /tmp/reliability/entrainement/training-data-bootstrap.js
+          test "$(git hash-object entrainement/training-data-bootstrap.js)" = "03ea31966ccc72cf8c1a6767f042cc6ee80830ba"
+          git cat-file blob 2dd2b2a87f2b5b68d1a85e7339acee97fd924a07 > /tmp/reliability/entrainement/training-bidding-presentation.js
+          test "$(git hash-object entrainement/training-bidding-presentation.js)" = "2dd2b2a87f2b5b68d1a85e7339acee97fd924a07"
+          git cat-file blob 36abe0750cdf5e9217604946f4e9c6babf88ac1f > /tmp/reliability/scripts/build_public_site.py
+          test "$(git hash-object scripts/build_public_site.py)" = "36abe0750cdf5e9217604946f4e9c6babf88ac1f"
+          git cat-file blob 9ec5366284f2e22c82a9cc602acc11435c9cda56 > /tmp/reliability/service-worker.js
+          test "$(git hash-object service-worker.js)" = "9ec5366284f2e22c82a9cc602acc11435c9cda56"
+          # The verified publication records its revision in a generated metadata commit.
+          git cat-file blob dab53db574b813cadbbf065aaa416f8be4c63d78 > /tmp/reliability/site-version.json
+          test "$(git hash-object site-version.json)" = "dab53db574b813cadbbf065aaa416f8be4c63d78"
+          git -C /tmp/reliability add entrainement/training-bidding-presentation.js
+          python scripts/capture_v55_baseline.py /tmp/reliability /tmp/bidding-baseline
           python scripts/capture_v55_baseline.py "$PWD" /tmp/final
-          cmp /tmp/interface-baseline/manifest.json /tmp/final/manifest.json
-          cmp /tmp/interface-baseline/storage-expressions.json /tmp/final/storage-expressions.json
-          cmp /tmp/interface-baseline/v55-unpacked.html /tmp/final/v55-unpacked.html
-          cmp /tmp/interface-baseline/v55-packed.html /tmp/final/v55-packed.html
+          cmp /tmp/bidding-baseline/manifest.json /tmp/final/manifest.json
+          cmp /tmp/bidding-baseline/storage-expressions.json /tmp/final/storage-expressions.json
+          cmp /tmp/bidding-baseline/v55-unpacked.html /tmp/final/v55-unpacked.html
+          cmp /tmp/bidding-baseline/v55-packed.html /tmp/final/v55-packed.html
           git diff --exit-code fd6a0c3825a43d6421c017ecc0239990332f3660 -- v55-src ':!v55-src/041.js.before.js' ':!v55-src/assembly.json' qpjb-fixed-entry-v55.js qpjb-fixed-nav-v55.js qpjb-fixed-engine-v55.js entrainement/training-data.js entrainement/training-data-bidding.js entrainement/training-data-play.js entrainement/training-originals-data.js
           node tests/v55-navigation-regressions.cjs
           mkdir -p /tmp/report
