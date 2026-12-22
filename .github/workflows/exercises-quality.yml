@@ -19,6 +19,7 @@ jobs:
       - run: node tests/training-originals.cjs
       - run: node tests/training-originals-integration.cjs
       - run: node tests/training-card-integrity.cjs
+          node tests/training-historical-quality.cjs
   browser:
     runs-on: ubuntu-latest
     timeout-minutes: 15
