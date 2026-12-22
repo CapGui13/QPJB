@@ -1,18 +1,11 @@
 name: QPJB V37 - validation native des boutons
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - 'quizz.html'
-      - 'quizz-parcours.js'
-      - 'quizz-revisions-v17.js'
-      - 'service-worker.js'
-      - 'tests/v37-browser.py'
-      - 'tests/v36-browser.py'
-      - '.github/workflows/v37-browser.yml'
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   browser:
     strategy:

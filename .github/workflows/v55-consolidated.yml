@@ -10,6 +10,9 @@ on:
       - '.github/workflows/v55-consolidated.yml'
 permissions:
   contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   structural:
     runs-on: ubuntu-latest

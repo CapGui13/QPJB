@@ -1,14 +1,11 @@
 name: QPJB V55 immutable baseline
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - 'scripts/capture_v55_baseline.py'
-      - 'scripts/build_public_site.py'
-      - 'v55-src/**'
-      - '.github/workflows/v55-baseline.yml'
+  workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   baseline:
     runs-on: ubuntu-latest

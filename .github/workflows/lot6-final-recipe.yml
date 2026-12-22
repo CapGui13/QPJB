@@ -3,10 +3,11 @@ on:
   pull_request:
     branches: [main, refactor/lot5-repository-inventory]
   workflow_dispatch:
-  push:
-    branches: [refactor/lot6-final-recipe]
 permissions:
   contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   browser:
     runs-on: ubuntu-latest

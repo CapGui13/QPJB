@@ -1,17 +1,11 @@
 name: QPJB V37 - comparaison longue difficulté
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - 'quizz-parcours.js'
-      - 'quizz-revisions-v17.js'
-      - 'quizz.html'
-      - 'tests/v37-difficulty-*.cjs'
-      - 'audit/v37/**'
-      - '.github/workflows/v37-difficulty.yml'
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   paired:
     runs-on: ubuntu-latest

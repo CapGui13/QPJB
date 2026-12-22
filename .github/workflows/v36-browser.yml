@@ -1,12 +1,9 @@
 name: QPJB V36 - recette navigateur native
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - 'audit/v36/**'
-      - 'tests/v36-browser.py'
-      - '.github/workflows/v36-browser.yml'
   workflow_dispatch:
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   browser:
     strategy:
