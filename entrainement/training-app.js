@@ -366,7 +366,6 @@ function redrawList(){
  colorAllSuits(entries);
 }
 function auction(x){let a=x.auction||[];return a.length?`<table class="auc"><thead><tr><th>Sud</th><th>Ouest</th><th>Nord</th><th>Est</th></tr></thead><tbody>${a.map(r=>'<tr>'+r.map(t=>`<td class="${t.includes('?')?'ask':''}">${esc(t||'—')}</td>`).join('')+'</tr>').join('')}</tbody></table>`:''}
-function displayHandRanks(value){const s=String(value||'').trim();if(!s)return '—';if(/^(?:10|[ARDV2-9]|\s)+$/.test(s))return (s.match(/10|[ARDV2-9]/g)||[]).join(' ');return s;}
 function hand(x){return `<div class="suits">${x.hand.map((s,i)=>`<div class="suit"><span class="sym ${i===1||i===2?'red':'black'} ${i===2?'suit-diamond':i===3?'suit-club':''}">${'♠♥♦♣'[i]}</span><span>${esc(displayHandRanks(s))}</span></div>`).join('')}</div>`}
 /* Actualiser uniquement les réponses : préserver la main, les enchères et le défilement. */
 function updateBiddingAnswer(x,guided=false){
@@ -1163,6 +1162,7 @@ function normRows(arr){return '♠♥♦♣'.split('').map((s,i)=>({suit:s,ranks
 
 function seatLabel(pos){return {north:'N',south:'S',east:'E',west:'O'}[pos]||''}
 // pos = emplacement à l'écran ; physical = vraie place à la table.
+function displayHandRanks(value){const s=String(value||'').trim();if(!s)return '—';if(/^(?:10|[ARDV2-9]|\s)+$/.test(s))return (s.match(/10|[ARDV2-9]/g)||[]).join(' ');return s;}
 function seatBox(pos,data,physical=pos){if(!data||!data.rows||!data.rows.length)return '';return `<section class="deal-seat ${pos}" data-seat="${physical}"><div class="deal-seat-head"><span class="deal-seat-name">${esc(data.title||prettySeat(physical))}</span><span class="deal-seat-pos">${seatLabel(physical)}</span></div><ul class="deal-cards">${data.rows.map(r=>`<li><span class="deal-suit ${suitClass(r.suit)}">${esc(r.suit)}</span><span class="deal-ranks">${esc(displayHandRanks(r.ranks))}</span></li>`).join('')}</ul></section>`}
 function parsePlayedCard(value){const raw=cleanRanks(value);if(!raw||raw==='—'||/à vous de choisir/i.test(raw)||/(?:,|;|\bpuis\b)/i.test(raw))return null;const suitmap={pique:'♠',piques:'♠',coeur:'♥',coeurs:'♥',cœur:'♥',cœurs:'♥',carreau:'♦',carreaux:'♦',trèfle:'♣',trèfles:'♣'};let m=raw.match(/(10|[ARDV23456789])\s*([♠♥♦♣])/i);if(m)return {rank:m[1].toUpperCase(),suit:m[2]};m=raw.match(/([♠♥♦♣])\s*(10|[ARDV23456789])/i);if(m)return {rank:m[2].toUpperCase(),suit:m[1]};m=raw.toLowerCase().match(/\b(as|roi|dame|valet|dix|10|[23456789])\s+(?:de\s+|d[’']\s*)?(pique?s?|c[œo]urs?|carreaux?|tr[eè]fles?)\b/i);if(!m)return null;const ranks={as:'A',roi:'R',dame:'D',valet:'V',dix:'10'},rank=ranks[m[1]]||m[1];let suit=(m[2].toLowerCase().replace(/œ/g,'oe').replace(/è/g,'e'));suit=suit.startsWith('piqu')?'♠':suit.startsWith('coeur')?'♥':suit.startsWith('carreau')?'♦':suit.startsWith('trefle')?'♣':null;return suit?{rank,suit}:null}
 function resolveLeadSeat(x,context=''){const t=((x?.prompt||'')+' '+(x?.questionText||'')).toLowerCase();if(/\best\s+entame\b|\bentame\s+d[’']?est\b/.test(t))return 'east';if(/\bouest\s+entame\b|\bentame\s+d[’']?ouest\b/.test(t))return 'west';// In these lessons the declarer is South, so the opening leader is West.
