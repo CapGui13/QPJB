@@ -397,15 +397,10 @@ function updateBiddingAnswer(x,guided=false){
   button.classList.toggle('wrong',showGrade&&!correct);
   button.setAttribute('aria-pressed',String(active));
  }
- let area=quiz.querySelector('.qpjb-answer-area');
- if(!area){
-  area=document.createElement('div');
-  area.className='qpjb-answer-area';
-  area.innerHTML='<div class="qpjb-answer-content"></div>';
-  group.insertAdjacentElement('afterend',area);
- }
- const selectedNow=selected!==null&&selected!==undefined;
- if(!selectedNow){
+ const area=quiz.querySelector('.qpjb-bidding-answer-area');
+ if(!area)return false;
+ const open=guided?(playSeen||!!p?.done):!!p?.done;
+ if(!open){
   // Conserver le contenu masqué pendant l'animation inverse : pas de saut brutal.
   area.dataset.openRequested='no';
   area.classList.remove('is-open');
@@ -598,10 +593,15 @@ function biddingChoiceEntries(choices){
  if(entries.some(entry=>score(entry.value)===null))return entries;
  return entries.sort((a,b)=>score(a.value)-score(b.value)||a.index-b.index);
 }
+// Le rendu initial et les clics partagent le même emplacement de corrigé.
+function biddingAnswerArea(x,guided=false){
+ const p=visibleAnswer(id),show=guided?(playSeen||!!p?.done):!!p?.done;
+ return `<div class="qpjb-answer-area qpjb-bidding-answer-area${show?' is-open':''}"${show?'':' aria-hidden="true" inert'}><div class="qpjb-answer-content">${show?(guided?biddingSourceCorrection(x):correctDisplay(x)):''}</div></div>`;
+}
 function quizBSource(x){
- const sel=visibleAnswer(id)?.done?visibleAnswer(id).pick:chosen;
+ const sel=chosen;
  const choices=biddingChoiceEntries(biddingChoices(x)).map(({value:b,index:i})=>'<button data-answer-index="'+i+'" class="choice '+(sel===b?'selected '+(biddingBidCorrect(x,b)?'correct':'wrong'):'')+'" onclick="chooseSource('+i+')" aria-pressed="'+(sel===b)+'">'+esc(b)+'</button>').join('');
- return biddingLayout(x,'<div class="choices" role="group" aria-label="Propositions">'+choices+'</div><div id="source-answer-status" role="status" class="sr-only"></div>'+biddingSourceCorrection(x));
+ return biddingLayout(x,'<div class="choices" role="group" aria-label="Propositions">'+choices+'</div><div id="source-answer-status" role="status" class="sr-only"></div>'+biddingAnswerArea(x,true));
 }
 function quizCardSource(x){const p=visibleAnswer(id),sel=p?.done&&p.pick!==undefined?p.pick:chosen;return `<div class="qpjb-quiz-nav"><button class="back" onclick="go('${playBackTarget()}')">← ${randomMode?'Thèmes de carte':'Jeu de la carte'}</button><span class="badge">Exercice ${seqNum(x)}</span></div><div class="panel cq-stage"><h2>À vous de jouer</h2><div class="cq-head">${x.contract?`<span class="pill">Contrat : ${esc(x.contract)}</span>`:''}${x.lead?`<span class="pill">Entame : ${esc(x.lead)}</span>`:''}</div><p class="q">${esc(x.prompt)}</p>${cardAuction(x)}${renderCardDiagram(x)}<p class="muted">${x.pedagogicalArbitration?'Sélectionnez une proposition pour découvrir l’explication pédagogique.':'Sélectionnez une proposition pour découvrir le corrigé d’origine.'}</p><div class="cq-options">${x.options.map((o,i)=>`<button data-answer-index="${i}" class="cq-option ${sel===i?'selected':''}" onclick="chooseSource(${i})" aria-pressed="${sel===i}">${esc(o)}</button>`).join('')}</div><div id="source-answer-status" role="status" class="sr-only"></div>${cardAnswerArea(x,true)}</div>${nav()}`}
 
@@ -620,7 +620,7 @@ function biddingAnswerPanel(x,p,selected){
  const firstAnswered=!dual||(forcing?!!forcingChoice:!!distributionChoice);
  const bids=firstAnswered?`${dual?'<h2>2. Choisissez votre enchère.</h2>':''}<div class="choices">${biddingChoiceEntries(biddingChoices(x)).map(({value:b,index:ix})=>`<button data-answer-index="${ix}" class="choice ${selected===b?'selected':''} ${p?.done&&b===p.pick?((dual?biddingBidCorrect(x,b):!!p.ok)?'correct':'wrong'):''}" onclick="respond('${b}')" aria-pressed="${selected===b}">${esc(b)}</button>`).join('')}</div>`:
   '<p class="muted" role="status">Choisissez d’abord une classification pour afficher les enchères possibles.</p>';
- return nature+bids+(p?.done?correctDisplay(x):'');
+ return nature+bids+biddingAnswerArea(x);
 }
 function quizB(x){
  if(x.exerciseFormat==='original_free')return quizBFree(x);

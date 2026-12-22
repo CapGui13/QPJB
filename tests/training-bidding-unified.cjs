@@ -87,6 +87,34 @@ const artifact=process.env.PW_ARTIFACT_DIR;
    if(artifact){await page.waitForTimeout(500);await page.screenshot({path:path.join(artifact,'qcm-'+viewport.width+'.png'),fullPage:true});}
    const correct=frame.locator('.choices>.choice').filter({hasText:'1♥'});await correct.click();
    await frame.waitForFunction(()=>document.querySelector('.qpjb-answer-area.is-open .feedback')?.innerText.includes('Bonne réponse'));assert.match(await paintedText('.feedback',/Bonne réponse/),/Bonne réponse/);await checkVerdict(true);
+   // Regression: a restored exercise must replace, not append, its verdict.
+   // Preserve the first-try assessment and visit count when the choice changes.
+   if(process.env.QPJB_UI_FIXTURES!=='1'){
+    const target='EN-BH-078-02';
+    await open(target);
+    const chooseBid=async(bid)=>{await frame.locator('.choices>.choice').filter({hasText:bid}).click();};
+    const verdicts=()=>frame.evaluate(()=>[...document.querySelectorAll('.bidding-unified .feedback h3')].filter(e=>!e.closest('[aria-hidden="true"]')).map(e=>e.textContent));
+    const verifySingle=async(ok)=>{
+     const text=ok?'✓ Bonne réponse':'✕ Mauvaise réponse';
+     await paintedText('.qpjb-answer-area .feedback h3',new RegExp(text));
+     assert.deepEqual(await verdicts(),[text],'One current verdict after a return or changed choice');
+     assert.equal(await frame.locator('.bidding-unified .qpjb-answer-area').count(),1);
+    };
+    await chooseBid('3♥');await verifySingle(false);
+    const first=await frame.evaluate(()=>JSON.parse(localStorage.getItem('QPJB_TRAINING_QCM_V1'))[id]);
+    const next=await frame.evaluate(()=>sessionIds[sessionIds.indexOf(id)+1]);
+    assert(next);
+    await frame.locator('.footnav .btn').last().click();await frame.waitForFunction(v=>id===v,next);
+    await frame.locator('.footnav .btn').first().click();await frame.waitForFunction(v=>id===v,target);
+    await verifySingle(false);
+    await chooseBid('4♥');await verifySingle(true);
+    const last=await frame.evaluate(()=>JSON.parse(localStorage.getItem('QPJB_TRAINING_QCM_V1'))[id]);
+    assert.equal(last.attempts,first.attempts);assert.equal(last.validated,first.validated);
+    assert.equal(last.history.at(-1).ok,true);assert.equal(last.history.length,first.history.length+1);
+    await chooseBid('4♥');await frame.waitForFunction(()=>!document.querySelector('.qpjb-answer-area.is-open'));
+    assert.deepEqual(await verdicts(),[],'Unchecking hides every verdict');
+    await chooseBid('3♥');await verifySingle(false);
+   }
    await open(free);await layout('Sud',0);
    if(artifact){await page.waitForTimeout(500);await page.screenshot({path:path.join(artifact,'free-'+viewport.width+'.png'),fullPage:true});}
    // Invalid textual input must not create an attempt or reveal a result.
@@ -151,6 +179,17 @@ const artifact=process.env.PW_ARTIFACT_DIR;
     assert.match(await paintedText('.feedback',/6♠/),/6♠/);
     assert.match(await frame.locator('.choices>.choice.selected').getAttribute('class'),/selected correct/,'Accepted guided alternative is green, without automatic grading');
     assert.equal(await frame.locator('.feedback .postsolution-item').filter({hasText:'Pourquoi pas 6♠'}).count(),0);
+    const guidedTarget='EN-suite-repondant-003';
+    const guidedBefore=await frame.evaluate(()=>JSON.parse(localStorage.getItem('QPJB_TRAINING_QCM_V1')||'{}')[id]);
+    const guidedNext=await frame.evaluate(()=>sessionIds[sessionIds.indexOf(id)+1]);
+    await frame.locator('.footnav .btn').last().click();await frame.waitForFunction(v=>id===v,guidedNext);
+    await frame.locator('.footnav .btn').first().click();await frame.waitForFunction(v=>id===v,guidedTarget);
+    await frame.locator('.choices>.choice').filter({hasText:'Passe'}).click();
+    await paintedText('.qpjb-answer-area .feedback',/Réponses possibles/);
+    assert.equal(await frame.locator('.bidding-unified .feedback').count(),1,'One source correction after return');
+    assert.match(await frame.locator('.choices>.choice.selected').getAttribute('class'),/selected wrong/);
+    assert.deepEqual(await frame.evaluate(()=>JSON.parse(localStorage.getItem('QPJB_TRAINING_QCM_V1')||'{}')[id]),guidedBefore,'No automatic grading in source mode');
+
     await open('SRC-BH-135-S01-05');await frame.locator('[data-bid-key="1"]').click();await frame.locator('[data-bid-key="♦"]').click();await frame.locator('.bidding-validate').click();
     assert.match(await paintedText('#bidding-free-analysis',/Bonne réponse/),/Bonne réponse/,'Audited alternative free response accepted');
     // Every pair task: three full sequences plus the two successive missing bids.
