@@ -600,9 +600,16 @@ const server=http.createServer((req,res)=>{
     await motion.locator('#mode').selectOption('10');
     await motion.locator('#new').click();
     await motion.locator('body.session-mode').waitFor({state:'visible',timeout:12000});
+    await motion.waitForFunction(()=>{
+      const hand=[...document.querySelectorAll('#body .hand .suit .rank')].map(e=>e.textContent).join('|');
+      const data=JSON.parse(document.querySelector('#training-data').textContent);
+      return data.exercises.some(x=>x.theme==='ouv'&&x.hand.map(v=>v.join('')).join('|')===hand);
+    },null,{timeout:12000});
     const motionHand=await motion.locator('#body .hand .suit .rank').allTextContents();
     const motionData=JSON.parse(await motion.locator('#training-data').textContent());
-    const motionExercise=motionData.exercises.find(x=>x.theme==='ouv'&&x.auction.length===0&&x.hand.map(v=>v.join('')).join('|')===motionHand.join('|'));
+    const motionMatches=motionData.exercises.filter(x=>x.theme==='ouv'&&x.hand.map(v=>v.join('')).join('|')===motionHand.join('|'));
+    assert.ok(motionMatches.length&&motionMatches.every(x=>x.answer===motionMatches[0].answer),'Opening animation hand has an unambiguous answer');
+    const motionExercise=motionMatches[0];
     assert.ok(motionExercise,'An opening exercise is identifiable for keyboard animation');
     await motion.locator('#free-answer').click();
     await motion.locator('#bid-keypad.is-open').waitFor({state:'visible',timeout:1500});
