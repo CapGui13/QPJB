@@ -100,6 +100,22 @@ const server=http.createServer((req,res)=>{
    for(const [id,d] of Object.entries(ORIGINAL_PLAY_DIAGRAMS))verify(id,originalPlayDiagram({id}),{north:d.north,south:d.south});
    for(const [id,h] of Object.entries(ORIGINAL_LEAD_HANDS))verify(id,originalLeadDiagram({id}),{south:h});
    for(const [id,d] of Object.entries(ORIGINAL_DEFENSE_DIAGRAMS))if(!d.partial)verify(id,originalDefenseDiagram({id}),{north:d.north,east:d.east});
+   function verifyStructured(id,markup,expected){
+    const wrapper=document.createElement('div');wrapper.innerHTML=markup;
+    const blocks=[...wrapper.querySelectorAll('.original-hand')];
+    if(blocks.length!==expected.length){errors.push(id+': structured hand count');return}
+    blocks.forEach((block,i)=>{
+     const rows=[...block.querySelectorAll('strong')].map(e=>ranks(e.textContent));
+     if(JSON.stringify(rows)!==JSON.stringify(expected[i].map(ranks)))errors.push(id+': structured hand ranks mismatch');
+     hands++;
+    });
+   }
+   for(const [id,d] of Object.entries(ORIGINAL_STRUCTURED_BIDDING))verifyStructured(id,originalBiddingDiagram({id}),[d.hand]);
+   for(const [id,pair] of Object.entries(ORIGINAL_PAIR_HANDS))verifyStructured(id,originalPairDiagram({id}),pair);
+   for(const [id,h] of Object.entries({...ORIGINAL_REVIEWED_HANDS,...ORIGINAL_ADDITIONAL_HANDS})){
+    const expected=h.split(' | ');
+    verifyStructured(id,originalContext(h),[expected]);
+   }
    return {hands,errors};
   });
   console.log('IMPORTED DIAGRAM CONTENT: '+JSON.stringify(diagramReport));
