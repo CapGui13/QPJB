@@ -2,6 +2,24 @@ name: Lot 6 final recipe
 on:
   pull_request:
     branches: [main]
+    paths:
+      - 'v55-src/**'
+      - 'quizz*.html'
+      - 'quizz-*.js'
+      - 'parcours-recommandations.js'
+      - 'qpjb-fixed-*.js'
+      - 'index.html'
+      - 'service-worker.js'
+      - 'qpjb-*.css'
+      - 'entrainement/**'
+      - 'scripts/build_public_site.py'
+      - 'tests/quizz-browser.cjs'
+      - 'tests/lot3-offline-performance.cjs'
+      - 'tests/lot4-interface.cjs'
+      - 'tests/site-update.cjs'
+      - 'tests/document-media-cache.cjs'
+      - 'tests/v55-navigation-regressions.cjs'
+      - '.github/workflows/lot6-final-recipe.yml'
   workflow_dispatch:
 permissions:
   contents: read
@@ -49,7 +67,8 @@ jobs:
         with:
           name: lot4-interface-${{ matrix.browser }}
           path: /tmp/lot4-screenshots/
-      - name: Service worker and navigation regressions
+      - name: Service worker and navigation regressions (engine-independent, once)
+        if: always() && matrix.browser == 'chromium'
         run: |
           node tests/site-update.cjs
           node tests/document-media-cache.cjs

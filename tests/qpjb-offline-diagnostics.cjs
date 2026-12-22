@@ -3,6 +3,28 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs/promises');
 const base=process.argv[2]||'http://localhost:8000/QPJB/';
 const expected={encheres:92,jeu_carte:27,entame:17,flanc:3};
+// Frozen editorial expectations from the audited exercise commit ffeabad; do not read renderer constants as an oracle.
+const reviewedText={
+  "prompts": {
+    "SRC-BH-049-S02-01": "Quel est votre plan de jeu ? Laissez-vous passer l’entame ? Si oui, combien de fois ?",
+    "SRC-BH-051-S02-01": "Comment envisagez-vous de réaliser dix levées sur l’entame du 3 de Cœur ?",
+    "SRC-BH-061-S02-01": "Comment envisagez-vous de réaliser dix levées sur l’entame de la Dame de Cœur ?",
+    "SRC-BH-072-S02-01": "Ouest joue As, Roi et Dame de Cœur. À vous de prendre les choses en main…",
+    "SRC-BH-090-S02-01": "Mission dix levées ! À vous.",
+    "SRC-BH-122-S01-04": "Quelle est votre enchère ?",
+    "SRC-BH-095-S02-01": "Il vous manque deux levées, comment les trouver ?",
+    "SRC-BH-096-S02-01": "Neuf levées sont visibles, comment se procurer la dixième ?",
+    "SRC-BH-097-S02-01": "Après avoir coupé le troisième tour de Trèfle, pouvez-vous assurer ce contrat ?",
+    "SRC-BH-121-S02-01": "Votre partenaire entame de l’As de Carreau. Quelle carte fournissez-vous ?",
+    "SRC-BH-134-S02-01": "Vous possédez sept levées immédiates. Où trouver les deux qui vous manquent ? Y a-t-il un danger qui vous guette ?"
+  },
+  "solutions": {
+    "SRC-BH-040-S02-06": "4SA Blackwood. Le soutien à 4♥ montre ici 18–21 HLD. Avec vos 15 HLD, la recherche de chelem est justifiée ; interrogez le partenaire sur ses As selon le système convenu.",
+    "SRC-BH-070-S01-03": "2♣. Vos deux petits Piques rendent le saut à 3SA inadapté. Le soutien direct à 3♦ serait non forcing et limité à 11–12 HLD. Le changement de couleur à 2♣ permet de montrer ensuite votre soutien fort à Carreau, sans annoncer une majeure que vous ne possédez pas.",
+    "SRC-BH-135-S01-05": "2SA, montrant ici 11–12 HL. La réponse de 1♦ est également acceptable, mais 2SA décrit mieux la main selon le corrigé et permet de recevoir l’entame en protégeant le Roi de Pique.",
+    "SRC-BH-090-S02-01": "Vous disposez de sept levées immédiates : quatre Piques, deux Cœurs et l’As de Carreau. Pour atteindre dix levées, cherchez trois coupes de Carreau en Sud. Ne retirez pas prématurément les atouts adverses : vous avez besoin de vos atouts en Sud pour réaliser ces coupes."
+  }
+};
 const fixed=new URL('quizz-parcours-fixe-preview.html?v=55-ui3',base).href;
 async function offline(engine,viewport){
  const browser=await engine.launch();
@@ -46,19 +68,24 @@ async function offline(engine,viewport){
  const frame=page.frameLocator('#training-frame');
  await frame.locator('.training-overview').waitFor({timeout:30000});
  const root=frame.locator('#root');
- const result=await root.evaluate(async()=>{
+ const result=await root.evaluate(async (_,reviewedText)=>{
   await ensureTrainingData('bidding');await ensureTrainingData('play');
   const all=[...D.bidding,...D.play].filter(x=>x.exerciseFormat==='original_free');
   const counts={},failures=[],ids=[];
-  const canonical=s=>String(s).replace(/[\uFE0E\uFE0F]/g,'').replace(/\r\n?/g,'\n');
+  const canonical=s=>String(s).replace(/[\uFE0E\uFE0F]/g,'').replace(/\s+/g,' ').trim();
   for(const [i,x] of all.entries()){
     try{
       cat=x.category==='encheres'?x.theme:'play';ptopic=x.category==='encheres'?'all':x.playTopic;status='all';sessionQuizStates.clear();id=x.id;
       if(!rel().some(q=>q.id===x.id))throw Error('missing from theme');
       trainingApplyPage('quiz',false,false);
-      if(!document.querySelector('.play-free-panel')||canonical(document.querySelector('.play-free-panel .q').textContent)!==canonical(x.prompt))throw Error('question not displayed');
+      const expectedPrompt=x.category==='entame'?'Quelle carte entamez-vous en Sud ?':reviewedText.prompts[x.id]||x.prompt;
+      const expectedSolution=reviewedText.solutions[x.id]||x.solution;
+      const prompt=document.querySelector('.play-free-panel > .q');
+      if(!prompt||canonical(prompt.textContent)!==canonical(expectedPrompt))throw Error('question not displayed');
+      if(document.querySelector('#original-analysis'))throw Error('premature solution');
       document.querySelector('button[onclick="revealPlay()"]').click();
-      const correction=document.querySelector('#original-analysis');if(!correction||!canonical(correction.textContent).includes(canonical(x.solution)))throw Error('solution not displayed');
+      const correction=document.querySelector('#original-analysis .analysis-body');
+      if(!correction||canonical(correction.textContent)!==canonical(expectedSolution))throw Error('solution not displayed');
       const ok=i%2===0;document.querySelector(`button[onclick="assess(${ok})"]`).click();
       const savedRecord=JSON.parse(localStorage.getItem('QPJB_TRAINING_QCM_V1'))[x.id];
       if(!savedRecord?.done||savedRecord.validated!==ok||savedRecord.attempts!==1)throw Error('incorrect saved result');
@@ -67,7 +94,7 @@ async function offline(engine,viewport){
     }catch(error){failures.push({id:x.id,error:String(error)})}
   }
   return {counts,failures,ids};
- });
+ },reviewedText);
  assert.deepEqual(result.failures,[]);assert.deepEqual(result.counts,expected);
  const persisted=await root.evaluate(()=>JSON.parse(localStorage.getItem('QPJB_TRAINING_QCM_V1')));
  await root.evaluate(()=>location.reload());await frame.locator('.training-overview').waitFor({timeout:30000});

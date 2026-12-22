@@ -35,6 +35,8 @@ jobs:
           cmp /tmp/before/v55-unpacked.html /tmp/after/v55-unpacked.html
           cmp /tmp/before/v55-packed.html /tmp/after/v55-packed.html
           git worktree add --detach /tmp/interface 836a4dfe4496d8693ab3a946ffa007ca970712f5
+          # Compose the independent expected integration from the two validated immutable references.
+          git show ffeabad384291d4b51f6fccb4ab5ff6c873c9535:entrainement/training-app.js > /tmp/interface/entrainement/training-app.js
           python scripts/capture_v55_baseline.py /tmp/interface /tmp/interface-baseline
           python scripts/capture_v55_baseline.py "$PWD" /tmp/final
           cmp /tmp/interface-baseline/manifest.json /tmp/final/manifest.json
@@ -114,6 +116,7 @@ jobs:
           python -c "import runpy,pathlib; r=pathlib.Path('/tmp/reference'); pathlib.Path('/tmp/public/v55-benchmark-baseline.html').write_bytes(runpy.run_path(str(r/'scripts/build_public_site.py'))['compile_v55'](r,packed=False))"
           ln -s . /tmp/public/QPJB
           python -m http.server 8765 --directory /tmp/public --bind 127.0.0.1 >/tmp/http.log 2>&1 &
+          set -o pipefail
           node tests/v55-load-benchmark.cjs http://127.0.0.1:8765/QPJB/ | tee /tmp/benchmark.jsonl
       - uses: actions/upload-artifact@v4
         if: always()

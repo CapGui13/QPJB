@@ -436,9 +436,21 @@ const server=http.createServer((req,res)=>{
     console.error('QUIZZ_WEBKIT_TRANSITION_DIAGNOSTIC',JSON.stringify(info));
     throw error;
   }
-  const hand2=await page.locator('#body .hand .suit .rank').allTextContents();
-  const case2=blackwoodData.exercises.find(x=>x.theme==='ouv'&&x.auction.length===0&&x.hand.map(s=>s.join('')).join('|')===hand2.join('|'));
-  assert.ok(case2,'Opening question is identifiable in the catalog');
+  const observeOpening=async()=>{
+    await page.waitForFunction(()=>{
+      const x=window.__qpjbTestCurrent;
+      return document.body.classList.contains('session-mode')
+        && !document.querySelector('#qpjb-quiz-local-fade')?.classList.contains('fade-in')
+        && x?.theme==='ouv' && x.auction.length===0
+        && Array.from(document.querySelectorAll('#body .hand .suit .rank'),el=>el.textContent).join('|')===x.hand.map(s=>s.join('')).join('|');
+    },null,{timeout:15000});
+    const x=await page.evaluate(()=>window.__qpjbTestCurrent);
+    assert.ok(x?.id&&x.theme==='ouv'&&x.auction.length===0,'Opening question is identifiable');
+    assert.ok(source.exercises.some(e=>e.id===x.id),'Selected opening exists in prepared catalog');
+    assert.equal((await page.locator('#body .hand .suit .rank').allTextContents()).join('|'),x.hand.map(s=>s.join('')).join('|'),'Rendered opening hand matches selected exercise');
+    return x;
+  };
+  const case2=await observeOpening();
   assert.equal(await page.locator('#answers button').count(),0);
   await setInvalidRawBid('2ZZ');
   await page.locator('#free-form button[type=submit]').click();
@@ -466,9 +478,8 @@ const server=http.createServer((req,res)=>{
   assert.equal(await page.locator('#answers button').count(),4,'Choices may be requested without a failed bid');
   assert.equal(await page.locator('.feedback').count(),0,'Requesting choices does not reveal the correct option');
   const directOptions=(await page.locator('#answers button').allTextContents()).map(s=>s.trim());
-  const hand3=await page.locator('#body .hand .suit .rank').allTextContents();
-  const case3=blackwoodData.exercises.find(x=>x.theme==='ouv'&&x.auction.length===0&&x.hand.map(s=>s.join('')).join('|')===hand3.join('|'));
-  assert.ok(case3,'Second independent opening question is identifiable');
+  const case3=await observeOpening();
+  assert.notEqual(case3.id,case2.id,'Second independent opening question differs from the first');
   await page.locator('#answers button').nth(directOptions.indexOf(case3.answer)).click();
   const directRecord=await page.evaluate(id=>JSON.parse(localStorage.getItem('qpjb-sef-entrainement-v22'))[id],case3.id);
   assert.equal(directRecord.assisted,true,'Direct choice mode also records assistance');
