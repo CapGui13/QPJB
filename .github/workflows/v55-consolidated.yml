@@ -39,29 +39,29 @@ jobs:
           # correction. Apply only the reviewed runtime blobs and compare every
           # published byte, including storage expressions and packed V55.
           git cat-file blob e3f9800cc1e491aa5525074420e432192c799a02 > /tmp/interface/entrainement/training-app.js
-          test "$(git hash-object entrainement/training-app.js)" = "e3f9800cc1e491aa5525074420e432192c799a02"
+          test "$(git rev-parse c20dd4431dea4b7c01348cf9ee2c5216fcd10614:entrainement/training-app.js)" = "e3f9800cc1e491aa5525074420e432192c799a02"
           git cat-file blob 1c91145caeddeb226dd51482980fdfd137ae666c > /tmp/interface/entrainement/training-core.css
-          test "$(git hash-object entrainement/training-core.css)" = "1c91145caeddeb226dd51482980fdfd137ae666c"
+          test "$(git rev-parse c20dd4431dea4b7c01348cf9ee2c5216fcd10614:entrainement/training-core.css)" = "1c91145caeddeb226dd51482980fdfd137ae666c"
           git cat-file blob c62278d89f1a79ae8c8a0d9c67d09201efd05d51 > /tmp/interface/entrainement/training-integrated.css
-          test "$(git hash-object entrainement/training-integrated.css)" = "c62278d89f1a79ae8c8a0d9c67d09201efd05d51"
+          test "$(git rev-parse c20dd4431dea4b7c01348cf9ee2c5216fcd10614:entrainement/training-integrated.css)" = "c62278d89f1a79ae8c8a0d9c67d09201efd05d51"
           git cat-file blob 970b38d17748807cd201a16b4849adaccfbfb4bb > /tmp/interface/index.html
-          test "$(git hash-object index.html)" = "970b38d17748807cd201a16b4849adaccfbfb4bb"
+          test "$(git rev-parse c20dd4431dea4b7c01348cf9ee2c5216fcd10614:index.html)" = "970b38d17748807cd201a16b4849adaccfbfb4bb"
           git cat-file blob 02f91c76f7f4961eff93fffd32ad55c2f6710b83 > /tmp/interface/qpjb-progress-backup.js
-          test "$(git hash-object qpjb-progress-backup.js)" = "02f91c76f7f4961eff93fffd32ad55c2f6710b83"
+          test "$(git rev-parse c20dd4431dea4b7c01348cf9ee2c5216fcd10614:qpjb-progress-backup.js)" = "02f91c76f7f4961eff93fffd32ad55c2f6710b83"
           git cat-file blob af6e41ee076981fadba3d0a21c858ca1f48ac1a0 > /tmp/interface/quizz-parcours.js
-          test "$(git hash-object quizz-parcours.js)" = "af6e41ee076981fadba3d0a21c858ca1f48ac1a0"
+          test "$(git rev-parse c20dd4431dea4b7c01348cf9ee2c5216fcd10614:quizz-parcours.js)" = "af6e41ee076981fadba3d0a21c858ca1f48ac1a0"
           git cat-file blob 21739bbaf3d104dee0bd02a50bd6bb61a5316c93 > /tmp/interface/quizz.html
-          test "$(git hash-object quizz.html)" = "21739bbaf3d104dee0bd02a50bd6bb61a5316c93"
+          test "$(git rev-parse c20dd4431dea4b7c01348cf9ee2c5216fcd10614:quizz.html)" = "21739bbaf3d104dee0bd02a50bd6bb61a5316c93"
           git cat-file blob a2a12754744e1ab4dcd5675fe675168f9a8ddb4e > /tmp/interface/scripts/build_public_site.py
-          test "$(git hash-object scripts/build_public_site.py)" = "a2a12754744e1ab4dcd5675fe675168f9a8ddb4e"
+          test "$(git rev-parse c20dd4431dea4b7c01348cf9ee2c5216fcd10614:scripts/build_public_site.py)" = "a2a12754744e1ab4dcd5675fe675168f9a8ddb4e"
           git cat-file blob d6c94adbee99b0a8ab81e36419a00a23f9b87147 > /tmp/interface/service-worker.js
-          test "$(git hash-object service-worker.js)" = "d6c94adbee99b0a8ab81e36419a00a23f9b87147"
+          test "$(git rev-parse c20dd4431dea4b7c01348cf9ee2c5216fcd10614:service-worker.js)" = "d6c94adbee99b0a8ab81e36419a00a23f9b87147"
           git cat-file blob 2589d4d74b093fab891bc685d90215cb5a73fe14 > /tmp/interface/site-update.js
-          test "$(git hash-object site-update.js)" = "2589d4d74b093fab891bc685d90215cb5a73fe14"
+          test "$(git rev-parse c20dd4431dea4b7c01348cf9ee2c5216fcd10614:site-update.js)" = "2589d4d74b093fab891bc685d90215cb5a73fe14"
           git cat-file blob dadbbbab074f2bbbe0fa035836fdd368589ef8f8 > /tmp/interface/v55-src/041.js.before.js
-          test "$(git hash-object v55-src/041.js.before.js)" = "dadbbbab074f2bbbe0fa035836fdd368589ef8f8"
+          test "$(git rev-parse c20dd4431dea4b7c01348cf9ee2c5216fcd10614:v55-src/041.js.before.js)" = "dadbbbab074f2bbbe0fa035836fdd368589ef8f8"
           git cat-file blob 5c91ba887823d531423327657cd079afea761aa6 > /tmp/interface/v55-src/assembly.json
-          test "$(git hash-object v55-src/assembly.json)" = "5c91ba887823d531423327657cd079afea761aa6"
+          test "$(git rev-parse c20dd4431dea4b7c01348cf9ee2c5216fcd10614:v55-src/assembly.json)" = "5c91ba887823d531423327657cd079afea761aa6"
           git -C /tmp/interface add qpjb-progress-backup.js
           python scripts/capture_v55_baseline.py /tmp/interface /tmp/interface-baseline
           # The validated reliability release is an independent structural checkpoint.

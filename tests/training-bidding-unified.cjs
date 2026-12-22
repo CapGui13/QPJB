@@ -70,7 +70,7 @@ const artifact=process.env.PW_ARTIFACT_DIR;
    await open(qcm);await layout('Sud',4);
    if(artifact){await page.waitForTimeout(500);await page.screenshot({path:path.join(artifact,'qcm-'+viewport.width+'.png'),fullPage:true});}
    const correct=frame.locator('.choices>.choice').filter({hasText:'1♥'});await correct.click();
-   await frame.locator('.feedback').waitFor();assert.match(await frame.locator('.feedback').innerText(),/Bonne réponse/);
+   await frame.waitForFunction(()=>document.querySelector('.qpjb-answer-area.is-open .feedback')?.innerText.includes('Bonne réponse'));assert.match(await frame.locator('.feedback').innerText(),/Bonne réponse/);
    await open(free);await layout('Sud',0);
    if(artifact){await page.waitForTimeout(500);await page.screenshot({path:path.join(artifact,'free-'+viewport.width+'.png'),fullPage:true});}
    // Invalid textual input must not create an attempt or reveal a result.
@@ -118,15 +118,19 @@ const artifact=process.env.PW_ARTIFACT_DIR;
     assert.match(await frame.locator('.feedback').innerText(),/Réponse attendue désormais\s*:\s*3♠/);
     assert.deepEqual(await frame.evaluate(()=>JSON.parse(localStorage.getItem('QPJB_TRAINING_QCM_V1'))[id]),retained);
     await frame.evaluate(()=>{redoAttempt=null;chosen=null;render()});
-    await frame.locator('.choices>.choice').filter({hasText:'3♠'}).click();await frame.locator('.feedback').waitFor();
+    await frame.locator('.choices>.choice').filter({hasText:'3♠'}).click();
+    // The correction expands on requestAnimationFrame; WebKit can return from click before the text is visible.
+    await frame.waitForFunction(()=>document.querySelector('.qpjb-answer-area.is-open .feedback')?.innerText.includes('Bonne réponse'));
     assert.match(await frame.locator('.feedback').innerText(),/Bonne réponse/,'Newly audited 3♠ is scored as correct');
     const corrected=await frame.evaluate(()=>JSON.parse(localStorage.getItem('QPJB_TRAINING_QCM_V1'))['EN-redemande-021']);
     assert.equal(corrected.attempts,5);assert.equal(corrected.history[0].pick,'4♠');assert.equal(corrected.history[0].ok,true);assert.equal(corrected.history.at(-1).pick,'3♠');assert.equal(corrected.history.at(-1).ok,true);
     await frame.locator('.choices>.choice').filter({hasText:'4♠'}).click();
+    await frame.waitForFunction(()=>document.querySelector('.qpjb-answer-area.is-open .feedback')?.innerText.includes('À revoir'));
     assert.match(await frame.locator('.feedback').innerText(),/À revoir/,'Old 4♠ no longer accepted for a new answer');
     const changed=await frame.evaluate(()=>JSON.parse(localStorage.getItem('QPJB_TRAINING_QCM_V1'))['EN-redemande-021']);
     assert.equal(changed.validated,true,'Changing an answer cannot rewrite its first-attempt evaluation');assert.equal(changed.history.at(-1).ok,false);
-    await open('EN-suite-repondant-003');await frame.locator('.choices>.choice').filter({hasText:'6♠'}).click();await frame.locator('.feedback').waitFor();
+    await open('EN-suite-repondant-003');await frame.locator('.choices>.choice').filter({hasText:'6♠'}).click();
+    await frame.waitForFunction(()=>document.querySelector('.qpjb-answer-area.is-open .feedback')?.innerText.includes('Réponses possibles'));
     assert.match(await frame.locator('.feedback').innerText(),/Réponses possibles/,'Source-guided QCM retains the accepted alternatives and no invented grade');
     assert.match(await frame.locator('.feedback').innerText(),/6♠/);
     assert.equal(await frame.locator('.feedback .postsolution-item').filter({hasText:'Pourquoi pas 6♠'}).count(),0);
