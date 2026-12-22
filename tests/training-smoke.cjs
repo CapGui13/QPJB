@@ -62,8 +62,10 @@ check(!/restart-exercise/.test(core+integrated),
 new Function(worker);checks++;
 check(core.includes('#root .symbol-suit.suit-black')&&core.includes('#root .symbol-suit.suit-red'),
  'Suit color rules are explicit and scoped to Training');
-check(core.includes('-webkit-text-stroke:0!important')&&!core.includes('-webkit-text-stroke:.65px'),
- 'Black suits are solid glyphs without a pale outline on dark feedback');
+check(core.includes('-webkit-text-stroke:0!important')&&!core.includes('-webkit-text-stroke:.65px')&&
+ integrated.includes('--qpjb-spade-outline:1.6px')&&integrated.includes('--qpjb-spade-outline:0px')&&
+ integrated.includes('-webkit-text-stroke:var(--qpjb-spade-outline) #c4b8ce!important')&&integrated.includes(':not(.suit-club)'),
+ 'Only spades receive the external grey-lilac outline on dark surfaces; light surfaces reset it');
 check(!core.includes('#b8becb')&&core.includes('-webkit-text-stroke:0!important'),
  'Clubs are pure black without the former slate override or white outline');
 check(!app.includes('Afficher le visuel source')&&!app.includes('Masquer le visuel source')&&

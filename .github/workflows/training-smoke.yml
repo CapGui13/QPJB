@@ -20,6 +20,7 @@ jobs:
       level: ${{ steps.plan.outputs.level }}
       base: ${{ steps.plan.outputs.base }}
       head: ${{ steps.plan.outputs.head }}
+      quiz_contrast: ${{ steps.quiz-contrast.outputs.required }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -35,6 +36,17 @@ jobs:
           PR_BASE: ${{ github.event.pull_request.base.sha }}
           PR_HEAD: ${{ github.event.pull_request.head.sha }}
         run: node scripts/ci-orchestration-plan.cjs
+      - name: Identifier une modification du contrôle de contraste
+        id: quiz-contrast
+        env:
+          BASE: ${{ steps.plan.outputs.base }}
+          HEAD: ${{ steps.plan.outputs.head }}
+        run: |
+          if ! git cat-file -e "$BASE^{commit}" 2>/dev/null || ! git diff --quiet "$BASE" "$HEAD" -- tests/quiz-spade-contrast.cjs .github/workflows/training-smoke.yml; then
+            echo "required=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "required=false" >> "$GITHUB_OUTPUT"
+          fi
   quick:
     name: QPJB quick
     needs: plan
@@ -357,6 +369,7 @@ jobs:
     env:
       PW_BROWSER: chromium
       QPJB_DOMAIN_LEVEL: ${{ needs.plan.outputs.level }}
+      QPJB_QUIZ_CONTRAST: ${{ needs.plan.outputs.quiz_contrast }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -413,6 +426,13 @@ jobs:
           cp tests/quizz-browser.cjs /tmp/public/tests/
           ln -s "$PWD/node_modules" /tmp/public/node_modules
           node /tmp/public/tests/quizz-browser.cjs
+          # Contrôle dédié aux glyphes uniquement si les deux rendus de quiz
+          # ont changé ou si aucune archive précédente attestée n'est disponible.
+          if [ "$QPJB_DOMAIN_LEVEL" = FULL ] || [ "$QPJB_QUIZ_CONTRAST" != false ] || ! cmp -s /tmp/qp-before/quizz.html /tmp/public/quizz.html || ! cmp -s /tmp/qp-before/quizz-parcours-fixe-preview.html /tmp/public/quizz-parcours-fixe-preview.html; then
+            node tests/quiz-spade-contrast.cjs /tmp/public
+          else
+            echo "Rendus Quiz et V55 inchangés : contrôle de contraste déjà attesté."
+          fi
       - name: Hors ligne, concurrence, import et restauration
         if: ${{ contains(fromJSON('["RESILIENCE","DOMAINS","FULL"]'), needs.plan.outputs.level) }}
         run: |
@@ -461,6 +481,7 @@ jobs:
     env:
       PW_BROWSER: webkit
       QPJB_DOMAIN_LEVEL: ${{ needs.plan.outputs.level }}
+      QPJB_QUIZ_CONTRAST: ${{ needs.plan.outputs.quiz_contrast }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -517,6 +538,13 @@ jobs:
           cp tests/quizz-browser.cjs /tmp/public/tests/
           ln -s "$PWD/node_modules" /tmp/public/node_modules
           node /tmp/public/tests/quizz-browser.cjs
+          # Contrôle dédié aux glyphes uniquement si les deux rendus de quiz
+          # ont changé ou si aucune archive précédente attestée n'est disponible.
+          if [ "$QPJB_DOMAIN_LEVEL" = FULL ] || [ "$QPJB_QUIZ_CONTRAST" != false ] || ! cmp -s /tmp/qp-before/quizz.html /tmp/public/quizz.html || ! cmp -s /tmp/qp-before/quizz-parcours-fixe-preview.html /tmp/public/quizz-parcours-fixe-preview.html; then
+            node tests/quiz-spade-contrast.cjs /tmp/public
+          else
+            echo "Rendus Quiz et V55 inchangés : contrôle de contraste déjà attesté."
+          fi
       - name: Hors ligne, concurrence, import et restauration
         if: ${{ contains(fromJSON('["RESILIENCE","DOMAINS","FULL"]'), needs.plan.outputs.level) }}
         run: |

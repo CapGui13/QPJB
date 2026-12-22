@@ -421,6 +421,18 @@ header{
 .c-d{color:var(--suit-d);font-weight:800}
 .c-s{color:var(--suit-s);font-weight:800}
 .c-c{color:var(--suit-c);font-weight:800}
+/* Piques des donnes PBN : même contour que l'entraînement sur fond sombre.
+   Les couleurs du logo et les autres enseignes restent inchangées. */
+#vdeal :is(.hand .cs,.auc-td .c-s,.cmt .cs,.badge-contract .cs){
+  color:#16191d;-webkit-text-fill-color:#16191d;
+  -webkit-text-stroke:0px;paint-order:stroke fill;
+}
+#vdeal .board-hdr .badge-contract{background:#3d324a}
+#vdeal .board-hdr .badge-contract .cs{-webkit-text-stroke:1.6px #c4b8ce}
+@media(prefers-color-scheme:dark){
+  #vdeal :is(.hand .cs,.auc-td .c-s,.cmt .cs){-webkit-text-stroke:1.6px #c4b8ce}
+}
+
 .b-sa{color:var(--txt);font-size:11px;font-weight:700}
 
 /* ── COMMENT ── */
