@@ -101,6 +101,26 @@ const server=http.createServer((req,res)=>{
    assert.deepEqual(report.failures,[],JSON.stringify(size));
    console.log('IMPORT DOM QUALITY '+size.width+'px: '+report.count);
   }
+  for(const size of [{width:390,height:844},{width:1440,height:900}]){
+   await page.setViewportSize(size);
+   const report=await frame.evaluate(()=>{
+    const failures=[];let count=0;
+    for(const [mode,items] of [['bidding',D.bidding],['play',D.play]])for(const x of items.filter(x=>x.exerciseFormat!=='original_free')){
+     cat=mode==='bidding'?trainingBiddingTheme(x):'play';ptopic=mode==='play'?playTopicId(x):'all';id=x.id;sessionIds=[];playSeen=false;redoAttempt=null;view='quiz';
+     try{
+      render();
+      const root=document.getElementById('root');
+      if(root.scrollWidth>root.clientWidth+4)failures.push(x.id+': horizontal overflow');
+      if(!root.querySelector('.panel'))failures.push(x.id+': missing panel');
+     }catch(e){failures.push(x.id+': '+e.message)}
+     count++;
+    }
+    return {count,failures};
+   });
+   assert.equal(report.count,826);
+   console.log('HISTORICAL DOM QUALITY '+size.width+'px: '+report.count+' · '+JSON.stringify(report.failures));
+   assert.deepEqual(report.failures,[],JSON.stringify(size));
+  }
   assert.deepEqual(errors,[],'Aucune erreur JavaScript');
   console.log('INTEGRATION BROWSER OK : '+type+' · accès 139 · correction masquée · sauvegarde sans perte · navigation');
  }finally{await browser.close();await new Promise(ok=>server.close(ok))}
