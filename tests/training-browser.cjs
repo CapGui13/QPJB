@@ -144,13 +144,27 @@ const server=http.createServer((req,res)=>{
         const style=getComputedStyle(el);
         const fill=style.getPropertyValue('-webkit-text-fill-color')||style.color;
         const values=(fill.match(/\d+/g)||[]).slice(0,3).map(Number);
+        // Training's violet hand, auction and keyboard keep solid light spades
+        // in both surrounding color schemes. White answers and other surfaces
+        // preserve black spades. Other suit color and glyph checks are unchanged.
+        const violetSpade=!club&&!diamond&&!isRed&&!!el.closest('.qpjb-bid-quiz.bidding-unified .suits, .qpjb-bid-quiz.bidding-unified .bidding-auction, .qpjb-bid-quiz.bidding-unified .bidding-keyboard, .qpjb-bid-quiz.bidding-unified .bidding-sequence-chips');
+        const rgbOf=value=>(value.match(/[\d.]+/g)||[]).map(Number);
+        const luminance=rgb=>rgb.slice(0,3).map(n=>n/255).map(n=>n<=0.04045?n/12.92:((n+0.055)/1.055)**2.4).reduce((sum,n,i)=>sum+n*[0.2126,0.7152,0.0722][i],0);
+        let background=null;
+        if(violetSpade){
+          for(let node=el;node;node=node.parentElement){
+            const color=rgbOf(getComputedStyle(node).backgroundColor);
+            if(color.length>=3&&(color.length===3||color[3]===1)){background=color.slice(0,3);break;}
+          }
+        }
+        const contrast=background&&values.length===3?(Math.max(luminance(values),luminance(background))+0.05)/(Math.min(luminance(values),luminance(background))+0.05):0;
         const good=values.length===3&&(club
           ?values[2]>values[0]+35&&values[2]>values[1]+18
           :diamond?values[0]>values[2]+70&&values[1]>values[2]+20
           :isRed?values[0]>=120&&values[0]>values[1]+45&&values[0]>values[2]+35
-          :values.every(n=>n<=80));
+          :violetSpade?values.join(',')==='246,240,252'&&contrast>=4.5:values.every(n=>n<=80));
         if(!good)errors.push({where:el.parentElement?.className,cls:el.className,
-          text:el.textContent?.slice(0,12),fill});
+          text:el.textContent?.slice(0,12),fill,background,contrast});
         if(el.classList.contains('symbol-suit')&&el.textContent?.includes('\uFE0F'))
           errors.push({cls:el.className,reason:'emoji variation selector'});
         if(el.classList.contains('symbol-suit')&&parseFloat(style.webkitTextStrokeWidth||'0')>0)
