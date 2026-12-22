@@ -67,15 +67,24 @@ const artifact=process.env.PW_ARTIFACT_DIR;
     assert.equal(g.choiceCount,choices);assert.equal(g.details,0);assert.equal(g.overflow,false);
     assert.equal(g.prompt,'Quelle est votre enchère ?');assert(!/Énoncé détaillé|PDF|Fichier source|Exercice ADAPTÉ/.test(g.body));
    };
+   // Safari may resolve click/visible before text inside an animated panel is painted.
+   // Wait for the exact expected visible text, not merely a mounted feedback element.
+   const paintedText=async(selector,expected)=>{
+    await frame.waitForFunction(({selector,pattern,flags})=>{
+     const node=document.querySelector(selector);
+     return !!node&&!node.closest('[aria-hidden="true"]')&&new RegExp(pattern,flags).test(node.innerText);
+    },{selector,pattern:expected.source,flags:expected.flags});
+    return frame.locator(selector).innerText();
+   };
    await open(qcm);await layout('Sud',4);
    if(artifact){await page.waitForTimeout(500);await page.screenshot({path:path.join(artifact,'qcm-'+viewport.width+'.png'),fullPage:true});}
    const correct=frame.locator('.choices>.choice').filter({hasText:'1♥'});await correct.click();
-   await frame.waitForFunction(()=>document.querySelector('.qpjb-answer-area.is-open .feedback')?.innerText.includes('Bonne réponse'));assert.match(await frame.locator('.feedback').innerText(),/Bonne réponse/);
+   await frame.waitForFunction(()=>document.querySelector('.qpjb-answer-area.is-open .feedback')?.innerText.includes('Bonne réponse'));assert.match(await paintedText('.feedback',/Bonne réponse/),/Bonne réponse/);
    await open(free);await layout('Sud',0);
    if(artifact){await page.waitForTimeout(500);await page.screenshot({path:path.join(artifact,'free-'+viewport.width+'.png'),fullPage:true});}
    // Invalid textual input must not create an attempt or reveal a result.
    await frame.locator('#bidding-free-input').fill('9SA');
-   await frame.locator('.bidding-validate').click();assert.match(await frame.locator('#bidding-free-error').innerText(),/enchère valide/);
+   await frame.locator('.bidding-validate').click();assert.match(await paintedText('#bidding-free-error',/enchère valide/),/enchère valide/);
    assert.equal(await frame.locator('#bidding-free-analysis').count(),0);
    await frame.locator('[data-bid-key="2"]').click();
    const prior=await frame.evaluate(()=>sessionIds[sessionIds.indexOf(id)-1]);
@@ -86,18 +95,18 @@ const artifact=process.env.PW_ARTIFACT_DIR;
    }
    await frame.locator('[data-bid-key="♠"]').click();
    await frame.locator('.bidding-validate').click();await frame.locator('#bidding-free-analysis').waitFor();
-   assert.match(await frame.locator('#bidding-free-analysis').innerText(),/Bonne réponse/);
+   assert.match(await paintedText('#bidding-free-analysis',/Bonne réponse/),/Bonne réponse/);
    const saved=await frame.evaluate(()=>JSON.parse(localStorage.getItem('QPJB_TRAINING_QCM_V1')));
    assert.equal(saved[free].attempts,3);assert.equal(saved[free].history[0].pick,'auto-évaluation source');assert.equal(saved[free].history.at(-1).pick,'2♠');assert.equal(saved[free].history.at(-1).ok,true);
    // Wrong attempt on a different visit retains the first-answer progress rule.
    await open(free);await frame.locator('[data-bid-key="Passe"]').click();await frame.locator('.bidding-validate').click();
-   assert.match(await frame.locator('#bidding-free-analysis').innerText(),/À revoir/);
+   assert.match(await paintedText('#bidding-free-analysis',/À revoir/),/À revoir/);
    const incorrect=await frame.evaluate(()=>JSON.parse(localStorage.getItem('QPJB_TRAINING_QCM_V1')));
    assert.equal(incorrect[free].attempts,4);assert.equal(incorrect[free].history.at(-1).pick,'Passe');assert.equal(incorrect[free].validated,false);
    {
     // Unresolved/conditional case must not make up a correct/incorrect score.
     await open(ambiguous);await frame.locator('[data-bid-key="Passe"]').click();await frame.locator('.bidding-validate').click();
-    assert.match(await frame.locator('#bidding-free-analysis').innerText(),/pas une notation automatique fiable/);
+    assert.match(await paintedText('#bidding-free-analysis',/pas une notation automatique fiable/),/pas une notation automatique fiable/);
     const before=await frame.evaluate(()=>JSON.parse(localStorage.getItem('QPJB_TRAINING_QCM_V1')));assert(!before[ambiguous]);
     await frame.locator('button[onclick="biddingAssessFree(true)"]').click();
     assert.equal(await frame.evaluate(id=>JSON.parse(localStorage.getItem('QPJB_TRAINING_QCM_V1'))[id].history.at(-1).answerMode,ambiguous),'free_bid_self');
@@ -114,28 +123,28 @@ const artifact=process.env.PW_ARTIFACT_DIR;
     await frame.evaluate(()=>{redoAttempt={...saved[id]};chosen=redoAttempt.pick;render()});
     const historicChoice=frame.locator('.choices>.choice').filter({hasText:'4♠'});
     assert.match(await historicChoice.getAttribute('class'),/selected correct/);
-    assert.match(await frame.locator('.feedback').innerText(),/Bonne réponse/);
-    assert.match(await frame.locator('.feedback').innerText(),/Réponse attendue désormais\s*:\s*3♠/);
+    assert.match(await paintedText('.feedback',/Bonne réponse/),/Bonne réponse/);
+    assert.match(await paintedText('.feedback',/Réponse attendue désormais\s*:\s*3♠/),/Réponse attendue désormais\s*:\s*3♠/);
     assert.deepEqual(await frame.evaluate(()=>JSON.parse(localStorage.getItem('QPJB_TRAINING_QCM_V1'))[id]),retained);
     await frame.evaluate(()=>{redoAttempt=null;chosen=null;render()});
     await frame.locator('.choices>.choice').filter({hasText:'3♠'}).click();
     // The correction expands on requestAnimationFrame; WebKit can return from click before the text is visible.
     await frame.waitForFunction(()=>document.querySelector('.qpjb-answer-area.is-open .feedback')?.innerText.includes('Bonne réponse'));
-    assert.match(await frame.locator('.feedback').innerText(),/Bonne réponse/,'Newly audited 3♠ is scored as correct');
+    assert.match(await paintedText('.feedback',/Bonne réponse/),/Bonne réponse/,'Newly audited 3♠ is scored as correct');
     const corrected=await frame.evaluate(()=>JSON.parse(localStorage.getItem('QPJB_TRAINING_QCM_V1'))['EN-redemande-021']);
     assert.equal(corrected.attempts,5);assert.equal(corrected.history[0].pick,'4♠');assert.equal(corrected.history[0].ok,true);assert.equal(corrected.history.at(-1).pick,'3♠');assert.equal(corrected.history.at(-1).ok,true);
     await frame.locator('.choices>.choice').filter({hasText:'4♠'}).click();
     await frame.waitForFunction(()=>document.querySelector('.qpjb-answer-area.is-open .feedback')?.innerText.includes('À revoir'));
-    assert.match(await frame.locator('.feedback').innerText(),/À revoir/,'Old 4♠ no longer accepted for a new answer');
+    assert.match(await paintedText('.feedback',/À revoir/),/À revoir/,'Old 4♠ no longer accepted for a new answer');
     const changed=await frame.evaluate(()=>JSON.parse(localStorage.getItem('QPJB_TRAINING_QCM_V1'))['EN-redemande-021']);
     assert.equal(changed.validated,true,'Changing an answer cannot rewrite its first-attempt evaluation');assert.equal(changed.history.at(-1).ok,false);
     await open('EN-suite-repondant-003');await frame.locator('.choices>.choice').filter({hasText:'6♠'}).click();
     await frame.waitForFunction(()=>document.querySelector('.qpjb-answer-area.is-open .feedback')?.innerText.includes('Réponses possibles'));
-    assert.match(await frame.locator('.feedback').innerText(),/Réponses possibles/,'Source-guided QCM retains the accepted alternatives and no invented grade');
-    assert.match(await frame.locator('.feedback').innerText(),/6♠/);
+    assert.match(await paintedText('.feedback',/Réponses possibles/),/Réponses possibles/,'Source-guided QCM retains the accepted alternatives and no invented grade');
+    assert.match(await paintedText('.feedback',/6♠/),/6♠/);
     assert.equal(await frame.locator('.feedback .postsolution-item').filter({hasText:'Pourquoi pas 6♠'}).count(),0);
     await open('SRC-BH-135-S01-05');await frame.locator('[data-bid-key="1"]').click();await frame.locator('[data-bid-key="♦"]').click();await frame.locator('.bidding-validate').click();
-    assert.match(await frame.locator('#bidding-free-analysis').innerText(),/Bonne réponse/,'Audited alternative free response accepted');
+    assert.match(await paintedText('#bidding-free-analysis',/Bonne réponse/),/Bonne réponse/,'Audited alternative free response accepted');
     // Every pair task: three full sequences plus the two successive missing bids.
     for(const [pair,bids] of [
      ['SRC-BH-001-S01-01',['1SA','2SA','3SA']],
@@ -147,23 +156,23 @@ const artifact=process.env.PW_ARTIFACT_DIR;
      await open(pair);
      for(const bid of bids){await frame.locator('[data-bid-key="'+bid[0]+'"]').click();await frame.locator('[data-bid-key="'+bid.slice(1)+'"]').click();}
      await frame.locator('.bidding-validate').click();
-     assert.match(await frame.locator('#bidding-free-analysis').innerText(),/Bonne réponse/,pair+' must receive the audited automatic score');
+     assert.match(await paintedText('#bidding-free-analysis',/Bonne réponse/),/Bonne réponse/,pair+' must receive the audited automatic score');
      assert.equal(await frame.evaluate(pair=>JSON.parse(localStorage.getItem('QPJB_TRAINING_QCM_V1'))[pair].history.at(-1).pick,pair),bids.join(' – '));
     }
     const projection=await frame.evaluate(()=>({ambiguous:D.bidding.filter(x=>x.presentation?.ambiguous).length,multi:D.bidding.filter(x=>x.presentation?.acceptedBids?.length>1).length,choices:D.bidding.filter(x=>x.presentation?.choices).length,analyses:D.bidding.filter(x=>x.presentation?.analysis).length}));
     assert.deepEqual(projection,{ambiguous:35,multi:37,choices:15,analyses:181});
     await open('EN-BH-078-05');await frame.locator('.choices>.choice').filter({hasText:'Passe'}).click();await frame.locator('.source-correction').waitFor();
-    assert.match(await frame.locator('.source-correction').innerText(),/Réponses possibles/);
+    assert.match(await paintedText('.source-correction',/Réponses possibles/),/Réponses possibles/);
     assert.equal(await frame.evaluate(()=>JSON.parse(localStorage.getItem('QPJB_TRAINING_QCM_V1'))['EN-BH-078-05']||null),null,'No invented grade for underdetermined alternative');
    }
-   await open(special);assert.equal(await frame.locator('.choices>.choice').count(),2);assert.match(await frame.locator('.bidding-prompt').innerText(),/fit majeur/);
+   await open(special);assert.equal(await frame.locator('.choices>.choice').count(),2);assert.match(await paintedText('.bidding-prompt',/fit majeur/),/fit majeur/);
    await context.setOffline(true);await page.reload({waitUntil:'domcontentloaded'});frame=await getFrame();
    assert.equal(await frame.evaluate(()=>D.bidding.length),730);
    await open(free);await layout('Sud',0);
    assert.equal(await frame.evaluate(id=>JSON.parse(localStorage.getItem('QPJB_TRAINING_QCM_V1'))[id].attempts,free),4);
    if(process.env.QPJB_UI_FIXTURES!=='1'){
     await frame.locator('[data-bid-key="2"]').click();await frame.locator('[data-bid-key="♠"]').click();await frame.locator('.bidding-validate').click();
-    assert.match(await frame.locator('#bidding-free-analysis').innerText(),/Bonne réponse/,'Real projection can grade offline');
+    assert.match(await paintedText('#bidding-free-analysis',/Bonne réponse/),/Bonne réponse/,'Real projection can grade offline');
     assert.equal(await frame.evaluate(id=>JSON.parse(localStorage.getItem('QPJB_TRAINING_QCM_V1'))[id].attempts,free),5);
    }
    assert.deepEqual(errors,[]);
