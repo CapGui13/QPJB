@@ -20,7 +20,7 @@ const base=process.argv[2]||'http://localhost:8000/QPJB/';
  }
  await page.locator('.training-return').click();await page.locator('#vhome').waitFor({state:'visible'});
  await page.locator('.training-button[data-training-mode="quizz"]').click();
- await page.frameLocator('#quizz-frame').locator('#qpjb-fixed-start').waitFor({timeout:30000});
+ await page.frameLocator('#quizz-frame').locator('#qpjb-v55-free-return').waitFor({timeout:30000});
  assert.ok(await page.frameLocator('#quizz-frame').locator('html').evaluate(el=>el.scrollWidth<=el.clientWidth+2),'quiz horizontal overflow');
  assert.deepEqual(errors,[]);console.log(engine.name(),viewport,'PASS');
  }finally{await browser.close()}
