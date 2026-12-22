@@ -133,9 +133,10 @@ jobs:
           cd /tmp/reference
           node tests/v55-navigation-regressions.cjs
       - run: node tests/v55-navigation-regressions.cjs
-      - name: Verify actual checked-in candidate
+      - name: Verify immutable checked-in structural candidate
         run: |
-          python scripts/build_public_site.py --output /tmp/checked-in
+          git worktree add --detach /tmp/structural d554debfa5e67fcc0b5e17b4c5371391c4e7532d
+          python /tmp/structural/scripts/build_public_site.py --output /tmp/checked-in
           python - <<'PY'
           import pathlib,hashlib,json
           root=pathlib.Path('/tmp/checked-in')
