@@ -562,3 +562,9 @@ html.qpjb-embedded.qpjb-parent-scroll.qpjb-quiz-active main:has(>.qpjb-bid-quiz)
 /* Retour des enchères : ne pas écraser la couleur du verdict avec celle des titres. */
 .qpjb-embedded .bidding-unified .feedback h3.feedok{color:#86e2b2!important;-webkit-text-fill-color:#86e2b2!important}
 .qpjb-embedded .bidding-unified .feedback h3.feedno{color:#ff9ea9!important;-webkit-text-fill-color:#ff9ea9!important}
+
+/* Pique clair exclusivement sur les supports violets des enchères. */
+.qpjb-embedded.qpjb-quiz-active #root .qpjb-bid-quiz.bidding-unified .suits .sym.black:not(.suit-club),
+.qpjb-embedded.qpjb-quiz-active #root .qpjb-bid-quiz.bidding-unified :is(.bidding-auction,.bidding-keyboard,.bidding-sequence-chips) .symbol-suit.suit-black:not(.suit-club){
+  color:#f6f0fc!important;-webkit-text-fill-color:#f6f0fc!important;
+}
