@@ -622,6 +622,9 @@ async function exerciseOriginalBidding(_,expected){
  const key=value=>{const el=document.querySelector('[data-bid-key="'+value+'"]');if(!el)throw Error('missing bridge key '+value);el.click()};
  const read=id=>JSON.parse(localStorage.getItem('QPJB_TRAINING_QCM_V1')||'{}')[id];
  const wrongBids=['Passe','1♣','1♦','1♥','1♠','7SA'];
+ // Legal but unaudited alternatives for genuinely open original exercises.
+ // These are not presumed correct or incorrect.
+ const unlistedOpen={'SRC-BH-016-S01-03':'3♥','SRC-BH-049-S01-01':'1♣','SRC-BH-071-S01-04':'3♠','SRC-BH-078-S01-04':'1♠','SRC-BH-087-S01-03':'3♣','SRC-BH-111-S01-06':'3♦','SRC-BH-128-S01-03':'2SA','SRC-BH-136-S01-01':'Contre','SRC-BH-140-S01-03':'Passe','SRC-BH-140-S01-04':'Passe'};
  if(all.length!==92||Object.keys(expected).length!==92)failures.push({id:'inventory',error:'expected exactly 92 original bidding IDs'});
  for(const [i,x] of all.entries()){
   try{
@@ -639,7 +642,11 @@ async function exerciseOriginalBidding(_,expected){
    // Always exercise the audited full sequences and both missing-bid pair tasks.
    // Prefer alternate accepted bids so automatic grading does not collapse to a single answer.
    const ok=pair||(!oracle.ambiguous&&alternatives.length>1)||i%2===0;
-   const bids=oracle.acceptedSequences?oracle.acceptedSequences[0]:[ok||oracle.ambiguous?alternatives.at(-1):wrongBids.find(b=>!alternatives.includes(b))];
+   const manual=!!oracle.ambiguous&&!ok;
+   const observed=biddingAccepted(x);
+   if(JSON.stringify(observed.bids)!==JSON.stringify(alternatives)||JSON.stringify(observed.sequences)!==JSON.stringify(oracle.acceptedSequences||[])||observed.ambiguous!==!!oracle.ambiguous)throw Error('accepted answers differ from independent audit');
+   if(oracle.ambiguous&&(!unlistedOpen[x.id]||alternatives.includes(unlistedOpen[x.id])))throw Error('missing independent unlisted alternative');
+   const bids=oracle.acceptedSequences?oracle.acceptedSequences[0]:[ok?alternatives.at(-1):manual?unlistedOpen[x.id]:wrongBids.find(b=>!alternatives.includes(b))];
    for(const bid of bids){if(/^[1-7]/.test(bid)){key(bid[0]);key(bid.slice(1))}else key(bid)}
    document.querySelector('.bidding-validate').click();
    const correction=document.querySelector('#bidding-free-analysis');
@@ -647,18 +654,43 @@ async function exerciseOriginalBidding(_,expected){
    if(!analysis||!canonical(analysis.textContent))throw Error('solution not displayed');
    if(oracle.analysis&&canonical(analysis.textContent)!==canonical(oracle.analysis))throw Error('audited explanation not displayed');
    const answers=(oracle.acceptedSequences||[]).map(s=>s.join(' – ')).concat(alternatives);
-   if(!answers.every(b=>canonical(correction.textContent).includes(b)))throw Error('audited accepted answer(s) missing from analysis');
-   if(oracle.ambiguous){
-    if(read(x.id)||!canonical(correction.textContent).includes('pas une notation automatique fiable'))throw Error('unsafe automatic grade of ambiguous source');
-    const assess=document.querySelector(`button[onclick="biddingAssessFree(${ok})"]`);if(!assess)throw Error('missing explicit self-assessment');assess.click();
+   const detailLabels=[...correction.querySelectorAll(':scope > p > strong')].map(e=>canonical(e.textContent));
+   if(ok){if(detailLabels.length)throw Error('redundant labels on accepted answer');}
+   else{
+    const expectedLabel=answers.length>1?'Réponses possibles :':'Réponse attendue :';
+    const details=[...correction.querySelectorAll(':scope > p')].map(e=>canonical(e.textContent));
+    if(!detailLabels.includes('Votre réponse :')||!detailLabels.includes(expectedLabel)||!details.includes(canonical('Votre réponse : '+bids.join(' – ')))||!details.includes(canonical(expectedLabel+' '+answers.join(' / '))))throw Error('incorrect or missing submitted/expected answers');
+   }
+   if(manual){
+    if(read(x.id)||canonical(correction.querySelector('h3')?.textContent)!=='Réponse à comparer')throw Error('unsafe automatic grade of unlisted ambiguous answer');
+    const assess=correction.querySelector('button[onclick="biddingAssessFree(false)"]');if(!assess||!correction.querySelector('button[onclick="biddingAssessFree(true)"]'))throw Error('missing explicit self-assessment');assess.click();
    }else{
-    const expectedHeading=ok?'Bonne réponse':'Mauvaise réponse';if(!canonical(correction.querySelector('h3')?.textContent).includes(expectedHeading))throw Error('wrong automatic grade');
+    const expectedHeading=ok?'✓ Bonne réponse':'✕ Mauvaise réponse',h=correction.querySelector('h3');
+    if(canonical(h?.textContent)!==expectedHeading||!h.classList.contains(ok?'feedok':'feedno'))throw Error('wrong automatic grade');
     if(correction.querySelector('[onclick^="biddingAssessFree"]'))throw Error('unnecessary self-assessment');
    }
    const saved=read(x.id),last=saved?.history?.at(-1);
-   if(!saved?.done||saved.validated!==ok||saved.attempts!==1||last?.pick!==bids.join(' – ')||last?.ok!==ok||last?.answerMode!==(oracle.ambiguous?'free_bid_self':'free_bid'))throw Error('incorrect saved bidding result');
+   if(!saved?.done||saved.validated!==ok||saved.attempts!==1||last?.pick!==bids.join(' – ')||last?.ok!==ok||last?.answerMode!==(manual?'free_bid_self':'free_bid'))throw Error('incorrect saved bidding result');
    status=ok?'ok':'failed';if(!filtered().some(q=>q.id===x.id))throw Error('missing from review/validated filter');
-   counts[x.category]=(counts[x.category]||0)+1;ids.push({id:x.id,ok});
+   // Every genuinely open exercise must accept its audited bid automatically,
+   // yet leave an unlisted answer undecided until explicit self-assessment.
+   if(oracle.ambiguous){
+    const before=read(x.id);status='all';sessionQuizStates.clear();trainingApplyPage('quiz',false,false);
+    const second=ok?unlistedOpen[x.id]:alternatives[0];
+    if(/^[1-7]/.test(second)){key(second[0]);key(second.slice(1))}else key(second);
+    document.querySelector('.bidding-validate').click();
+    const feedback=document.querySelector('#bidding-free-analysis');if(!feedback)throw Error('missing revisit feedback');
+    if(ok){
+     if(JSON.stringify(read(x.id))!==JSON.stringify(before)||canonical(feedback.querySelector('h3')?.textContent)!=='Réponse à comparer')throw Error('ambiguous revisit mutated progress');
+     const btn=feedback.querySelector('button[onclick="biddingAssessFree(false)"]');if(!btn)throw Error('ambiguous revisit missing assess');btn.click();
+    }else{
+     if(canonical(feedback.querySelector('h3')?.textContent)!=='✓ Bonne réponse'||feedback.querySelector('[onclick^="biddingAssessFree"],:scope > p > strong'))throw Error('accepted revisit not automatically graded');
+    }
+    const after=read(x.id),last2=after?.history?.at(-1);
+    if(after?.attempts!==2||after.validated!==!ok||last2?.pick!==second||last2?.ok!==!ok||last2?.answerMode!==(ok?'free_bid_self':'free_bid')||JSON.stringify(after.history.slice(0,-1))!==JSON.stringify(before.history))throw Error('ambiguous revisit incorrectly saved');
+    status=ok?'failed':'ok';if(!filtered().some(q=>q.id===x.id))throw Error('ambiguous revisit missing from filter');
+   }
+   counts[x.category]=(counts[x.category]||0)+1;ids.push({id:x.id,ok:oracle.ambiguous?!ok:ok});
   }catch(error){failures.push({id:x.id,error:String(error)})}
  }
  return {counts,failures,ids};
