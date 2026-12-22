@@ -38,7 +38,7 @@ jobs:
   quick:
     name: QPJB quick
     needs: plan
-    if: ${{ needs.plan.outputs.level == 'QUICK' || needs.plan.outputs.level == 'UI' || needs.plan.outputs.level == 'TARGETED' }}
+    if: ${{ contains(fromJSON('["QUICK","UI","TARGETED","BIDDING","RESILIENCE","DOMAINS"]'), needs.plan.outputs.level) }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -56,7 +56,7 @@ jobs:
           HEAD: ${{ needs.plan.outputs.head }}
           LEVEL: ${{ needs.plan.outputs.level }}
         run: |
-          if [[ "$LEVEL" == TARGETED ]]; then
+          if [[ "$LEVEL" == TARGETED || "$LEVEL" == BIDDING || "$LEVEL" == RESILIENCE || "$LEVEL" == DOMAINS ]]; then
             python3 scripts/ci-targeted.py --base "$BASE" --head "$HEAD"
           elif node scripts/ci-routine.cjs --eligible "$BASE" "$HEAD"; then
             node scripts/ci-routine.cjs --check "$BASE" "$HEAD"
@@ -139,6 +139,8 @@ jobs:
       - name: Contrôles rapides — Entraînement, catalogue et mises à jour
         run: |
           node tests/training-card-integrity.cjs
+          node tests/training-originals.cjs
+          node tests/training-originals-integration.cjs
           node tests/training-lot06-activation.cjs
           node tests/training-lot07-publication.cjs
           node tests/training-lot08-draft.cjs
@@ -148,7 +150,6 @@ jobs:
           node tests/training-review.cjs
           node tests/training-publication-nine.cjs
           node scripts/split_training_data.cjs --check
-          node tests/site-update.cjs
           node tests/ci-training-workflow-guard.cjs
           node tests/wave2-ci-lot07-static.cjs
           node tests/wave2-ci-performance.cjs
@@ -300,9 +301,160 @@ jobs:
           retention-days: 7
           if-no-files-found: warn
 
+  domain-chromium:
+    name: QPJB domaines chromium
+    needs: plan
+    if: ${{ contains(fromJSON('["BIDDING","RESILIENCE","DOMAINS","FULL"]'), needs.plan.outputs.level) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    container:
+      image: mcr.microsoft.com/playwright:v1.64.1-noble
+      options: --user 1001
+    env:
+      PW_BROWSER: chromium
+      QPJB_DOMAIN_LEVEL: ${{ needs.plan.outputs.level }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Préparer une archive publique exacte
+        run: |
+          npm install --no-save --package-lock=false playwright@1.64.1
+          python3 -m pip install Pillow==12.0.0
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          python3 scripts/build_catalogue.py
+          python3 scripts/build_public_site.py --output /tmp/public
+          mkdir -p /tmp/qp-host
+          ln -s /tmp/public /tmp/qp-host/QPJB
+          python3 -m http.server 8765 --directory /tmp/qp-host --bind 127.0.0.1 >/tmp/qp-domain-http.log 2>&1 &
+          curl --retry 5 --retry-connrefused -fsS http://127.0.0.1:8765/QPJB/ -o /dev/null
+      - name: Enchères, corrigés, choix et reprise hors ligne
+        if: ${{ contains(fromJSON('["BIDDING","DOMAINS","FULL"]'), needs.plan.outputs.level) }}
+        run: node tests/training-bidding-unified.cjs http://127.0.0.1:8765/QPJB/
+      - name: Originaux et navigation dans l'entraînement
+        if: ${{ contains(fromJSON('["BIDDING","DOMAINS","FULL"]'), needs.plan.outputs.level) }}
+        run: node tests/training-originals-browser.cjs
+      - name: Diagnostics hors ligne
+        run: node tests/qpjb-offline-diagnostics.cjs http://127.0.0.1:8765/QPJB/
+      - name: Quiz et parcours dans l'archive publiée
+        if: ${{ contains(fromJSON('["RESILIENCE","DOMAINS","FULL"]'), needs.plan.outputs.level) }}
+        run: |
+          mkdir -p /tmp/public/tests
+          cp tests/quizz-browser.cjs /tmp/public/tests/
+          ln -s "$PWD/node_modules" /tmp/public/node_modules
+          node /tmp/public/tests/quizz-browser.cjs
+      - name: Hors ligne, concurrence, import et restauration
+        if: ${{ contains(fromJSON('["RESILIENCE","DOMAINS","FULL"]'), needs.plan.outputs.level) }}
+        run: |
+          node tests/lot3-offline-performance.cjs
+          node tests/v55-multitab.cjs http://127.0.0.1:8765/QPJB/
+          node tests/qpjb-progress-backup-browser.cjs
+          node tests/post-audit-resilience.cjs /tmp/public
+      - name: Géométrie et interaction
+        run: node tests/lot4-interface.cjs
+      - name: Revalidation du cache sur les deux moteurs
+        run: node tests/cache-revalidation-browser.cjs http://127.0.0.1:8765/QPJB/
+      - name: Intégrité historique des exercices
+        if: ${{ contains(fromJSON('["BIDDING","DOMAINS","FULL"]'), needs.plan.outputs.level) }}
+        run: |
+          node --check entrainement/training-app.js
+          node tests/training-historical-quality.cjs
+      - name: Contrôles indépendants du navigateur
+        run: |
+          node --check service-worker.js
+          node tests/site-update.cjs
+          node tests/document-media-cache.cjs
+      - name: Contrôles statiques V55 et sauvegarde
+        if: ${{ contains(fromJSON('["RESILIENCE","DOMAINS","FULL"]'), needs.plan.outputs.level) }}
+        run: |
+          node tests/v55-navigation-regressions.cjs
+          node tests/qpjb-progress-backup.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: domain-interface-chromium
+          path: |
+            /tmp/lot4-screenshots/
+            /tmp/qp-domain-http.log
+          if-no-files-found: warn
+          retention-days: 7
+
+  domain-webkit:
+    name: QPJB domaines webkit
+    needs: plan
+    if: ${{ contains(fromJSON('["BIDDING","RESILIENCE","DOMAINS","FULL"]'), needs.plan.outputs.level) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    container:
+      image: mcr.microsoft.com/playwright:v1.64.1-noble
+      options: --user 1001
+    env:
+      PW_BROWSER: webkit
+      QPJB_DOMAIN_LEVEL: ${{ needs.plan.outputs.level }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Préparer une archive publique exacte
+        run: |
+          npm install --no-save --package-lock=false playwright@1.64.1
+          python3 -m pip install Pillow==12.0.0
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          python3 scripts/build_catalogue.py
+          python3 scripts/build_public_site.py --output /tmp/public
+          mkdir -p /tmp/qp-host
+          ln -s /tmp/public /tmp/qp-host/QPJB
+          python3 -m http.server 8765 --directory /tmp/qp-host --bind 127.0.0.1 >/tmp/qp-domain-http.log 2>&1 &
+          curl --retry 5 --retry-connrefused -fsS http://127.0.0.1:8765/QPJB/ -o /dev/null
+      - name: Enchères, corrigés, choix et reprise hors ligne
+        if: ${{ contains(fromJSON('["BIDDING","DOMAINS","FULL"]'), needs.plan.outputs.level) }}
+        run: node tests/training-bidding-unified.cjs http://127.0.0.1:8765/QPJB/
+      - name: Originaux et navigation dans l'entraînement
+        if: ${{ contains(fromJSON('["BIDDING","DOMAINS","FULL"]'), needs.plan.outputs.level) }}
+        run: node tests/training-originals-browser.cjs
+      - name: Diagnostics hors ligne
+        run: node tests/qpjb-offline-diagnostics.cjs http://127.0.0.1:8765/QPJB/
+      - name: Quiz et parcours dans l'archive publiée
+        if: ${{ contains(fromJSON('["RESILIENCE","DOMAINS","FULL"]'), needs.plan.outputs.level) }}
+        run: |
+          mkdir -p /tmp/public/tests
+          cp tests/quizz-browser.cjs /tmp/public/tests/
+          ln -s "$PWD/node_modules" /tmp/public/node_modules
+          node /tmp/public/tests/quizz-browser.cjs
+      - name: Hors ligne, concurrence, import et restauration
+        if: ${{ contains(fromJSON('["RESILIENCE","DOMAINS","FULL"]'), needs.plan.outputs.level) }}
+        run: |
+          node tests/lot3-offline-performance.cjs
+          node tests/v55-multitab.cjs http://127.0.0.1:8765/QPJB/
+          node tests/qpjb-progress-backup-browser.cjs
+          node tests/post-audit-resilience.cjs /tmp/public
+      - name: Géométrie et interaction
+        run: node tests/lot4-interface.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: domain-interface-webkit
+          path: |
+            /tmp/lot4-screenshots/
+            /tmp/qp-domain-http.log
+          if-no-files-found: warn
+          retention-days: 7
+
   verdict:
     name: QPJB verdict V1 ${{ needs.plan.outputs.level }} ${{ github.sha }} ${{ needs.plan.outputs.base }}
-    needs: [plan, quick, ui-chromium, ui-webkit, integrity, parcours-long, smoke, webkit]
+    needs: [plan, quick, ui-chromium, ui-webkit, integrity, parcours-long, smoke, webkit, domain-chromium, domain-webkit]
     if: always()
     runs-on: ubuntu-latest
     steps:

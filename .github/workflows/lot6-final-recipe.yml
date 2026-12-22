@@ -1,30 +1,6 @@
 name: Lot 6 final recipe
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - 'v55-src/**'
-      - 'quizz*.html'
-      - 'quizz-*.js'
-      - 'parcours-recommandations.js'
-      - 'qpjb-fixed-*.js'
-      - 'index.html'
-      - 'service-worker.js'
-      - 'qpjb-*.css'
-      - 'entrainement/**'
-      - 'scripts/build_public_site.py'
-      - 'tests/quizz-browser.cjs'
-      - 'tests/lot3-offline-performance.cjs'
-      - 'tests/lot4-interface.cjs'
-      - 'tests/site-update.cjs'
-      - 'tests/document-media-cache.cjs'
-      - 'tests/v55-navigation-regressions.cjs'
-      - 'qpjb-progress-backup.js'
-      - 'tests/v55-multitab.cjs'
-      - 'tests/qpjb-progress-backup*.cjs'
-      - 'tests/post-audit-resilience.cjs'
-      - 'tests/training-bidding-unified.cjs'
-      - '.github/workflows/lot6-final-recipe.yml'
+  # Les mêmes contrôles sont maintenant attestés par Training smoke.
   workflow_dispatch:
 permissions:
   contents: read

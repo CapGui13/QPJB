@@ -30,5 +30,6 @@ for(const level of LEVELS){
  aggregate(level,statuses);count++;
  for(const n of JOBS[level]){assert.throws(()=>aggregate(level,{...statuses,[n]:'skipped'}));count++;}
 }
-assert.throws(()=>verdictName('QUICK',head,'none'));count++;
+for(const level of LEVELS.filter(x=>!['FULL','DOMAINS'].includes(x))){assert.throws(()=>verdictName(level,head,'none'));count++;}
+for(const level of ['FULL','DOMAINS']){assert.doesNotThrow(()=>verdictName(level,head,'none'));count++;}
 console.log('M3 policy PASS: '+count+' positive/negative assertions');

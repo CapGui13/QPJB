@@ -3,14 +3,18 @@
 // calls to the repository, never from an artifact or a pull-request input.
 const assert = require('node:assert/strict');
 const SHA = /^[0-9a-f]{40}$/;
-const LEVELS = ['DOC_ONLY','QUICK','UI','TARGETED','FULL'];
+const LEVELS = ['DOC_ONLY','QUICK','UI','TARGETED','BIDDING','RESILIENCE','DOMAINS','FULL'];
+const DOMAIN_JOBS = ['QPJB domaines chromium','QPJB domaines webkit'];
 const JOBS = {
   DOC_ONLY: [],
   QUICK: ['QPJB quick'],
   UI: ['QPJB quick','QPJB UI chromium','QPJB UI webkit'],
   TARGETED: ['QPJB quick'],
+  BIDDING: ['QPJB quick',...DOMAIN_JOBS],
+  RESILIENCE: ['QPJB quick',...DOMAIN_JOBS],
+  DOMAINS: ['QPJB quick',...DOMAIN_JOBS],
   FULL: ['Audit des données et du code','Simulations longues du parcours V1',
-    'Validation chromium','Validation webkit']
+    'Validation chromium','Validation webkit',...DOMAIN_JOBS]
 };
 function validSha(s) { return typeof s === 'string' && SHA.test(s); }
 function requireLevel(level) { assert(LEVELS.includes(level),'Unknown CI level'); }
@@ -37,11 +41,11 @@ function aggregate(level, results) {
 }
 function verdictName(level,head,base) {
   requireLevel(level); assert(validSha(head),'Invalid head');
-  assert(validSha(base) || (base==='none' && ['FULL','TARGETED'].includes(level)),'Invalid base');
+  assert(validSha(base) || (base==='none' && ['FULL','DOMAINS'].includes(level)),'Invalid base');
   return ['QPJB verdict V1',level,head,base].join(' ');
 }
 function parseVerdict(name) {
-  const m=/^QPJB verdict V1 (DOC_ONLY|QUICK|UI|TARGETED|FULL) ([0-9a-f]{40}) ([0-9a-f]{40}|none)$/.exec(name);
+  const m=/^QPJB verdict V1 (DOC_ONLY|QUICK|UI|TARGETED|BIDDING|RESILIENCE|DOMAINS|FULL) ([0-9a-f]{40}) ([0-9a-f]{40}|none)$/.exec(name);
   assert(m,'Malformed verdict');
   const [,level,head,base]=m;
   assert.equal(name,verdictName(level,head,base));

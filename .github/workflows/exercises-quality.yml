@@ -1,14 +1,6 @@
 name: Entrainement - qualite des exercices
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - 'entrainement/training-app.js'
-      - 'entrainement/training-originals-*.js'
-      - 'entrainement/training-data-*.js'
-      - 'tests/training-originals*.cjs'
-      - 'tests/training-historical-quality.cjs'
-      - '.github/workflows/exercises-quality.yml'
+  # Recette manuelle conservée ; vérification automatique dans Training smoke.
   workflow_dispatch:
 permissions:
   contents: read

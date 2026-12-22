@@ -50,17 +50,21 @@ for(const [key,mutate] of [
  const r=structuredClone(responses);mutate(r[key]);assert.equal(checkpoint(reader(r),repoId),null);cases++;
 }
 exactMain(head,reader(responses));assert.throws(()=>exactMain(base,reader(responses)));cases+=2;
-const deps={verifiedSourceRun:()=>({level:'QUICK',base,head}),checkpoint:()=>({sha:base}),effectiveBase:()=>base,exactMain:()=>{}};
+const deps={verifiedSourceRun:()=>({level:'QUICK',base,head}),checkpoint:()=>({sha:base}),effectiveBase:()=>base,exactMain:()=>{},plannedLevel:()=> 'QUICK'};
 const source={id:2,attempt:1,head,workflowSha:head};
 assert.equal(guard(source,deps).level,'QUICK');cases++;
 for(const bad of [
- {...deps,checkpoint:()=>null},{...deps,effectiveBase:()=>head},
+ {...deps,checkpoint:()=>null},{...deps,effectiveBase:()=>head},{...deps,plannedLevel:()=> 'BIDDING'},
  {...deps,exactMain:()=>{throw Error('stale')}},{...deps,verifiedSourceRun:()=>{throw Error('bad verdict')}}
 ]){assert.throws(()=>guard(source,bad));cases++;}
 assert.throws(()=>guard({...source,workflowSha:base},deps));cases++;
 assert.equal(guard(source,{...deps,checkpoint:()=>null,verifiedSourceRun:()=>({level:'FULL',base:'none',head})}).level,'FULL');cases++;
-assert.equal(guard(source,{...deps,checkpoint:()=>null,verifiedSourceRun:()=>({level:'TARGETED',base:'none',head})}).level,'TARGETED');cases++;
+assert.equal(guard(source,{...deps,checkpoint:()=>null,verifiedSourceRun:()=>({level:'DOMAINS',base:'none',head})}).level,'DOMAINS');cases++;
+assert.throws(()=>guard(source,{...deps,checkpoint:()=>null,verifiedSourceRun:()=>({level:'TARGETED',base:'none',head})}));cases++;
 assert.throws(()=>guard(source,{...deps,checkpoint:()=>null,verifiedSourceRun:()=>({level:'TARGETED',base,head})}));cases++;
+const {BIDDING,RESILIENCE,BOTH,pathDomains,cumulativeDomains,domainLevel}=require('../scripts/ci-domains.cjs');
+for(const [file,bits] of Object.entries({'entrainement/training-app.js':BIDDING,'entrainement/training-bidding-presentation.js':BIDDING,'entrainement/training-integrated.css':BIDDING,'tests/training-bidding-unified.cjs':BIDDING,'tests/qpjb-original-bidding-diagnostic.cjs':BIDDING,'qpjb-progress-backup.js':RESILIENCE,'v55-src/core.js':RESILIENCE,'tests/v55-multitab.cjs':RESILIENCE,'service-worker.js':BOTH,'index.html':BOTH,'tests/lot4-interface.cjs':BOTH,'site-update.js':BOTH,'scripts/ci-domains.cjs':BOTH,'Séance 1-01/1.pbn':0,'unrecognized.js':null})){assert.equal(pathDomains(file),bits,file);cases++;}
+assert.equal(domainLevel(BOTH,'QUICK'),'DOMAINS');assert.equal(domainLevel(BIDDING,'QUICK'),'BIDDING');assert.equal(domainLevel(RESILIENCE,'FULL'),'RESILIENCE');cases+=3;
 const temp=fs.mkdtempSync(path.join(os.tmpdir(),'qpjb-m3-git-')),original=process.cwd();
 try{
  process.chdir(temp);
@@ -71,6 +75,34 @@ try{
  put('quizz.html','original');put('catalogue.json','old');put('site-version.json','old');
  put('scripts/build_catalogue.py','from pathlib import Path\nimport subprocess,json\nr=Path(__file__).resolve().parents[1]\n(r/"catalogue.json").write_text("generated")\n(r/"site-version.json").write_text(json.dumps({"revision":subprocess.check_output(["git","rev-parse","HEAD"],cwd=r,text=True).strip()}))\n');
  const deployed=commit('deployed');
+ put('entrainement/training-app.js','view');const bid=commit('routine(ui): presentation');
+ assert.equal(cumulativeDomains(deployed,bid,'QUICK'),BIDDING);cases++;
+ const planDeps={checkpoint:()=>({sha:deployed,deploymentId:14}),effectiveBase:()=>deployed,cumulative,classify:()=> 'QUICK'};
+ assert.equal(choose({head:bid,event:'push'},planDeps).level,'BIDDING');cases++;
+ assert.equal(choose({head:bid,event:'workflow_dispatch'},planDeps).level,'FULL');cases++;
+
+ put('qpjb-progress-backup.js','backup');const both=commit('backup');
+ assert.equal(cumulativeDomains(deployed,both,'FULL'),BOTH);cases++;
+ git('mv','entrainement/training-app.js','unrecognized.js');const renamed=commit('rename');
+ assert.equal(cumulativeDomains(both,renamed,'FULL'),BOTH);cases++;
+ fs.unlinkSync('unrecognized.js');fs.unlinkSync('qpjb-progress-backup.js');const deleted=commit('delete');
+ assert.equal(cumulativeDomains(deployed,deleted,'FULL'),BOTH);cases++;
+ git('reset','--hard',deployed);
+ git('checkout','-b','domain-side',deployed);
+ put('qpjb-progress-backup.js','backup side');const domainSide=commit('side resilience');
+ git('checkout','main');git('reset','--hard',bid);
+ git('merge','--no-ff','domain-side','-m','combined domains');const combined=git('rev-parse','HEAD');
+ assert.equal(choose({head:combined,event:'pull_request',prBase:bid,prHead:domainSide},planDeps).level,'DOMAINS');cases++;
+ git('reset','--hard',deployed);
+ const q={id:'Q',context:'old',explain:'why',answer:'Passe',choices:['Passe','1SA','1♠','1♥']};
+ const html=x=>'<script id="training-data" type="application/json">'+JSON.stringify({exercises:[x]})+'</script>';
+ put('quizz.html',html(q));const qbase=commit('QCM base');
+ put('quizz.html',html({...q,context:'new'}));const qfix=commit('routine(qcm): context');
+ assert.equal(cumulativeDomains(qbase,qfix,'QUICK'),0);cases++;
+ put('quizz.html',html({...q,answer:'1SA'}));const qbad=commit('routine(qcm): answer changed');
+ assert.equal(cumulativeDomains(qfix,qbad,'FULL'),RESILIENCE);cases++;
+ git('reset','--hard',deployed);
+
  // Signed-commit API metadata is injected only in tests; real git diff,
  // worktree and Python regeneration execute against this disposable repo.
  put('catalogue.json','generated');put('site-version.json',JSON.stringify({revision:deployed}).replace(':',': '));
@@ -94,8 +126,8 @@ try{
  put('quizz.html','original');const reverted=commit('revert sensitive');
  assert.equal(classifier(bot,reverted),'QUICK');
  assert.equal(cumulative(bot,reverted,classifier),'FULL');cases+=2;
- assert.equal(choose({head:reverted,event:'push'},{checkpoint:()=>null}).level,'TARGETED');cases++;
- assert.equal(choose({head:reverted,event:'push'},{checkpoint:()=>({sha:deployed,deploymentId:14}),effectiveBase:()=>bot,cumulative,classify:classifier}).level,'TARGETED');cases++;
+ assert.equal(choose({head:reverted,event:'push'},{checkpoint:()=>null}).level,'DOMAINS');cases++;
+ assert.equal(choose({head:reverted,event:'push'},{checkpoint:()=>({sha:deployed,deploymentId:14}),effectiveBase:()=>bot,cumulative,classify:classifier}).level,'RESILIENCE');cases++;
  git('checkout','-b','clean-main',bot);
  put('Docs/main.png','main');const cleanMain=commit('main image');
  git('checkout','-b','side',bot);
