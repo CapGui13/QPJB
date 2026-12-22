@@ -1341,6 +1341,10 @@ function biddingAccepted(x){
  const sequences=Array.isArray(p.acceptedSequences)?p.acceptedSequences.map(seq=>Array.isArray(seq)?seq.map(normalizeTrainingBid):String(seq).split(/\s*[–—;|,]\s*/).map(normalizeTrainingBid)).filter(seq=>seq.length&&seq.every(Boolean)):[];
  return {bids:[...new Set(bids)],sequences,ambiguous:p.ambiguous===true||(biddingIsSequence(x)?!sequences.length:!bids.length)};
 }
+function biddingFreeVerdict(accepted,sequence,bid,parts){
+ const ok=sequence?accepted.sequences.some(expected=>expected.length===parts.length&&expected.every((v,i)=>v===parts[i])):accepted.bids.includes(bid);
+ return ok?true:accepted.ambiguous?null:false;
+}
 function biddingSetDraft(value){
  biddingDraft=String(value||'');
  const field=document.getElementById('bidding-free-input');if(field&&field.value!==biddingDraft)field.value=biddingDraft;
@@ -1374,11 +1378,9 @@ function biddingSubmitFree(event){
  const parts=sequence?[...biddingSequenceDraft,...(bid?[bid]:[])]:[];
  if((sequence&&(!parts.length||(biddingDraft.trim()&&!bid)))||(!sequence&&!bid)){const error=document.getElementById('bidding-free-error');if(error)error.textContent='Saisissez une enchère valide (par exemple 2SA, Passe ou Contre).';return}
  const pick=sequence?parts.join(' – '):bid;
- biddingSubmitted={pick,ambiguity:accepted.ambiguous};chosen=pick;
- if(!accepted.ambiguous){
-  const ok=sequence?accepted.sequences.some(expected=>expected.length===parts.length&&expected.every((v,i)=>v===parts[i])):accepted.bids.includes(bid);
-  recordAnswer(id,pick,ok,{answerMode:'free_bid'});
- }
+ const verdict=biddingFreeVerdict(accepted,sequence,bid,parts);
+ biddingSubmitted={pick,ambiguity:verdict===null};chosen=pick;
+ if(verdict!==null)recordAnswer(id,pick,verdict,{answerMode:'free_bid'});
  render();document.getElementById('bidding-free-analysis')?.focus({preventScroll:true});
 }
 function biddingAssessFree(ok){
@@ -1390,7 +1392,8 @@ function biddingFreeAnalysis(x){
  if(!biddingSubmitted)return '';
  const accepted=biddingAccepted(x),p=visibleAnswer(id),answers=biddingIsSequence(x)?accepted.sequences.map(seq=>seq.join(' – ')):accepted.bids;
  const explanation=pedagogicText(x.presentation?.analysis||ORIGINAL_CLARIFIED_SOLUTIONS[x.id]||x.solution||'',x).replace(/\bSéquence imprimée dans le corrigé BH-[^.]+\.?/gi,'').trim();
- return '<section class="feedback" id="bidding-free-analysis" tabindex="-1" aria-live="polite"><h3 class="'+(p?.done?(p.ok?'feedok':'feedno'):'')+'">'+(p?.done?(p.ok?'✓ Bonne réponse':'✕ Mauvaise réponse'):'Réponse et analyse')+'</h3><p><strong>Votre réponse :</strong> '+esc(biddingSubmitted.pick)+'</p>'+(answers.length?'<p><strong>'+(answers.length>1?'Réponses possibles':'Réponse attendue')+' :</strong> '+esc(answers.join(' / '))+'</p>':'')+'<div class="game-solution analysis-body">'+formatPlayAnalysis(explanation)+'</div>'+(ORIGINAL_PEDAGOGICAL_NOTES[x.id]?'<p>'+esc(ORIGINAL_PEDAGOGICAL_NOTES[x.id])+'</p>':'')+(biddingSubmitted.ambiguity&&!p?.done?'<p>Cette situation ne permet pas une notation automatique fiable. Comparez votre proposition à l’analyse.</p><div class="gamecheck"><button class="btn" onclick="biddingAssessFree(true)">✓ J’avais trouvé</button><button class="btn" onclick="biddingAssessFree(false)">↻ À retravailler</button></div>':'')+'</section>';
+ const explainChoice=!p?.done||!p.ok||biddingSubmitted.ambiguity;
+ return '<section class="feedback" id="bidding-free-analysis" tabindex="-1" aria-live="polite"><h3 class="'+(p?.done?(p.ok?'feedok':'feedno'):'')+'">'+(p?.done?(p.ok?'✓ Bonne réponse':'✕ Mauvaise réponse'):'Réponse à comparer')+'</h3>'+(explainChoice?'<p><strong>Votre réponse :</strong> '+esc(biddingSubmitted.pick)+'</p>'+(answers.length?'<p><strong>'+(answers.length>1?'Réponses possibles':'Réponse attendue')+' :</strong> '+esc(answers.join(' / '))+'</p>':''):'')+'<div class="game-solution analysis-body">'+formatPlayAnalysis(explanation)+'</div>'+(ORIGINAL_PEDAGOGICAL_NOTES[x.id]?'<p>'+esc(ORIGINAL_PEDAGOGICAL_NOTES[x.id])+'</p>':'')+(biddingSubmitted.ambiguity&&!p?.done?'<div class="gamecheck"><button class="btn" onclick="biddingAssessFree(true)">✓ J’avais trouvé</button><button class="btn" onclick="biddingAssessFree(false)">↻ À retravailler</button></div>':'')+'</section>';
 }
 function biddingKeyboard(x){
  const sequence=biddingIsSequence(x);

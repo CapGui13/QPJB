@@ -53,6 +53,21 @@ const artifact=process.env.PW_ARTIFACT_DIR;
     });
     assert.equal(audit.counts.bidding,730);assert.equal(audit.counts.free,92);assert.deepEqual(audit.errors,[]);console.log('PASS all 730 real bidding renderers '+JSON.stringify(audit.counts));
    }
+   if(process.env.QPJB_UI_FIXTURES!=='1'){
+    const verdicts=await frame.evaluate(()=>{
+     let correct=0,incorrect=0,unknown=0;
+     for(const x of D.bidding.filter(x=>x.exerciseFormat==='original_free')){
+      const accepted=biddingAccepted(x),sequence=biddingIsSequence(x);
+      for(const bid of sequence?[]:accepted.bids){if(biddingFreeVerdict(accepted,false,bid,[])!==true)throw Error(x.id);correct++;}
+      for(const parts of sequence?accepted.sequences:[]){if(biddingFreeVerdict(accepted,true,'',parts)!==true)throw Error(x.id);correct++;}
+      const outside=['Passe','Contre','Surcontre','7SA'].find(b=>!accepted.bids.includes(b)&&!accepted.sequences.some(seq=>seq.length===1&&seq[0]===b));
+      const result=biddingFreeVerdict(accepted,sequence,outside,[outside]);
+      if(result===false)incorrect++;else if(result===null)unknown++;else throw Error(x.id);
+     }
+     return {correct,incorrect,unknown};
+    });
+    assert.deepEqual(verdicts,{correct:100,incorrect:82,unknown:10});
+   }
    const open=async target=>{
     await frame.evaluate(()=>topic('all'));
     await frame.locator('.item').first().waitFor();
@@ -83,10 +98,32 @@ const artifact=process.env.PW_ARTIFACT_DIR;
     assert.equal(await heading.textContent(),expected);
     assert.deepEqual(await heading.evaluate(e=>[getComputedStyle(e).color,getComputedStyle(e).webkitTextFillColor]),[color,color]);
    };
+   const spadeColor=async(locator,expected)=>{
+    assert.deepEqual(await locator.evaluate(e=>[getComputedStyle(e).color,getComputedStyle(e).webkitTextFillColor]),[expected,expected]);
+   };
+   const lightSpade='rgb(246, 240, 252)',darkSpade='rgb(22, 25, 29)';
    await open(qcm);await layout('Sud',4);
    if(artifact){await page.waitForTimeout(500);await page.screenshot({path:path.join(artifact,'qcm-'+viewport.width+'.png'),fullPage:true});}
    const correct=frame.locator('.choices>.choice').filter({hasText:'1♥'});await correct.click();
    await frame.waitForFunction(()=>document.querySelector('.qpjb-answer-area.is-open .feedback')?.innerText.includes('Bonne réponse'));assert.match(await paintedText('.feedback',/Bonne réponse/),/Bonne réponse/);await checkVerdict(true);
+   const wrongSpade=frame.locator('.choices>.choice').filter({hasText:'1♠'});
+   await spadeColor(wrongSpade.locator('.symbol-suit.suit-black:not(.suit-club)'),darkSpade);
+   await wrongSpade.click();await paintedText('.feedback',/Mauvaise réponse/);
+   await spadeColor(wrongSpade.locator('.symbol-suit.suit-black:not(.suit-club)'),darkSpade);
+   if(process.env.QPJB_UI_FIXTURES!=='1'){
+    await open('EN-BH-077-02');
+    await spadeColor(frame.locator('.suits .sym.black:not(.suit-club)'),lightSpade);
+    await spadeColor(frame.locator('.bidding-auction .symbol-suit.suit-black:not(.suit-club)'),lightSpade);
+    const rightSpade=frame.locator('.choices>.choice').filter({hasText:'4♠'});
+    await spadeColor(rightSpade.locator('.symbol-suit.suit-black:not(.suit-club)'),darkSpade);
+    await rightSpade.click();await paintedText('.feedback',/Bonne réponse/);
+    await spadeColor(rightSpade.locator('.symbol-suit.suit-black:not(.suit-club)'),darkSpade);
+    assert.match(await paintedText('.feedback',/Avec 16HLD/),/Avec 16HLD/);
+    assert.doesNotMatch(await frame.locator('.feedback').innerText(),/Cette fois/i);
+    await open('EN-BH-033-P2-02');await frame.locator('.choices>.choice').filter({hasText:'3SA'}).click();
+    assert.match(await paintedText('.feedback',/13-14 HL/),/13-14 HL/);
+    assert.doesNotMatch(await frame.locator('.feedback').innerText(),/barème|document/i);
+   }
    // Regression: a restored exercise must replace, not append, its verdict.
    // Preserve the first-try assessment and visit count when the choice changes.
    if(process.env.QPJB_UI_FIXTURES!=='1'){
@@ -116,6 +153,7 @@ const artifact=process.env.PW_ARTIFACT_DIR;
     await chooseBid('3♥');await verifySingle(false);
    }
    await open(free);await layout('Sud',0);
+   await spadeColor(frame.locator('[data-bid-key="♠"] .symbol-suit.suit-black:not(.suit-club)'),lightSpade);
    if(artifact){await page.waitForTimeout(500);await page.screenshot({path:path.join(artifact,'free-'+viewport.width+'.png'),fullPage:true});}
    // Invalid textual input must not create an attempt or reveal a result.
    await frame.locator('#bidding-free-input').fill('9SA');
@@ -139,12 +177,39 @@ const artifact=process.env.PW_ARTIFACT_DIR;
    const incorrect=await frame.evaluate(()=>JSON.parse(localStorage.getItem('QPJB_TRAINING_QCM_V1')));
    assert.equal(incorrect[free].attempts,4);assert.equal(incorrect[free].history.at(-1).pick,'Passe');assert.equal(incorrect[free].validated,false);
    {
-    // Unresolved/conditional case must not make up a correct/incorrect score.
-    await open(ambiguous);await frame.locator('[data-bid-key="Passe"]').click();await frame.locator('.bidding-validate').click();
-    assert.match(await paintedText('#bidding-free-analysis',/pas une notation automatique fiable/),/pas une notation automatique fiable/);
-    const before=await frame.evaluate(()=>JSON.parse(localStorage.getItem('QPJB_TRAINING_QCM_V1')));assert(!before[ambiguous]);
-    await frame.locator('button[onclick="biddingAssessFree(true)"]').click();
-    assert.equal(await frame.evaluate(id=>JSON.parse(localStorage.getItem('QPJB_TRAINING_QCM_V1'))[id].history.at(-1).answerMode,ambiguous),'free_bid_self');
+    // Accepted alternatives receive automatic scores even when a case is open.
+    for(const bid of ['Passe','1♠']){
+     await open(ambiguous);
+     if(bid==='Passe')await frame.locator('[data-bid-key="Passe"]').click();
+     else{await frame.locator('[data-bid-key="1"]').click();await frame.locator('[data-bid-key="♠"]').click();}
+     await frame.locator('.bidding-validate').click();await paintedText('#bidding-free-analysis',/Bonne réponse/);await checkVerdict(true);
+     assert.equal(await frame.locator('button[onclick*="biddingAssessFree"]').count(),0);
+     assert.doesNotMatch(await frame.locator('#bidding-free-analysis').innerText(),/Votre réponse|Réponse attendue|notation automatique fiable/);
+     assert.equal(await frame.evaluate(id=>JSON.parse(localStorage.getItem('QPJB_TRAINING_QCM_V1'))[id].history.at(-1).answerMode,ambiguous),'free_bid');
+    }
+    const savedAlternatives=await frame.evaluate(id=>JSON.parse(localStorage.getItem('QPJB_TRAINING_QCM_V1'))[id],ambiguous);
+    assert.equal(savedAlternatives.attempts,2);assert.deepEqual(savedAlternatives.history.map(h=>h.pick),['Passe','1♠']);
+    if(process.env.QPJB_UI_FIXTURES!=='1'){
+     const target='SRC-BH-140-S01-03';
+     await open(target);await frame.locator('[data-bid-key="3"]').click();await frame.locator('[data-bid-key="♦"]').click();await frame.locator('.bidding-validate').click();
+     await paintedText('#bidding-free-analysis',/Bonne réponse/);await checkVerdict(true);
+     assert.equal(await frame.locator('button[onclick*="biddingAssessFree"]').count(),0);
+     assert.doesNotMatch(await frame.locator('#bidding-free-analysis').innerText(),/Votre réponse|Réponse attendue|notation automatique fiable/);
+     const acceptedRecord=await frame.evaluate(id=>JSON.parse(localStorage.getItem('QPJB_TRAINING_QCM_V1'))[id],target);
+     assert.equal(acceptedRecord.attempts,1);assert.equal(acceptedRecord.history.at(-1).answerMode,'free_bid');
+     const next=await frame.evaluate(()=>sessionIds[sessionIds.indexOf(id)+1]);
+     await frame.locator('.footnav .btn').last().click();await frame.waitForFunction(v=>id===v,next);
+     await frame.locator('.footnav .btn').first().click();await frame.waitForFunction(v=>id===v,target);
+     await paintedText('#bidding-free-analysis',/Bonne réponse/);
+     assert.deepEqual(await frame.evaluate(id=>JSON.parse(localStorage.getItem('QPJB_TRAINING_QCM_V1'))[id],target),acceptedRecord);
+     await open(target);await frame.locator('[data-bid-key="Passe"]').click();await frame.locator('.bidding-validate').click();
+     await paintedText('#bidding-free-analysis',/Réponse à comparer/);
+     assert.doesNotMatch(await frame.locator('#bidding-free-analysis').innerText(),/notation automatique fiable/);
+     assert.deepEqual(await frame.evaluate(id=>JSON.parse(localStorage.getItem('QPJB_TRAINING_QCM_V1'))[id],target),acceptedRecord);
+     await frame.locator('button[onclick="biddingAssessFree(false)"]').click();
+     const assessed=await frame.evaluate(id=>JSON.parse(localStorage.getItem('QPJB_TRAINING_QCM_V1'))[id],target);
+     assert.equal(assessed.attempts,2);assert.equal(assessed.history.at(-1).answerMode,'free_bid_self');
+    }
    }
    if(process.env.QPJB_UI_FIXTURES!=='1'){
     const retained=await frame.evaluate(()=>JSON.parse(localStorage.getItem('QPJB_TRAINING_QCM_V1'))['EN-redemande-021']);
