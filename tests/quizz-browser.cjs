@@ -311,18 +311,10 @@ const server=http.createServer((req,res)=>{
   // Attendre le montage de la séance, pas seulement le clic pendant le fondu.
   await page.locator('body.session-mode').waitFor({state:'visible',timeout:12000});
   const source=await page.evaluate(()=>{const data=JSON.parse(document.querySelector('#training-data').textContent);data.exercises=window.QPJBRevisionsV17.prepare(window.QPJBEditorialS1.prepare(data.exercises,window.QPJBPrerequis),window.QPJBPrerequis.byId);return data;});
-  // Match the actual opening-theme exercise, including auctions with prior passes.
-  await page.waitForFunction(()=>{
-    const hand=[...document.querySelectorAll('#body .hand .suit .rank')].map(e=>e.textContent).join('|');
-    const data=JSON.parse(document.querySelector('#training-data').textContent);
-      data.exercises=window.QPJBRevisionsV17.prepare(window.QPJBEditorialS1.prepare(data.exercises,window.QPJBPrerequis),window.QPJBPrerequis.byId);
-    return data.exercises.some(x=>x.theme==='ouv'&&x.hand.map(s=>s.join('')).join('|')===hand);
-  },null,{timeout:12000});
-  const hand=await page.locator('#body .hand .suit .rank').allTextContents();
-  const matches=source.exercises.filter(x=>x.theme==='ouv'&&x.hand.map(s=>s.join('')).join('|')===hand.join('|'));
-  assert.ok(matches.length&&matches.every(x=>x.answer===matches[0].answer),'Opening hand identifies an unambiguous answer');
-  const chosen=matches[0];
-  assert.ok(chosen,'Opening case is identifiable');
+  // Identify the exact in-memory exercise selected by this session.
+  const chosen=await page.evaluate(()=>deck[position]);
+  assert.ok(chosen&&chosen.id&&chosen.theme==='ouv','Opening case is identifiable');
+  assert.equal((await page.locator('#body .hand .suit .rank').allTextContents()).join('|'),chosen.hand.map(v=>v.join('')).join('|'),'Rendered opening hand matches selected exercise');
   assert.equal(await page.locator('#answers button').count(),0,'Free entry precedes QCM on a fresh question');
   await tapBid(chosen.answer);
   await page.locator('#free-form button[type=submit]').click();
@@ -601,18 +593,9 @@ const server=http.createServer((req,res)=>{
     await motion.locator('#mode').selectOption('10');
     await motion.locator('#new').click();
     await motion.locator('body.session-mode').waitFor({state:'visible',timeout:12000});
-    await motion.waitForFunction(()=>{
-      const hand=[...document.querySelectorAll('#body .hand .suit .rank')].map(e=>e.textContent).join('|');
-      const data=JSON.parse(document.querySelector('#training-data').textContent);
-      data.exercises=window.QPJBRevisionsV17.prepare(window.QPJBEditorialS1.prepare(data.exercises,window.QPJBPrerequis),window.QPJBPrerequis.byId);
-      return data.exercises.some(x=>x.theme==='ouv'&&x.hand.map(v=>v.join('')).join('|')===hand);
-    },null,{timeout:12000});
-    const motionHand=await motion.locator('#body .hand .suit .rank').allTextContents();
-    const motionData=await motion.evaluate(()=>{const data=JSON.parse(document.querySelector('#training-data').textContent);data.exercises=window.QPJBRevisionsV17.prepare(window.QPJBEditorialS1.prepare(data.exercises,window.QPJBPrerequis),window.QPJBPrerequis.byId);return data;});
-    const motionMatches=motionData.exercises.filter(x=>x.theme==='ouv'&&x.hand.map(v=>v.join('')).join('|')===motionHand.join('|'));
-    assert.ok(motionMatches.length&&motionMatches.every(x=>x.answer===motionMatches[0].answer),'Opening animation hand has an unambiguous answer');
-    const motionExercise=motionMatches[0];
-    assert.ok(motionExercise,'An opening exercise is identifiable for keyboard animation');
+    const motionExercise=await motion.evaluate(()=>deck[position]);
+    assert.ok(motionExercise&&motionExercise.id&&motionExercise.theme==='ouv','An opening exercise is identifiable for keyboard animation');
+    assert.equal((await motion.locator('#body .hand .suit .rank').allTextContents()).join('|'),motionExercise.hand.map(v=>v.join('')).join('|'),'Rendered animation hand matches selected exercise');
     await motion.locator('#free-answer').click();
     await motion.locator('#bid-keypad.is-open').waitFor({state:'visible',timeout:1500});
     await motion.waitForTimeout(520);
