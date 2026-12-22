@@ -1141,6 +1141,15 @@ function originalPairDiagram(x){const h=ORIGINAL_PAIR_HANDS[x.id];if(!h)return '
 const ORIGINAL_DEFENSE_DIAGRAMS = {"SRC-BH-113-S02-01":{"north":["9 7 4","D 9","R D V 7 4","D V 3"],"east":["V 10 3","V 10 5 2","A","10 9 6 4 2"],"contract":"3SA","lead":"As de Trèfle"},"SRC-BH-121-S02-01":{"north":["R 8 7","A D 10","10 8 3","R D 4 2"],"east":["6 4 3 2","R V 2","9 4 2","V 9 5"],"contract":"4♥","lead":"As de Carreau"},"SRC-BH-001-C02-01":{"partial":"♠ D 10","contract":"3SA par Sud","lead":"♠6 d’Ouest"},"SRC-BH-004-2-C02-01":{"partial":"♦ R V 3","contract":"3SA par Sud","lead":"♦4 d’Ouest"}};
 function originalDefenseDiagram(x){const d=ORIGINAL_DEFENSE_DIAGRAMS[x.id];if(!d)return '';if(d.partial)return '<p><strong>Contrat :</strong> '+esc(d.contract)+' · <strong>Entame :</strong> '+esc(d.lead)+'</p><p><strong>Est · cartes connues</strong> : '+esc(d.partial)+'</p>';return dealViewer(buildCardSeats({north:d.north,east:d.east,northLabel:'Mort · Nord',eastLabel:'Est'}),{perspective:'east',title:'Jeu en défense',contract:d.contract,lead:d.lead,leadSeat:'west'});}
 const ORIGINAL_CLARIFIED_PROMPTS={
+"SRC-BH-049-S02-01":"Quel est votre plan de jeu ? Laissez-vous passer l’entame ? Si oui, combien de fois ?",
+"SRC-BH-051-S02-01":"Comment envisagez-vous de réaliser dix levées sur l’entame du 3 de Cœur ?",
+"SRC-BH-061-S02-01":"Comment envisagez-vous de réaliser dix levées sur l’entame de la Dame de Cœur ?",
+"SRC-BH-072-S02-01":"Ouest joue As, Roi et Dame de Cœur. À vous de prendre les choses en main…",
+"SRC-BH-090-S02-01":"Mission dix levées ! À vous.",
+"SRC-BH-122-S01-04":"Quelle est votre enchère ?",
+"SRC-BH-095-S02-01":"Il vous manque deux levées, comment les trouver ?",
+"SRC-BH-096-S02-01":"Neuf levées sont visibles, comment se procurer la dixième ?",
+"SRC-BH-097-S02-01":"Après avoir coupé le troisième tour de Trèfle, pouvez-vous assurer ce contrat ?",
  "SRC-BH-121-S02-01":"Votre partenaire entame de l’As de Carreau. Quelle carte fournissez-vous ?",
  "SRC-BH-134-S02-01":"Vous possédez sept levées immédiates. Où trouver les deux qui vous manquent ? Y a-t-il un danger qui vous guette ?"
 };
