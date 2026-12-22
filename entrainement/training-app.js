@@ -1097,6 +1097,42 @@ const ORIGINAL_LEAD_HANDS = {
     "V 5",
     "10 9 8 2",
     "9 3"
+  ],
+  "SRC-BH-079-S01-01": [
+    "R D V 8",
+    "7 5 2",
+    "R 6 4 2",
+    "D 7"
+  ],
+  "SRC-BH-080-S01-01": [
+    "R V 6 2",
+    "7",
+    "D V 8 4 3",
+    "9 7 5"
+  ],
+  "SRC-BH-080-S01-02": [
+    "A 8 4 2",
+    "D 10 8 2",
+    "7 5",
+    "V 9 6"
+  ],
+  "SRC-BH-091-S01-01": [
+    "8 5 3",
+    "R V 5 2",
+    "D 9 5",
+    "A 6 4"
+  ],
+  "SRC-BH-091-S01-02": [
+    "9 6 2",
+    "R V 10 7 2",
+    "7",
+    "D V 9 4"
+  ],
+  "SRC-BH-091-S01-05": [
+    "7 3",
+    "R V 5 2",
+    "D 6 5 4 2",
+    "R 7"
   ]
 };
 const ORIGINAL_LEAD_AUCTIONS = {"SRC-BH-132-S01-02":[["","","","1♠"],["passe","2♠","fin",""]],"SRC-BH-132-S01-03":[["","","","1♥"],["passe","4♥","fin",""]],"SRC-BH-132-S01-04":[["","","","1♠"],["passe","2♠","passe","4♠"],["fin","","",""]]};
@@ -1104,7 +1140,7 @@ function originalLeadDiagram(x){const h=ORIGINAL_LEAD_HANDS[x.id];return h?(ORIG
 const ORIGINAL_STRUCTURED_BIDDING = {"SRC-BH-126-S01-02":{"hand":["D 9 2","8 4 3 2","7 5","A 9 4 3"],"auction":[["","","1♠","passe"],["?","","",""]],"seat":"S"},"SRC-BH-126-S01-03":{"hand":["4","D 9 7 3","D 10 9 5 2","R 8 5"],"auction":[["","","1♥","passe"],["?","","",""]],"seat":"S"},"SRC-BH-126-S01-04":{"hand":["D V 8 6 2","7","R D 8 2","6 5 2"],"auction":[["","","1♠","passe"],["?","","",""]],"seat":"S"},"SRC-BH-126-S01-05":{"hand":["D V","R 8 5 4 2","R V 2","D 9 4"],"auction":[["1♥","passe","3♥","passe"],["?","","",""]],"seat":"S"},"SRC-BH-127-S01-01":{"hand":["9 4","V 8 5","R D V 9 2","R D 3"],"auction":[["1♦","passe","1♥","passe"],["?","","",""]],"seat":"S"},"SRC-BH-127-S01-02":{"hand":["7","R D 6 4 3","A V 6","A D V 4"],"auction":[["1♥","passe","1♠","passe"],["?","","",""]],"seat":"S"},"SRC-BH-127-S01-03":{"hand":["D 8 6 2","8","A R 5","R D 10 3 2"],"auction":[["1♣","passe","1♠","passe"],["?","","",""]],"seat":"S"},"SRC-BH-127-S01-06":{"hand":["7","A R D V 4","R 8 2","R D V 4"],"auction":[["1♥","passe","1♠","passe"],["?","","",""]],"seat":"S"},"SRC-BH-128-S01-01":{"hand":["D 8 7 2","A 8 5","D 6 5 2","9 8"],"auction":[["","","1♥","passe"],["?","","",""]],"seat":"S"},"SRC-BH-128-S01-03":{"hand":["D 9 4 2","D 7 4","R 4 3","D 8 7"],"auction":[["","","1♠","passe"],["?","","",""]],"seat":"S"},"SRC-BH-128-S01-04":{"hand":["5","R V 9 8 6","D 10 5 3 2","V 2"],"auction":[["","","1♠","passe"],["?","","",""]],"seat":"S"},"SRC-BH-128-S01-05":{"hand":["D 9 7 5 2","A D V 10 6","4","V 3"],"auction":[["","","1♦","passe"],["?","","",""]],"seat":"S"},"SRC-BH-129-S01-01":{"hand":["8","D 4 3","D V 7 5 4","D 7 5 2"],"auction":[["","1♣","1♠","passe"],["?","","",""]],"seat":"S"},"SRC-BH-129-S01-04":{"hand":["9 8","A 4 2","R V 4 3","A 8 7 5"],"auction":[["","1♣","1♥","passe"],["?","","",""]],"seat":"S"},"SRC-BH-130-S01-01":{"hand":["9 8 7 2","R 9 6 5","V 2","A 8 3"],"auction":[["1♦","passe","1♥","passe"],["1♠","passe","?",""]],"seat":"N"},"SRC-BH-130-S01-02":{"hand":["D 9 2","A V 7 5","9 3 2","D 10 8"],"auction":[["1♣","passe","1♥","passe"],["1♠","passe","?",""]],"seat":"N"},"SRC-BH-130-S01-03":{"hand":["9 8 7","R 9 6 5","R V 2","A 8 3"],"auction":[["1♣","passe","1♥","passe"],["1♠","passe","?",""]],"seat":"N"},"SRC-BH-130-S01-04":{"hand":["A 8 4 2","R 6 5 3","D 9 8 3","2"],"auction":[["1♦","passe","1♥","passe"],["1♠","passe","?",""]],"seat":"N"},"SRC-BH-130-S01-05":{"hand":["9 6 3","A R 10 8 7 2","6","D 8 5"],"auction":[["1♣","passe","1♥","—"],["1♠","passe","?",""]],"seat":"N"},"SRC-BH-131-S01-01":{"hand":["R 9 5","D 8 3","V 6 2","V 9 4 3"],"auction":[["","","1♦","1♠"],["?","","",""]],"seat":"S"},"SRC-BH-131-S01-02":{"hand":["9 2","D 4 2","9 8 6 3","A 8 4 3"],"auction":[["","","1♥","1♠"],["?","","",""]],"seat":"S"},"SRC-BH-131-S01-03":{"hand":["8 5","R 9 7 2","A 9 6 2","D 8 3"],"auction":[["","","1♦","1♠"],["?","","",""]],"seat":"S"},"SRC-BH-131-S01-04":{"hand":["V 9 6 2","R D 3","9 3","D V 6 3"],"auction":[["","","1♦","1♥"],["?","","",""]],"seat":"S"},"SRC-BH-131-S01-05":{"hand":["D 6 3","R V 5","D 10 2","R 10 5 4"],"auction":[["","","1♣","1♥"],["?","","",""]],"seat":"S"},"SRC-BH-131-S01-06":{"hand":["R D 10 8 2","4","A 8 6 2","D 7 5"],"auction":[["","","1♥","1♠"],["?","","",""]],"seat":"S"},"SRC-BH-133-S01-05":{"hand":["V 8 7 5 3","6","9 7 4 2","8 6 3"],"auction":[["","","1SA","passe"],["?","","",""]],"seat":"S"},"SRC-BH-135-S01-05":{"hand":["R 6","A V 9","R 9 8 5 3","7 5 2"],"auction":[["","","1♣","passe"],["?","","",""]],"seat":"S"},"SRC-BH-136-S01-01":{"hand":["V 8 5 2","D 8 3","9 4","R 7 4 3"],"auction":[["","","1♦","1♥"],["?","","",""]],"seat":"S"},"SRC-BH-136-S01-02":{"hand":["R 10 7 5","A 3","9 8 2","D 9 8 3"],"auction":[["","","1♦","1♠"],["?","","",""]],"seat":"S"},"SRC-BH-136-S01-04":{"hand":["5 4","R D 10 9 3","R 6 4","8 6 4"],"auction":[["","","1♣","1♠"],["?","","",""]],"seat":"S"},"SRC-BH-139-S01-01":{"hand":["7","R V 8 6 2","D 9 6","10 6 4 2"],"auction":[["","","1♦","passe"],["1♥","passe","1SA","passe"],["?","","",""]],"seat":"S"},"SRC-BH-139-S01-02":{"hand":["R D V 3","V 9 8 6","V 4 3","R 3"],"auction":[["","","1♣","passe"],["1♥","passe","1SA","passe"],["?","","",""]],"seat":"S"},"SRC-BH-139-S01-03":{"hand":["R 7 6 5 2","R V 9 8","8 3 2","10"],"auction":[["","","1♣","passe"],["1♠","passe","1SA","passe"],["?","","",""]],"seat":"S"},"SRC-BH-139-S01-04":{"hand":["8","R D V 9 7 4","A 7 2","V 6 3"],"auction":[["","","1♣","passe"],["1♥","passe","1SA","passe"],["?","","",""]],"seat":"S"},"SRC-BH-140-S01-03":{"hand":["4","8 2","A D 10 6 4 3 2","V 9 6"],"auction":[["","","","1♥"],["?","","",""]],"seat":"S"},"SRC-BH-140-S01-04":{"hand":["R D 10 9 8 6 3 2","—","D 6","7 5 2"],"auction":[["","","","1♣"],["?","","",""]],"seat":"S"}};
 function originalBiddingDiagram(x){const d=ORIGINAL_STRUCTURED_BIDDING[x.id];if(!d)return '';return '<p><strong>Votre main · '+({S:'Sud',N:'Nord',O:'Ouest',E:'Est'}[d.seat])+'</strong></p>'+originalStructuredHand(d.hand.map((h,i)=>'♠♥♦♣'[i]+' '+h).join(' | '))+auction(d);}
 const ORIGINAL_PAIR_HANDS = {"SRC-BH-001-S01-01":[["8 5 3","A 8 6","A 6 5 3","V 4 2"],["A 9 2","R V 7","R D 8 4","A 6 5"]],"SRC-BH-004-1-S01-01":[["A 9 4 2","A 7 2","V","A 8 7 6 3"],["D V 10 8 5 3","D 5","10 9 4","V 5"]],"SRC-BH-004-1-S01-02":[["A 9 4 2","A 7 2","V","A 8 7 6 3"],["D V 10 8 5 3","D 5","10 9 4","V 5"]],"SRC-BH-004-2-S01-01":[["A 9 2","R 9 6 5","7 5","R 9 3 2"],["R D 4 3","A 7","A 9 6","D V 10 8"]],"SRC-BH-005-S01-01":[["A 7 5 4 2","R 10","9 7 3","R 8 6"],["3","A D V 9 8 2","V 10 5","A 7 4"]],"SRC-BH-133-S02-01":[["7 5","A R 9","A","A 9 8 7 5 3 2"],["A 4 3","V 10 2","R D V 10 9","V 10"]],"SRC-BH-134-S02-01":[["D V 9 3","A R","V 7 4 2","7 5 3"],["10 2","6 5 2","A R D 5","A D 10 9"]],"SRC-BH-138-S02-01":[["R 3","D 8 4","R D V 2","8 7 6 2"],["A 6 4 2","R V 10","8 5 3","A R 4"]]};
-const ORIGINAL_SOURCE_WARNINGS = ["SRC-BH-079-S01-01","SRC-BH-080-S01-01","SRC-BH-080-S01-02","SRC-BH-091-S01-01","SRC-BH-091-S01-02","SRC-BH-091-S01-05"];
+const ORIGINAL_SOURCE_WARNINGS = [];
 function originalPairDiagram(x){const h=ORIGINAL_PAIR_HANDS[x.id];if(!h)return '';return h.map((cards,i)=>'<p><strong>'+ (i?'Sud':'Nord')+'</strong></p>'+originalStructuredHand(cards.map((s,j)=>'♠♥♦♣'[j]+' '+s).join(' | '))).join('');}
 const ORIGINAL_DEFENSE_DIAGRAMS = {"SRC-BH-113-S02-01":{"north":["9 7 4","D 9","R D V 7 4","D V 3"],"east":["V 10 3","V 10 5 2","A","10 9 6 4 2"],"contract":"3SA","lead":"As de Trèfle"},"SRC-BH-121-S02-01":{"north":["R 8 7","A D 10","10 8 3","R D 4 2"],"east":["6 4 3 2","R V 2","9 4 2","V 9 5"],"contract":"4♥","lead":"As de Carreau"},"SRC-BH-001-C02-01":{"partial":"♠ D 10","contract":"3SA par Sud","lead":"♠6 d’Ouest"},"SRC-BH-004-2-C02-01":{"partial":"♦ R V 3","contract":"3SA par Sud","lead":"♦4 d’Ouest"}};
 function originalDefenseDiagram(x){const d=ORIGINAL_DEFENSE_DIAGRAMS[x.id];if(!d)return '';if(d.partial)return '<p><strong>Contrat :</strong> '+esc(d.contract)+' · <strong>Entame :</strong> '+esc(d.lead)+'</p><p><strong>Est · cartes connues</strong> : '+esc(d.partial)+'</p>';return dealViewer(buildCardSeats({north:d.north,east:d.east,northLabel:'Mort · Nord',eastLabel:'Est'}),{perspective:'east',title:'Jeu en défense',contract:d.contract,lead:d.lead,leadSeat:'west'});}
