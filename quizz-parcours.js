@@ -269,6 +269,7 @@ return Object.freeze({schema,mode:'T',choose});
               if(status)status.textContent='Import annulé : progression actuelle conservée.';
               return;
             }
+            if(typeof root.QPJBProgressWriteAllowed==='function'&&!root.QPJBProgressWriteAllowed())throw Error('Progression restaurée ailleurs : rechargez le Quiz.');
             // Pas de remplacement destructeur : enregistrer d'abord l'ancien état.
             if(oldRaw!==null){
               const backup=key+'-avant-import-'+new Date().toISOString().replace(/[:.]/g,'-');

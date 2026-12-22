@@ -24,7 +24,10 @@
     try { sessionStorage.setItem(key, value); } catch (_) {}
   }
   function inExercise() {
-    return !!document.body?.classList.contains('qpjb-training-in-quiz');
+    const quiz = document.getElementById?.('vquizz');
+    const loading = quiz?.querySelector('#quizz-loading');
+    return !!document.body?.classList.contains('qpjb-training-in-quiz') ||
+      !!(quiz && quiz.style.display !== 'none' && (quiz.classList.contains('is-session') || (loading && !loading.hidden)));
   }
 
   async function publishedRevision() {
@@ -51,16 +54,22 @@
     }
     if (get(RELOAD_KEY) === revision) { pending = null; return; }
     activating = true;
-    pending = null;
-    set(RELOAD_KEY, revision);
-    set(VERSION_KEY, revision);
-    set(AUTO_RELOAD_KEY, '1'); // permet de restaurer l'écran en cours
+    pending = revision;
     try {
       if ('serviceWorker' in navigator) {
         const registration = await navigator.serviceWorker.getRegistration('/QPJB/');
         if (registration) await registration.update();
       }
     } catch (_) {}
+    // La navigation a pu commencer pendant le téléchargement du worker.
+    if (inExercise() || document.hidden || navigator.onLine === false) {
+      activating = false;
+      return;
+    }
+    pending = null;
+    set(RELOAD_KEY, revision);
+    set(VERSION_KEY, revision);
+    set(AUTO_RELOAD_KEY, '1'); // permet de restaurer l'écran en cours
     // Le service worker charge HTML/CSS/JS/JSON en réseau d'abord (no-store).
     try { location.reload(); }
     finally { activating = false; }

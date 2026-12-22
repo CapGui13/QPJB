@@ -7,13 +7,14 @@ const code = fs.readFileSync(path.join(__dirname,'..','site-update.js'),'utf8');
 
 const storage=new Map(),events={};
 let clock=100000,sha='a'.repeat(40),reloads=0,swUpdates=0;
-let checks=0,online=true,hidden=false,inQuiz=false,interval=null,manifestUnavailable=false;
+let checks=0,online=true,hidden=false,inQuiz=false,inGuided=false,loadingGuided=false,interval=null,manifestUnavailable=false;
 const tick=()=>new Promise(resolve=>setImmediate(()=>setImmediate(resolve)));
 const context={
   location:{protocol:'https:',reload(){reloads++}},
   window:{addEventListener(name,fn){events[name]=fn}},
   document:{
     get hidden(){return hidden},
+    getElementById(id){assert.equal(id,'vquizz');return {style:{display:(inGuided||loadingGuided)?'block':'none'},classList:{contains(name){assert.equal(name,'is-session');return inGuided}},querySelector(){return {hidden:!loadingGuided}}}},
     get body(){return {classList:{contains(name){
       assert.equal(name,'qpjb-training-in-quiz');return inQuiz;
     }}}},
@@ -62,5 +63,11 @@ const context={
   assert.equal(reloads,3,'Returning to the tab detects a new deployment');
   manifestUnavailable=true;sha='e'.repeat(40);clock+=180000;interval();await tick();
   assert.equal(reloads,3,'Unavailable version file does not interrupt the session');
+  manifestUnavailable=false;inGuided=true;clock+=180000;interval();await tick();
+  assert.equal(reloads,3,'A new revision must not interrupt a guided/free quiz session');
+  inGuided=false;loadingGuided=true;events['qpjb-training-safe-update']();await tick();
+  assert.equal(reloads,3,'Pending version waits while an embedded quiz loads');
+  loadingGuided=false;events['qpjb-training-safe-update']();await tick();
+  assert.equal(reloads,4,'The pending guided revision applies once the session has ended');
   console.log(JSON.stringify({result:'PASS',checks,reloads,swUpdates}));
 })().catch(err=>{console.error(err);process.exitCode=1});

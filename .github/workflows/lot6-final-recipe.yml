@@ -19,6 +19,10 @@ on:
       - 'tests/site-update.cjs'
       - 'tests/document-media-cache.cjs'
       - 'tests/v55-navigation-regressions.cjs'
+      - 'qpjb-progress-backup.js'
+      - 'tests/v55-multitab.cjs'
+      - 'tests/qpjb-progress-backup*.cjs'
+      - 'tests/post-audit-resilience.cjs'
       - '.github/workflows/lot6-final-recipe.yml'
   workflow_dispatch:
 permissions:
@@ -59,6 +63,12 @@ jobs:
           ln -s . /tmp/public/QPJB
           python -m http.server 8765 --directory /tmp/public --bind 127.0.0.1 >/tmp/lot3-http.log 2>&1 &
           PW_BROWSER=${{ matrix.browser }} node tests/lot3-offline-performance.cjs
+      - name: Post-publication data safety and recovery
+        if: always()
+        run: |
+          PW_BROWSER=${{ matrix.browser }} node tests/v55-multitab.cjs http://127.0.0.1:8765/QPJB/
+          PW_BROWSER=${{ matrix.browser }} node tests/qpjb-progress-backup-browser.cjs
+          PW_BROWSER=${{ matrix.browser }} node tests/post-audit-resilience.cjs /tmp/public
       - name: Interface screenshots and geometry
         if: always()
         run: PW_BROWSER=${{ matrix.browser }} node tests/lot4-interface.cjs
@@ -73,3 +83,4 @@ jobs:
           node tests/site-update.cjs
           node tests/document-media-cache.cjs
           node tests/v55-navigation-regressions.cjs
+          node tests/qpjb-progress-backup.cjs

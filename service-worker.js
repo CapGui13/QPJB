@@ -8,6 +8,7 @@ const MEDIA_CACHE = 'qpjb-media-v1';
 const TRAINING_SHELL = [
   BASE,
   BASE + 'site-update.js?v=1',
+  BASE + 'qpjb-progress-backup.js?v=1',
   BASE + 'manifest.json?v=8',
   BASE + 'qpjb-logo-fixed.svg?v=1',
   BASE + 'qpjb-design-tokens.css?v=20261029e',
@@ -151,6 +152,16 @@ self.addEventListener('message', event => {
     });
     event.waitUntil(task);
     return;
+  }
+  if (event.data?.type === 'QPJB_CHECK_OFFLINE') {
+    // Status query only: never download data on an unknown or metered connection.
+    const task=(async()=>{
+      const cache=await caches.open(CACHE);
+      const required=[...TRAINING_SHELL,...BACKGROUND_TRAINING,...BACKGROUND_QUIZZ,...BACKGROUND_FIXED];
+      for(const path of required)if(!await cache.match(path))return false;
+      return true;
+    })().catch(()=>false).then(ok=>{try{event.ports?.[0]?.postMessage({type:'QPJB_OFFLINE_READY',ok})}catch(_){}});
+    event.waitUntil(task);return;
   }
   if (event.data?.type !== 'QPJB_PREFETCH_OFFLINE') return;
   if (!warmPromise) {
