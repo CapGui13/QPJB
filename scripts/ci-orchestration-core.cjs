@@ -4,7 +4,7 @@
 const assert = require('node:assert/strict');
 const SHA = /^[0-9a-f]{40}$/;
 const LEVELS = ['DOC_ONLY','QUICK','UI','TARGETED','BIDDING','RESILIENCE','DOMAINS','FULL'];
-const DOMAIN_JOBS = ['QPJB domaines chromium','QPJB domaines webkit'];
+const DOMAIN_JOBS = ['QPJB archive domaines','QPJB domaines chromium','QPJB domaines webkit'];
 const JOBS = {
   DOC_ONLY: [],
   QUICK: ['QPJB quick'],

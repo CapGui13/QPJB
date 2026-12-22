@@ -6,7 +6,7 @@ const names={
  'Audit des données et du code':'integrity','Simulations longues du parcours V1':'parcours-long',
  'Validation chromium':'smoke','Validation webkit':'webkit',
  'QPJB quick':'quick','QPJB UI chromium':'ui-chromium','QPJB UI webkit':'ui-webkit',
- 'QPJB domaines chromium':'domain-chromium','QPJB domaines webkit':'domain-webkit'
+ 'QPJB archive domaines':'domain-archive','QPJB domaines chromium':'domain-chromium','QPJB domaines webkit':'domain-webkit'
 };
 const needs=JSON.parse(env.NEEDS_JSON);
 const statuses={plan:needs.plan?.result};

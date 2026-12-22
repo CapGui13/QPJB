@@ -69,13 +69,22 @@ for(const browser of ['chromium','webkit']) {
   assert.match(job('ui-'+browser), /needs\.plan\.outputs\.level == 'UI'/);
 }
 assert.match(job('verdict'), /if: always\(\)/);
-assert.match(job('verdict'), /needs: \[plan, quick, ui-chromium, ui-webkit, integrity, parcours-long, smoke, webkit, domain-chromium, domain-webkit\]/);
+assert.match(job('verdict'), /needs: \[plan, quick, ui-chromium, ui-webkit, integrity, parcours-long, smoke, webkit, domain-archive, domain-chromium, domain-webkit\]/);
 assert.match(job('verdict'), /node scripts\/ci-orchestration-verdict\.cjs/);
 // Lot 6 coverage remains available manually, and every domain browser job
 // becomes an attested dependency of the source verdict (including FULL).
+const domainArchive=job('domain-archive');
+assert(domainArchive.includes('["BIDDING","RESILIENCE","DOMAINS","FULL"]'));
+assert(domainArchive.includes('sha256sum public.tar'));
+assert(domainArchive.includes('if-no-files-found: error'));
+assert(domainArchive.includes('github.run_attempt'));
 for(const engine of ['chromium','webkit']){
  const body=job('domain-'+engine);
- assert.match(body,/needs: plan/);
+ assert.match(body,/needs: \[plan, domain-archive\]/);
+ assert(body.includes('sha256sum -c public.tar.sha256'));
+ assert(body.includes('qpjb-domain-archive-'));
+ assert(body.includes('github.run_attempt'));
+ assert(body.includes('site-version.json'));
  assert(body.includes('["BIDDING","RESILIENCE","DOMAINS","FULL"]'));
  assert(body.includes('["BIDDING","DOMAINS","FULL"]'));
  assert(body.includes('["RESILIENCE","DOMAINS","FULL"]'));

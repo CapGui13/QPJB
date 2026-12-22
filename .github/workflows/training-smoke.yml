@@ -301,9 +301,38 @@ jobs:
           retention-days: 7
           if-no-files-found: warn
 
+  domain-archive:
+    name: QPJB archive domaines
+    needs: plan
+    if: ${{ contains(fromJSON('["BIDDING","RESILIENCE","DOMAINS","FULL"]'), needs.plan.outputs.level) }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Construire une seule archive exacte
+        run: |
+          python3 -m pip install Pillow==12.0.0
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          python3 scripts/build_catalogue.py
+          python3 scripts/build_public_site.py --output /tmp/public
+          mkdir -p /tmp/qp-bundle
+          tar --sort=name -cf /tmp/qp-bundle/public.tar -C /tmp/public .
+          (cd /tmp/qp-bundle && sha256sum public.tar > public.tar.sha256)
+          printf '%s\n' "$GITHUB_SHA" > /tmp/qp-bundle/revision
+      - uses: actions/upload-artifact@v4
+        with:
+          name: qpjb-domain-archive-${{ github.sha }}-${{ github.run_attempt }}
+          path: /tmp/qp-bundle/
+          if-no-files-found: error
+          retention-days: 1
+
   domain-chromium:
     name: QPJB domaines chromium
-    needs: plan
+    needs: [plan, domain-archive]
     if: ${{ contains(fromJSON('["BIDDING","RESILIENCE","DOMAINS","FULL"]'), needs.plan.outputs.level) }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -320,16 +349,19 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - uses: actions/setup-python@v5
+      - uses: actions/download-artifact@v4
         with:
-          python-version: '3.12'
-      - name: Préparer une archive publique exacte
+          name: qpjb-domain-archive-${{ github.sha }}-${{ github.run_attempt }}
+          path: /tmp/qp-bundle
+      - name: Vérifier et servir l'archive commune
         run: |
           npm install --no-save --package-lock=false playwright@1.64.1
-          python3 -m pip install Pillow==12.0.0
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          python3 scripts/build_catalogue.py
-          python3 scripts/build_public_site.py --output /tmp/public
+          test "$(cat /tmp/qp-bundle/revision)" = "$GITHUB_SHA"
+          (cd /tmp/qp-bundle && sha256sum -c public.tar.sha256)
+          mkdir -p /tmp/public
+          tar -xf /tmp/qp-bundle/public.tar -C /tmp/public
+          node -e "require('node:assert/strict').equal(require('/tmp/public/site-version.json').revision,process.env.GITHUB_SHA)"
           mkdir -p /tmp/qp-host
           ln -s /tmp/public /tmp/qp-host/QPJB
           python3 -m http.server 8765 --directory /tmp/qp-host --bind 127.0.0.1 >/tmp/qp-domain-http.log 2>&1 &
@@ -387,7 +419,7 @@ jobs:
 
   domain-webkit:
     name: QPJB domaines webkit
-    needs: plan
+    needs: [plan, domain-archive]
     if: ${{ contains(fromJSON('["BIDDING","RESILIENCE","DOMAINS","FULL"]'), needs.plan.outputs.level) }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -404,16 +436,19 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - uses: actions/setup-python@v5
+      - uses: actions/download-artifact@v4
         with:
-          python-version: '3.12'
-      - name: Préparer une archive publique exacte
+          name: qpjb-domain-archive-${{ github.sha }}-${{ github.run_attempt }}
+          path: /tmp/qp-bundle
+      - name: Vérifier et servir l'archive commune
         run: |
           npm install --no-save --package-lock=false playwright@1.64.1
-          python3 -m pip install Pillow==12.0.0
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          python3 scripts/build_catalogue.py
-          python3 scripts/build_public_site.py --output /tmp/public
+          test "$(cat /tmp/qp-bundle/revision)" = "$GITHUB_SHA"
+          (cd /tmp/qp-bundle && sha256sum -c public.tar.sha256)
+          mkdir -p /tmp/public
+          tar -xf /tmp/qp-bundle/public.tar -C /tmp/public
+          node -e "require('node:assert/strict').equal(require('/tmp/public/site-version.json').revision,process.env.GITHUB_SHA)"
           mkdir -p /tmp/qp-host
           ln -s /tmp/public /tmp/qp-host/QPJB
           python3 -m http.server 8765 --directory /tmp/qp-host --bind 127.0.0.1 >/tmp/qp-domain-http.log 2>&1 &
@@ -454,7 +489,7 @@ jobs:
 
   verdict:
     name: QPJB verdict V1 ${{ needs.plan.outputs.level }} ${{ github.sha }} ${{ needs.plan.outputs.base }}
-    needs: [plan, quick, ui-chromium, ui-webkit, integrity, parcours-long, smoke, webkit, domain-chromium, domain-webkit]
+    needs: [plan, quick, ui-chromium, ui-webkit, integrity, parcours-long, smoke, webkit, domain-archive, domain-chromium, domain-webkit]
     if: always()
     runs-on: ubuntu-latest
     steps:
