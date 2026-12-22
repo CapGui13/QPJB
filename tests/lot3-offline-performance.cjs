@@ -45,8 +45,12 @@ const base=process.argv[2]||'http://127.0.0.1:8765/QPJB/';
   const first=await page.evaluate(()=>QPJBFixedPilot.state());
   assert.ok(first.active.ids.length>0,'First session has cards');
   for(let i=0;i<first.active.ids.length;i++){
+   const previous=await page.locator('#pass').elementHandle();
    await page.locator('#pass').click();
    await page.waitForFunction(n=>{const s=QPJBFixedPilot.state();return !s.active||s.active.answers.length===n},i+1);
+   // The answer is persisted before the asynchronous fade renders the next card.
+   await previous.waitForElementState('hidden');
+   await previous.dispose();
   }
   await page.locator('#session-summary-title').waitFor({state:'visible'});
   const completed=await page.evaluate(()=>QPJBFixedPilot.state());
