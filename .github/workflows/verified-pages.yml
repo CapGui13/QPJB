@@ -187,7 +187,7 @@ jobs:
           [[ "$ARTIFACT_ID" =~ ^[0-9]+$ ]]
           gh api "repos/${GITHUB_REPOSITORY}/actions/artifacts/${ARTIFACT_ID}/zip" > "$RUNNER_TEMP/pages-rest.zip"
           python3 - <<'PY'
-          import hashlib, json, os, pathlib, tarfile, zipfile
+          import hashlib, json, os, pathlib, re, tarfile, zipfile
           root=pathlib.Path(os.environ["RUNNER_TEMP"])
           raw=root/"pages-rest.zip"
           assert "sha256:"+hashlib.sha256(raw.read_bytes()).hexdigest()==os.environ["DIGEST"]
@@ -207,7 +207,27 @@ jobs:
                       assert str(p) not in files, "duplicate tar member"
                       files[str(p)]=m
               assert aliases.issubset(files) and ".nojekyll" in files
-              assert json.load(t.extractfile(files["site-version.json"]))=={"revision":os.environ["VERIFIED_SHA"]}
+              version=json.load(t.extractfile(files["site-version.json"]))
+              assert set(version)=={"revision","runtime"} and version["revision"]==os.environ["VERIFIED_SHA"]
+              stamp=version["runtime"]
+              assert isinstance(stamp,str) and re.fullmatch(r"[a-f0-9]{64}",stamp)
+              worker=t.extractfile(files["service-worker.js"]).read()
+              cache=("const CACHE = 'qpjb-v133-runtime-"+stamp+"';").encode()
+              assert worker.count(cache)==1
+              matches=re.findall(br"^const RUNTIME_HASHES = (\{[^\n]*\});",worker,re.M)
+              assert len(matches)==1
+              hashes=json.loads(matches[0])
+              canonical=json.dumps(hashes,sort_keys=True,separators=(",",":"),ensure_ascii=True).encode()
+              assert matches[0]==canonical
+              required={"index.html","site-update.js","quizz.html","quizz-parcours-fixe-preview.html",
+                        "entrainement/training-app.js","entrainement/training-data-bootstrap.js",
+                        "entrainement/training-bidding-presentation.js"}
+              assert required.issubset(hashes)
+              for path,digest in hashes.items():
+                  assert isinstance(path,str) and path in files and re.fullmatch(r"[a-f0-9]{64}",digest)
+                  assert hashlib.sha256(t.extractfile(files[path]).read()).hexdigest()==digest,path
+              original=worker.replace(cache,b"const CACHE = 'qpjb-v133-runtime-source';").replace(b"const RUNTIME_HASHES = "+canonical+b";",b"const RUNTIME_HASHES = null;")
+              assert hashlib.sha256(original+b"\0"+canonical).hexdigest()==stamp,"Runtime stamp mismatch"
               print("Archive attestée :",len(files),"fichiers ; 7 alias ; SHA",os.environ["VERIFIED_SHA"])
           PY
           # Last freshness check, immediately before deploy-pages. There is no

@@ -78,6 +78,9 @@ assert(domainArchive.includes('["BIDDING","RESILIENCE","DOMAINS","FULL"]'));
 assert(domainArchive.includes('sha256sum public.tar'));
 assert(domainArchive.includes('if-no-files-found: error'));
 assert(domainArchive.includes('github.run_attempt'));
+assert(domainArchive.includes('tests/runtime-cache-stamp.py'));
+assert(domainArchive.includes('previous.tar.sha256'));
+assert(domainArchive.includes('scripts/build_public_site.py tests/runtime-cache-release-cycle.cjs'));
 for(const engine of ['chromium','webkit']){
  const body=job('domain-'+engine);
  assert.match(body,/needs: \[plan, domain-archive\]/);
@@ -85,6 +88,9 @@ for(const engine of ['chromium','webkit']){
  assert(body.includes('qpjb-domain-archive-'));
  assert(body.includes('github.run_attempt'));
  assert(body.includes('site-version.json'));
+ assert(body.includes('tests/runtime-cache-corruption.cjs'));
+ assert(body.includes('tests/runtime-cache-release-cycle.cjs'));
+ assert(body.includes('sha256sum -c previous.tar.sha256'));
  assert(body.includes('["BIDDING","RESILIENCE","DOMAINS","FULL"]'));
  assert(body.includes('["BIDDING","DOMAINS","FULL"]'));
  assert(body.includes('["RESILIENCE","DOMAINS","FULL"]'));

@@ -1,0 +1,25 @@
+'use strict';
+const assert=require('node:assert/strict');
+const {REFERENCE,WORKFLOW,isInput,campaignBody,decide}=require('../scripts/v55-campaign-scope.cjs');
+for(const f of ['quizz.html','quizz-parcours.js','quizz-durable-m6-lab.js','parcours-recommandations.js','tests/durable-m6-campaign.cjs','tests/editorial-m7-integration.cjs','audits/audit3000-20261127/INTEGRATION-CATALOGUE.json','audits/refonte-editoriale/lot-1.json'])assert(isInput(f),f);
+for(const f of ['entrainement/training-app.js','scripts/build_public_site.py','service-worker.js','docs/audit.md'])assert(!isInput(f),f);
+const head='b'.repeat(40);
+const inputs=Array.from({length:12},(_,i)=>'100644 blob '+String(i).padStart(40,'0')+'\tquizz-x'+i+'.js');inputs.push('100644 blob '+'a'.repeat(40)+'\tquizz.html');
+const html='<script id="training-data" type="application/json">{"exercises":[]}</script>';
+const workflow='jobs:\n  historical-comparison:\n    steps:\n      - uses: actions/setup-node@v4\n        with:\n          node-version: 22\n      - run: |\n          node tests/durable-m6-campaign.cjs pair aide 11 180\n      - uses: actions/upload-artifact@v4\n  performance:\n    steps: []\n';
+const fake=(changed=[],command=workflow,proof=true,candidateHTML=html)=>({git(args){
+ const ref=args[args[0]==='ls-tree'?3:1];
+ if(args[0]==='ls-tree')return (ref===REFERENCE?inputs:[...inputs.map(x=>x.endsWith('\tquizz.html')?x.replace('a'.repeat(40),'b'.repeat(40)):x),...changed]).join('\0')+'\0';
+ assert.equal(args[0],'show');if(ref.endsWith(':quizz.html'))return ref===REFERENCE+':quizz.html'?html:candidateHTML;return ref===REFERENCE+':'+WORKFLOW?workflow:command;
+},historicalProof:()=>proof});
+assert.equal(decide(head,'pull_request',fake()).run,false);
+assert.equal(decide(head,'pull_request',fake([],workflow,true,html+'<style>body{color:red}</style>')).run,false);
+assert.equal(decide(head,'pull_request',fake([],workflow,true,html.replace('[]','[1]'))).run,true);
+assert.equal(decide(head,'workflow_dispatch',fake()).run,true);
+assert.equal(decide(head,'pull_request',fake(['100644 blob '+'f'.repeat(40)+'\tentrainement/training-app.js'])).run,false);
+assert.equal(decide(head,'pull_request',fake(['100644 blob '+'f'.repeat(40)+'\tquizz-new.js'])).run,true);
+assert.equal(decide(head,'pull_request',fake([],workflow.replace('aide 11','aide 47'))).run,true);
+assert.equal(decide(head,'pull_request',fake([],workflow.replace('node-version: 22','node-version: 24'))).run,true);
+assert.equal(decide(head,'pull_request',fake([],workflow,false)).run,true);
+assert.throws(()=>campaignBody('unknown'));
+console.log('V55_CAMPAIGN_SCOPE_PASS');

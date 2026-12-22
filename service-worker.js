@@ -1,7 +1,10 @@
 // QPJB — ressources essentielles disponibles sans réseau après la première installation.
 // Le cache dynamique reste réseau-d'abord afin que les documents et séances publiés
 // soient actualisés dès qu'une connexion est disponible.
-const CACHE = 'qpjb-v132-v55-offline';
+// The public builder stamps a new namespace only when runtime bytes change.
+const CACHE = 'qpjb-v133-runtime-source';
+const RUNTIME_HASHES = null; // replaced in the published archive by the builder
+const RUNTIME_STAMP = RUNTIME_HASHES ? CACHE.slice('qpjb-v133-runtime-'.length) : null;
 const BASE = '/QPJB/';
 // Les documents inchangés restent disponibles lors des mises à jour de l'application.
 const MEDIA_CACHE = 'qpjb-media-v1';
@@ -48,13 +51,59 @@ const BACKGROUND_FIXED = [
   BASE + 'qpjb-fixed-nav-v55.js?v=55-fast1'
 ];
 let warmPromise = null;
+const requiredRuntime = [...TRAINING_SHELL,...BACKGROUND_TRAINING,...BACKGROUND_QUIZZ,...BACKGROUND_FIXED];
+function runtimeDigest(resource) {
+  if (!RUNTIME_HASHES) return null;
+  const url = new URL(typeof resource === 'string' ? resource : resource.url,self.location.origin);
+  if (url.origin !== self.location.origin || !url.pathname.startsWith(BASE)) return null;
+  let key;
+  try { key=decodeURIComponent(url.pathname.slice(BASE.length)); } catch (_) { return null; }
+  if (!key || key.endsWith('/')) key += 'index.html';
+  return Object.hasOwn(RUNTIME_HASHES,key) ? RUNTIME_HASHES[key] : null;
+}
+async function verifiedRuntime(response,resource) {
+  if (!response?.ok || response.status !== 200) return false;
+  const expected=runtimeDigest(resource);
+  if (!expected) return true;
+  try {
+    const bytes=await response.clone().arrayBuffer();
+    const digest=await crypto.subtle.digest('SHA-256',bytes);
+    return Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('')===expected;
+  } catch (_) { return false; }
+}
+async function compatibleHit(cache,request,url) {
+  const first=await cache.match(request);
+  const fromExact=!!first;
+  const hit=first||await cache.match(url.pathname,{ignoreSearch:true});
+  if(!hit)return null;
+  if(!runtimeDigest(url.href))return hit;
+  if(!await verifiedRuntime(hit,url.href))return null;
+  // Do not return the response whose clone was consumed for fingerprinting.
+  // Read a fresh Response from Cache Storage (WebKit navigation streams).
+  return fromExact?await cache.match(request):await cache.match(url.pathname,{ignoreSearch:true});
+}
+async function freshRuntime(resource) {
+  const response=await fetch(resource,{cache:'reload'});
+  if (!await verifiedRuntime(response,resource)) throw new Error('Cache QPJB incomplet ou version incohérente : '+resource);
+  return response;
+}
+async function reusableRuntime(cache,resource,previous) {
+  if (!runtimeDigest(resource)) return false;
+  for (const name of previous) {
+    const hit=await (await caches.open(name)).match(resource);
+    if (hit && await verifiedRuntime(hit,resource)) {
+      await cache.put(resource,hit);
+      return true;
+    }
+  }
+  return false;
+}
 async function cacheOfflineResources() {
-  const cache = await caches.open(CACHE);
-  for (const resource of [...BACKGROUND_TRAINING, ...BACKGROUND_QUIZZ, ...BACKGROUND_FIXED]) {
-    if (await cache.match(resource)) continue;
-    const response = await fetch(resource, {cache: 'no-cache'});
-    if (!response.ok) throw new Error('Cache QPJB incomplet: ' + resource);
-    await cache.put(resource, response);
+  const cache=await caches.open(CACHE);
+  for (const resource of requiredRuntime) {
+    const hit=await cache.match(resource);
+    if (hit && await verifiedRuntime(hit,resource)) continue;
+    await cache.put(resource,await freshRuntime(resource));
   }
   return true;
 }
@@ -135,6 +184,11 @@ async function cacheOfflineDocuments(resources, download) {
   return {type:'QPJB_DOCUMENTS_READY',ok:ready===resources.length,ready,total:resources.length};
 }
 self.addEventListener('message', event => {
+  if(event.data?.type==='QPJB_RUNTIME_VERSION'){
+    event.ports?.[0]?.postMessage({type:'QPJB_RUNTIME_VERSION',runtime:RUNTIME_STAMP});
+    return;
+  }
+
   if (event.data?.type === 'QPJB_PREFETCH_DOCUMENTS') {
     const resources=documentResources(event.data);
     const download=event.data.download!==false;
@@ -158,10 +212,9 @@ self.addEventListener('message', event => {
     // Status query only: never download data on an unknown or metered connection.
     const task=(async()=>{
       const cache=await caches.open(CACHE);
-      const required=[...TRAINING_SHELL,...BACKGROUND_TRAINING,...BACKGROUND_QUIZZ,...BACKGROUND_FIXED];
-      for(const path of required)if(!await cache.match(path))return false;
+      for(const path of requiredRuntime)if(!await verifiedRuntime(await cache.match(path),path))return false;
       return true;
-    })().catch(()=>false).then(ok=>{try{event.ports?.[0]?.postMessage({type:'QPJB_OFFLINE_READY',ok})}catch(_){}});
+    })().catch(()=>false).then(ok=>{try{event.ports?.[0]?.postMessage({type:'QPJB_OFFLINE_READY',ok,...(RUNTIME_STAMP?{runtime:RUNTIME_STAMP}:{})})}catch(_){}});
     event.waitUntil(task);return;
   }
   if (event.data?.type !== 'QPJB_PREFETCH_OFFLINE') return;
@@ -175,14 +228,23 @@ self.addEventListener('message', event => {
   // Permet aux tests de vérifier la fin du téléchargement sans minuterie.
   if (event.ports?.[0]) {
     event.waitUntil(task.then(ok => {
-      try { event.ports[0].postMessage({type:'QPJB_OFFLINE_READY',ok}); } catch (_) {}
+      try { event.ports[0].postMessage({type:'QPJB_OFFLINE_READY',ok,...(RUNTIME_STAMP?{runtime:RUNTIME_STAMP}:{})}); } catch (_) {}
     }));
   }
 });
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
-    const cache = await caches.open(CACHE);
-    await cache.addAll(TRAINING_SHELL);
+    const cache=await caches.open(CACHE);
+    const previous=(await caches.keys()).filter(key=>key.startsWith('qpjb-')&&key!==CACHE&&key!==MEDIA_CACHE);
+    // Migrate unchanged, already-downloaded resources only after verifying
+    // their bytes. Fetch fresh shell misses; do not download missing optional
+    // resources until the usual normal-network/explicit background prefetch.
+    for(const resource of TRAINING_SHELL){
+      if(!await reusableRuntime(cache,resource,previous))await cache.put(resource,await freshRuntime(resource));
+    }
+    for(const resource of [...BACKGROUND_TRAINING,...BACKGROUND_QUIZZ,...BACKGROUND_FIXED]){
+      await reusableRuntime(cache,resource,previous);
+    }
     await self.skipWaiting();
   })());
 });
@@ -225,7 +287,7 @@ self.addEventListener('fetch', event => {
         const hit=await existing.promise;if(hit)return hit.clone();
       }
       const promise=fetch(url.href,{cache:'no-cache',signal:AbortSignal.timeout(30000)}).then(async response=>{
-        if(!response.ok)return null;
+        if(!await verifiedRuntime(response,url.href))return null;
         try{await cache.put(url.href,response.clone())}catch(_){}
         return response;
       }).catch(()=>null);
@@ -251,6 +313,11 @@ self.addEventListener('fetch', event => {
         cache: freshTraining || freshCode ? 'no-cache' : 'default',
         signal: AbortSignal.timeout(/\/quizz(?:-parcours-fixe-preview)?\.html$/.test(url.pathname)?30000:6500)
       });
+      if(runtimeDigest(url.href)&&!await verifiedRuntime(response,url.href)){
+        const compatible=await compatibleHit(cache,request,url);
+        if(compatible)return compatible;
+        return new Response(null,{status:503});
+      }
       if (response.ok && response.status !== 204) {
         try {
           if (immutableMedia) {
@@ -261,7 +328,7 @@ self.addEventListener('fetch', event => {
       return response;
     } catch (error) {
       const cached = immutableMedia ? await mediaHit(mediaCache,cache,request) :
-        (await cache.match(request) || await cache.match(url.pathname, {ignoreSearch: true}));
+        await compatibleHit(cache,request,url);
       if (cached) return cached;
       // L'écran de lancement optimisé est facultatif. En cas de cache manquant,
       // son callback onload active le dessin de secours. Ne jamais mémoriser

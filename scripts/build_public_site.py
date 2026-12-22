@@ -282,6 +282,28 @@ def build_splash(root, out):
     print("SPLASH_PRECOMPUTED:",target.stat().st_size,"bytes; background",bg,"offsets",payload["x"],payload["y"])
     return {relative}
 
+def stamp_runtime_worker(out):
+    """Namespace exact mutable runtime bytes; document/media identities stay separate."""
+    worker=out/'service-worker.js'
+    original=worker.read_bytes()
+    # Do not let a catalogue-only revision force a re-download of the app.
+    paths=(CORE|TRAINING|V55_RUNTIME)-{'service-worker.js','site-version.json','catalogue.json','config.json'}
+    paths |= {p.relative_to(out).as_posix() for p in (out/'entrainement/assets').glob('*.webp')}
+    manifest={p:hashlib.sha256((out/p).read_bytes()).hexdigest() for p in sorted(paths)}
+    encoded=json.dumps(manifest,sort_keys=True,separators=(',',':'),ensure_ascii=True).encode()
+    revision=hashlib.sha256(original+b'\0'+encoded).hexdigest()
+    a=b"const CACHE = 'qpjb-v133-runtime-source';"
+    b=b'const RUNTIME_HASHES = null;'
+    if original.count(a)!=1 or original.count(b)!=1:
+        raise ValueError('Missing unique runtime worker markers')
+    worker.write_bytes(original.replace(a,("const CACHE = 'qpjb-v133-runtime-"+revision+"';").encode()).replace(b,b'const RUNTIME_HASHES = '+encoded+b';'))
+    version_file=out/'site-version.json'
+    version=json.loads(version_file.read_text(encoding='utf-8'))
+    version['runtime']=revision
+    version_file.write_text(json.dumps(version,separators=(',',':'))+'\n',encoding='utf-8')
+    print('RUNTIME_CACHE:',revision,len(manifest),'resources')
+    return revision
+
 def build(root,out):
     root=root.resolve();out=out.resolve()
     if out==root or out in root.parents or out.exists():
@@ -297,6 +319,7 @@ def build(root,out):
             target.write_bytes(compile_v55(root))
         else:
             shutil.copyfile(root/src,target)
+    stamp_runtime_worker(out)
     generated = build_thumbnails(root, out) | build_splash(root, out)
     # Generate DUP files from the same catalogue and exact verified PBN sources.
     dup = runpy.run_path(str(root / "scripts/build_dup.py"))

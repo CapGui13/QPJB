@@ -15,7 +15,7 @@ const server=http.createServer((req,res)=>{
   if(fs.statSync(file).isDirectory())file=path.join(file,'index.html');
   res.writeHead(200,{'content-type':types[path.extname(file)]||'application/octet-stream'});
   // Test-only observation of the exact selected card, inside the private runtime scope.
-  if(path.basename(file)==='quizz.html'){
+  if(path.basename(file)==='quizz.html' && new URL(req.url,'http://localhost').searchParams.get('test-observe')==='1'){
    const html=fs.readFileSync(file,'utf8');
    const marker='function render(){\n const x=deck[position];stats();';
    if(!html.includes(marker))throw Error('Missing quiz observation point');
@@ -29,7 +29,7 @@ const server=http.createServer((req,res)=>{
  await new Promise(resolve=>server.listen(8766,'127.0.0.1',resolve));
  const engine=process.env.PW_BROWSER||'chromium';
  assert.ok(['chromium','webkit'].includes(engine));
- const browser=await ({chromium,webkit})[engine].launch({headless:true,args:engine==='chromium'?['--no-sandbox']:[]});
+ const browser=await ({chromium,webkit})[engine].launch({headless:true,...(process.env.PW_EXECUTABLE?{executablePath:process.env.PW_EXECUTABLE}:{}),args:engine==='chromium'?['--no-sandbox']:[]});
  const errors=[];
  try{
   const context=await browser.newContext({...devices['iPhone 12'],locale:'fr-FR',reducedMotion:'reduce'});
@@ -77,7 +77,7 @@ const server=http.createServer((req,res)=>{
     },value);
   };
 
-  await page.goto('http://127.0.0.1:8766/QPJB/quizz.html?legacy=1',{waitUntil:'domcontentloaded'});
+  await page.goto('http://127.0.0.1:8766/QPJB/quizz.html?legacy=1&test-observe=1',{waitUntil:'domcontentloaded'});
   // Reprise de progression après la correction du seuil Stayman : archiver le passé,
   // réinitialiser uniquement la question rectifiée et éviter les migrations répétées.
   await page.evaluate(()=>{
@@ -596,6 +596,7 @@ const server=http.createServer((req,res)=>{
     await app.waitForFunction(()=>scrollY>40);
     assert.equal(await child.evaluate(()=>scrollY),0,'PC: scroll through the answered question stays on the parent');
     await app.goto('http://127.0.0.1:8766/QPJB/quizz.html?legacy=1',{waitUntil:'domcontentloaded'});
+    await app.locator('#topic').waitFor({state:'attached'});
     assert.equal(await app.locator('html.quizz-parent-scroll').count(),0,'Standalone desktop retains native scroll');
     console.log('QUIZZ EMBEDDED PC WHEEL PASS '+engine);
   }finally{await desktopContext.close()}
@@ -606,7 +607,7 @@ const server=http.createServer((req,res)=>{
   try{
     const motion=await motionContext.newPage();
     motion.on('pageerror',e=>errors.push(e.message));
-    await motion.goto('http://127.0.0.1:8766/QPJB/quizz.html?legacy=1',{waitUntil:'domcontentloaded'});
+    await motion.goto('http://127.0.0.1:8766/QPJB/quizz.html?legacy=1&test-observe=1',{waitUntil:'domcontentloaded'});
     await motion.locator('#topic').selectOption('ouv');
     await motion.locator('#difficulty').selectOption('1');
     await motion.locator('#mode').selectOption('10');
