@@ -85,7 +85,7 @@ function testSummary(source){
       {result:'correct',assisted:false},{result:'correct',assisted:true},
       {result:'correct',assisted:true,hadFreeError:true},{result:'skipped'}
     ]});
-  vm.runInContext(source+'\nfixedFinish();',ctx);
+  vm.runInContext(source+'\nfixedFinishNow();',ctx);
   const html=$('body').innerHTML;
   assert.deepEqual([...html.matchAll(/<dd>(\d+)<\/dd>/g)].map(m=>Number(m[1])),[1,1,1,1],
     'summary categories must be mutually exclusive and include passed questions');
@@ -95,7 +95,7 @@ module.exports={testSummary};
 if(require.main===module){
   const {execFileSync}=require('node:child_process');
   const source=execFileSync('python3',['-c',
-    "import sys; sys.path.insert(0,'scripts'); import build_public_site as b; h=b.compile_v55(b.ROOT, packed=False).decode(); assert '<title>QPJB — Parcours guidé V55</title>' in h; assert 'QPJB V55 — ESSAI ISOLÉ — NON HOMOLOGUÉ' not in h; a=h.index('function fixedFinish(){'); z=h.index('function fixedExport()',a); print(h[a:z])"
+    "import sys; sys.path.insert(0,'scripts'); import build_public_site as b; h=b.compile_v55(b.ROOT, packed=False).decode(); assert '<title>QPJB — Parcours guidé V55</title>' in h; assert 'QPJB V55 — ESSAI ISOLÉ — NON HOMOLOGUÉ' not in h; a=h.index('function fixedFinishNow(){'); z=h.index('function fixedExport()',a); print(h[a:z])"
   ],{cwd:root,encoding:'utf8'});
   testSummary(source);
 }

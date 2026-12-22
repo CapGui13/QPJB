@@ -603,7 +603,10 @@ html.qpjb-quizz-loading #quizz-frame{height:100%!important}
 .quizz-loading-spinner{width:27px;height:27px;border:3px solid #665475;border-top-color:#d4b5ef;border-radius:50%;animation:qpjbTrainingSpin .85s linear infinite}
 @media(prefers-reduced-motion:reduce){.quizz-loading-spinner{animation:none}}
 </style>
-<style>button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible,[tabindex='0']:focus-visible{outline:3px solid #7955b5;outline-offset:3px;box-shadow:0 0 0 2px #fff}@media(prefers-color-scheme:dark){button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible,[tabindex='0']:focus-visible{outline-color:#d6baff;box-shadow:0 0 0 2px #211d27}}</style></head>
+<style>button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible,[tabindex='0']:focus-visible{outline:3px solid #7955b5;outline-offset:3px;box-shadow:0 0 0 2px #fff}@media(prefers-color-scheme:dark){button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible,[tabindex='0']:focus-visible{outline-color:#d6baff;box-shadow:0 0 0 2px #211d27}}</style><style>
+.offline-controls{margin-top:10px;padding:8px 0;display:flex;flex-wrap:wrap;align-items:center;gap:8px;color:inherit;font-size:12px}.offline-controls[hidden]{display:none}.offline-controls button{min-height:44px;padding:8px 12px;border:1px solid #8e72a5;border-radius:10px;background:#43344f;color:#f6ebff;font:inherit;font-size:13px;font-weight:700;line-height:1.35;cursor:pointer}.offline-controls button:focus-visible{outline:2px solid #d6baff;outline-offset:3px}.offline-controls button:disabled{opacity:.7}.offline-controls small{flex:1 0 100%;line-height:1.4}.offline-controls [role=status]{line-height:1.4}
+</style>
+</head>
 <body>
 
 <div id="splash"><div class="splash-stack"><img class="splash-original" id="splash-original" alt="QPJB — L’app du Quai"><img class="splash-blue" id="splash-blue" alt="" aria-hidden="true"></div></div>
@@ -754,7 +757,25 @@ function markSplashReady() {
       <a class="training-button" data-training-mode="play" href="./" onclick="event.preventDefault();qpjbTrainingShow('play')">Jeu de la carte</a>
       <a class="training-button training-button-quizz" data-training-mode="quizz" href="./quizz-parcours-fixe-preview.html" onclick="event.preventDefault();qpjbQuizzShow()" aria-label="Ouvrir le Quizz d’enchères">Quizz</a>
     </div>
+    <div class="offline-controls" id="qpjb-offline-controls" hidden>
+      <button type="button" id="qpjb-offline-download">Préparer le mode hors ligne</button>
+      <span id="qpjb-training-offline-status" role="status" aria-live="polite">Vérification du cache…</span>
+      <small>Préparation automatique en arrière-plan sur connexion normale. Environ 16 Mo au premier téléchargement ; sur réseau lent ou en économie de données, lancez-la à votre convenance.</small>
+    </div>
   </section>
+<div style="margin-top:12px">
+  <button class="training-button" style="width:100%" type="button" id="qpjb-global-backup" aria-expanded="false" aria-controls="qpjb-global-backup-panel">Sauvegarder / restaurer ma progression</button>
+  <div id="qpjb-global-backup-panel" hidden style="padding:12px;border:1px solid currentColor;border-radius:8px;margin-top:8px">
+    <p>Enregistrez votre progression sur cet appareil dans un fichier personnel. Cette sauvegarde inclut les exercices, le parcours et le quiz libre, ainsi que les anciennes progressions locales reconnues.</p>
+    <button class="training-button" type="button" id="qpjb-global-backup-export">Télécharger ma sauvegarde</button>
+    <p><label for="qpjb-global-backup-file">Restaurer une sauvegarde QPJB (JSON)</label></p>
+    <input id="qpjb-global-backup-file" type="file" accept=".json,application/json" style="max-width:100%">
+    <p><label><input id="qpjb-global-backup-close-tabs" type="checkbox"> J’ai fermé tous les autres onglets QPJB.</label></p>
+    <button class="training-button" type="button" id="qpjb-global-backup-restore" disabled>Restaurer intégralement</button>
+    <p id="qpjb-global-backup-status" role="status" aria-live="polite"></p>
+  </div>
+</div>
+  <script defer src="./qpjb-progress-backup.js?v=1"></script>
   <div class="config" id="seance-config">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
       <div class="cfg-label" style="margin-bottom:0">Séances disponibles <span id="seances-count"></span></div>
@@ -2203,26 +2224,57 @@ document.addEventListener('keydown', e => {
     // L'accueil devient utilisable AVANT de compléter le cache hors ligne.
     // Le téléchargement est décalé, ne bloque ni l'installation ni le rendu,
     // et peut reprendre après une coupure réseau (éléments déjà en cache ignorés).
-    let warmScheduled = false;
-    function warmTrainingOffline() {
-      if (warmScheduled || navigator.onLine === false) return;
-      warmScheduled = true;
-      navigator.serviceWorker.ready.then(registration => {
-        const dispatch = () => {
-          warmScheduled = false;
-          if (navigator.onLine === false) return;
-          (navigator.serviceWorker.controller || registration.active)
-            ?.postMessage({type:'QPJB_PREFETCH_OFFLINE'});
-        };
-        setTimeout(() => {
-          if (typeof requestIdleCallback === 'function')
-            requestIdleCallback(dispatch, {timeout:5000});
-          else dispatch();
-        }, 2500);
-      }).catch(() => {warmScheduled = false});
+    const offlineControls=document.getElementById('qpjb-offline-controls');
+    const offlineDownload=document.getElementById('qpjb-offline-download');
+    const offlineStatus=document.getElementById('qpjb-training-offline-status');
+    offlineControls.hidden=false;
+    let offlineRequested=false;
+    try{offlineRequested=sessionStorage.getItem('qpjb-offline-requested-v1')==='1'}catch(_){}
+    function shouldDownloadOffline(){
+      const connection=navigator.connection;
+      const constrained=!!connection?.saveData||['slow-2g','2g','3g'].includes(connection?.effectiveType);
+      return navigator.onLine!==false&&(offlineRequested||!constrained);
     }
+    let warmScheduled=false,trainingOfflineComplete=false,trainingOfflineBusy=false,trainingOfflineGeneration=0;
+    function updateOfflineControls(){
+      const docsComplete=document.getElementById('docs-offline-status')?.dataset.ready==='true';
+      if(trainingOfflineComplete&&docsComplete){offlineStatus.textContent='Exercices et documents disponibles hors ligne.';offlineDownload.disabled=true;return;}
+      offlineDownload.disabled=trainingOfflineBusy||navigator.onLine===false;
+      if(!trainingOfflineBusy)offlineStatus.textContent=trainingOfflineComplete?'Exercices prêts ; documents à compléter.':navigator.onLine===false?'Téléchargement hors ligne incomplet.':'Préparation facultative du cache hors ligne.';
+    }
+    function warmTrainingOffline(immediate=false){
+      if(warmScheduled||trainingOfflineBusy)return;
+      warmScheduled=true;
+      navigator.serviceWorker.ready.then(registration=>{
+        const dispatch=()=>{
+          warmScheduled=false;
+          const worker=navigator.serviceWorker.controller||registration.active;
+          if(!worker)return;
+          const download=shouldDownloadOffline();
+          const channel=new MessageChannel(),generation=++trainingOfflineGeneration;
+          trainingOfflineBusy=download;
+          if(download){offlineStatus.textContent='Téléchargement des exercices…';offlineDownload.disabled=true;}
+          const complete=result=>{
+            clearTimeout(timeout);channel.port1.close();if(generation!==trainingOfflineGeneration)return;trainingOfflineBusy=false;
+            trainingOfflineComplete=!!result?.ok;updateOfflineControls();
+          };
+          const timeout=setTimeout(()=>complete(null),180000);
+          channel.port1.onmessage=e=>{if(e.data?.type==='QPJB_OFFLINE_READY')complete(e.data)};
+          try{worker.postMessage({type:download?'QPJB_PREFETCH_OFFLINE':'QPJB_CHECK_OFFLINE'},[channel.port2]);}catch(_){complete(null)}
+        };
+        if(immediate)dispatch();else setTimeout(()=>{
+          if(typeof requestIdleCallback==='function')requestIdleCallback(dispatch,{timeout:5000});else dispatch();
+        },2500);
+      }).catch(()=>{warmScheduled=false;trainingOfflineBusy=false;updateOfflineControls()});
+    }
+    offlineDownload.addEventListener('click',()=>{
+      offlineRequested=true;try{sessionStorage.setItem('qpjb-offline-requested-v1','1')}catch(_){}
+      offlineStatus.textContent='Préparation du hors ligne…';
+      warmTrainingOffline(true);docsReadyKey=null;if(docsChannel)docsPending=true;scheduleDocumentsOffline();
+    });
     warmTrainingOffline();
-    window.addEventListener('online', warmTrainingOffline);
+    window.addEventListener('online',()=>{warmTrainingOffline();updateOfflineControls()});
+    window.addEventListener('offline',updateOfflineControls);
 
     // Télécharger les fiches originales après le démarrage, jamais sur le chemin critique.
     let docsTimer = null, docsChannel = null, docsGeneration = 0, docsReadyKey = null;
@@ -2262,6 +2314,7 @@ document.addEventListener('keydown', e => {
         status.textContent = complete ? 'Disponible hors ligne' : 'Hors ligne : incomplet';
         if (complete) docsReadyKey = key;
         else docsReadyKey = null;
+        updateOfflineControls();
         if (currentKey !== key) docsPending = true;
         if (docsPending) scheduleDocumentsOffline();
       };
@@ -2273,10 +2326,10 @@ document.addEventListener('keydown', e => {
           if (event.data?.type === 'QPJB_DOCUMENTS_READY') finish(event.data);
         };
         status.dataset.ready = 'false';
-        status.textContent = navigator.onLine === false ? 'Vérification hors ligne…' : 'Téléchargement hors ligne…';
+        status.textContent = shouldDownloadOffline() ? 'Téléchargement hors ligne…' : 'Vérification hors ligne…';
         const worker = navigator.serviceWorker.controller || registration.active;
         if (!worker) { finish(null); return; }
-        worker.postMessage({type:'QPJB_PREFETCH_DOCUMENTS',images,splash,download:navigator.onLine!==false},[channel.port2]);
+        worker.postMessage({type:'QPJB_PREFETCH_DOCUMENTS',images,splash,download:shouldDownloadOffline()},[channel.port2]);
       } catch (_) { finish(null); }
     }
     window.addEventListener('qpjb-splash-finished',scheduleDocumentsOffline);
@@ -2284,7 +2337,7 @@ document.addEventListener('keydown', e => {
       docsReadyKey = null;
       const status = document.getElementById('docs-offline-status');
       status.dataset.ready = 'false';
-      status.textContent = '';
+      status.textContent = '';updateOfflineControls();
       if (docsChannel) docsPending = true;
       scheduleDocumentsOffline();
     });
@@ -2301,7 +2354,7 @@ document.addEventListener('keydown', e => {
       docsChannel?.port1.close();
       docsChannel = null;
       docsReadyKey = null;
-      scheduleDocumentsOffline();
+      scheduleDocumentsOffline();warmTrainingOffline();
     });
     scheduleDocumentsOffline();
   }
@@ -2573,6 +2626,7 @@ function qpjbQuizzExit(){
    qpjbQuizzHide(true);
    if(history.state?.qpjbQuizz)history.replaceState(null,'',location.pathname+location.search);
    else history.replaceState(null,'',location.pathname+location.search);
+   window.dispatchEvent(new Event('qpjb-training-safe-update'));
  });
 }
 window.addEventListener('message',e=>{
@@ -2603,6 +2657,7 @@ window.addEventListener('message',e=>{
      if(document.getElementById('vquizz').style.display!=='none')
        document.getElementById('main-header').style.display=session?'none':'';
      qpjbQuizzResize();
+     if(!session)window.dispatchEvent(new Event('qpjb-training-safe-update'));
    }
  }else if(type==='qpjb-quizz-exit'){
    qpjbQuizzExit();
@@ -2631,7 +2686,7 @@ window.addEventListener('popstate',e=>{
  if(e.state?.qpjbQuizz){
    if(document.getElementById('vquizz').style.display==='none')qpjbTrainingWithFade(()=>qpjbQuizzShow(false));
  }else if(document.getElementById('vquizz').style.display!=='none'){
-   qpjbTrainingWithFade(()=>qpjbQuizzHide());
+   qpjbTrainingWithFade(()=>{qpjbQuizzHide();window.dispatchEvent(new Event('qpjb-training-safe-update'))});
  }
 });
 window.addEventListener('resize',qpjbQuizzResize);
@@ -2655,8 +2710,14 @@ window.addEventListener('message',e=>{
    }
    // Déclencher le contrôle seulement quand la nouvelle route est enregistrée.
    if(e.data.route?.view!=='quiz')window.dispatchEvent(new Event('qpjb-training-safe-update'));
+ }else if(e.data?.type==='qpjb-training-error'){
+  // The child has a real, actionable error screen. Never cover its Retry button.
+  qpjbTrainingReady=false;delete frame.dataset.started;
+  document.getElementById('training-loading').hidden=true;
+  document.body.classList.remove('qpjb-training-in-quiz');
+  document.getElementById('main-header').style.display='';qpjbTrainingResize();
  }else if(e.data?.type==='qpjb-training-ready'){
-  qpjbTrainingReady=true;
+  frame.dataset.started='true';qpjbTrainingReady=true;
   qpjbTrainingResize();
   // Le volet reste masqué jusqu'au rendu confirmé du bon parcours.
   if(history.state?.trainingRoute){

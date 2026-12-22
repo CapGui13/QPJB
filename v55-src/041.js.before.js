@@ -22,7 +22,10 @@ const testStorage=(()=>{
  function getItem(k){k=String(k);if(cache.has(k))return cache.get(k);try{const v=native?.getItem(prefix+k)??null;if(v!==null)cache.set(k,v);return v}catch(e){if(mode==='local'){reason=String(e.message||e);persistFallback()}return null}}
  function setItem(k,v){k=String(k);v=String(v);cache.set(k,v);if(mode==='local'){try{native.setItem(prefix+k,v);return}catch(e){reason=String(e.message||e)}}persistFallback()}
  function keys(){const all=new Set(cache.keys());try{for(let i=0;i<native.length;i++){const k=native.key(i);if(k?.startsWith(prefix))all.add(k.slice(prefix.length))}}catch(e){}return [...all]}
- return {getItem,setItem,key:i=>keys()[i]??null,get length(){return keys().length},get mode(){return mode},get reason(){return reason}};
+ // Lire la valeur brute sans le cache de cet onglet : le cache est volontairement
+ // conservé pour le secours local, mais ne peut pas servir de référence concurrente.
+ function freshItem(k){return native.getItem(prefix+String(k))}
+ return {getItem,setItem,freshItem,key:i=>keys()[i]??null,get length(){return keys().length},get mode(){return mode},get reason(){return reason}};
 })();
 
 
@@ -861,22 +864,30 @@ function revealQuizFeedback(){
 }
 
 function finalizeAnswer(x,choice,mode){
- if(answered)return;
+ if(sessionType==='fixed')return fixedAction(()=>finalizeAnswerNow(x,choice,mode));
+ return finalizeAnswerNow(x,choice,mode);
+}
+function finalizeAnswerNow(x,choice,mode){
+ if(answered||x.id!==deck[position]?.id)return;
  const stage=stageAt(position),result=choice===x.answer?'correct':'wrong',assisted=mode==='qcm';
+ if(recordAttempt(x,result,choice,{mode,assisted,firstGuess:stage.firstGuess,hadFreeError:stage.freeWrong})===false)return;
  selection=choice;answered=true;
  sessionResults[position]={result,choice,mode,assisted,firstGuess:stage.firstGuess,hadFreeError:stage.freeWrong};
- recordAttempt(x,result,choice,{mode,assisted,firstGuess:stage.firstGuess,hadFreeError:stage.freeWrong});
  const finish=()=>{render();announceQuizChange('Réponse enregistrée. Le corrigé est disponible.');revealQuizFeedback()};
  quizReplaceContent(finish,()=>$('next'));
 }
 function submitFreeAnswer(x){
- if(answered||stageAt(position).choicesShown)return;
+ if(sessionType==='fixed')return fixedAction(()=>submitFreeAnswerNow(x));
+ return submitFreeAnswerNow(x);
+}
+function submitFreeAnswerNow(x){
+ if(answered||x.id!==deck[position]?.id||stageAt(position).choicesShown)return;
  const stage=stageAt(position),bid=normalizeBid(stage.draft);
  if(!bid){stage.error='Enchère non reconnue. Écris un palier et une couleur (P, C, K, T ou SA), ou Passe, Contre, Surcontre.';render();$('free-answer')?.focus({preventScroll:true});return}
  stage.error='';
- if(bid===x.answer){finalizeAnswer(x,bid,'libre');return}
+ if(bid===x.answer){finalizeAnswerNow(x,bid,'libre');return}
  stage.firstGuess=bid;stage.freeWrong=true;stage.choicesShown=true;
- if(sessionType==='fixed'){fixedState.active.draft=bid;fixedSave()}
+ if(sessionType==='fixed'){fixedState.active.draft=bid;if(!fixedSave())return}
  transitionToChoices();
 }
 function quizReplaceContent(renderContent,target){
@@ -896,7 +907,11 @@ function quizReplaceContent(renderContent,target){
 function transitionToChoices(){
  quizReplaceContent(renderChoicesWithFocus,()=>$('answers'));
 }
-function showChoices(){if(answered)return;const stage=stageAt(position);stage.choicesShown=true;stage.error='';
+function showChoices(){
+ if(sessionType==='fixed')return fixedAction(showChoicesNow);
+ return showChoicesNow();
+}
+function showChoicesNow(){if(answered)return;const stage=stageAt(position);stage.choicesShown=true;stage.error='';
  if(sessionType==='fixed'){try{localStorage.setItem(fixedRevealKey(),'1')}catch(_){}}
  transitionToChoices();
 }
@@ -1177,13 +1192,22 @@ function setPosition(newPosition){
  });
 }
 function skipCurrent(){
+ if(sessionType==='fixed')return fixedAction(skipCurrentNow);
+ return skipCurrentNow();
+}
+function skipCurrentNow(){
   if(answered||!deck[position])return;
   const x=deck[position];
   const stage=stageAt(position);
-  recordAttempt(x,'skipped',null,{mode:'skip',firstGuess:stage.firstGuess,hadFreeError:stage.freeWrong});
+  if(recordAttempt(x,'skipped',null,{mode:'skip',firstGuess:stage.firstGuess,hadFreeError:stage.freeWrong})===false)return;
   sessionResults[position]={result:'skipped',choice:null,assisted:false,hadFreeError:stage.freeWrong};
-  if(position===deck.length-1){quizFadeNavigate(()=>{answered=true;finishSession();stats();quizScrollTo(0)})}
-  else setPosition(position+1);
+  answered=true;
+  if(position===deck.length-1){
+    const finish=()=>quizFadeNavigate(()=>{finishSession();stats();quizScrollTo(0)});
+    // Avec le mouvement réduit, le fondu est synchrone. Ne pas demander le
+    // verrou de fin de séance tant que celui de la dernière réponse est détenu.
+    if(sessionType==='fixed')setTimeout(finish,0);else finish();
+  }else setPosition(position+1);
 }
 function start(){
   return; // Quiz libre désactivé dans cette préversion ; utiliser le quiz actuel.
@@ -1354,8 +1378,10 @@ let fixedMigration=fixedRuntimeFor(fixedProgram).migration;
 function fixedSetRuntime(r){fixedProgram=r.program;fixedEngine=r.engine;fixedMigration=r.migration;}
 function fixedRuntimeForImport(raw){const p=raw?.schema==='QPJB_FIXE_PROTO_1'||raw?.planId===fixedData.legacyProgram.id?fixedData.legacyProgram:raw?.planId===fixedData.previousProgram.id?fixedData.previousProgram:raw?.planId===fixedData.v11Program.id?fixedData.v11Program:raw?.planId===fixedData.v12Program.id?fixedData.v12Program:raw?.planId===fixedData.v13Program.id?fixedData.v13Program:raw?.planId===fixedData.v14Program.id?fixedData.v14Program:raw?.planId===fixedData.v15Program.id?fixedData.v15Program:raw?.planId===fixedData.v16Program.id?fixedData.v16Program:raw?.planId===fixedData.v17Program.id?fixedData.v17Program:raw?.planId===fixedData.v18Program.id?fixedData.v18Program:raw?.planId===fixedData.v19Program.id?fixedData.v19Program:raw?.planId===fixedData.v20Program.id?fixedData.v20Program:raw?.planId===fixedData.v21Program.id?fixedData.v21Program:raw?.planId===fixedData.v22Program.id?fixedData.v22Program:raw?.planId===fixedData.v23Program.id?fixedData.v23Program:raw?.planId===fixedData.v24Program.id?fixedData.v24Program:raw?.planId===fixedData.v32Program.id?fixedData.v32Program:raw?.planId===fixedData.v34Program.id?fixedData.v34Program:raw?.planId===fixedData.v36Program.id?fixedData.v36Program:raw?.planId===fixedData.v37Program.id?fixedData.v37Program:raw?.planId===fixedData.v38Program.id?fixedData.v38Program:raw?.planId===fixedData.v39Program.id?fixedData.v39Program:raw?.planId===fixedData.v40Program.id?fixedData.v40Program:raw?.planId===fixedData.v41Program.id?fixedData.v41Program:raw?.planId===fixedData.v42Program.id?fixedData.v42Program:raw?.planId===fixedData.v43Program.id?fixedData.v43Program:raw?.planId===fixedData.v44Program.id?fixedData.v44Program:raw?.planId===fixedData.v45Program.id?fixedData.v45Program:raw?.planId===fixedData.v46Program.id?fixedData.v46Program:raw?.planId===fixedData.v47Program.id?fixedData.v47Program:raw?.planId===fixedData.v48Program.id?fixedData.v48Program:raw?.planId===fixedData.v49Program.id?fixedData.v49Program:raw?.planId===fixedData.v50Program.id?fixedData.v50Program:raw?.planId===fixedData.v51Program.id?fixedData.v51Program:fixedData.program;return fixedRuntimeFor(p);}
 const fixedKey='qpjb-fixed-interface-v53';
-let fixedState=fixedEngine.empty(),fixedError='';
-try{const raw=testStorage.getItem(fixedKey);if(raw){const p=JSON.parse(raw),r=fixedRuntimeForImport(p);const loaded=r.migration.load(p);fixedSetRuntime(r);fixedState=loaded}}catch(e){fixedError=String(e.message||e)}
+const fixedRestoreEpochKey='qpjb-progress-restore-revision',fixedRestoreMarkerKey='qpjb-progress-restore-inflight';
+let fixedState=fixedEngine.empty(),fixedError='',fixedBaseline=null,fixedEpoch=null,fixedEpochReadable=false,fixedBlocked=false,fixedBusy=false;
+try{fixedEpoch=window.localStorage.getItem(fixedRestoreEpochKey);fixedEpochReadable=true}catch(_){}
+try{const raw=testStorage.getItem(fixedKey);fixedBaseline=raw;if(raw){const p=JSON.parse(raw),r=fixedRuntimeForImport(p);const loaded=r.migration.load(p);fixedSetRuntime(r);fixedState=loaded}}catch(e){fixedError=String(e.message||e)}
 const fixedById=new Map(DATA.exercises.map(q=>[q.id,q]));
 // V33: explicit local variants for the fixed course only; shared catalogue remains intact.
 for(const [id,baseId] of Object.entries(fixedData.localVariantsV33||{})){const base=fixedById.get(baseId),local=fixedData.cards[id];if(!base||!local||!/^QPJB-V(?:33|35|37|38|39|40|45|46|47|48|52)-/.test(id)||fixedById.has(id))throw Error('Variante locale invalide: '+id);fixedById.set(id,{...base,...local});}
@@ -1368,7 +1394,71 @@ for(const [id,q] of Object.entries(fixedData.cards)){
 // The displayed hand is authoritative, never inherit stale H/shape from its source card.
 const fixedHandStats=hand=>({h:hand.flat().reduce((sum,rank)=>sum+({A:4,R:3,D:2,V:1}[rank]||0),0),shape:hand.map(suit=>suit.length)});
 const fixedDisplayById=new Map([...fixedById].map(([id,q])=>[id,{...q,...fixedHandStats(q.hand),explain:Object.hasOwn(fixedData.explanationOverrides,id)?fixedData.explanationOverrides[id]:q.explain}]));
-function fixedSave(){if(fixedError)return false;testStorage.setItem(fixedKey,JSON.stringify(fixedState));return true}
+// Même verrou que la restauration globale. Comparer les octets bruts, pas
+// les objets réhydratés ni la copie en cache : import, reset et suppression
+// doivent tous invalider une page ancienne. Pas de fusion de progressions.
+const fixedWriteLock='qpjb-progress-write-v1';
+function fixedBlock(reason){
+ fixedBlocked=true;
+ let warning=document.getElementById('fixed-concurrency-warning');
+ if(!warning){
+   warning=document.createElement('aside');warning.id='fixed-concurrency-warning';warning.setAttribute('role','alert');
+   warning.style.cssText='max-width:680px;margin:12px auto;padding:12px 14px;border:2px solid #d6a957;border-radius:10px;background:#302a22;color:#fff4d0;font:650 15px/1.45 system-ui,sans-serif;position:relative;z-index:10';
+   const message=document.createElement('p');message.style.margin='0 0 8px';warning.append(message);
+   const reload=document.createElement('button');reload.type='button';reload.textContent='Recharger la progression';reload.onclick=()=>location.reload();warning.append(reload);
+   document.body.prepend(warning);
+ }
+ warning.firstElementChild.textContent=reason;
+ quizReportHeight();
+ return false;
+}
+function fixedCurrent(){
+ if(fixedBlocked)return false;
+ try{
+   if(fixedEpochReadable&&(window.localStorage.getItem(fixedRestoreEpochKey)!==fixedEpoch||window.localStorage.getItem(fixedRestoreMarkerKey)!==null))
+     return fixedBlock('Restauration de progression détectée. Cette action est bloquée : recharge cette page pour reprendre la sauvegarde restaurée.');
+   if(testStorage.mode!=='local')return true;
+   if(testStorage.freshItem(fixedKey)!==fixedBaseline)
+     return fixedBlock('Progression modifiée dans un autre onglet ou restaurée. Cette action est bloquée : la sauvegarde actuelle reste intacte. Recharge cette page pour reprendre.');
+ }catch(_){return fixedBlock('Impossible de vérifier la sauvegarde partagée. Cette action est bloquée pour protéger ta progression. Recharge cette page.')}
+ return true;
+}
+function fixedAction(action){
+ if(fixedBusy||fixedBlocked)return false;
+ const run=()=>{
+   if(!fixedCurrent())return false;
+   const previous=JSON.stringify(fixedState),runtime={program:fixedProgram,engine:fixedEngine,migration:fixedMigration},error=fixedError;
+   try{return action()}finally{
+     if(fixedBlocked){fixedState=JSON.parse(previous);fixedSetRuntime(runtime);fixedError=error}
+   }
+ };
+ // Les modes de secours ne touchent pas la sauvegarde locale d'un autre onglet.
+ if(testStorage.mode!=='local')return run();
+ if(!navigator.locks||typeof navigator.locks.request!=='function')
+   return fixedBlock('Ce navigateur ne permet pas de sécuriser la sauvegarde entre onglets. La progression n’a pas été modifiée. Ouvre l’application dans un navigateur récent.');
+ fixedBusy=true;
+ let entered=false;
+ return navigator.locks.request(fixedWriteLock,{mode:'exclusive'},()=>{entered=true;return run()}).catch(error=>{
+   if(entered)throw error;
+   console.error('QPJB — écriture protégée',error);
+   return fixedBlock('Impossible de sécuriser cette modification. La progression partagée n’a pas été remplacée. Recharge cette page.');
+ }).finally(()=>{fixedBusy=false});
+}
+function fixedSave(){
+ if(fixedError||!fixedCurrent())return false;
+ const raw=JSON.stringify(fixedState);
+ testStorage.setItem(fixedKey,raw);
+ // Le secours session/mémoire garde le comportement existant sans écraser un autre onglet.
+ if(testStorage.mode==='local'){
+   try{if(testStorage.freshItem(fixedKey)!==raw)return fixedBlock('La sauvegarde a changé pendant l’écriture. Recharge pour reprendre la progression actuelle.')}
+   catch(_){return fixedBlock('Sauvegarde non vérifiable. Recharge pour reprendre la progression actuelle.')}
+ }
+ fixedBaseline=raw;
+ return true;
+}
+window.addEventListener('storage',e=>{
+ if(e.key===null||e.key==='qpjb-preview-v55:'+fixedKey||e.key===fixedRestoreEpochKey||e.key===fixedRestoreMarkerKey)fixedCurrent();
+});
 function fixedLabel(b){return b?b.kind==='review'?'Révision générale R'+b.number:'Séance '+b.number:'Parcours terminé'}
 function fixedActiveLabel(){return fixedState.active?.kind==='remedy'?'Révision personnalisée':fixedLabel(fixedEngine.facts(fixedState).next)}
 /* Descriptive dashboard for the fixed programme. Never used by the selector. */
@@ -1417,7 +1507,8 @@ function fixedHome(){
  quizReportHeight();
 }
 function fixedRevealKey(){const a=fixedState.active;return fixedKey+':revealed:'+JSON.stringify([fixedState.history.length,a.kind,a.ids,position]);}
-function fixedStart(kind='main'){
+function fixedStart(kind='main'){return fixedAction(()=>fixedStartNow(kind))}
+function fixedStartNow(kind='main'){
  if(fixedError)return;
  if(!fixedState.active&&!fixedEngine.start(fixedState,kind))return;
  const a=fixedState.active;sessionType='fixed';deck=a.ids.map(id=>fixedDisplayById.get(id));
@@ -1430,26 +1521,34 @@ function fixedStart(kind='main'){
  position=Math.min(a.answers.length,deck.length-1);answered=!!sessionResults[position];selection=sessionResults[position]?.choice||null;
  if(a.draft&&a.answers.length<deck.length)sessionStages[position]={choicesShown:true,freeWrong:true,firstGuess:a.draft,draft:'',error:''};
  try{if(!answered&&localStorage.getItem(fixedRevealKey())==='1')stageAt(position).choicesShown=true}catch(_){}
- fixedSave();enterSession();render();focusQuizQuestion();
+ if(!fixedSave())return;enterSession();render();focusQuizQuestion();
 }
 function fixedRecord(x,result,choice,meta){
  const mode=result==='skipped'?'skip':meta.assisted?'qcm':'free';
  if(position!==fixedState.active.answers.length||!fixedEngine.answer(fixedState,mode,choice,meta.firstGuess||null))throw Error('Réponse fixe incohérente');
+ if(!fixedSave())return false;
  try{localStorage.removeItem(fixedRevealKey())}catch(_){}
- fixedSave();
+ return true;
 }
-function fixedFinish(){
+function fixedFinish(){return fixedAction(fixedFinishNow)}
+function fixedFinishNow(){
  const a=fixedState.active;if(!a||!fixedEngine.finish(fixedState)){alert('Séance incomplète.');return}
- fixedSave();const f=fixedEngine.facts(fixedState),outcomes=a.answers.map(r=>fixedEngine.outcome(r)),ind=outcomes.filter(r=>r==='correct').length,help=outcomes.filter(r=>r==='help').length,wrong=outcomes.filter(r=>r==='wrong').length,skipped=outcomes.filter(r=>r==='skip').length;
+ if(fixedSave()===false)return;const f=fixedEngine.facts(fixedState),outcomes=a.answers.map(r=>fixedEngine.outcome(r)),ind=outcomes.filter(r=>r==='correct').length,help=outcomes.filter(r=>r==='help').length,wrong=outcomes.filter(r=>r==='wrong').length,skipped=outcomes.filter(r=>r==='skip').length;
  $('body').innerHTML=`<section class="session-summary"><h2 id="session-summary-title" tabindex="-1">${a.kind==='remedy'?'Révision personnalisée terminée !':'Séance terminée !'}</h2><dl class="session-summary-stats"><div><dt>Réussies sans aide</dt><dd>${ind}</dd></div><div><dt>Réussies avec propositions</dt><dd>${help}</dd></div><div><dt>Erreurs (première enchère comprise)</dt><dd>${wrong}</dd></div><div><dt>Passées</dt><dd>${skipped}</dd></div></dl><p>${f.pending.length} carte(s) en erreur.</p></section><div class="nextrow"><button id="done-home">← Accueil</button>${f.allowed?'<button id="fixed-remedy-next" class="primary">Revoir mes erreurs →</button>':''}${f.next?'<button id="fixed-main-next">Continuer : '+fixedLabel(f.next)+' →</button>':''}</div>`;
  $('done-home').onclick=()=>quizFadeNavigate(()=>{exitSession();renderHomePlaceholder();stats()});
  if(f.allowed)$('fixed-remedy-next').onclick=()=>quizFadeNavigate(()=>fixedStart('remedy'));
  if(f.next)$('fixed-main-next').onclick=()=>quizFadeNavigate(()=>fixedStart('main'));
  fixedHome();$('session-summary-title').focus({preventScroll:true});quizReportHeight();
 }
-function fixedExport(){const blob=new Blob([JSON.stringify(fixedState,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='QPJB_parcours_fixe_interface.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)}
+function fixedExport(){let value=fixedState;
+ if(testStorage.mode==='local'&&(fixedBlocked||!fixedCurrent())){
+   try{const raw=testStorage.freshItem(fixedKey);if(raw===null){alert('Aucune progression partagée à exporter. Recharge cette page.');return}value=JSON.parse(raw)}
+   catch(_){alert('Impossible de lire la progression actuelle. Recharge cette page.');return}
+ }
+ const blob=new Blob([JSON.stringify(value,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='QPJB_parcours_fixe_interface.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)}
 function fixedClearRevealMarkers(){try{const keys=Object.keys(localStorage).filter(k=>k.startsWith(fixedKey+':revealed:'));for(const k of keys)localStorage.removeItem(k)}catch(_){}}
-function fixedReset(){if(!confirm('Remettre uniquement le parcours fixe à zéro ? Exporte d’abord ton parcours et ton archive historique. Le quiz libre et les anciennes versions restent intacts.'))return;fixedClearRevealMarkers();fixedError='';fixedSetRuntime(fixedRuntimeFor(fixedData.program));fixedState=fixedEngine.empty();fixedSave();exitSession();renderHomePlaceholder();stats();$('progress-export-status').textContent='Parcours remis à zéro.'}
+function fixedReset(){return fixedAction(fixedResetNow)}
+function fixedResetNow(){if(!confirm('Remettre uniquement le parcours fixe à zéro ? Exporte d’abord ton parcours et ton archive historique. Le quiz libre et les anciennes versions restent intacts.'))return;fixedError='';fixedSetRuntime(fixedRuntimeFor(fixedData.program));fixedState=fixedEngine.empty();if(!fixedSave())return;fixedClearRevealMarkers();exitSession();renderHomePlaceholder();stats();$('progress-export-status').textContent='Parcours remis à zéro.'}
 function fixedDownloadObject(value,name){const blob=new Blob([JSON.stringify(value,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)}
 function fixedMigrationNotice(){const el=$('fixed-migration-note'),button=$('fixed-legacy-export');if(!el||!button)return;const m=fixedState.migration?.summary;button.hidden=!m;el.textContent=m?m.kind+' : '+m.oldCourses+' cours historiques, '+m.oldReviews+' révisions générales historiques. '+m.transferredBlocks+' blocs repris dans le parcours fixe. '+(m.policy==='position'?m.oldErrorCards+' cartes en erreur reprises à la migration. ':'')+(m.transferredActive?m.transferredActive+' réponses de séance en cours reprises. ':'')+(m.stop||'')+' Export original conservé. Les autres réponses ne valident pas de blocs fixes.':'';}
 function fixedInstall(){
@@ -1458,10 +1557,10 @@ function fixedInstall(){
  $('progress-reset').textContent='Remise à zéro du parcours';$('progress-export').textContent='Exporter mon parcours (JSON)';
  const box=$('progress-export').parentNode,input=document.createElement('input'),btn=document.createElement('button');input.id='fixed-import-file';input.type='file';input.accept='.json,application/json';input.hidden=true;btn.id='fixed-import';btn.type='button';btn.textContent='Importer mon parcours';box.insertBefore(btn,$('progress-reset'));box.append(input);btn.onclick=()=>input.click();
  const migrationLabel=document.createElement('label');migrationLabel.textContent='Ancien parcours : ';const policy=document.createElement('select');policy.id='fixed-migration-policy';for(const [v,t] of [['position','Reprendre au niveau atteint (ancien historique séparé)'],['strict','Reprendre seulement les blocs identiques']]){const opt=document.createElement('option');opt.value=v;opt.textContent=t;policy.append(opt)}migrationLabel.append(policy);box.append(migrationLabel);const migNote=document.createElement('p');migNote.id='fixed-migration-note';migNote.setAttribute('role','status');box.append(migNote);const legacyBtn=document.createElement('button');legacyBtn.id='fixed-legacy-export';legacyBtn.type='button';legacyBtn.textContent='Exporter mon historique ancien';legacyBtn.hidden=true;legacyBtn.onclick=()=>{if(fixedState.migration)fixedDownloadObject(fixedState.migration.source,'QPJB_historique_ancien.json')};box.append(legacyBtn);
- input.onchange=async()=>{try{if(!input.files[0])return;$('progress-export-status').textContent='Import en cours…';const file=input.files[0];if(file.size>8*1024*1024)throw Error('Fichier trop volumineux (8 Mo maximum).');const raw=JSON.parse(await file.text());let next,message;const runtime=fixedRuntimeForImport(raw);
+ input.onchange=async()=>{try{if(!input.files[0])return;$('progress-export-status').textContent='Import en cours…';const file=input.files[0];if(file.size>8*1024*1024)throw Error('Fichier trop volumineux (8 Mo maximum).');const raw=JSON.parse(await file.text());const imported=await fixedAction(()=>{let next,message;const runtime=fixedRuntimeForImport(raw);
  if(raw.schema==='QPJB_FIXE_INTERFACE_1'){next=runtime.migration.load(raw);message='Restaurer ce parcours fixe ? Exporte d’abord ta progression actuelle si tu souhaites la conserver.';}
  else{if(fixedError||fixedState.history.length||fixedState.active||fixedState.migration)throw Error('Exporte ton parcours fixe puis remets-le à zéro avant une migration. Aucun remplacement automatique.');next=runtime.migration.migrate(raw,raw.schema==='QPJB_FIXE_PROTO_1'?'strict':policy.value);const m=next.migration.summary;message=m.kind+' : '+m.oldCourses+' cours historiques, '+m.oldReviews+' révisions historiques. '+m.transferredBlocks+' blocs compatibles repris. '+(m.policy==='position'?m.historicalPosition+' positions antérieures non validées dans le programme fixe ; '+m.oldErrorCards+' cartes en erreur reprises. ':'')+(m.transferredActive?m.transferredActive+' réponses en cours reprises. ':'')+(m.stop||'')+' Les autres données restent archivées, pas de validation fictive. Pour un ancien parcours adaptatif, les identifiants sont comparés aux catalogues VP2/VP3 connus (le fichier ne certifie pas son catalogue source). Importer ?';}
- if(!confirm(message)){$('progress-export-status').textContent='Import annulé.';return;}fixedClearRevealMarkers();fixedSetRuntime(runtime);fixedState=next;fixedError='';fixedSave();exitSession();renderHomePlaceholder();$('progress-export-status').textContent='Parcours restauré.'+(testStorage.mode==='local'?'':' Stockage de secours : exporte la progression.');}catch(e){$('progress-export-status').textContent='Import refusé : '+String(e.message||e)}finally{input.value=''}};
+ if(!confirm(message)){$('progress-export-status').textContent='Import annulé.';return;}fixedSetRuntime(runtime);fixedState=next;fixedError='';if(!fixedSave())return;fixedClearRevealMarkers();exitSession();renderHomePlaceholder();$('progress-export-status').textContent='Parcours restauré.'+(testStorage.mode==='local'?'':' Stockage de secours : exporte la progression.');});if(imported===false)$('progress-export-status').textContent='Import refusé : recharge la page avant de modifier la progression.';}catch(e){$('progress-export-status').textContent='Import refusé : '+String(e.message||e)}finally{input.value=''}};
  const notice=document.createElement('p');notice.id='fixed-storage-notice';notice.setAttribute('role','status');box.append(notice);const update=()=>{notice.textContent=testStorage.mode==='local'?'':'Stockage de secours ('+testStorage.mode+'). Exporte ton parcours avant de fermer.'};document.addEventListener('qpjb-test-storage-change',update);update();
  window.QPJBFixedPilot={migrationPreview:(raw,policy)=>fixedMigration.convert(raw,policy).summary,state:()=>JSON.parse(JSON.stringify(fixedState)),facts:()=>fixedEngine.facts(fixedState),plan:()=>JSON.parse(JSON.stringify(fixedProgram)),card:id=>fixedData.cards[id]?{...fixedData.cards[id],explain:fixedData.explanationOverrides[id]||fixedData.cards[id].explain}:undefined};
 }

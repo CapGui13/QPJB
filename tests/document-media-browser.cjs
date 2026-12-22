@@ -86,8 +86,11 @@ async function offlineScenario(browser,base){
   const page=await context.newPage();
   const errors=[];
   page.on('pageerror',e=>errors.push(e.message));
+  await page.addInitScript(()=>{Object.defineProperty(navigator,'connection',{configurable:true,value:{type:'unknown',effectiveType:'2g',saveData:true}})});
   await page.goto(base,{waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>!!navigator.serviceWorker?.controller,null,{timeout:35000});
+  // User explicitly opts in on the constrained emulated network; stays opted in on reload.
+  await page.locator('#qpjb-offline-download').click();
   await page.waitForFunction(()=>document.querySelector('#docs-offline-status')?.dataset.ready==='true',null,{timeout:90000});
   const entries=await page.evaluate(async()=>{
     const cache=await caches.open('qpjb-media-v1');

@@ -70,7 +70,10 @@ async function offline(engine,viewport){
  await boot();
  await page.locator('#parcours-start').click();await page.locator('#show-choices').click();await page.locator('#answers button:not([disabled])').first().click();
  const state=()=>page.evaluate(()=>QPJBFixedPilot.state());
+ // V55 serializes mutations through Web Locks; a DOM click can return before the write commits.
+ await page.waitForFunction(()=>QPJBFixedPilot.state().active?.answers.length===1);
  const active=await state();assert.equal(active.active.answers.length,1);
+ assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('qpjb-preview-v55:qpjb-fixed-interface-v53'))),active);
  await page.reload();await boot();assert.deepEqual(await state(),active);
  // Reload deliberately returns to the dashboard with the active session saved.
  await page.locator('#parcours-start').click();
@@ -82,7 +85,10 @@ async function offline(engine,viewport){
  await page.locator('#fixed-import-file').setInputFiles({name:'invalid.json',mimeType:'application/json',buffer:Buffer.from('{}')});
  await page.waitForFunction(()=>document.querySelector('#progress-export-status').textContent.includes('Import refusé'));
  assert.deepEqual(await state(),saved);
- await page.locator('#progress-reset').click();assert.equal((await state()).active,null);
+ await page.locator('#progress-reset').click();
+ await page.waitForFunction(()=>QPJBFixedPilot.state().active===null);
+ assert.equal((await state()).active,null);
+ assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('qpjb-preview-v55:qpjb-fixed-interface-v53')).active),null);
  await page.locator('#fixed-import-file').setInputFiles({name:'offline-restore.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(exported))});
  await page.waitForFunction(()=>document.querySelector('#progress-export-status').textContent.includes('Parcours restauré'));
  assert.deepEqual(await state(),saved);stage('offline-guided-roundtrip');

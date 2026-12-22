@@ -34,23 +34,42 @@ jobs:
           cmp /tmp/before/storage-expressions.json /tmp/after/storage-expressions.json
           cmp /tmp/before/v55-unpacked.html /tmp/after/v55-unpacked.html
           cmp /tmp/before/v55-packed.html /tmp/after/v55-packed.html
-          git worktree add --detach /tmp/interface 836a4dfe4496d8693ab3a946ffa007ca970712f5
-          # Approved exercise integration plus the exact, separately reviewed learner UI delta.
-          # Compare the entire expected manifest; do not ignore the training files.
-          git cat-file blob 60aa2b124c754ef14dd6d8228c2020f15964bc89 > /tmp/interface/entrainement/training-app.js
-          git cat-file blob 79a6f1a14155d99672fc32bf1a08a11450ded165 > /tmp/interface/entrainement/training-core.css
-          test "$(git hash-object entrainement/training-app.js)" = "60aa2b124c754ef14dd6d8228c2020f15964bc89"
-          test "$(git hash-object entrainement/training-core.css)" = "79a6f1a14155d99672fc32bf1a08a11450ded165"
-          # Separately reviewed optional-splash offline fallback, all other runtime files remain exact.
-          git cat-file blob 986858fa83dc4fd6bd677f5d012b5accc7f03f9d > /tmp/interface/service-worker.js
-          test "$(git hash-object service-worker.js)" = "986858fa83dc4fd6bd677f5d012b5accc7f03f9d"
+          git worktree add --detach /tmp/interface fd6a0c3825a43d6421c017ecc0239990332f3660
+          # The published application is the exact reference for the post-audit
+          # correction. Apply only the reviewed runtime blobs and compare every
+          # published byte, including storage expressions and packed V55.
+          git cat-file blob e3f9800cc1e491aa5525074420e432192c799a02 > /tmp/interface/entrainement/training-app.js
+          test "$(git hash-object entrainement/training-app.js)" = "e3f9800cc1e491aa5525074420e432192c799a02"
+          git cat-file blob 1c91145caeddeb226dd51482980fdfd137ae666c > /tmp/interface/entrainement/training-core.css
+          test "$(git hash-object entrainement/training-core.css)" = "1c91145caeddeb226dd51482980fdfd137ae666c"
+          git cat-file blob c62278d89f1a79ae8c8a0d9c67d09201efd05d51 > /tmp/interface/entrainement/training-integrated.css
+          test "$(git hash-object entrainement/training-integrated.css)" = "c62278d89f1a79ae8c8a0d9c67d09201efd05d51"
+          git cat-file blob 970b38d17748807cd201a16b4849adaccfbfb4bb > /tmp/interface/index.html
+          test "$(git hash-object index.html)" = "970b38d17748807cd201a16b4849adaccfbfb4bb"
+          git cat-file blob 02f91c76f7f4961eff93fffd32ad55c2f6710b83 > /tmp/interface/qpjb-progress-backup.js
+          test "$(git hash-object qpjb-progress-backup.js)" = "02f91c76f7f4961eff93fffd32ad55c2f6710b83"
+          git cat-file blob af6e41ee076981fadba3d0a21c858ca1f48ac1a0 > /tmp/interface/quizz-parcours.js
+          test "$(git hash-object quizz-parcours.js)" = "af6e41ee076981fadba3d0a21c858ca1f48ac1a0"
+          git cat-file blob 21739bbaf3d104dee0bd02a50bd6bb61a5316c93 > /tmp/interface/quizz.html
+          test "$(git hash-object quizz.html)" = "21739bbaf3d104dee0bd02a50bd6bb61a5316c93"
+          git cat-file blob a2a12754744e1ab4dcd5675fe675168f9a8ddb4e > /tmp/interface/scripts/build_public_site.py
+          test "$(git hash-object scripts/build_public_site.py)" = "a2a12754744e1ab4dcd5675fe675168f9a8ddb4e"
+          git cat-file blob d6c94adbee99b0a8ab81e36419a00a23f9b87147 > /tmp/interface/service-worker.js
+          test "$(git hash-object service-worker.js)" = "d6c94adbee99b0a8ab81e36419a00a23f9b87147"
+          git cat-file blob 2589d4d74b093fab891bc685d90215cb5a73fe14 > /tmp/interface/site-update.js
+          test "$(git hash-object site-update.js)" = "2589d4d74b093fab891bc685d90215cb5a73fe14"
+          git cat-file blob dadbbbab074f2bbbe0fa035836fdd368589ef8f8 > /tmp/interface/v55-src/041.js.before.js
+          test "$(git hash-object v55-src/041.js.before.js)" = "dadbbbab074f2bbbe0fa035836fdd368589ef8f8"
+          git cat-file blob 5c91ba887823d531423327657cd079afea761aa6 > /tmp/interface/v55-src/assembly.json
+          test "$(git hash-object v55-src/assembly.json)" = "5c91ba887823d531423327657cd079afea761aa6"
+          git -C /tmp/interface add qpjb-progress-backup.js
           python scripts/capture_v55_baseline.py /tmp/interface /tmp/interface-baseline
           python scripts/capture_v55_baseline.py "$PWD" /tmp/final
           cmp /tmp/interface-baseline/manifest.json /tmp/final/manifest.json
           cmp /tmp/interface-baseline/storage-expressions.json /tmp/final/storage-expressions.json
           cmp /tmp/interface-baseline/v55-unpacked.html /tmp/final/v55-unpacked.html
           cmp /tmp/interface-baseline/v55-packed.html /tmp/final/v55-packed.html
-          git diff --exit-code 836a4dfe4496d8693ab3a946ffa007ca970712f5 -- v55-src scripts/build_public_site.py index.html quizz.html qpjb-fixed-entry-v55.js qpjb-fixed-nav-v55.js
+          git diff --exit-code fd6a0c3825a43d6421c017ecc0239990332f3660 -- v55-src ':!v55-src/041.js.before.js' ':!v55-src/assembly.json' qpjb-fixed-entry-v55.js qpjb-fixed-nav-v55.js qpjb-fixed-engine-v55.js entrainement/training-data.js entrainement/training-data-bidding.js entrainement/training-data-play.js entrainement/training-originals-data.js
           node tests/v55-navigation-regressions.cjs
           mkdir -p /tmp/report
           git grep -nE 'audit/v55-preview|compile_v55' -- scripts tests .github/workflows > /tmp/report/references.txt || true

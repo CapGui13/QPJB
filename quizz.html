@@ -567,6 +567,21 @@ const qFamilies=new Set(DATA.exercises.filter(x=>!window.QPJBEditorialS1.isVaria
 if(qCount)qCount.textContent=qN+' exercices sélectionnés';
 if(qNotice)qNotice.textContent=qN+' exercices après diversification et enrichissement de la base, regroupés en '+qFamilies+' familles pédagogiques indicatives';
 
+const QUIZ_RESTORE_EPOCH='qpjb-progress-restore-revision',QUIZ_RESTORE_BUSY='qpjb-progress-restore-inflight';
+let quizRestoreEpoch=null;
+try{quizRestoreEpoch=localStorage.getItem(QUIZ_RESTORE_EPOCH)}catch(_){}
+function quizProgressWriteAllowed(){
+ let blocked=false;try{blocked=localStorage.getItem(QUIZ_RESTORE_EPOCH)!==quizRestoreEpoch||!!localStorage.getItem(QUIZ_RESTORE_BUSY)}catch(_){return true}
+ if(blocked){
+  if(!document.getElementById('qpjb-restore-conflict')){const notice=document.createElement('div');notice.id='qpjb-restore-conflict';notice.setAttribute('role','alert');notice.style.cssText='padding:12px;background:#603a35;color:white;text-align:center';notice.textContent='Progression restaurée dans un autre onglet. Rechargez cet onglet avant de continuer : les réponses ne seront pas enregistrées.';document.body.prepend(notice)}
+  return false;
+ }
+ return true;
+}
+window.QPJBProgressWriteAllowed=quizProgressWriteAllowed;
+function quizStorageSet(key,value){if(!quizProgressWriteAllowed())throw Error('Progression restaurée ailleurs : rechargez le Quiz.');localStorage.setItem(key,value)}
+function quizStorageRemove(key){if(!quizProgressWriteAllowed())return;localStorage.removeItem(key)}
+window.addEventListener('storage',event=>{if(event.key===QUIZ_RESTORE_EPOCH||event.key===QUIZ_RESTORE_BUSY)quizProgressWriteAllowed()});
 const saveKey='qpjb-sef-entrainement-v22';
 const legacySaveKey='qpjb-sef-entrainement-01';
 // Restore previously stored answers from an earlier local prototype when available.
@@ -590,7 +605,7 @@ if(saved[revisedStaymanId]&&saved[revisedStaymanId].pedagogicalRevision!==revise
  saved[revisedStaymanId]={...former,archivedPreRevision:former,pedagogicalRevision:revisedStaymanCode,
   seen:false,ok:false,lastResult:null,assisted:false,attempts:0,correct:0,wrong:0,skipped:0,
   streak:0,independentCorrect:0,assistedCorrect:0,history:[],first:null,last:null};
- try{localStorage.setItem(saveKey,JSON.stringify(saved))}catch(e){}
+ try{quizStorageSet(saveKey,JSON.stringify(saved))}catch(e){}
 }
 // Archivage non destructif : les exercices rectifiés redeviennent à travailler.
 const revisedSefNov2126={
@@ -742,7 +757,7 @@ for(const [id,revision] of Object.entries(revisedSefNov2126)){
    streak:0,independentCorrect:0,assistedCorrect:0,history:[],first:null,last:null};
  revisedSefProgress=true;
 }
-if(revisedSefProgress){try{localStorage.setItem(saveKey,JSON.stringify(saved))}catch(e){}}
+if(revisedSefProgress){try{quizStorageSet(saveKey,JSON.stringify(saved))}catch(e){}}
 let deck=[],position=0,answered=false,selection=null,sessionResults={},sessionChoices={},sessionStages={};
 const parcoursKey='qpjb-sef-parcours-v22';
 const legacyParcoursKey='qpjb-sef-parcours-01';
@@ -759,7 +774,7 @@ window.QPJBPilotV17={getState:()=>JSON.parse(JSON.stringify(guidedState)),getCar
 
 let sessionType='libre';
 function saveParcours(){
- try{if(loadError)return false;localStorage.setItem(parcoursKey,JSON.stringify(guidedState));return true}
+ try{if(loadError||!quizProgressWriteAllowed())return false;quizStorageSet(parcoursKey,JSON.stringify(guidedState));return true}
  catch(_){return false}
 }
 function resetMyProgress(){
@@ -767,8 +782,8 @@ function resetMyProgress(){
  if(!window.confirm('Recommencer le Quiz V37 à zéro sur cet appareil ? Exporte ta progression actuelle avant de continuer si tu souhaites la conserver. Les anciennes sauvegardes antérieures à V22 restent archivées.'))return;
  try{
    // Store explicit empty states so legacy progress is not imported again after reset.
-   localStorage.setItem(saveKey,'{}');
-   localStorage.setItem(parcoursKey,JSON.stringify(revisionApi.empty()));
+   quizStorageSet(saveKey,'{}');
+   quizStorageSet(parcoursKey,JSON.stringify(revisionApi.empty()));
    window.location.reload();
  }catch(err){status.textContent='Remise à zéro impossible : '+String(err.message||err);}
 }
@@ -1183,7 +1198,7 @@ function pressBidKey(key){
 }
 
 function revealStorageKey(index){return saveKey+':pending-reveal:'+deck[index]?.id;}
-function persistReveal(index,stage){try{localStorage.setItem(revealStorageKey(index),JSON.stringify({choicesShown:true,freeWrong:stage.freeWrong,firstGuess:stage.firstGuess}))}catch(_){}}
+function persistReveal(index,stage){try{quizStorageSet(revealStorageKey(index),JSON.stringify({choicesShown:true,freeWrong:stage.freeWrong,firstGuess:stage.firstGuess}))}catch(_){}}
 function stageAt(index){if(sessionStages[index])return sessionStages[index];let pending={};try{pending=JSON.parse(localStorage.getItem(revealStorageKey(index))||'{}')||{}}catch(_){}return sessionStages[index]={choicesShown:!!pending.choicesShown,freeWrong:!!pending.freeWrong,firstGuess:pending.firstGuess||null,draft:'',error:''}}
 function announceQuizChange(message){const status=$('qpjb-quiz-announcement');if(status)status.textContent=message}
 function setQuizSkipTarget(target,label){const link=document.querySelector('.qpjb-quiz-skip');if(link){link.setAttribute('href','#'+target);link.textContent=label}}
@@ -1220,7 +1235,7 @@ function finalizeAnswer(x,choice,mode){
  selection=choice;answered=true;
  sessionResults[position]={result,choice,mode,assisted,firstGuess:stage.firstGuess,hadFreeError:stage.freeWrong};
  recordAttempt(x,result,choice,{mode,assisted,firstGuess:stage.firstGuess,hadFreeError:stage.freeWrong});
- try{localStorage.removeItem(revealStorageKey(position))}catch(_){}
+ try{quizStorageRemove(revealStorageKey(position))}catch(_){}
  const finish=()=>{render();announceQuizChange('Réponse enregistrée. Le corrigé est disponible.');revealQuizFeedback()};
  quizReplaceContent(finish,()=>$('next'));
 }
@@ -1386,7 +1401,7 @@ function recordAttempt(x,result,choice,meta={}){
     independentCorrect:(Number(prev.independentCorrect)||0)+(result==='correct'&&!assisted?1:0),
     assistedCorrect:(Number(prev.assistedCorrect)||0)+(result==='correct'&&assisted?1:0),
     first:prev.first||at,last:at,history};
-  try{localStorage.setItem(saveKey,JSON.stringify(saved))}catch(e){}
+  try{quizStorageSet(saveKey,JSON.stringify(saved))}catch(e){}
 
 }
 function adaptiveLevel(){

@@ -1,6 +1,14 @@
 
 const PLAY_TOPICS=[{"id":"plan-libre","name":"Construire son plan de jeu","description":"Situations ouvertes : réfléchir au plan complet, puis comparer son analyse au corrigé.","group":"Jeu du déclarant"},{"id":"plan-qcm","name":"Décisions de plan de jeu · QCM","description":"Choisir le meilleur plan parmi plusieurs propositions.","group":"Jeu du déclarant"},{"id":"impasses","name":"Impasses","description":"Placement des honneurs, impasses directes et indirectes.","group":"Jeu du déclarant"},{"id":"maniements","name":"Maniements de couleur","description":"Organiser les honneurs, préserver les fourchettes et jouer les couleurs.","group":"Jeu du déclarant"},{"id":"communications","name":"Communications et blocages","description":"Conserver les reprises et éviter de bloquer une couleur.","group":"Jeu du déclarant"},{"id":"entames","name":"Choisir l’entame","description":"Décider quelle carte entamer selon le contrat et la séquence.","group":"Jeu de la défense"},{"id":"defense","name":"Défense et signalisation","description":"Choisir la bonne carte en défense et coopérer avec son partenaire.","group":"Jeu de la défense"}];
 const KEY='QPJB_TRAINING_QCM_V1';let saved={},storageWarning=false;
+const TRAINING_RESTORE_EPOCH='qpjb-progress-restore-revision',TRAINING_RESTORE_BUSY='qpjb-progress-restore-inflight';
+let trainingRestoreEpoch=null,trainingRestoreConflict=false;
+try{trainingRestoreEpoch=localStorage.getItem(TRAINING_RESTORE_EPOCH)}catch(_){}
+function trainingProgressWriteAllowed(){
+ try{trainingRestoreConflict=localStorage.getItem(TRAINING_RESTORE_EPOCH)!==trainingRestoreEpoch||!!localStorage.getItem(TRAINING_RESTORE_BUSY)}catch(_){return true}
+ if(trainingRestoreConflict){storageWarning=true;syncStorageNotice();return false}
+ return true;
+}
 const SYNC_TAB=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
 let syncSeq=0,activeVisitId=null;
 function syncId(){return SYNC_TAB+'-'+(++syncSeq)}
@@ -55,9 +63,11 @@ function mergeProgress(a,b){
  return out;
 }
 function update(){
+ if(!trainingProgressWriteAllowed())return false;
  try{
    saved=mergeProgress(saved,cleanProgress(JSON.parse(localStorage.getItem(KEY)||'{}')));
    const raw=JSON.stringify(saved);
+   if(!trainingProgressWriteAllowed())return false;
    if(localStorage.getItem(KEY)!==raw)localStorage.setItem(KEY,raw);
    if(localStorage.getItem(KEY)!==raw)throw Error('storage readback mismatch');
    storageWarning=false;syncStorageNotice();return true;
@@ -65,12 +75,12 @@ function update(){
 }
 
 // La progression est sauvegardée automatiquement dans ce navigateur.
-function storageNotice(){return storageWarning?`<div class="storage-warning" role="alert"><strong>Enregistrement automatique indisponible dans ce navigateur.</strong> Vos résultats pourraient être perdus à la fermeture.</div>`:''}
+function storageNotice(){if(trainingRestoreConflict)return '<div class="storage-warning" role="alert"><strong>Progression restaurée dans un autre onglet.</strong> Fermez ou rechargez cet onglet avant de continuer : aucune réponse ici ne sera enregistrée.</div>';return storageWarning?`<div class="storage-warning" role="alert"><strong>Enregistrement automatique indisponible dans ce navigateur.</strong> Vos résultats pourraient être perdus à la fermeture.</div>`:''}
 // Les QCM ne sont plus reconstruits après chaque choix : synchroniser le bandeau localement.
 function syncStorageNotice(){
  const root=document.getElementById('root');if(!root)return;
  const notice=root.querySelector('.storage-warning');
- if(storageWarning){if(!notice)root.insertAdjacentHTML('afterbegin',storageNotice())}
+ if(storageWarning){if(notice&&trainingRestoreConflict)notice.outerHTML=storageNotice();else if(!notice)root.insertAdjacentHTML('afterbegin',storageNotice())}
  else if(notice)notice.remove();
 }
 
@@ -200,6 +210,7 @@ function trainingDataFailure(error){
  if(root)root.innerHTML='<section class="panel" role="alert"><h2>Chargement impossible</h2><p>Les exercices ne sont pas disponibles pour le moment. Vérifiez votre connexion, puis réessayez.</p><button class="btn" onclick="location.reload()">Réessayer</button></section>';
  console.error('QPJB data loading',error);
  trainingReportHeight();
+ if(embeddedMode)window.parent.postMessage({type:'qpjb-training-error'},location.origin);
 }
 function typ(v,immediate=false){
  const apply=()=>{
@@ -465,6 +476,9 @@ function pedagogicText(value,x){
   if(x?.id==='EN-BH-086-06' && /[Qq]uestion\s*N[°ºo.]?\s*5/.test(t)){
     return 'Un jeu tricolore comporte trois couleurs d’au moins quatre cartes (4441 ou 5440). Avec deux mineures quatrièmes et un singleton, on ouvre de la mineure la plus chère.';
   }
+  // Réécriture ciblée des formulations encore visibles, sans altérer les données sources.
+  const direct={"EN-BH-045-06":["le corrigé préconise de passer","il est préférable de passer"],"EN-BH-046-06":["Le corrigé recommande 2♣","Annoncez 2♣"],"EN-BH-047-02":["le corrigé recommande de passer","préférez passer"],"EN-BH-066-01":["le corrigé préconise le passe","préférez Passe"],"EN-BH-071-05":["Le corrigé recommande 4♠","Annoncez 4♠"],"EN-BH-099-05":["Le corrigé préconise Passe.","Passez."],"EN-BH-103-04":["Le corrigé retient 4♠","Choisissez 4♠"],"EN-BH-112-02":["Le corrigé recommande Passe.","Passez."],"EN-BH-112-06":["Le corrigé retient Passe malgré","Passez malgré"],"EN-BH-027-01":["Le corrigé retient un soutien simple","Choisissez un soutien simple"],"EN-BH-027-02":["Le corrigé propose la manche","Proposez la manche"],"JC-BH-044-01":["Le corrigé préconise de jouer","Jouez"],"JC-BH-009-Q01":["Le corrigé propose Roi","Jouez Roi"],"JC-BH-014-Q03":["Le corrigé préconise As","Jouez As"]}[x?.id];
+  if(direct)t=t.replace(direct[0],direct[1]);
   // Les explications destinées aux élèves ne citent pas la provenance du corrigé.
   t=t.replace(/\bDans le système du corrigé,?\s*/gi,'');
   t=t.replace(/\bdans le système du corrigé/gi,'');
@@ -1493,7 +1507,8 @@ function refreshSharedProgress(){
  // Ne pas détruire un QCM pendant la réponse : la progression est déjà à jour.
 }
 window.addEventListener('storage',event=>{
- if(event.key!==KEY||event.newValue===null)return;
+ if(event.key===TRAINING_RESTORE_EPOCH||event.key===TRAINING_RESTORE_BUSY){trainingProgressWriteAllowed();return;}
+ if(event.key!==KEY||event.newValue===null||!trainingProgressWriteAllowed())return;
  try{
    const remote=cleanProgress(JSON.parse(event.newValue));
    const merged=mergeProgress(saved,remote);
