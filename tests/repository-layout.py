@@ -117,8 +117,22 @@ def validate_site():
         assert len(builder.LEGACY)==7
         assert all(not p.startswith(("audits/","archives/","tests/","scripts/",".github/")) for p in actual)
         assert not any(p.endswith((".md",".lnk",".py",".cjs",".patch",".yml")) for p in actual)
+        # Only the two stamped outputs differ from their source bytes. Independently
+        # reconstruct both, including every public runtime resource's digest.
+        paths=(builder.CORE|builder.TRAINING|builder.V55_RUNTIME)-{'service-worker.js','site-version.json','catalogue.json','config.json'}
+        paths|={p.relative_to(output).as_posix() for p in (output/'entrainement/assets').glob('*.webp')}
+        hashes={p:hashlib.sha256((output/p).read_bytes()).hexdigest() for p in sorted(paths)}
+        encoded=json.dumps(hashes,sort_keys=True,separators=(',',':'),ensure_ascii=True).encode()
+        worker=(ROOT/files['service-worker.js']).read_bytes()
+        revision=hashlib.sha256(worker+b'\0'+encoded).hexdigest()
+        stamped=worker.replace(b"const CACHE = 'qpjb-v133-runtime-source';",f"const CACHE = 'qpjb-v133-runtime-{revision}';".encode()).replace(b'const RUNTIME_HASHES = null;',b'const RUNTIME_HASHES = '+encoded+b';')
+        version=json.loads((ROOT/files['site-version.json']).read_bytes())
+        version['runtime']=revision
+        stamped_version=(json.dumps(version,separators=(',',':'))+'\n').encode()
         for dst,src in files.items():
             expected=builder.compile_quizz(ROOT) if dst=="quizz.html" else builder.compile_v55(ROOT) if dst=="quizz-parcours-fixe-preview.html" else (ROOT/src).read_bytes()
+            if dst=="service-worker.js": expected=stamped
+            elif dst=="site-version.json": expected=stamped_version
             assert (output/dst).read_bytes()==expected,dst
         for p in actual:
             if p.endswith(".html"):
