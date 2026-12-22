@@ -40,16 +40,22 @@ const server=http.createServer((req,res)=>{
   await frame.evaluate(()=>topic('1sa'));
   await frame.locator(`button.item[onclick="item('SRC-BH-001-S01-01')"]`).waitFor();
   await frame.locator(`button.item[onclick="item('SRC-BH-001-S01-01')"]`).click();
-  await frame.locator('button[onclick="revealPlay()"]').waitFor();
-  assert.equal(await frame.locator('#original-analysis').count(),0);
-  await frame.locator('button[onclick="revealPlay()"]').click();
-  await frame.locator('#original-analysis').waitFor();
-  assert.match(await frame.locator('#original-analysis').innerText(),/17 H réguliers/);
-  await frame.locator('button[onclick="assess(true)"]').click();
+  await frame.locator('.bidding-keyboard').waitFor();
+  assert.equal(await frame.locator('#bidding-free-analysis').count(),0);
+  await frame.locator('[data-bid-key="1"]').click();await frame.locator('[data-bid-key="SA"]').click();
+  await frame.locator('[data-bid-key="2"]').click();await frame.locator('[data-bid-key="SA"]').click();
+  await frame.locator('[data-bid-key="3"]').click();await frame.locator('[data-bid-key="SA"]').click();
+  await frame.locator('.bidding-validate').click();
+  await frame.locator('#bidding-free-analysis').waitFor();
+  assert.match(await frame.locator('#bidding-free-analysis').innerText(),/17 H réguliers/);
+  assert.match(await frame.locator('#bidding-free-analysis').innerText(),/Bonne réponse/,'The exact audited pair sequence receives an automatic correct score');
+  assert.equal(await frame.locator('button[onclick="biddingAssessFree(true)"]').count(),0);
   const result=await frame.evaluate(()=>JSON.parse(localStorage.getItem('QPJB_TRAINING_QCM_V1')));
   assert.equal(result['EN-1m-001'].attempts,4);
   assert.equal(result['SRC-BH-001-S01-01'].attempts,4);
   assert.equal(result['SRC-BH-001-S01-01'].validated,true);
+  assert.equal(result['SRC-BH-001-S01-01'].history.at(-1).pick,'1SA – 2SA – 3SA');
+  assert.equal(result['SRC-BH-001-S01-01'].history.at(-1).answerMode,'free_bid');
   await frame.evaluate(()=>typ('play'));
   await frame.locator('.training-overview h1').filter({hasText:'Jeu de la carte'}).waitFor();
   assert.equal(await frame.evaluate(()=>D.play.length),235);
@@ -126,8 +132,9 @@ const server=http.createServer((req,res)=>{
    let n=0;
    for(const [mode,items] of [['bidding',D.bidding],['play',D.play]])for(const x of items.filter(x=>x.exerciseFormat==='original_free')){
     cat=mode==='bidding'?trainingBiddingTheme(x):'play';ptopic=mode==='play'?playTopicId(x):'all';id=x.id;sessionIds=[];playSeen=false;redoAttempt=null;
-    const markup=quizOriginal(x);
-    if(!markup.includes('Découvrir le corrigé')||markup.includes('id="original-analysis"'))throw Error(x.id);
+    biddingSubmitted=null;biddingDraft='';biddingSequenceDraft=[];
+    const markup=mode==='bidding'?quizBFree(x):quizOriginal(x);
+    if(mode==='bidding'?(!markup.includes('bidding-keyboard')||markup.includes('id="bidding-free-analysis"')):(!markup.includes('Découvrir le corrigé')||markup.includes('id="original-analysis"')))throw Error(x.id);
     n++;
    }
    return n;
@@ -143,15 +150,22 @@ const server=http.createServer((req,res)=>{
     const failures=[];let count=0;
     for(const [mode,items] of [['bidding',D.bidding],['play',D.play]])for(const x of items.filter(x=>x.exerciseFormat==='original_free')){
      cat=mode==='bidding'?trainingBiddingTheme(x):'play';ptopic=mode==='play'?playTopicId(x):'all';id=x.id;sessionIds=[];playSeen=false;redoAttempt=null;view='quiz';
-     render();
+     biddingSubmitted=null;biddingDraft='';biddingSequenceDraft=[];render();
      const root=document.getElementById('root');
      if(root.scrollWidth>root.clientWidth+4)failures.push(x.id+': horizontal overflow');
-     if(root.querySelector('#original-analysis'))failures.push(x.id+': premature correction');
+     if(root.querySelector('#original-analysis,#bidding-free-analysis'))failures.push(x.id+': premature correction');
      if(/Sources et références|SHA-256 sujet|Extrait du corrigé original|Précision éditoriale/.test(root.textContent))failures.push(x.id+': source metadata exposed');
-     revealPlay();
-     if(!root.querySelector('#original-analysis'))failures.push(x.id+': missing correction');
-     if(/Sources et références|SHA-256 sujet|Extrait du corrigé original|Précision éditoriale|selon le corrigé/i.test(root.textContent))failures.push(x.id+': source metadata exposed after reveal');
-     if(root.querySelector('button[onclick="revealPlay()"]'))failures.push(x.id+': redundant reveal');
+     if(mode==='bidding'){
+      if(!root.querySelector('.bidding-keyboard')||!root.querySelector('.bidding-auction'))failures.push(x.id+': missing keyboard/auction');
+      biddingSubmitted={pick:'Passe',ambiguity:true};render();
+      if(!root.querySelector('#bidding-free-analysis'))failures.push(x.id+': missing bidding correction');
+      if(root.querySelector('.bidding-keyboard'))failures.push(x.id+': redundant keyboard after analysis');
+     }else{
+      revealPlay();
+      if(!root.querySelector('#original-analysis'))failures.push(x.id+': missing correction');
+      if(/Sources et références|SHA-256 sujet|Extrait du corrigé original|Précision éditoriale|selon le corrigé/i.test(root.textContent))failures.push(x.id+': source metadata exposed after reveal');
+      if(root.querySelector('button[onclick="revealPlay()"]'))failures.push(x.id+': redundant reveal');
+     }
      count++;
     }
     return {count,failures};

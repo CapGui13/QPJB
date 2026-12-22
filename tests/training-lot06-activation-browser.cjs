@@ -43,7 +43,7 @@ const server=http.createServer((req,res)=>{
    trainingApplyPage('quiz',false,false);
   });
   await frame.locator('.qpjb-bid-quiz').waitFor({state:'visible',timeout:10000});
-  assert.match(await frame.locator('.qpjb-bid-quiz h2').first().textContent(),/Vous êtes en Nord/);
+  assert.equal(await frame.locator('.bidding-prompt').textContent(),'Quelle est votre enchère ?');assert.match(await frame.locator('.bidding-hand-label').textContent(),/Votre main · Nord/);
   assert.equal(await frame.locator('.qpjb-bid-quiz .choice').count(),4);
   await frame.locator('.qpjb-bid-quiz .choice').filter({hasText:/^Passe$/}).click();
   await frame.locator('.feedback').waitFor({state:'visible',timeout:5000});

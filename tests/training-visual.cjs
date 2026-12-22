@@ -96,19 +96,22 @@ async function run(browser,spec){
   const handGeometry=await locator.locator('.qpjb-bid-quiz .suits').evaluate(el=>{
    const suits=[...el.querySelectorAll('.suit')];
    return suits.map(item=>({
-     boxRight:item.getBoundingClientRect().right,
-     textRight:item.lastElementChild?.getBoundingClientRect().right||0,
-     left:item.getBoundingClientRect().left
+     top:item.getBoundingClientRect().top,
+     bottom:item.getBoundingClientRect().bottom,
+     textBottom:item.lastElementChild?.getBoundingClientRect().bottom||0
    }));
   });
   assert.equal(handGeometry.length,4,'All four suits remain visible as independent groups');
-  assert.ok(handGeometry.slice(0,-1).every((item,i)=>item.textRight<=handGeometry[i+1].left+2),
-    'Hand ranks and suit signs must not overlap at '+spec.name+': '+JSON.stringify(handGeometry));
+  assert.ok(handGeometry.slice(0,-1).every((item,i)=>Math.max(item.bottom,item.textBottom)<=handGeometry[i+1].top+2),
+    'Four vertical suit rows must not overlap at '+spec.name+': '+JSON.stringify(handGeometry));
   await capture(locator,'.qpjb-bid-quiz',spec.name+'-bidding.png',page,spec.name==='desktop');
-  // Strongest screen constraint: on a short portrait phone, the choices must fit.
+  // Four vertical suit rows take precedence over forcing all answers above
+  // the fold. On short phones every choice must be accessible by scrolling.
   if(spec.name==='short'){
-   const box=await locator.locator('.qpjb-bid-quiz .choices').boundingBox();
-   assert.ok(box&&box.y+box.height<=spec.size.height+6,'Short iPhone shows four bidding answers');
+   const last=locator.locator('.qpjb-bid-quiz .choices>.choice').last();
+   await last.scrollIntoViewIfNeeded();
+   const box=await last.boundingBox();
+   assert.ok(box&&box.y>=-2&&box.y+box.height<=spec.size.height+6,'Short iPhone can reach the last bidding answer without clipping');
   }
   // La barre de changement de mode est masquée dans un QCM : sortir
   // du QCM avant de demander le jeu de la carte.

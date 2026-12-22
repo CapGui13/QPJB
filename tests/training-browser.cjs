@@ -61,10 +61,10 @@ const server=http.createServer((req,res)=>{
   assert.equal(handSuitAudit.length,4,'The bidding hand retains all four suit groups');
   assert.ok(handSuitAudit.every(x=>x.align==='center'&&x.delta<=1.5),
     'Suit symbols share the same vertical center as the card ranks: '+JSON.stringify(handSuitAudit));
-  assert.equal(handSuitAudit.find(x=>x.glyph==='♣')?.color,'rgb(23, 101, 182)',
-    'Clubs in hand match the darker blue used in answer buttons');
-  assert.equal(handSuitAudit.find(x=>x.glyph==='♦')?.color,'rgb(179, 91, 8)',
-    'Diamonds in hand match the darker orange used in answer buttons');
+  assert.equal(handSuitAudit.find(x=>x.glyph==='♣')?.color,'rgb(86, 175, 255)',
+    'Clubs in the violet hand remain clearly blue');
+  assert.equal(handSuitAudit.find(x=>x.glyph==='♦')?.color,'rgb(255, 175, 77)',
+    'Diamonds in the violet hand remain clearly orange');
   const auctionRows=await quiz.locator('.auc tbody tr').count();
   const choices=quiz.locator('.choices>.choice');
   assert.equal(auctionRows,3,'Test QCM must include three auction rows');
@@ -392,7 +392,7 @@ const server=http.createServer((req,res)=>{
   await frame.locator('.source-correction > p:first-of-type > strong').waitFor({state:'visible',timeout:15000});
   assert.equal((await frame.locator('.source-correction > p:first-of-type > strong').textContent()).replace(/[\uFE0E\uFE0F]/g,'').trim(),'3♠',
     'SEF chase-croise after 2SA negative Stayman must show five hearts with 3 spades');
-  assert.match((await frame.locator('.source-correction h3').textContent()),/explication pédagogique validée/,
+  assert.match((await frame.locator('.source-correction h3').textContent()),/Réponse attendue|Réponses possibles/,
     'Corrected SEF result must not be attributed to the original PDF');
   await frame.locator('.qpjb-quiz-nav button.back').click();
   await frame.locator('.item').first().waitFor({state:'visible',timeout:15000});
@@ -428,7 +428,7 @@ const server=http.createServer((req,res)=>{
       result.push({id:exerciseId,type:'bidding',loaded:!!q&&!!document.querySelector('.qpjb-bid-quiz'),
        choices:answers.length,validAnswer:answers.some(n=>n.textContent.replace(/[\uFE0E\uFE0F]/g,'').trim()===q?.correct),
        handSuits:document.querySelectorAll('.qpjb-bid-quiz .suits .suit').length,
-       wrongSeat:q?.auction.flat().filter(v=>v==='?').length!==1||!q.auction.some(row=>row[0]==='?'),
+       wrongSeat:(()=>{const marker=document.querySelector('.bidding-auction td.ask');return document.querySelectorAll('.bidding-auction td.ask').length!==1||!marker||['Sud','Ouest','Nord','Est'][marker.cellIndex]!==biddingMeta(q).seat})(),
        overflow:document.documentElement.scrollWidth>document.documentElement.clientWidth+2});
     }
     for(const exerciseId of cardIds){
@@ -451,7 +451,7 @@ const server=http.createServer((req,res)=>{
    assert.ok(!q.overflow,'Extension exercise fits the iPhone width: '+q.id);
    if(q.type==='bidding'){
     assert.ok(q.choices>=3&&q.choices<=4&&q.validAnswer&&q.handSuits===4&&!q.wrongSeat,
-      'Bidding hand, 3/4 choices, answer and South seat: '+q.id);
+      'Bidding hand, 3/4 choices, answer and verified seat: '+q.id);
    }else{
     assert.deepEqual(q.visibleSeats,q.expected,'Only authentic known card hands are shown: '+q.id);
     assert.ok(q.correctPerspective&&q.hasAnalysisButton,
@@ -482,11 +482,11 @@ const server=http.createServer((req,res)=>{
       const quiz=document.querySelector('.qpjb-bid-quiz');
       const options=[...(quiz?.querySelectorAll('.choices .choice')||[])];
       const visibleSuits=quiz?.querySelectorAll('.suits .suit').length||0;
-      const heading=quiz?.querySelector('.panel h2')?.textContent.trim()||'';
+      const heading=quiz?.querySelector('.panel h2')?.textContent.trim()||'',seatLabel=quiz?.querySelector('.bidding-hand-label')?.textContent.trim()||'';
       const auctionText=quiz?.querySelector('.auc')?.textContent||'';
       return {id:exerciseId,loaded:!!x&&!!quiz,choices:options.length,
         validAnswer:options.some(e=>e.textContent.replace(/[\uFE0E\uFE0F]/g,'').trim()===x?.correct),
-        visibleSuits,sourceSuits:x?.hand?.length||0,heading,
+        visibleSuits,sourceSuits:x?.hand?.length||0,heading,seatLabel,
         yesNo:options.map(e=>e.textContent.trim()),
         auctionShown:!!auctionText.trim(),
         overflow:document.documentElement.scrollWidth>document.documentElement.clientWidth+2};
@@ -497,12 +497,12 @@ const server=http.createServer((req,res)=>{
     if(target==='EN-BH-137-03'){
       assert.deepEqual(state.yesNo,['Oui','Non'],'Stayman question keeps exactly Oui/Non');
       assert.equal(state.visibleSuits,0,'Stayman yes/no has no fabricated hand');
-      assert.equal(state.heading,'Analyser la séquence','No misleading seat on Stayman yes/no');
+      assert.match(state.heading,/fit majeur/,'The special Stayman question is preserved');assert.equal(state.seatLabel,'','No invented seat or hand on Stayman yes/no');
     }else{
       assert.equal(state.choices,4,'Lot 04 QCM has four answers: '+target);
       assert.equal(state.visibleSuits,4,'Lot 04 four visible suits: '+target);
       assert.equal(state.sourceSuits,4,'Lot 04 data contains four suits: '+target);
-      assert.equal(state.heading,'Vous êtes en Est','Lot 04 real turn to bid is East: '+target);
+      assert.equal(state.heading,'Quelle est votre enchère ?','Neutral bidding prompt: '+target);assert.equal(state.seatLabel,'Votre main · Est','Lot 04 real turn to bid is East: '+target);
     }
     lot04RenderChecks.push({type:'bidding',...state});
     await frame.locator('#root').screenshot({path:path.join(lot04Dir,target+'.png'),animations:'disabled'});
@@ -580,13 +580,14 @@ const server=http.createServer((req,res)=>{
         correctShown:choices.some(e=>e.textContent.replace(/[\uFE0E\uFE0F]/g,'').trim()===x?.correct),
         suits:quiz?.querySelectorAll('.suits .suit').length||0,
         heading:quiz?.querySelector('.panel h2')?.textContent.trim()||'',
+        seatLabel:quiz?.querySelector('.bidding-hand-label')?.textContent.trim()||'',
         auctionShown:!!quiz?.querySelector('.auc')?.textContent.trim(),
-        turnSeats:(x?.auction||[]).flatMap(row=>row.map((v,i)=>v==='?'?i:-1)).filter(i=>i>=0),
+        turnSeats:[...quiz.querySelectorAll('.bidding-auction td.ask')].map(td=>td.cellIndex),expectedSeat:biddingMeta(x).seat,
         overflow:document.documentElement.scrollWidth>document.documentElement.clientWidth+2};
     },target);
     assert.ok(state.loaded&&state.choices===4&&state.correctShown&&state.suits===4&&
-      state.auctionShown&&!state.overflow&&state.heading==='Vous êtes en Sud'&&
-      state.turnSeats.length===1&&state.turnSeats[0]===0,
+      state.auctionShown&&!state.overflow&&state.heading==='Quelle est votre enchère ?'&&
+      state.turnSeats.length===1&&['Sud','Ouest','Nord','Est'][state.turnSeats[0]]===state.expectedSeat&&state.seatLabel==='Votre main · '+state.expectedSeat,
       'Lot 05 bidding renders safely: '+target+' '+JSON.stringify(state));
     lot05RenderChecks.push({type:'bidding',...state});
     await frame.locator('#root').screenshot({path:path.join(lot05Dir,target+'.png'),animations:'disabled'});

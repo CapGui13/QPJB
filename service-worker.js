@@ -25,6 +25,7 @@ const TRAINING_SHELL = [
 // pour que les deux espaces soient ensuite disponibles sans connexion.
 const TRAINING_MODULES = [
   BASE + 'entrainement/training-data-bidding.js?v=20261219-integrated',
+  BASE + 'entrainement/training-bidding-presentation.js?v=20261222-bidding',
   BASE + 'entrainement/training-data-play.js?v=20261219-integrated',
   BASE + 'entrainement/training-originals-data.js?v=20261219-integrated'
 ];
