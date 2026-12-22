@@ -1,7 +1,7 @@
 name: Lot 6 final recipe
 on:
   pull_request:
-    branches: [main, refactor/lot5-repository-inventory]
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
@@ -41,6 +41,15 @@ jobs:
           ln -s . /tmp/public/QPJB
           python -m http.server 8765 --directory /tmp/public --bind 127.0.0.1 >/tmp/lot3-http.log 2>&1 &
           PW_BROWSER=${{ matrix.browser }} node tests/lot3-offline-performance.cjs
+      - name: Exercise audit on the combined application
+        if: ${{ matrix.browser == 'chromium' }}
+        run: |
+          node --check entrainement/training-app.js
+          node tests/training-originals.cjs
+          node tests/training-originals-integration.cjs
+          node tests/training-card-integrity.cjs
+          node tests/training-historical-quality.cjs
+          PW_BROWSER=chromium node tests/training-originals-browser.cjs
       - name: Interface screenshots and geometry
         if: always()
         run: PW_BROWSER=${{ matrix.browser }} node tests/lot4-interface.cjs
