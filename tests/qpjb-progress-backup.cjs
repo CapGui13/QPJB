@@ -35,6 +35,14 @@ for(const v of Object.values(fixedData).filter(x=>x?.id&&x.blocks)){
  assert.equal(api.parse(raw(candidate)).entries.length,1);
 }
 const s=storage(baseline), snap=api.capture(s), file=api.stringify(snap), p=api.parse(file);
+assert.deepEqual(api.parse(api.exportSnapshot(s)).entries,snap.entries,'Normal export retains every family');
+const partial=storage({[training]:baseline[training],[INFLIGHT]:'crash'});
+assert.throws(()=>api.exportSnapshot(partial),/interrompue/,'Cannot export a partially restored snapshot');
+assert.equal(api.capture(partial).entries.length,1,'Recovery preview still captures incomplete state internally');
+const changing=storage(baseline),originalGet=changing.getItem;let epochReads=0;
+changing.getItem=k=>{if(k===EPOCH&&++epochReads===2)changing.setItem(EPOCH,'racing-restore');return originalGet(k)};
+assert.throws(()=>api.exportSnapshot(changing),/changé/,'Concurrent restoration invalidates export');
+
 assert.equal(p.entries.length,10);
 assert(!file.includes('gh-token')&&!file.includes('not exported')&&!file.includes(EPOCH));
 assert.deepEqual(p.entries,snap.entries,'same raw values, metadata and archive preserved');

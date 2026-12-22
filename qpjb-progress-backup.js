@@ -138,6 +138,18 @@
    return v;
  }
  function stringify(snapshot){const text=JSON.stringify(snapshot);parse(text);return text;}
+ const EXPORT_BLOCKED='Restauration en cours ou interrompue : utilisez la sauvegarde complète téléchargée avant cette opération.';
+ function exportSnapshot(storage){
+   // capture() is also used to plan deliberate recovery of a partial restore.
+   // A downloaded backup, unlike that internal snapshot, must be complete.
+   if(storage.getItem(INFLIGHT)!==null)throw Error(EXPORT_BLOCKED);
+   const epoch=storage.getItem(EPOCH),snapshot=capture(storage);
+   const data=stringify(snapshot);
+   if(storage.getItem(INFLIGHT)!==null||storage.getItem(EPOCH)!==epoch||
+      JSON.stringify(capture(storage).entries)!==JSON.stringify(snapshot.entries))
+     throw Error('La progression a changé pendant la sauvegarde. Réessayez lorsque les autres onglets sont fermés.');
+   return data;
+ }
  function plan(storage,backup){
    // Revalidate at point of use; callers cannot smuggle unchecked data.
    backup=parse(JSON.stringify(backup));
@@ -199,18 +211,33 @@
      const panel=doc.getElementById('qpjb-global-backup-panel'),status=doc.getElementById('qpjb-global-backup-status'),input=doc.getElementById('qpjb-global-backup-file');
      const exportButton=doc.getElementById('qpjb-global-backup-export'),restoreButton=doc.getElementById('qpjb-global-backup-restore'),closeTabs=doc.getElementById('qpjb-global-backup-close-tabs');
      if(!panel||!status||!input||!exportButton||!restoreButton||!closeTabs)return;
-     let loaded=null,signature=null;
+     let loaded=null,signature=null,exporting=false;
      const setStatus=t=>{status.textContent=t;};
      const fallback=()=>{try{return !!win.sessionStorage.getItem('qpjb-preview-v55-fallback-v1')}catch(_){return false}};
      const warnFallback='Une sauvegarde de secours du parcours est active dans cet onglet : exportez-la depuis le Quizz avant toute restauration générale.';
-     const enable=()=>restoreButton.disabled=!loaded||!closeTabs.checked||typeof win.navigator.locks?.request!=='function';
-     const download=()=>{
-       const data=stringify(capture(win.localStorage));
+     const interrupted=()=>{try{return win.localStorage.getItem(INFLIGHT)!==null}catch(_){return true}};
+     const enable=()=>{
+       restoreButton.disabled=!loaded||!closeTabs.checked||typeof win.navigator.locks?.request!=='function';
+       exportButton.disabled=exporting||interrupted();
+     };
+     const download=data=>{
        const url=win.URL.createObjectURL(new Blob([data],{type:'application/json;charset=utf-8'})),a=doc.createElement('a');
        a.href=url;a.download='QPJB-progression-'+new Date().toISOString().slice(0,10)+'.json';doc.body.append(a);a.click();a.remove();win.setTimeout(()=>win.URL.revokeObjectURL(url),2000);
      };
-     host.addEventListener('click',()=>{panel.hidden=!panel.hidden;host.setAttribute('aria-expanded',String(!panel.hidden));if(!panel.hidden){if(fallback())setStatus(warnFallback);else if((()=>{try{return win.localStorage.getItem(INFLIGHT)!==null}catch(_){return false}})())setStatus('Une restauration a été interrompue. Récupérez votre progression avec le fichier complet téléchargé avant cette opération.');else if(!win.navigator.locks?.request)setStatus('Cet appareil permet l’export mais pas une restauration sûre.');exportButton.focus();}});
-     exportButton.addEventListener('click',()=>{try{if(fallback())throw Error(warnFallback);download();setStatus('Sauvegarde téléchargée. Conservez ce fichier personnel.');}catch(e){setStatus(e.message)}});
+     host.addEventListener('click',()=>{panel.hidden=!panel.hidden;host.setAttribute('aria-expanded',String(!panel.hidden));if(!panel.hidden){enable();if(fallback())setStatus(warnFallback);else if(interrupted())setStatus(EXPORT_BLOCKED);else if(!win.navigator.locks?.request)setStatus('Cet appareil permet l’export mais pas une restauration sûre.');exportButton.focus();}});
+     exportButton.addEventListener('click',async()=>{
+       if(exporting)return;
+       try{
+         if(fallback())throw Error(warnFallback);
+         if(interrupted())throw Error(EXPORT_BLOCKED);
+         exporting=true;enable();
+         // The same lock as restoration/V55 prevents exporting an in-flight
+         // replacement. Export-only browsers use the double consistency check.
+         const data=typeof win.navigator.locks?.request==='function'
+           ?await win.navigator.locks.request(LOCK,()=>exportSnapshot(win.localStorage)):exportSnapshot(win.localStorage);
+         download(data);setStatus('Sauvegarde téléchargée. Conservez ce fichier personnel.');
+       }catch(e){setStatus(e.message)}finally{exporting=false;enable()}
+     });
      input.addEventListener('change',async()=>{
        loaded=null;signature=null;closeTabs.checked=false;enable();
        try{
@@ -238,10 +265,17 @@
          win.setTimeout(()=>win.location.reload(),150);
        }catch(e){setStatus(e.message)}finally{enable()}
      });
-     win.addEventListener('storage',e=>{if(loaded&&kind(e.key)){loaded=null;signature=null;input.value='';setStatus('La progression a changé. Sélectionnez à nouveau le fichier.');enable();}});
+     win.addEventListener('storage',e=>{
+       if(loaded&&kind(e.key)){loaded=null;signature=null;input.value='';setStatus('La progression a changé. Sélectionnez à nouveau le fichier.');}
+       if(e.key===INFLIGHT||e.key===EPOCH||e.key===null){
+         if(interrupted())setStatus(EXPORT_BLOCKED);
+         else if(status.textContent===EXPORT_BLOCKED)setStatus('');
+       }
+       enable();
+     });
      enable();
    };
    if(doc.readyState==='loading')doc.addEventListener('DOMContentLoaded',init,{once:true});else init();
  }
- return Object.freeze({FORMAT,VERSION,LOCK,EPOCH,INFLIGHT,kind,capture,parse,stringify,plan,applyLocked,mount});
+ return Object.freeze({FORMAT,VERSION,LOCK,EPOCH,INFLIGHT,kind,capture,parse,stringify,exportSnapshot,plan,applyLocked,mount});
 });
