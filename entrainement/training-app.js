@@ -390,8 +390,11 @@ function updateBiddingAnswer(x,guided=false){
   const b=options[Number(button.dataset.answerIndex)];
   const active=b===selected;
   button.classList.toggle('selected',active);
-  button.classList.toggle('correct',!guided&&!!p?.done&&active&&((x.forcingClassification||x.distributionClassification)?biddingBidCorrect(x,b):!!p.ok));
-  button.classList.toggle('wrong',!guided&&!!p?.done&&active&&((x.forcingClassification||x.distributionClassification)?!biddingBidCorrect(x,b):!p.ok));
+  // Retour visuel selon les réponses attendues, sans changer l’auto-évaluation.
+  const showGrade=active&&(guided||!!p?.done);
+  const correct=guided||x.forcingClassification||x.distributionClassification?biddingBidCorrect(x,b):!!p?.ok;
+  button.classList.toggle('correct',showGrade&&correct);
+  button.classList.toggle('wrong',showGrade&&!correct);
   button.setAttribute('aria-pressed',String(active));
  }
  let area=quiz.querySelector('.qpjb-answer-area');
@@ -597,7 +600,7 @@ function biddingChoiceEntries(choices){
 }
 function quizBSource(x){
  const sel=visibleAnswer(id)?.done?visibleAnswer(id).pick:chosen;
- const choices=biddingChoiceEntries(biddingChoices(x)).map(({value:b,index:i})=>'<button data-answer-index="'+i+'" class="choice '+(sel===b?'selected':'')+'" onclick="chooseSource('+i+')" aria-pressed="'+(sel===b)+'">'+esc(b)+'</button>').join('');
+ const choices=biddingChoiceEntries(biddingChoices(x)).map(({value:b,index:i})=>'<button data-answer-index="'+i+'" class="choice '+(sel===b?'selected '+(biddingBidCorrect(x,b)?'correct':'wrong'):'')+'" onclick="chooseSource('+i+')" aria-pressed="'+(sel===b)+'">'+esc(b)+'</button>').join('');
  return biddingLayout(x,'<div class="choices" role="group" aria-label="Propositions">'+choices+'</div><div id="source-answer-status" role="status" class="sr-only"></div>'+biddingSourceCorrection(x));
 }
 function quizCardSource(x){const p=visibleAnswer(id),sel=p?.done&&p.pick!==undefined?p.pick:chosen;return `<div class="qpjb-quiz-nav"><button class="back" onclick="go('${playBackTarget()}')">← ${randomMode?'Thèmes de carte':'Jeu de la carte'}</button><span class="badge">Exercice ${seqNum(x)}</span></div><div class="panel cq-stage"><h2>À vous de jouer</h2><div class="cq-head">${x.contract?`<span class="pill">Contrat : ${esc(x.contract)}</span>`:''}${x.lead?`<span class="pill">Entame : ${esc(x.lead)}</span>`:''}</div><p class="q">${esc(x.prompt)}</p>${cardAuction(x)}${renderCardDiagram(x)}<p class="muted">${x.pedagogicalArbitration?'Sélectionnez une proposition pour découvrir l’explication pédagogique.':'Sélectionnez une proposition pour découvrir le corrigé d’origine.'}</p><div class="cq-options">${x.options.map((o,i)=>`<button data-answer-index="${i}" class="cq-option ${sel===i?'selected':''}" onclick="chooseSource(${i})" aria-pressed="${sel===i}">${esc(o)}</button>`).join('')}</div><div id="source-answer-status" role="status" class="sr-only"></div>${cardAnswerArea(x,true)}</div>${nav()}`}
