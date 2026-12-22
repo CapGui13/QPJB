@@ -92,6 +92,17 @@ function load(url, opts={}) {
   assert.equal(calls,before);
   const updated=prefix+'Docs/01.png?v='+'b'.repeat(64);
   assert.equal((await load(updated)).status,204,'must not serve older content for a new digest');
+  const missingSplash=prefix+'media/splash/v1-'+'e'.repeat(40)+'.js';
+  const fallback=await load(missingSplash,{destination:'script'});
+  assert.equal(fallback.status,200,'optional splash loads an empty fallback when offline');
+  assert.equal(await fallback.text(),'');
+  assert.match(fallback.headers.get('content-type'),/javascript/);
+  assert(!saved.has(missingSplash)&&!appSaved.has(missingSplash),'fallback must never pollute caches');
+  assert.equal(await (await load(splash,{destination:'script'})).text(),'fresh','cached splash remains intact');
+  await assert.rejects(load(prefix+'required.js',{destination:'script'}),/offline/,'essential script failures are not suppressed');
+  offline=false;
+  assert.equal(await (await load(missingSplash,{destination:'script'})).text(),'fresh');
+  assert(saved.has(missingSplash),'real splash must recover on reconnect');
   assert.equal(load(thumb,{cache:'no-store'}),undefined,'explicit bypass remains intact');
   await new Promise(resolve=>handlers.activate({waitUntil:p=>p.then(resolve)}));
   assert.deepEqual(deleted,staleCaches,'application update must preserve the dedicated media cache');

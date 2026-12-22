@@ -752,7 +752,7 @@ function markSplashReady() {
     <div class="training-grid">
       <a class="training-button" data-training-mode="bidding" href="./" onclick="event.preventDefault();qpjbTrainingShow('bidding')">Enchères</a>
       <a class="training-button" data-training-mode="play" href="./" onclick="event.preventDefault();qpjbTrainingShow('play')">Jeu de la carte</a>
-      <a class="training-button training-button-quizz" data-training-mode="quizz" href="./quizz.html" onclick="event.preventDefault();qpjbQuizzShow()" aria-label="Ouvrir le Quizz d’enchères">Quizz</a>
+      <a class="training-button training-button-quizz" data-training-mode="quizz" href="./quizz-parcours-fixe-preview.html" onclick="event.preventDefault();qpjbQuizzShow()" aria-label="Ouvrir le Quizz d’enchères">Quizz</a>
     </div>
   </section>
   <div class="config" id="seance-config">
@@ -2509,7 +2509,7 @@ function qpjbQuizzLoad(retry=false){
  document.getElementById('quizz-loading-text').textContent='Chargement du Quizz…';
  document.getElementById('quizz-loading-actions').hidden=true;
  qpjbQuizzLoading(true);
- const u=new URL('./quizz.html',location.href);
+ const u=new URL('./quizz-parcours-fixe-preview.html',location.href);
  u.searchParams.set('embedded','1');u.searchParams.set('rev','55-recovery1');
  if(retry)u.searchParams.set('retry',String(Date.now()));
  frame.src=u.href;
@@ -2571,7 +2571,7 @@ function qpjbQuizzExit(){
  if(document.getElementById('vquizz').style.display==='none')return;
  qpjbTrainingWithFade(()=>{
    qpjbQuizzHide(true);
-   if(history.state?.qpjbQuizz)history.back();
+   if(history.state?.qpjbQuizz)history.replaceState(null,'',location.pathname+location.search);
    else history.replaceState(null,'',location.pathname+location.search);
  });
 }

@@ -366,7 +366,7 @@ function redrawList(){
  colorAllSuits(entries);
 }
 function auction(x){let a=x.auction||[];return a.length?`<table class="auc"><thead><tr><th>Sud</th><th>Ouest</th><th>Nord</th><th>Est</th></tr></thead><tbody>${a.map(r=>'<tr>'+r.map(t=>`<td class="${t.includes('?')?'ask':''}">${esc(t||'—')}</td>`).join('')+'</tr>').join('')}</tbody></table>`:''}
-function hand(x){return `<div class="suits">${x.hand.map((s,i)=>`<div class="suit"><span class="sym ${i===1||i===2?'red':'black'} ${i===2?'suit-diamond':i===3?'suit-club':''}">${'♠♥♦♣'[i]}</span><span>${esc(s)}</span></div>`).join('')}</div>`}
+function hand(x){return `<div class="suits">${x.hand.map((s,i)=>`<div class="suit"><span class="sym ${i===1||i===2?'red':'black'} ${i===2?'suit-diamond':i===3?'suit-club':''}">${'♠♥♦♣'[i]}</span><span>${esc(displayHandRanks(s))}</span></div>`).join('')}</div>`}
 /* Actualiser uniquement les réponses : préserver la main, les enchères et le défilement. */
 function updateBiddingAnswer(x,guided=false){
  const quiz=document.querySelector('.qpjb-bid-quiz');
@@ -468,6 +468,7 @@ function pedagogicText(value,x){
   // Les explications destinées aux élèves ne citent pas la provenance du corrigé.
   t=t.replace(/\bDans le système du corrigé,?\s*/gi,'');
   t=t.replace(/\bdans le système du corrigé/gi,'');
+  t=t.replace(/,\s*selon le corrigé\s*,/gi,'');
   t=t.replace(/\bselon le (?:traitement pédagogique du |traitement du |cadre du )?corrigé/gi,'');
   t=t.replace(/\bdans le cadre du corrigé/gi,'');
   t=t.replace(/\bdans le système utilisé par le corrigé/gi,'dans cette séquence');
@@ -534,9 +535,9 @@ function distributionFeedback(x,p){
 function correctDisplay(x){const p=visibleAnswer(id);if(!p?.done)return '';if(x.forcingClassification&&p.forcingPick!==x.forcingClassification)return forcingFeedback(x,p);
   if(x.distributionClassification&&p.distributionPick!==x.distributionClassification)return distributionFeedback(x,p);
   if(!p.ok){const note=safeDistractorNote(x,p.pick);return `<div class="feedback qcm-feedback" role="status" aria-live="polite"><h3 class="feedno">✕ Mauvaise réponse !</h3><p>${note?esc(note):'Ce choix ne correspond pas au corrigé retenu. Essayez une autre proposition.'}</p></div>`}
-  return `<div class="feedback qcm-feedback" role="status" aria-live="polite"><h3 class="feedok">✓ Bonne réponse !</h3><p>${esc(pedagogicText(x.explanation||'Comparez votre raisonnement avec la réponse attendue.',x))}</p>${x.conventionWarning?`<p class="convention-note"><strong>Cadre conventionnel :</strong> ${esc(displayConventionWarning(x))}</p>`:''}${postSolutionAlternatives(x)}</div>`
+  return `<div class="feedback qcm-feedback" role="status" aria-live="polite"><h3 class="feedok">✓ Bonne réponse !</h3><div class="analysis-body">${formatPlayAnalysis(pedagogicText(x.explanation||'Comparez votre raisonnement avec la réponse attendue.',x))}</div>${x.conventionWarning?`<p class="convention-note"><strong>Cadre conventionnel :</strong> ${esc(displayConventionWarning(x))}</p>`:''}${postSolutionAlternatives(x)}</div>`
 }
-function candidateHands(x){if(!x.handOptions)return '';return `<div class="compare-hands">${x.handOptions.map((h,i)=>`<div class="candidate-hand"><strong>Main ${i+1}</strong><div class="candidate-suits">${h.map((v,j)=>`<div><b class="${j===1||j===2?'red':'black'} ${j===2?'suit-diamond':j===3?'suit-club':''}">${'♠♥♦♣'[j]}</b> ${esc(v)}</div>`).join('')}</div></div>`).join('')}</div>`}
+function candidateHands(x){if(!x.handOptions)return '';return `<div class="compare-hands">${x.handOptions.map((h,i)=>`<div class="candidate-hand"><strong>Main ${i+1}</strong><div class="candidate-suits">${h.map((v,j)=>`<div><b class="${j===1||j===2?'red':'black'} ${j===2?'suit-diamond':j===3?'suit-club':''}">${'♠♥♦♣'[j]}</b> ${esc(displayHandRanks(v))}</div>`).join('')}</div></div>`).join('')}</div>`}
 
 function sourceGuided(x){return x?.reviewStatus==='transcrit_source'}
 function sourceExplanation(x){return pedagogicText(x.explanation||'',x)}
@@ -551,9 +552,9 @@ function chooseSource(i){
  const elem=document.querySelector(`[data-answer-index="${i}"]`);
  if(elem)elem.focus({preventScroll:true});
  const msg=document.getElementById('source-answer-status');
- if(msg)msg.textContent=x.pedagogicalArbitration?'Explication pédagogique affichée ci-dessous.':'Corrigé du document d’origine affiché ci-dessous.';
+ if(msg)msg.textContent=x.pedagogicalArbitration?'Explication pédagogique affichée ci-dessous.':'Explication affichée ci-dessous.';
 }
-function sourceCorrection(x){const p=visibleAnswer(id),revealed=playSeen||p?.done;if(!revealed)return '';const ans=Array.isArray(x.choices)?x.correct:x.options[x.answerIndex];const explanation=sourceExplanation(x);return `<section class="feedback source-correction"><h3>${x.pedagogicalArbitration?'Réponse attendue · explication pédagogique validée':'Réponse du corrigé d’origine'}</h3><p><strong>${esc(ans)}</strong>${explanation?' — '+esc(explanation):''}</p><p class="muted">Comparez avec votre raisonnement. Il n’y a pas de notation automatique sur cet exercice.</p>${x.exerciseFormat==='carte_qcm'?postPlayAlternatives(x):((x.pretryHints && Object.keys(x.pretryHints).length)?postSolutionAlternatives(x):'')}${p?.done?`<p class="completion-notice">${p.ok?'✓ Exercice terminé — conforme à mon raisonnement':'✓ Exercice terminé — à revoir'}</p>`:`<div class="gamecheck"><button class="btn" onclick="assess(true)">✓ Mon raisonnement correspond</button><button class="btn" onclick="assess(false)">↻ À revoir</button></div>`}</section>`}
+function sourceCorrection(x){const p=visibleAnswer(id),revealed=playSeen||p?.done;if(!revealed)return '';const ans=Array.isArray(x.choices)?x.correct:x.options[x.answerIndex];const explanation=sourceExplanation(x);return `<section class="feedback source-correction"><h3>${x.pedagogicalArbitration?'Réponse attendue · explication pédagogique validée':'Réponse attendue'}</h3><p><strong>${esc(ans)}</strong></p>${explanation?`<div class="analysis-body">${formatPlayAnalysis(explanation)}</div>`:''}<p class="muted">Comparez avec votre raisonnement. Il n’y a pas de notation automatique sur cet exercice.</p>${x.exerciseFormat==='carte_qcm'?postPlayAlternatives(x):((x.pretryHints && Object.keys(x.pretryHints).length)?postSolutionAlternatives(x):'')}${p?.done?`<p class="completion-notice">${p.ok?'✓ Exercice terminé — conforme à mon raisonnement':'✓ Exercice terminé — à revoir'}</p>`:`<div class="gamecheck"><button class="btn" onclick="assess(true)">✓ Mon raisonnement correspond</button><button class="btn" onclick="assess(false)">↻ À revoir</button></div>`}</section>`}
 // Vue uniquement : conserver l'ordre source et les indices originaux pour les corrigés.
 function biddingChoiceEntries(choices){
  const entries=(choices||[]).map((value,index)=>({value,index}));
@@ -569,19 +570,15 @@ function biddingChoiceEntries(choices){
  if(entries.some(entry=>score(entry.value)===null))return entries;
  return entries.sort((a,b)=>score(a.value)-score(b.value)||a.index-b.index);
 }
-function quizBSource(x){const p=visibleAnswer(id),sel=p?.done&&p.pick!==undefined?p.pick:chosen;const special=x.exerciseFormat==='qcm_main'||x.exerciseFormat==='qcm_fit';return `<div class="qpjb-quiz-nav"><button class="back" onclick="go('${biddingBackTarget()}')">← ${esc(title())}</button><span class="badge">Exercice ${seqNum(x)}</span></div><div class="quizgrid qpjb-bid-quiz"><section class="panel"><h2>${special?'Analyser la séquence':'Vous êtes en Sud'}</h2>${x.handOptions?candidateHands(x):x.hand&&x.hand.length?hand(x):''}<h3>Séquence d’enchères</h3>${auction(x)}${x.sourceContext?`<p class="source-context">${esc(x.sourceContext)}</p>`:''}</section><section class="panel"><h2>${esc(x.question||'Quelle est votre enchère ?')}</h2><p class="muted">Choisissez votre réponse, puis comparez-la au corrigé du document.</p><div class="choices">${biddingChoiceEntries(x.choices).map(({value:b,index:i})=>`<button data-answer-index="${i}" class="choice ${sel===b?'selected':''}" onclick="chooseSource(${i})" aria-pressed="${sel===b}">${esc(b)}</button>`).join('')}</div><div id="source-answer-status" role="status" class="sr-only"></div>${sourceCorrection(x)}</section></div>${nav()}`}
+function quizBSource(x){const p=visibleAnswer(id),sel=p?.done&&p.pick!==undefined?p.pick:chosen;const special=x.exerciseFormat==='qcm_main'||x.exerciseFormat==='qcm_fit';return `<div class="qpjb-quiz-nav"><button class="back" onclick="go('${biddingBackTarget()}')">← ${esc(title())}</button><span class="badge">Exercice ${seqNum(x)}</span></div><div class="quizgrid qpjb-bid-quiz"><section class="panel"><h2>${special?'Analyser la séquence':biddingPlayerHeading(x)}</h2>${x.handOptions?candidateHands(x):x.hand&&x.hand.length?hand(x):''}<h3>Séquence d’enchères</h3>${auction(x)}${x.sourceContext?`<p class="source-context">${esc(x.sourceContext)}</p>`:''}</section><section class="panel"><h2>${esc(x.question||'Quelle est votre enchère ?')}</h2><p class="muted">Choisissez votre réponse, puis comparez-la au corrigé du document.</p><div class="choices">${biddingChoiceEntries(x.choices).map(({value:b,index:i})=>`<button data-answer-index="${i}" class="choice ${sel===b?'selected':''}" onclick="chooseSource(${i})" aria-pressed="${sel===b}">${esc(b)}</button>`).join('')}</div><div id="source-answer-status" role="status" class="sr-only"></div>${sourceCorrection(x)}</section></div>${nav()}`}
 function quizCardSource(x){const p=visibleAnswer(id),sel=p?.done&&p.pick!==undefined?p.pick:chosen;return `<div class="qpjb-quiz-nav"><button class="back" onclick="go('${playBackTarget()}')">← ${randomMode?'Thèmes de carte':'Jeu de la carte'}</button><span class="badge">Exercice ${seqNum(x)}</span></div><div class="panel cq-stage"><h2>À vous de jouer</h2><div class="cq-head">${x.contract?`<span class="pill">Contrat : ${esc(x.contract)}</span>`:''}${x.lead?`<span class="pill">Entame : ${esc(x.lead)}</span>`:''}</div><p class="q">${esc(x.prompt)}</p>${cardAuction(x)}${renderCardDiagram(x)}<p class="muted">${x.pedagogicalArbitration?'Sélectionnez une proposition pour découvrir l’explication pédagogique.':'Sélectionnez une proposition pour découvrir le corrigé d’origine.'}</p><div class="cq-options">${x.options.map((o,i)=>`<button data-answer-index="${i}" class="cq-option ${sel===i?'selected':''}" onclick="chooseSource(${i})" aria-pressed="${sel===i}">${esc(o)}</button>`).join('')}</div><div id="source-answer-status" role="status" class="sr-only"></div>${cardAnswerArea(x,true)}</div>${nav()}`}
 
 function biddingPlayerHeading(x){
- // Lot 06 : conserver le siège physique confirmé par le sujet.
- if(['Sud','Ouest','Nord','Est'].includes(x.playerSeat))return 'Vous êtes en '+x.playerSeat;
- // Le lot 04 reprend les positions physiques du PDF : la main est en Est,
- // même si les anciens QCM supposaient systématiquement Sud.
- if(x.reviewStatus!=='valide_edition_lot04_20261106')return 'Vous êtes en Sud';
- const questionRow=(x.auction||[]).find(row=>Array.isArray(row)&&row.includes('?'));
- if(!questionRow)return 'Analyser la séquence';
- const seat=['Sud','Ouest','Nord','Est'][questionRow.indexOf('?')];
- return seat?'Vous êtes en '+seat:'Analyser la séquence';
+ const seats=['Sud','Ouest','Nord','Est'];
+ if(seats.includes(x.playerSeat))return 'Vous êtes en '+x.playerSeat;
+ const questions=(x.auction||[]).flatMap(row=>Array.isArray(row)?row.map((v,i)=>v==='?'?seats[i]:null).filter(Boolean):[]);
+ if(questions.length===1)return 'Vous êtes en '+questions[0];
+ return questions.length?'Analyser la séquence':'Vous êtes en Sud';
 }
 function biddingAnswerPanel(x,p,selected){
  const dual=!!(x.forcingClassification||x.distributionClassification);
@@ -596,9 +593,10 @@ function biddingAnswerPanel(x,p,selected){
 function quizB(x){if(sourceGuided(x))return quizBSource(x);const p=visibleAnswer(id);let selected=p?.done?p.pick:chosen;const special=!!x.exerciseFormat&&/^qcm_(main|fit)$/.test(x.exerciseFormat);return `<div class="qpjb-quiz-nav"><button class="back" onclick="go('${biddingBackTarget()}')">← ${esc(title())}</button><span class="badge">Exercice ${seqNum(x)}</span></div>${LOT08_R8H_IDS.has(x.id)?redemandeCourseNote():''}<div class="quizgrid qpjb-bid-quiz"><section class="panel"><h2>${x.exerciseFormat==='qcm_fit'?'Analyser la séquence':x.exerciseFormat==='qcm_main'?'Reconnaître la bonne main':biddingPlayerHeading(x)}</h2><p class="muted">${special?'Examinez les informations avant de répondre.':'Étudiez votre main et la séquence.'}</p>${x.handOptions?candidateHands(x):x.hand&&x.hand.length?hand(x):''}<h3>Séquence d’enchères</h3>${auction(x)}</section><section class="panel">${biddingAnswerPanel(x,p,selected)}</section></div>${nav()}`}
 function revealPlay(){
  playSeen=true;render();
- // La création du corrigé remplace le bouton : conserver le focus clavier.
- const button=document.querySelector('button[onclick="revealPlay()"]');
- if(button)button.focus({preventScroll:true});
+ // Le bouton disparaît après révélation : déplacer le focus vers l'analyse
+ // nouvellement affichée, sans sauter la page ni imposer un arrêt Tab.
+ const target=document.querySelector('button[onclick="revealPlay()"]')||document.querySelector('#original-analysis,.feedback');
+ if(target){if(target.tagName!=='BUTTON')target.setAttribute('tabindex','-1');target.focus({preventScroll:true});}
 }
 function assess(ok){
  if(!current()||redoAttempt?.done)return;
@@ -608,19 +606,624 @@ function assess(ok){
  if(cat==='play'){if(current()?.exerciseFormat!=='carte_qcm'||!updateCardAnswer(current(),true))render();}
   else if(!updateBiddingAnswer(current(),true))render();
 }
+function originalStructuredHand(value){
+ const raw=String(value||'');
+ const rank='(?:10|[ARDV2-9])';
+ const suitRanks='((?:'+rank+'\\s*)+|chicane|[-—])';
+ const re=new RegExp('♠\\s*'+suitRanks+'\\s*\\|?\\s*♥\\s*'+suitRanks+'\\s*\\|?\\s*♦\\s*'+suitRanks+'\\s*\\|?\\s*♣\\s*'+suitRanks,'g');
+ return renderOriginalHands(raw,re);
+}
+function renderOriginalHands(raw,re){
+ let out='',last=0;
+ for(const m of raw.matchAll(re)){
+ const ranks=m.slice(1,5).map(s=>s.match(/10|[ARDV2-9]/g)||[]);
+ if(ranks.flat().length!==13||ranks.some(s=>new Set(s).size!==s.length))continue;
+ out+=esc(raw.slice(last,m.index))+'<div class="original-hand" style="display:grid;gap:4px;margin:12px 0;padding:12px;border:1px solid currentColor;border-radius:8px;white-space:normal">'+ranks.map((cards,j)=>'<div><span class="'+suitClass('♠♥♦♣'[j])+'" style="display:inline-block;width:1.6em;font-weight:700">'+'♠♥♦♣'[j]+'</span><strong>'+esc(cards.join(' ')||'—')+'</strong></div>').join('')+'</div>';
+ last=m.index+m[0].length;
+ }
+ return out+esc(raw.slice(last));
+}
+function originalContext(value){
+ const raw=String(value||'');
+ const m=raw.match(/(?:Enchères|Séquence reconstituée(?: à partir du corrigé)?)\s*:\s*([^\n]+)$/i);
+ if(!m)return originalStructuredHand(raw);
+ const tokens=m[1].split(/\s*[|–]\s*/);
+ const parsed=tokens.map(t=>t.trim().match(/^([SONE])\s+([1-7](?:SA|[♠♥♦♣])|passe|contre|surcontre|X|XX|\?|—)$/i));
+ if(!parsed.length||parsed.some(t=>!t))return originalStructuredHand(raw);
+ const seats='SONE',rows=[];let row=['','','',''],prev=-1;
+ for(const t of parsed){const pos=seats.indexOf(t[1].toUpperCase());if(prev>=0&&pos!==(prev+1)%4)return originalStructuredHand(raw);if(pos<=prev){rows.push(row);row=['','','',''];}row[pos]=t[2];prev=pos;}
+ rows.push(row);
+ return originalStructuredHand(raw.slice(0,m.index))+ '<p class="muted">'+esc(m[0].slice(0,m[0].indexOf(':')))+ '</p>'+auction({auction:rows});
+}
+const ORIGINAL_REVIEWED_HANDS = {
+  "SRC-BH-082-S01-01": "♠ R 8 2 | ♥ V 2 | ♦ A 6 3 2 | ♣ A R D V",
+  "SRC-BH-082-S01-02": "♠ 6 3 2 | ♥ 7 5 | ♦ A D 4 | ♣ A D 10 9 3",
+  "SRC-BH-082-S01-03": "♠ A R D 10 5 | ♥ 8 7 4 2 | ♦ A 2 | ♣ 7 5",
+  "SRC-BH-089-S01-01": "♠ D 10 8 6 | ♥ 7 | ♦ A D 5 | ♣ A D 8 5 3",
+  "SRC-BH-089-S01-05": "♠ R 5 | ♥ A 8 6 3 | ♦ V 8 6 4 | ♣ R 10 3",
+  "SRC-BH-089-S01-06": "♠ 7 3 | ♥ A 5 4 | ♦ A V 6 2 | ♣ R D 8 6"
+};
+const ORIGINAL_ADDITIONAL_HANDS = {
+  "SRC-BH-047-S01-01": "♠ D 8 4 2 | ♥ A D 6 3 | ♦ 5 | ♣ A 9 4 2",
+  "SRC-BH-049-S01-01": "♠ 6 | ♥ R 5 | ♦ D 4 2 | ♣ D V 9 8 6 4 2",
+  "SRC-BH-050-S01-03": "♠ 9 | ♥ A D 6 4 | ♦ A D V 10 8 | ♣ R D 5",
+  "SRC-BH-052-S01-02": "♠ V 7 5 3 | ♥ R D 8 | ♦ D 7 5 | ♣ A 8 3",
+  "SRC-BH-052-S01-03": "♠ 8 2 | ♥ R V 10 | ♦ R D 8 5 2 | ♣ D 6 3",
+  "SRC-BH-053-S01-06": "♠ R V 10 4 | ♥ 9 3 | ♦ 8 7 2 | ♣ A D 5 2",
+  "SRC-BH-107-S01-03": "♠ A V 8 2 | ♥ R V 5 | ♦ A 9 2 | ♣ A D 9",
+  "SRC-BH-107-S01-06": "♠ 6 | ♥ R V 9 | ♦ D V 8 6 5 2 | ♣ D 9 2",
+  "SRC-BH-111-S01-01": "♠ D 8 6 5 | ♥ 6 4 | ♦ D 8 3 2 | ♣ D 6 3",
+  "SRC-BH-111-S01-06": "♠ D 8 3 | ♥ D 6 5 | ♦ A D V 9 8 2 | ♣ 6",
+  "SRC-BH-016-S01-03": "♠ A 4 | ♥ V 10 9 8 7 2 | ♦ D 7 3 2 | ♣ 5",
+  "SRC-BH-019-S01-02": "♠ D 10 9 6 5 | ♥ 8 6 4 | ♦ 9 7 5 3 | ♣ 2",
+  "SRC-BH-025-S01-04": "♠ A 2 | ♥ R 8 6 | ♦ A V 10 7 5 | ♣ V 4 3",
+  "SRC-BH-025-S01-06": "♠ D 7 5 | ♥ A D | ♦ R V 4 3 2 | ♣ R 10 9",
+  "SRC-BH-029-S01-04": "♠ A 8 6 5 2 | ♥ V 9 8 6 4 | ♦ 7 | ♣ 4 3",
+  "SRC-BH-029-S01-06": "♠ D 10 7 | ♥ A V 6 5 4 | ♦ R 10 2 | ♣ V 3",
+  "SRC-BH-032-S02-03": "♠ 2 | ♥ A 6 3 | ♦ R D 9 7 3 | ♣ V 7 6 5",
+  "SRC-BH-032-S02-04": "♠ A 8 6 5 | ♥ A 7 3 | ♦ A 7 2 | ♣ R 4 3",
+  "SRC-BH-032-S02-05": "♠ R D V 2 | ♥ V 6 4 | ♦ R D V 5 | ♣ A R",
+  "SRC-BH-033-S02-01": "♠ R 9 8 | ♥ D 10 5 | ♦ 7 2 | ♣ A D 9 6 4",
+  "SRC-BH-033-S02-04": "♠ R 10 2 | ♥ A 10 8 5 | ♦ D 10 8 6 | ♣ A 9",
+  "SRC-BH-035-S02-01": "♠ R 9 | ♥ R 10 5 4 2 | ♦ A D | ♣ A R V 6",
+  "SRC-BH-035-S02-02": "♠ A R V 10 7 6 | ♥ A D 3 | ♦ 5 | ♣ R D 5",
+  "SRC-BH-035-S02-03": "♠ D 4 | ♥ A D V 10 9 2 | ♦ A R V 10 6 | ♣ —",
+  "SRC-BH-035-S02-05": "♠ 9 8 6 | ♥ 4 2 | ♦ A R 10 5 | ♣ R D 7 3",
+  "SRC-BH-040-S02-06": "♠ A 7 3 2 | ♥ R D 10 4 | ♦ R 6 5 | ♣ D 3",
+  "SRC-BH-042-S02-03": "♠ D 2 | ♥ A D 9 6 3 | ♦ V 7 3 | ♣ 7 6 5",
+  "SRC-BH-042-S02-04": "♠ A V 9 8 6 5 | ♥ 7 3 | ♦ V 7 2 | ♣ R 3",
+  "SRC-BH-059-S01-03": "♠ V 8 2 | ♥ D 6 | ♦ A D 10 5 | ♣ A D 9 7",
+  "SRC-BH-059-S01-04": "♠ A D | ♥ R V 10 6 | ♦ A 9 7 | ♣ R 8 3 2",
+  "SRC-BH-065-S01-05": "♠ R V 10 2 | ♥ A 10 9 3 | ♦ 7 4 | ♣ 6 5 2",
+  "SRC-BH-070-S01-03": "♠ 8 3 | ♥ A D 5 | ♦ R D V 5 2 | ♣ V 8 6",
+  "SRC-BH-071-S01-04": "♠ D 8 4 2 | ♥ R 6 5 3 | ♦ 3 | ♣ V 7 5 2",
+  "SRC-BH-078-S01-04": "♠ V 10 8 7 5 4 2 | ♥ R 10 9 | ♦ A 7 | ♣ 3",
+  "SRC-BH-082-S01-05": "♠ V 8 7 5 3 | ♥ 6 | ♦ 9 7 4 2 | ♣ 8 6 3",
+  "SRC-BH-082-S01-06": "♠ D 2 | ♥ R D 5 | ♦ A D 6 4 | ♣ A 9 8 3",
+  "SRC-BH-083-S01-05": "♠ R 8 | ♥ A D 6 | ♦ D V 6 5 | ♣ A 10 3 2",
+  "SRC-BH-087-S01-03": "♠ 9 4 2 | ♥ D 7 2 | ♦ R 5 4 3 | ♣ V 9 4",
+  "SRC-BH-089-S01-02": "♠ D V 2 | ♥ R 8 4 | ♦ A 8 | ♣ V 9 7 5 2",
+  "SRC-BH-098-S01-04": "♠ 7 5 2 | ♥ 6 | ♦ D 8 6 2 | ♣ A D V 8 2",
+  "SRC-BH-106-S01-04": "♠ A 8 5 | ♥ 6 | ♦ V 9 4 2 | ♣ V 9 6 4 2",
+  "SRC-BH-122-S01-04": "♠ R D 4 | ♥ D 9 | ♦ A V 10 3 | ♣ R V 10 2",
+  "SRC-BH-035-S02-04": "♠ R 10 9 2 | ♥ 10 8 5 | ♦ 9 8 6 4 | ♣ 7 5",
+  "SRC-BH-043-S02-03": "♠ R V 10 8 2 | ♥ V 6 5 | ♦ 10 3 2 | ♣ A 7",
+  "SRC-BH-043-S02-04": "♠ 10 7 3 2 | ♥ A D 6 4 | ♦ R 10 5 | ♣ 9 3"
+};
+const ORIGINAL_PLAY_DIAGRAMS = {
+  "SRC-BH-048-S02-01": {
+    "north": [
+      "A R V 10 6",
+      "7 5 2",
+      "A V 2",
+      "R 5"
+    ],
+    "south": [
+      "D 5",
+      "R D V",
+      "D 6 4 3",
+      "A D 10 2"
+    ],
+    "contract": "6 Sans-Atout",
+    "lead": "10 de Cœur",
+    "statement": "Est s’empare de l’entame avec son As de Cœur et rejoue la couleur. Comment jouez-vous pour vous donner les meilleures chances de réaliser les douze levées demandées ?"
+  },
+  "SRC-BH-049-S02-01": {
+    "north": [
+      "A 4 3",
+      "9 8 4",
+      "V 10 9 6 2",
+      "A 8"
+    ],
+    "south": [
+      "9 2",
+      "A R D",
+      "R D 8 5 3",
+      "D 7 3"
+    ],
+    "contract": "3 Sans-Atout",
+    "lead": "5 de Pique",
+    "statement": "Quel est votre plan de jeu ? Laissez-vous passer l’entame ? Si oui, combien de fois ?"
+  },
+  "SRC-BH-050-S02-01": {
+    "north": [
+      "R D 10 3",
+      "D V",
+      "6 3",
+      "A R D V 8"
+    ],
+    "south": [
+      "A 6 4 2",
+      "7 6",
+      "A 8 4",
+      "7 5 3 2"
+    ],
+    "contract": "4 Piques",
+    "lead": "As de Coeur",
+    "statement": "Les adversaires encaissent deux levées de Cœur et rejouent Carreau que vous prenez de l’As. Vous allez, bien entendu, faire tomber les atouts. Quelle carte jouez-vous à la quatrième levée ? a) un petit Pique b) l’As de Pique c) ça n’a aucune importance"
+  },
+  "SRC-BH-051-S02-01": {
+    "north": [
+      "R 4 2",
+      "A D 5",
+      "A 9 8 4",
+      "9 5 3"
+    ],
+    "south": [
+      "A D V 10 9 6",
+      "8 4",
+      "6",
+      "A 7 4 2"
+    ],
+    "contract": "4 Piques",
+    "lead": "3 de Cœur",
+    "statement": "Comment envisagez-vous de réaliser dix levées sur l’entame du 3 de Cœur ?"
+  },
+  "SRC-BH-061-S02-01": {
+    "north": [
+      "D 10 7 2",
+      "8 6",
+      "D V 7 2",
+      "D V 5"
+    ],
+    "south": [
+      "A R V 6 3",
+      "9 5",
+      "A 4",
+      "R 10 4 3"
+    ],
+    "contract": "4 Piques",
+    "lead": "Dame de Cœur",
+    "statement": "Comment envisagez-vous de réaliser dix levées sur l’entame de la Dame de Cœur ?"
+  },
+  "SRC-BH-064-S02-01": {
+    "north": [
+      "D 10 7 2",
+      "8 6",
+      "D V 7 2",
+      "D V 5"
+    ],
+    "south": [
+      "A R V 6 3",
+      "9 5",
+      "A 4",
+      "R 10 4 3"
+    ],
+    "contract": "4 Piques",
+    "lead": "Dame de Cœur",
+    "statement": "Après deux tours de Cœur, Est, en main rejoue Pique. Envisagez-vous la suite de façon sereine après cette entame de la Dame de Cœur ?"
+  },
+  "SRC-BH-072-S02-01": {
+    "north": [
+      "A R D 9 8",
+      "V 5",
+      "A R D",
+      "R D 3"
+    ],
+    "south": [
+      "V 10 4 3",
+      "9 6 3",
+      "10 4 2",
+      "8 7 2"
+    ],
+    "contract": "4 Piques",
+    "lead": "As de Cœur",
+    "statement": "Ouest joue As, Roi et Dame de Cœur. À vous de prendre les choses en main…"
+  },
+  "SRC-BH-083-S02-01": {
+    "north": [
+      "A D",
+      "7 5 2",
+      "R D V 8 2",
+      "R V 10"
+    ],
+    "south": [
+      "7 4",
+      "A D 4",
+      "A 10 6 3",
+      "8 7 6 3"
+    ],
+    "contract": "3 Sans-Atout",
+    "lead": "6 de Pique",
+    "statement": "Vous prenez le Roi de Pique de l’As et constatez que trois différentes impasses se proposent vous pour établir la neuvième levée. Laquelle choisissez-vous ?"
+  },
+  "SRC-BH-085-S02-01": {
+    "north": [
+      "A R D",
+      "7 5 4 3 2",
+      "A R D",
+      "A 4"
+    ],
+    "south": [
+      "V 10 4",
+      "8 6",
+      "V 10 8 2",
+      "R V 5 2"
+    ],
+    "contract": "3 Sans-Atout",
+    "lead": "3 de Trèfle",
+    "statement": "Il semble que vous ayez vos neuf levées. Y a-t-il un problème ?"
+  },
+  "SRC-BH-090-S02-01": {
+    "north": [
+      "A R 10 9",
+      "A R 5",
+      "A 7 5 3 2",
+      "9"
+    ],
+    "south": [
+      "D V 3 2",
+      "8 7 2",
+      "4",
+      "R 7 6 4 2"
+    ],
+    "contract": "4 Piques",
+    "lead": "Dame de Cœur",
+    "statement": "Mission dix levées ! À vous."
+  },
+  "SRC-BH-098-S02-01": {
+    "north": [
+      "6 4 3",
+      "A D 8",
+      "A D 10 4",
+      "8 7 3"
+    ],
+    "south": [
+      "A R 2",
+      "R V 4",
+      "V 3 2",
+      "V 6 5 2"
+    ],
+    "contract": "3 Sans-Atout",
+    "lead": "Dame de Pique",
+    "statement": "Vous devez réaliser quatre levées de Carreau pour gagner ce contrat. Que faut-il espérer et comment procéder ?"
+  },
+  "SRC-BH-101-S02-01": {
+    "north": [
+      "A 8 5",
+      "A 8 5",
+      "A 9 6 4 2",
+      "10 2"
+    ],
+    "south": [
+      "D V 2",
+      "6 4 3",
+      "8 5",
+      "R D V 9 8"
+    ],
+    "contract": "1 Sans-Atout",
+    "lead": "4 de Pique",
+    "statement": "L’entame Pique semble favorable ; comment jouez-vous ?"
+  },
+  "SRC-BH-103-S02-01": {
+    "north": [
+      "6 4 3",
+      "A 9 5 4",
+      "10 8",
+      "A 8 6 3"
+    ],
+    "south": [
+      "A R 9 8 2",
+      "R 3 2",
+      "7 5 4",
+      "5 2"
+    ],
+    "contract": "2 Piques",
+    "lead": "Valet de Trèfle",
+    "statement": "Vous prenez l’entame Trèfle de l’As. Quelle carte jouez-vous à la deuxième levée ?"
+  },
+  "SRC-BH-105-S02-01": {
+    "north": [
+      "A 7 5 2",
+      "A V 10 9",
+      "A D 6",
+      "9 2"
+    ],
+    "south": [
+      "R V 3",
+      "R D 8 4 2",
+      "7 5",
+      "V 8 3"
+    ],
+    "contract": "4 Coeurs",
+    "lead": "petit atout",
+    "statement": "Vous êtes à la tête de huit levées et il sera toujours de possible de couper un Trèfle au mort pour la neuvième. La dixième levée peut provenir des impasses à la Dame de Pique ou au Roi de Carreau. Laquelle faut-il choisir ? Nous vous donnons quand même un indice : Ouest n’a pas entamé Trèfle."
+  },
+  "SRC-BH-112-S02-01": {
+    "north": [
+      "R D 9",
+      "V 4",
+      "D 8 7",
+      "A 7 5 4 3"
+    ],
+    "south": [
+      "A V 10 8 7 5 2",
+      "A 3",
+      "6 4 2",
+      "D"
+    ],
+    "contract": "4 Piques",
+    "lead": "10 de Carreau",
+    "statement": "Les adversaires encaissent trois levées de Carreau et rejouent Cœur. Comment réaliser toutes les levées restantes ?"
+  },
+  "SRC-BH-095-S02-01": {
+    "north": [
+      "A 5 2",
+      "9 8 4",
+      "6 4 3",
+      "D V 9 8"
+    ],
+    "south": [
+      "R 6 3",
+      "A 7 3 2",
+      "A 9 5 2",
+      "A 10"
+    ],
+    "contract": "1 Sans-Atout",
+    "lead": "Dame de Pique",
+    "statement": "Il vous manque deux levées, comment les trouver ?"
+  },
+  "SRC-BH-096-S02-01": {
+    "north": [
+      "A D 7",
+      "8 6 3",
+      "R 5 2",
+      "8 6 5 4"
+    ],
+    "south": [
+      "R 9 8 6 3",
+      "A 5 2",
+      "A 10",
+      "R D 2"
+    ],
+    "contract": "4 Piques",
+    "lead": "Dame de Cœur",
+    "statement": "Neuf levées sont visibles, comment se procurer la dixième ?"
+  },
+  "SRC-BH-097-S02-01": {
+    "north": [
+      "R D 10 8",
+      "R 10 4",
+      "V 4",
+      "9 7 5 2"
+    ],
+    "south": [
+      "A V 7 5 3",
+      "A V 6 2",
+      "A D",
+      "6 4"
+    ],
+    "contract": "4 Piques",
+    "lead": "Roi de Trèfle",
+    "statement": "Après avoir coupé le troisième tour de Trèfle, pouvez-vous assurer ce contrat ?"
+  }
+};
+function originalPlayDiagram(x){const d=ORIGINAL_PLAY_DIAGRAMS[x.id];if(!d)return '';return dealViewer(buildCardSeats({north:d.north,south:d.south,northLabel:'Mort · Nord',southLabel:'Sud'}),{perspective:'south',title:'Plan de jeu',contract:d.contract,lead:d.lead})+'<p class="q">'+esc(d.statement)+'</p>';}
+const ORIGINAL_LEAD_HANDS = {
+  "SRC-BH-079-S01-04": [
+    "D 10 2",
+    "A 9 4",
+    "8 7 5 4 2",
+    "R 6"
+  ],
+  "SRC-BH-079-S01-06": [
+    "10 9 7 5",
+    "6 4 2",
+    "9",
+    "A R 7 5 2"
+  ],
+  "SRC-BH-080-S01-04": [
+    "A V 8 3",
+    "9 7 5 2",
+    "R 9 7 2",
+    "6"
+  ],
+  "SRC-BH-080-S01-06": [
+    "A D 8 7 5",
+    "6",
+    "9 7 4 2",
+    "V 9 7"
+  ],
+  "SRC-BH-091-S01-06": [
+    "A V 10 3",
+    "A 6 2",
+    "9 4",
+    "R D 9 3"
+  ],
+  "SRC-BH-132-S01-02": [
+    "V 6",
+    "R D V 3",
+    "D V 10 9 2",
+    "10 5"
+  ],
+  "SRC-BH-132-S01-03": [
+    "R 2",
+    "7 5 3",
+    "A 8 4 2",
+    "A 9 5 2"
+  ],
+  "SRC-BH-132-S01-04": [
+    "D V 10 3",
+    "10 9 4",
+    "D V 9 4 2",
+    "4"
+  ],
+  "SRC-BH-079-S01-05": [
+    "V 9 7 6",
+    "8 7 2",
+    "4",
+    "D V 10 6 2"
+  ],
+  "SRC-BH-080-S01-03": [
+    "A V 10 9 2",
+    "R 4 3",
+    "6 2",
+    "7 5 4"
+  ],
+  "SRC-BH-080-S01-05": [
+    "A V 9 2",
+    "9 5 4",
+    "R 8 6 5",
+    "A 4"
+  ],
+  "SRC-BH-104-S01-01": [
+    "D 9 5 3 2",
+    "A 6 2",
+    "V 10 3 2",
+    "8"
+  ],
+  "SRC-BH-104-S01-02": [
+    "A 9 5 2",
+    "D 10 8 4",
+    "V 8 2",
+    "6 4"
+  ],
+  "SRC-BH-104-S01-03": [
+    "V 9 8 2",
+    "A R 3",
+    "7 5",
+    "D 9 6 3"
+  ],
+  "SRC-BH-104-S01-04": [
+    "D 8 2",
+    "9 6 5",
+    "A 6 5 2",
+    "D 9 3"
+  ],
+  "SRC-BH-104-S01-06": [
+    "A D 10 8 3",
+    "V 5",
+    "10 9 8 2",
+    "9 3"
+  ],
+  "SRC-BH-079-S01-01": [
+    "R D V 8",
+    "7 5 2",
+    "R 6 4 2",
+    "D 7"
+  ],
+  "SRC-BH-080-S01-01": [
+    "R V 6 2",
+    "7",
+    "D V 8 4 3",
+    "9 7 5"
+  ],
+  "SRC-BH-080-S01-02": [
+    "A 8 4 2",
+    "D 10 8 2",
+    "7 5",
+    "V 9 6"
+  ],
+  "SRC-BH-091-S01-01": [
+    "8 5 3",
+    "R V 5 2",
+    "D 9 5",
+    "A 6 4"
+  ],
+  "SRC-BH-091-S01-02": [
+    "9 6 2",
+    "R V 10 7 2",
+    "7",
+    "D V 9 4"
+  ],
+  "SRC-BH-091-S01-05": [
+    "7 3",
+    "R V 5 2",
+    "D 6 5 4 2",
+    "R 7"
+  ]
+};
+const ORIGINAL_LEAD_AUCTIONS = {"SRC-BH-132-S01-02":[["","","","1♠"],["passe","2♠","fin",""]],"SRC-BH-132-S01-03":[["","","","1♥"],["passe","4♥","fin",""]],"SRC-BH-132-S01-04":[["","","","1♠"],["passe","2♠","passe","4♠"],["fin","","",""]]};
+const ORIGINAL_LEAD_SEQUENCES = {"SRC-BH-079-S01-01":"1♥ – passe – 4♥ – fin","SRC-BH-079-S01-04":"1♠ – passe – 4♠ – fin","SRC-BH-079-S01-05":"1♥ – passe – 2♥ – passe – 4♥ – fin","SRC-BH-079-S01-06":"1♥ – passe – 2♥ – passe – 4♥ – fin","SRC-BH-080-S01-01":"1SA – passe – 3SA – fin","SRC-BH-080-S01-02":"1SA – passe – 3SA – fin","SRC-BH-080-S01-03":"1SA – passe – 3SA – fin","SRC-BH-080-S01-04":"1SA – fin","SRC-BH-080-S01-05":"1SA – fin","SRC-BH-080-S01-06":"1SA – passe – 6SA – fin","SRC-BH-091-S01-01":"1♠ – passe – 2♠ – fin","SRC-BH-091-S01-02":"1♠ – passe – 4♠ – fin","SRC-BH-091-S01-05":"1♠ – passe – 2♣ – passe – 2♠ – passe – 4♠ – fin","SRC-BH-091-S01-06":"1♠ – passe – 1SA – passe – 2♥ – passe – 3♥ – passe – 4♥ – fin"};
+function originalLeadDiagram(x){const h=ORIGINAL_LEAD_HANDS[x.id];return h?(ORIGINAL_LEAD_AUCTIONS[x.id]?auction({auction:ORIGINAL_LEAD_AUCTIONS[x.id]}):ORIGINAL_LEAD_SEQUENCES[x.id]?'<p><strong>Séquence relevée :</strong> '+esc(ORIGINAL_LEAD_SEQUENCES[x.id])+'</p>':'')+dealViewer(buildCardSeats({south:h,southLabel:'Sud'}),{perspective:'south',title:'Choisissez votre entame'}):'';}
+const ORIGINAL_STRUCTURED_BIDDING = {"SRC-BH-126-S01-02":{"hand":["D 9 2","8 4 3 2","7 5","A 9 4 3"],"auction":[["","","1♠","passe"],["?","","",""]],"seat":"S"},"SRC-BH-126-S01-03":{"hand":["4","D 9 7 3","D 10 9 5 2","R 8 5"],"auction":[["","","1♥","passe"],["?","","",""]],"seat":"S"},"SRC-BH-126-S01-04":{"hand":["D V 8 6 2","7","R D 8 2","6 5 2"],"auction":[["","","1♠","passe"],["?","","",""]],"seat":"S"},"SRC-BH-126-S01-05":{"hand":["D V","R 8 5 4 2","R V 2","D 9 4"],"auction":[["1♥","passe","3♥","passe"],["?","","",""]],"seat":"S"},"SRC-BH-127-S01-01":{"hand":["9 4","V 8 5","R D V 9 2","R D 3"],"auction":[["1♦","passe","1♥","passe"],["?","","",""]],"seat":"S"},"SRC-BH-127-S01-02":{"hand":["7","R D 6 4 3","A V 6","A D V 4"],"auction":[["1♥","passe","1♠","passe"],["?","","",""]],"seat":"S"},"SRC-BH-127-S01-03":{"hand":["D 8 6 2","8","A R 5","R D 10 3 2"],"auction":[["1♣","passe","1♠","passe"],["?","","",""]],"seat":"S"},"SRC-BH-127-S01-06":{"hand":["7","A R D V 4","R 8 2","R D V 4"],"auction":[["1♥","passe","1♠","passe"],["?","","",""]],"seat":"S"},"SRC-BH-128-S01-01":{"hand":["D 8 7 2","A 8 5","D 6 5 2","9 8"],"auction":[["","","1♥","passe"],["?","","",""]],"seat":"S"},"SRC-BH-128-S01-03":{"hand":["D 9 4 2","D 7 4","R 4 3","D 8 7"],"auction":[["","","1♠","passe"],["?","","",""]],"seat":"S"},"SRC-BH-128-S01-04":{"hand":["5","R V 9 8 6","D 10 5 3 2","V 2"],"auction":[["","","1♠","passe"],["?","","",""]],"seat":"S"},"SRC-BH-128-S01-05":{"hand":["D 9 7 5 2","A D V 10 6","4","V 3"],"auction":[["","","1♦","passe"],["?","","",""]],"seat":"S"},"SRC-BH-129-S01-01":{"hand":["8","D 4 3","D V 7 5 4","D 7 5 2"],"auction":[["","1♣","1♠","passe"],["?","","",""]],"seat":"S"},"SRC-BH-129-S01-04":{"hand":["9 8","A 4 2","R V 4 3","A 8 7 5"],"auction":[["","1♣","1♥","passe"],["?","","",""]],"seat":"S"},"SRC-BH-130-S01-01":{"hand":["9 8 7 2","R 9 6 5","V 2","A 8 3"],"auction":[["1♦","passe","1♥","passe"],["1♠","passe","?",""]],"seat":"N"},"SRC-BH-130-S01-02":{"hand":["D 9 2","A V 7 5","9 3 2","D 10 8"],"auction":[["1♣","passe","1♥","passe"],["1♠","passe","?",""]],"seat":"N"},"SRC-BH-130-S01-03":{"hand":["9 8 7","R 9 6 5","R V 2","A 8 3"],"auction":[["1♣","passe","1♥","passe"],["1♠","passe","?",""]],"seat":"N"},"SRC-BH-130-S01-04":{"hand":["A 8 4 2","R 6 5 3","D 9 8 3","2"],"auction":[["1♦","passe","1♥","passe"],["1♠","passe","?",""]],"seat":"N"},"SRC-BH-130-S01-05":{"hand":["9 6 3","A R 10 8 7 2","6","D 8 5"],"auction":[["1♣","passe","1♥","—"],["1♠","passe","?",""]],"seat":"N"},"SRC-BH-131-S01-01":{"hand":["R 9 5","D 8 3","V 6 2","V 9 4 3"],"auction":[["","","1♦","1♠"],["?","","",""]],"seat":"S"},"SRC-BH-131-S01-02":{"hand":["9 2","D 4 2","9 8 6 3","A 8 4 3"],"auction":[["","","1♥","1♠"],["?","","",""]],"seat":"S"},"SRC-BH-131-S01-03":{"hand":["8 5","R 9 7 2","A 9 6 2","D 8 3"],"auction":[["","","1♦","1♠"],["?","","",""]],"seat":"S"},"SRC-BH-131-S01-04":{"hand":["V 9 6 2","R D 3","9 3","D V 6 3"],"auction":[["","","1♦","1♥"],["?","","",""]],"seat":"S"},"SRC-BH-131-S01-05":{"hand":["D 6 3","R V 5","D 10 2","R 10 5 4"],"auction":[["","","1♣","1♥"],["?","","",""]],"seat":"S"},"SRC-BH-131-S01-06":{"hand":["R D 10 8 2","4","A 8 6 2","D 7 5"],"auction":[["","","1♥","1♠"],["?","","",""]],"seat":"S"},"SRC-BH-133-S01-05":{"hand":["V 8 7 5 3","6","9 7 4 2","8 6 3"],"auction":[["","","1SA","passe"],["?","","",""]],"seat":"S"},"SRC-BH-135-S01-05":{"hand":["R 6","A V 9","R 9 8 5 3","7 5 2"],"auction":[["","","1♣","passe"],["?","","",""]],"seat":"S"},"SRC-BH-136-S01-01":{"hand":["V 8 5 2","D 8 3","9 4","R 7 4 3"],"auction":[["","","1♦","1♥"],["?","","",""]],"seat":"S"},"SRC-BH-136-S01-02":{"hand":["R 10 7 5","A 3","9 8 2","D 9 8 3"],"auction":[["","","1♦","1♠"],["?","","",""]],"seat":"S"},"SRC-BH-136-S01-04":{"hand":["5 4","R D 10 9 3","R 6 4","8 6 4"],"auction":[["","","1♣","1♠"],["?","","",""]],"seat":"S"},"SRC-BH-139-S01-01":{"hand":["7","R V 8 6 2","D 9 6","10 6 4 2"],"auction":[["","","1♦","passe"],["1♥","passe","1SA","passe"],["?","","",""]],"seat":"S"},"SRC-BH-139-S01-02":{"hand":["R D V 3","V 9 8 6","V 4 3","R 3"],"auction":[["","","1♣","passe"],["1♥","passe","1SA","passe"],["?","","",""]],"seat":"S"},"SRC-BH-139-S01-03":{"hand":["R 7 6 5 2","R V 9 8","8 3 2","10"],"auction":[["","","1♣","passe"],["1♠","passe","1SA","passe"],["?","","",""]],"seat":"S"},"SRC-BH-139-S01-04":{"hand":["8","R D V 9 7 4","A 7 2","V 6 3"],"auction":[["","","1♣","passe"],["1♥","passe","1SA","passe"],["?","","",""]],"seat":"S"},"SRC-BH-140-S01-03":{"hand":["4","8 2","A D 10 6 4 3 2","V 9 6"],"auction":[["","","","1♥"],["?","","",""]],"seat":"S"},"SRC-BH-140-S01-04":{"hand":["R D 10 9 8 6 3 2","—","D 6","7 5 2"],"auction":[["","","","1♣"],["?","","",""]],"seat":"S"}};
+function originalBiddingDiagram(x){const d=ORIGINAL_STRUCTURED_BIDDING[x.id];if(!d)return '';return '<p><strong>Votre main · '+({S:'Sud',N:'Nord',O:'Ouest',E:'Est'}[d.seat])+'</strong></p>'+originalStructuredHand(d.hand.map((h,i)=>'♠♥♦♣'[i]+' '+h).join(' | '))+auction(d);}
+const ORIGINAL_PAIR_HANDS = {"SRC-BH-001-S01-01":[["8 5 3","A 8 6","A 6 5 3","V 4 2"],["A 9 2","R V 7","R D 8 4","A 6 5"]],"SRC-BH-004-1-S01-01":[["A 9 4 2","A 7 2","V","A 8 7 6 3"],["D V 10 8 5 3","D 5","10 9 4","V 5"]],"SRC-BH-004-1-S01-02":[["A 9 4 2","A 7 2","V","A 8 7 6 3"],["D V 10 8 5 3","D 5","10 9 4","V 5"]],"SRC-BH-004-2-S01-01":[["A 9 2","R 9 6 5","7 5","R 9 3 2"],["R D 4 3","A 7","A 9 6","D V 10 8"]],"SRC-BH-005-S01-01":[["A 7 5 4 2","R 10","9 7 3","R 8 6"],["3","A D V 9 8 2","V 10 5","A 7 4"]],"SRC-BH-133-S02-01":[["7 5","A R 9","A","A 9 8 7 5 3 2"],["A 4 3","V 10 2","R D V 10 9","V 10"]],"SRC-BH-134-S02-01":[["D V 9 3","A R","V 7 4 2","7 5 3"],["10 2","6 5 2","A R D 5","A D 10 9"]],"SRC-BH-138-S02-01":[["R 3","D 8 4","R D V 2","8 7 6 2"],["A 6 4 2","R V 10","8 5 3","A R 4"]]};
+const ORIGINAL_SOURCE_WARNINGS = [];
+const ORIGINAL_PAIR_CONTEXT = {"SRC-BH-001-S01-01":"Donneur : Sud.","SRC-BH-004-1-S01-01":"Donneur : Est. Vulnérabilité : personne. Séquence : 1♥ – ? – passe – ? – passe. Trouvez la première enchère manquante.","SRC-BH-004-1-S01-02":"Donneur : Est. Vulnérabilité : personne. Séquence : 1♥ – ? – passe – ? – passe. Trouvez la seconde enchère manquante.","SRC-BH-004-2-S01-01":"Donneur : Sud.","SRC-BH-005-S01-01":"Donneur : Sud. Les adversaires passent à chaque tour.","SRC-BH-133-S02-01":"Contrat : 3SA. Ouest entame du Roi de Pique dans sa couleur cinquième. Séquence : 1♣ – passe – 1♦ – 1♠ – 3♣ – passe – 3SA – fin.","SRC-BH-134-S02-01":"Contrat : 3SA. Entame : 3 de Cœur. Séquence : 1SA – passe – 2♣ – passe – 2♦ – passe – 3SA – fin.","SRC-BH-138-S02-01":"Contrat : 3SA. Entame : 7 de Cœur. Est prend de l’As et rejoue Cœur. Vous prenez en Sud et jouez Carreau vers le mort ; le Roi réalise la levée."};
+function originalPairDiagram(x){const h=ORIGINAL_PAIR_HANDS[x.id];if(!h)return '';return h.map((cards,i)=>'<p><strong>'+ (i?'Sud':'Nord')+'</strong></p>'+originalStructuredHand(cards.map((s,j)=>'♠♥♦♣'[j]+' '+s).join(' | '))).join('');}
+const ORIGINAL_DEFENSE_DIAGRAMS = {"SRC-BH-113-S02-01":{"north":["9 7 4","D 9","R D V 7 4","D V 3"],"east":["V 10 3","V 10 5 2","A","10 9 6 4 2"],"contract":"3SA","lead":"As de Trèfle"},"SRC-BH-121-S02-01":{"north":["R 8 7","A D 10","10 8 3","R D 4 2"],"east":["6 4 3 2","R V 2","9 4 2","V 9 5"],"contract":"4♥","lead":"As de Carreau"},"SRC-BH-001-C02-01":{"partial":"♠ D 10","contract":"3SA par Sud","lead":"♠6 d’Ouest"},"SRC-BH-004-2-C02-01":{"partial":"♦ R V 3","contract":"3SA par Sud","lead":"♦4 d’Ouest"}};
+function originalDefenseDiagram(x){const d=ORIGINAL_DEFENSE_DIAGRAMS[x.id];if(!d)return '';if(d.partial)return '<p><strong>Contrat :</strong> '+esc(d.contract)+' · <strong>Entame :</strong> '+esc(d.lead)+'</p><p><strong>Est · cartes connues</strong> : '+esc(d.partial)+'</p>';return dealViewer(buildCardSeats({north:d.north,east:d.east,northLabel:'Mort · Nord',eastLabel:'Est'}),{perspective:'east',title:'Jeu en défense',contract:d.contract,lead:d.lead,leadSeat:'west'});}
+const ORIGINAL_CLARIFIED_PROMPTS={
+"SRC-BH-049-S02-01":"Quel est votre plan de jeu ? Laissez-vous passer l’entame ? Si oui, combien de fois ?",
+"SRC-BH-051-S02-01":"Comment envisagez-vous de réaliser dix levées sur l’entame du 3 de Cœur ?",
+"SRC-BH-061-S02-01":"Comment envisagez-vous de réaliser dix levées sur l’entame de la Dame de Cœur ?",
+"SRC-BH-072-S02-01":"Ouest joue As, Roi et Dame de Cœur. À vous de prendre les choses en main…",
+"SRC-BH-090-S02-01":"Mission dix levées ! À vous.",
+"SRC-BH-122-S01-04":"Quelle est votre enchère ?",
+"SRC-BH-095-S02-01":"Il vous manque deux levées, comment les trouver ?",
+"SRC-BH-096-S02-01":"Neuf levées sont visibles, comment se procurer la dixième ?",
+"SRC-BH-097-S02-01":"Après avoir coupé le troisième tour de Trèfle, pouvez-vous assurer ce contrat ?",
+ "SRC-BH-121-S02-01":"Votre partenaire entame de l’As de Carreau. Quelle carte fournissez-vous ?",
+ "SRC-BH-134-S02-01":"Vous possédez sept levées immédiates. Où trouver les deux qui vous manquent ? Y a-t-il un danger qui vous guette ?"
+};
+function originalVisibleContext(x){
+ if(x.id==='SRC-BH-113-S02-01')return '<p class="muted">Deux versions de la donne existent : la main affichée correspond à la question. Le raisonnement à Trèfle est identique.</p>';
+ if(x.id==='SRC-BH-121-S02-01')return '<div class="game-solution"><p>Choix 1 : je le dissuade de jouer son Roi en fournissant le 2.</p><p>Choix 2 : je l’encourage en fournissant le 9.</p><p>Justifiez votre réponse.</p></div>';
+ return '';
+}
+const ORIGINAL_CLARIFIED_SOLUTIONS={
+  "SRC-BH-040-S02-06": "4SA Blackwood. Le soutien à 4♥ montre ici 18–21 HLD. Avec vos 15 HLD, la recherche de chelem est justifiée ; interrogez le partenaire sur ses As selon le système convenu.",
+  "SRC-BH-070-S01-03": "2♣. Vos deux petits Piques rendent le saut à 3SA inadapté. Le soutien direct à 3♦ serait non forcing et limité à 11–12 HLD. Le changement de couleur à 2♣ permet de montrer ensuite votre soutien fort à Carreau, sans annoncer une majeure que vous ne possédez pas.",
+  "SRC-BH-135-S01-05": "2SA, montrant ici 11–12 HL. La réponse de 1♦ est également acceptable, mais 2SA décrit mieux la main et permet de recevoir l’entame en protégeant le Roi de Pique.",
+  "SRC-BH-090-S02-01": "Vous disposez de sept levées immédiates : quatre Piques, deux Cœurs et l’As de Carreau. Pour atteindre dix levées, cherchez trois coupes de Carreau en Sud. Ne retirez pas prématurément les atouts adverses : vous avez besoin de vos atouts en Sud pour réaliser ces coupes.",
+  "SRC-BH-001-S01-01": "Sud : 1SA (17 H réguliers) ; Nord : 2SA (9 H, invitation) ; Sud : 3SA.",
+  "SRC-BH-001-C02-01": "Est joue la Dame de Pique en troisième position sur l'entame du 6 de Pique d'Ouest, après une petite carte du mort.",
+  "SRC-BH-004-1-S01-01": "2♠ : intervention de Sud sur l’ouverture adverse de 1♥.",
+  "SRC-BH-004-1-S01-02": "4♠ : soutien de Nord après l’intervention à 2♠ de Sud.",
+  "SRC-BH-025-S01-04": "Votre partenaire montre 20–21 H avec 2SA. Vos 14 HL portent le total à 34–35 HL. Demandez 6SA.",
+  "SRC-BH-033-S02-01": "Vos 11 H + 1 L, sans majeure quatrième, justifient une proposition de manche à 2SA sur 1♦ selon l’accord utilisé ici. L’ouvreur acceptera avec une main non minimale.",
+  "SRC-BH-035-S02-04": "Après 2♣–2♦–2♥, vos trois Cœurs et le Roi de Pique constituent un fit utile en face de la main forte. Concluez à 4♥ plutôt que de vous arrêter à 2♥.",
+  "SRC-BH-050-S01-03": "Sur l’ouverture de 1♦, le fit à Cœur est établi : concluez à 4♥.",
+  "SRC-BH-053-S01-06": "Après 1♥–1♠–2♣, dites 3♣ : c’est un soutien différé à Trèfle.",
+  "SRC-BH-071-S01-04": "Après 1♦–1♥–1♠, passez : vos 6 H et la force limitée de l’ouvreur rendent la manche peu probable. Vous avez déjà trouvé un fit Pique et pouvez jouer au palier de un.",
+  "SRC-BH-072-S02-01": "Préservez les deux rentrées au 10 et au Valet de Pique en coupant haut le troisième Cœur. Vous pourrez alors jouer deux fois Trèfle vers les honneurs du mort. Ouest a ouvert.",
+  "SRC-BH-078-S01-04": "Malgré sept Piques, V1087542 est une couleur trop médiocre pour un barrage constructif, et vos honneurs extérieurs apportent du potentiel défensif. Passez selon ce critère ; la décision de barrage dépend aussi de la position et de la vulnérabilité.",
+  "SRC-BH-087-S01-03": "Malgré votre fit Trèfle, la main est plate et peu puissante. Ne faites pas 3♣, qui serait un soutien encourageant dans cette situation compétitive ; passez.",
+  "SRC-BH-091-S01-01": "Vos couleurs latérales comportent des honneurs qu’il est risqué d’attaquer. Contre 2♠, choisissez l’entame neutre à l’atout dans 853. Le 3 est un petit atout possible.",
+  "SRC-BH-091-S01-06": "L’ouvreur a cinq Piques et joue finalement à Cœur. Vous détenez AV103 à Pique : limitez les coupes adverses en entamant d’un petit atout. À la première reprise à Pique, jouez As de Cœur puis Cœur si la situation le permet.",
+  "SRC-BH-098-S01-04": "Avec cinq Trèfles, 9 H et un singleton Cœur, le soutien à saut à 3♣ est ici constructif (9–11 H). La distribution est adaptée au contrat à l’atout.",
+  "SRC-BH-105-S02-01": "À 4♥, vous disposez de huit levées immédiates ; une coupe de Trèfle au mort donne la neuvième. Pour la dixième, jouez petit Carreau de Sud vers la Dame du mort : la manœuvre réussit si le Roi est en Ouest. L’impasse à la Dame de Pique nécessiterait au contraire la Dame en Est.",
+  "SRC-BH-111-S01-01": "Après la redemande à saut à 2SA (18–19 H), vos 6 H très plats offrent peu de communications vers la main faible. Le total est au mieux de 25 H : arrêtez-vous à 2SA.",
+  "SRC-BH-126-S01-03": "Avec quatre Cœurs et 7 H, le Carreau cinquième, le singleton Pique et le neuvième atout valorisent la main : environ 12 HLD. Soutenez à 3♥, proposition non forcing selon l’accord utilisé ici.",
+  "SRC-BH-126-S01-05": "Après 1♥–3♥, le soutien à saut est propositionnel dans cet accord (11–12 HLD). Votre ouverture est minimale, avec peu de potentiel supplémentaire : déclinez la proposition.",
+  "SRC-BH-132-S01-03": "Contre 4♥, évitez d’entamer un As isolé à Carreau ou à Trèfle et sous le Roi de Pique. Choisissez l’entame neutre à l’atout du 7 de Cœur dans 753.",
+  "SRC-BH-136-S01-01": "Avec 6 H et quatre Piques après 1♦–(1♥), passez si une enchère libre à 1♠ exige 7–8 H. Le partenaire pourra reparler. Avec un seuil de 6 H, 1♠ est également possible.",
+  "SRC-BH-004-2-C02-01": "Est fournit le Roi de Carreau en troisième position après l'entame du 4 de Carreau d'Ouest, avec ♦RV3 en Est."
+};
+const ORIGINAL_PEDAGOGICAL_NOTES = {
+  "SRC-BH-016-S01-03": "Un Texas Cœur suivi de 4♥ est également recevable selon les accords.",
+  "SRC-BH-071-S01-04": "Le soutien à 2♠ peut se discuter avec le singleton du sujet, selon les accords de soutien faible.",
+  "SRC-BH-098-S01-04": "Le soutien à saut est constructif dans cet accord ; il peut être barrage dans un autre système.",
+  "SRC-BH-126-S01-05": "Le soutien à 3♥ est propositionnel dans cet accord, et non barrage.",
+  "SRC-BH-136-S01-01": "Si les enchères libres sont autorisées dès 6 H, 1♠ est également défendable.",
+  "SRC-BH-049-S01-01": "Les critères de barrage varient selon la position et la vulnérabilité.",
+  "SRC-BH-078-S01-04": "Les critères de barrage varient selon la position et la vulnérabilité.",
+  "SRC-BH-091-S01-01": "Une petite carte à Pique convient ; le rang exact n’est pas imposé.",
+  "SRC-BH-091-S01-06": "Une petite carte à Cœur convient ; le rang exact n’est pas imposé.",
+  "SRC-BH-032-S02-05": "Vous avez trois atouts.",
+  "SRC-BH-082-S01-05": "On suppose que Nord ouvre de 1SA.",
+  "SRC-BH-082-S01-06": "On suppose que Nord ouvre de 1SA.",
+  "SRC-BH-087-S01-03": "La séquence et les rangs de certaines cartes ne sont pas établis avec certitude.",
+  "SRC-BH-105-S02-01": "Ce plan suppose que le Roi de Carreau est en Ouest.",
+  "SRC-BH-111-S01-06": "Le singleton Trèfle de Sud est supposé.",
+  "SRC-BH-096-S02-01": "Préservez le Roi de Carreau comme rentrée au mort après capture des atouts et avant la manœuvre Trèfle, pour éviter une promotion des atouts adverses.",
+  "SRC-BH-097-S02-01": "Si Est couvre le 10 de Cœur de la Dame, adaptez le maniement vers l’As et le Valet."
+};
 function quizOriginal(x){
+ const reviewedHand=ORIGINAL_REVIEWED_HANDS[x.id]||ORIGINAL_ADDITIONAL_HANDS[x.id];
  const p=visibleAnswer(id),back=cat==='play'?playBackTarget():biddingBackTarget();
  const block=(value)=>value?`<div class="game-solution" style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(value)}</div>`:'';
  return `<div class="qpjb-quiz-nav"><button class="back" onclick="go('${back}')">← ${esc(title())}</button><span class="badge">Exercice ${seqNum(x)}</span></div>
- <section class="panel play-free-panel"><span class="muted">Réponse libre · Niveau ${esc(x.level)}</span><h2>À vous de jouer</h2><p class="q">${esc(x.prompt)}</p>
- ${block(x.situation)}${block(x.contextSupplement)}
- <button class="btn primary" onclick="revealPlay()">${playSeen?'Revoir le corrigé':'Découvrir le corrigé'} →</button>
- ${playSeen||p?.done?`<div class="feedback" id="original-analysis"><h3>Réponse et analyse</h3>${x.originalPrintedResponse?`<p><strong>Réponse relevée :</strong> ${esc(x.originalPrintedResponse)}</p>`:''}${block(x.solution)}${x.correctionNote?`<div class="learning-point"><strong>Précision éditoriale</strong>${block(x.correctionNote)}</div>`:''}${x.originalCorrectionExcerpt?`<details><summary>Extrait du corrigé original</summary>${block(x.originalCorrectionExcerpt)}</details>`:''}
+ <section class="panel play-free-panel"><span class="muted">Réponse libre · Niveau ${esc(x.level)}</span><h2>À vous de jouer</h2><p class="q">${esc(x.category==='entame'?'Quelle carte entamez-vous en Sud ?':ORIGINAL_CLARIFIED_PROMPTS[x.id]||x.prompt)}</p>
+ ${originalDefenseDiagram(x)}${originalVisibleContext(x)}${ORIGINAL_PAIR_CONTEXT[x.id]?'<p class="game-solution">'+esc(ORIGINAL_PAIR_CONTEXT[x.id])+'</p>':''}${originalPairDiagram(x)}${ORIGINAL_SOURCE_WARNINGS.includes(x.id)?'<p class="muted">Main source à vérifier : transcription incohérente. Consultez le document original avant de conclure.</p>':''}${originalPlayDiagram(x)}${originalLeadDiagram(x)}${originalBiddingDiagram(x)}${ORIGINAL_PAIR_CONTEXT[x.id]?`<details><summary>Énoncé détaillé</summary>${block(x.situation)}${block(x.contextSupplement)}</details>`:ORIGINAL_DEFENSE_DIAGRAMS[x.id]?`<details><summary>Énoncé détaillé</summary>${block(x.situation)}</details>`:ORIGINAL_STRUCTURED_BIDDING[x.id]?`<details><summary>Énoncé détaillé</summary>${block(x.situation)}</details>`:ORIGINAL_LEAD_HANDS[x.id]?`<details ${ORIGINAL_LEAD_SEQUENCES[x.id]||ORIGINAL_LEAD_AUCTIONS[x.id]?'':'open'}><summary>Enchères et énoncé détaillé</summary>${block(x.situation)}</details>`:ORIGINAL_PLAY_DIAGRAMS[x.id]?`<details><summary>Énoncé détaillé et enchères</summary>${block(x.situation)}</details>`:reviewedHand?`<div class="game-solution">${originalContext(reviewedHand)}</div><details ${ORIGINAL_ADDITIONAL_HANDS[x.id]?'open':''}><summary>Énoncé détaillé</summary>${block(x.situation)}</details>`:x.situation?`<div class="game-solution" style="white-space:pre-wrap;overflow-wrap:anywhere">${originalContext(x.situation)}</div>`:''}${x.contextSupplement&&!ORIGINAL_PAIR_CONTEXT[x.id]?`<div class="game-solution" style="white-space:pre-wrap;overflow-wrap:anywhere">${originalContext(x.contextSupplement)}</div>`:''}
+ ${playSeen||p?.done?'':`<button class="btn primary" onclick="revealPlay()">Découvrir le corrigé →</button>`}
+ ${playSeen||p?.done?`<div class="feedback" id="original-analysis"><h3>Réponse et analyse</h3>${x.originalPrintedResponse?`<p><strong>Réponse attendue :</strong> ${esc(x.originalPrintedResponse)}</p>`:''}<div class="game-solution analysis-body">${formatPlayAnalysis(ORIGINAL_CLARIFIED_SOLUTIONS[x.id]||x.solution)}</div>${ORIGINAL_PEDAGOGICAL_NOTES[x.id]?`<div class="learning-point"><strong>Précision pédagogique</strong><p>${esc(ORIGINAL_PEDAGOGICAL_NOTES[x.id])}</p></div>`:''}
  ${p?.done?`<p class="completion-notice" role="status">${p.ok?'✓ Exercice terminé — réussi':'✓ Exercice terminé — à revoir'}</p>`:`<p>Votre raisonnement correspondait-il à la réponse ?</p><div class="gamecheck"><button class="btn" onclick="assess(true)">✓ J’avais trouvé</button><button class="btn" onclick="assess(false)">↻ À retravailler</button></div>`}</div>`:''}
- <details class="muted" style="margin-top:16px;overflow-wrap:anywhere"><summary>Sources et références</summary><p>${esc(x.warning)}</p><p>Sujet : ${esc(x.pdfSujet)} · page ${esc(x.page)}<br>Corrigé : ${esc(x.pdfCorrige)}<br>Référence : ${esc(x.sourceId)} · décision ${esc(x.origin)}</p><p>SHA-256 sujet : ${esc(x.shaSujet)}<br>SHA-256 corrigé : ${esc(x.shaCorrige)}</p></details>
+
  </section>${nav()}`;
 }
-function quizAtelier(x){const p=visibleAnswer(id);return `<button class="back" onclick="go('list')">← Ateliers d’enchères</button><div class="quizhead"><span class="badge">Enchères · Atelier ${seqNum(x)}</span></div><section class="panel" style="margin-top:14px"><h2>${esc(x.lessonTitle)}</h2><p>Réfléchissez aux questions. Ce format est en auto-évaluation, et non en QCM.</p><div class="game-img-wrap"><img class="game-img" src="${x.image}" alt="Exercice d’enchères : ${esc(x.lessonTitle)}" /></div>${x.importMethod==='facsimile_exercice_anonyme'?`<button type="button" class="btn document-zoom-button" onclick="toggleDocumentZoom(this)">Agrandir l’énoncé</button>`:''}<div style="margin-top:14px"><button class="btn primary" onclick="revealPlay()">${playSeen||p?.done?'Revoir le corrigé':'Découvrir le corrigé'} →</button></div>${playSeen||p?.done?`<div class="feedback"><h3>Explications</h3><div class="game-solution">${esc(x.answerText)}</div>${p?.done?`<p class="completion-notice">${p.ok?'✓ Atelier terminé — réussi':'✓ Atelier terminé — à revoir'}</p>`:`<p class="muted">Votre raisonnement allait-il dans le bon sens ?</p><div class="gamecheck"><button class="btn" onclick="assess(true)">✓ J’avais bon</button><button class="btn" onclick="assess(false)">↻ À revoir</button></div>`}</div>`:''}</section>${nav()}`}
+function quizAtelier(x){const p=visibleAnswer(id);return `<button class="back" onclick="go('list')">← Ateliers d’enchères</button><div class="quizhead"><span class="badge">Enchères · Atelier ${seqNum(x)}</span></div><section class="panel" style="margin-top:14px"><h2>${esc(x.lessonTitle)}</h2><p>Réfléchissez aux questions. Ce format est en auto-évaluation, et non en QCM.</p><div class="game-img-wrap"><img class="game-img" src="${x.image}" alt="Exercice d’enchères : ${esc(x.lessonTitle)}" /></div>${x.importMethod==='facsimile_exercice_anonyme'?`<button type="button" class="btn document-zoom-button" onclick="toggleDocumentZoom(this)">Agrandir l’énoncé</button>`:''}${playSeen||p?.done?'':`<div style="margin-top:14px"><button class="btn primary" onclick="revealPlay()">Découvrir le corrigé →</button></div>`}${playSeen||p?.done?`<div class="feedback"><h3>Explications</h3><div class="game-solution analysis-body">${formatPlayAnalysis(pedagogicText(x.answerText,x))}</div>${p?.done?`<p class="completion-notice">${p.ok?'✓ Atelier terminé — réussi':'✓ Atelier terminé — à revoir'}</p>`:`<p class="muted">Votre raisonnement allait-il dans le bon sens ?</p><div class="gamecheck"><button class="btn" onclick="assess(true)">✓ J’avais bon</button><button class="btn" onclick="assess(false)">↻ À revoir</button></div>`}</div>`:''}</section>${nav()}`}
 function seatFromLabel(label,fallback='south'){const v=(label||'').toLowerCase();if(v.includes('nord'))return 'north';if(v.includes('sud'))return 'south';if(v.includes('ouest'))return 'west';if(v.includes('est'))return 'east';if(v.includes('mort'))return 'north';if(v.includes('déclarant'))return fallback;if(v.includes('votre main'))return fallback;return fallback}
 function suitClass(s){return s==='♦'?'red suit-diamond':s==='♣'?'black suit-club':s==='♥'?'red':'black'}
 function prettySeat(pos){return {north:'Nord',south:'Sud',east:'Est',west:'Ouest'}[pos]||''}
@@ -629,7 +1232,8 @@ function normRows(arr){return '♠♥♦♣'.split('').map((s,i)=>({suit:s,ranks
 
 function seatLabel(pos){return {north:'N',south:'S',east:'E',west:'O'}[pos]||''}
 // pos = emplacement à l'écran ; physical = vraie place à la table.
-function seatBox(pos,data,physical=pos){if(!data||!data.rows||!data.rows.length)return '';return `<section class="deal-seat ${pos}" data-seat="${physical}"><div class="deal-seat-head"><span class="deal-seat-name">${esc(data.title||prettySeat(physical))}</span><span class="deal-seat-pos">${seatLabel(physical)}</span></div><ul class="deal-cards">${data.rows.map(r=>`<li><span class="deal-suit ${suitClass(r.suit)}">${esc(r.suit)}</span><span class="deal-ranks">${esc(cleanRanks(r.ranks)||'—')}</span></li>`).join('')}</ul></section>`}
+function displayHandRanks(value){const s=String(value||'').trim();if(!s)return '—';if(/^(?:10|[ARDV2-9]|\s)+$/.test(s))return (s.match(/10|[ARDV2-9]/g)||[]).join(' ');return s;}
+function seatBox(pos,data,physical=pos){if(!data||!data.rows||!data.rows.length)return '';return `<section class="deal-seat ${pos}" data-seat="${physical}"><div class="deal-seat-head"><span class="deal-seat-name">${esc(data.title||prettySeat(physical))}</span><span class="deal-seat-pos">${seatLabel(physical)}</span></div><ul class="deal-cards">${data.rows.map(r=>`<li><span class="deal-suit ${suitClass(r.suit)}">${esc(r.suit)}</span><span class="deal-ranks">${esc(displayHandRanks(cleanRanks(r.ranks)))}</span></li>`).join('')}</ul></section>`}
 function parsePlayedCard(value){const raw=cleanRanks(value);if(!raw||raw==='—'||/à vous de choisir/i.test(raw)||/(?:,|;|\bpuis\b)/i.test(raw))return null;const suitmap={pique:'♠',piques:'♠',coeur:'♥',coeurs:'♥',cœur:'♥',cœurs:'♥',carreau:'♦',carreaux:'♦',trèfle:'♣',trèfles:'♣'};let m=raw.match(/(10|[ARDV23456789])\s*([♠♥♦♣])/i);if(m)return {rank:m[1].toUpperCase(),suit:m[2]};m=raw.match(/([♠♥♦♣])\s*(10|[ARDV23456789])/i);if(m)return {rank:m[2].toUpperCase(),suit:m[1]};m=raw.toLowerCase().match(/\b(as|roi|dame|valet|dix|10|[23456789])\s+(?:de\s+|d[’']\s*)?(pique?s?|c[œo]urs?|carreaux?|tr[eè]fles?)\b/i);if(!m)return null;const ranks={as:'A',roi:'R',dame:'D',valet:'V',dix:'10'},rank=ranks[m[1]]||m[1];let suit=(m[2].toLowerCase().replace(/œ/g,'oe').replace(/è/g,'e'));suit=suit.startsWith('piqu')?'♠':suit.startsWith('coeur')?'♥':suit.startsWith('carreau')?'♦':suit.startsWith('trefle')?'♣':null;return suit?{rank,suit}:null}
 function resolveLeadSeat(x,context=''){const t=((x?.prompt||'')+' '+(x?.questionText||'')).toLowerCase();if(/\best\s+entame\b|\bentame\s+d[’']?est\b/.test(t))return 'east';if(/\bouest\s+entame\b|\bentame\s+d[’']?ouest\b/.test(t))return 'west';// In these lessons the declarer is South, so the opening leader is West.
 if(x?.type==='declarant')return 'west';// The defender in East sees partner's opening lead from West.
@@ -662,7 +1266,8 @@ function seatMarker(pos,physical,data){
  if(data?.rows?.length)return seatBox(pos,data,physical);
  return `<div class="deal-marker ${pos}" data-seat="${physical}" aria-label="${prettySeat(physical)}"><span>${seatLabel(physical)}</span></div>`;
 }
-function dealCenter(meta){return `<div class="deal-center">${meta.contract?`<span class="deal-contract">Contrat : ${esc(meta.contract)}</span>`:`<span class="deal-contract empty">Donne</span>`}</div>`}
+function dealHeading(meta){return meta.contract?`<div class="deal-heading"><span class="deal-contract">Contrat : ${esc(meta.contract)}</span></div>`:""}
+function dealCenter(){return `<div class="deal-center" aria-hidden="true"></div>`}
 function dealViewer(seats,meta={}){
  const perspective=TABLE_ORDER.includes(meta.perspective)?meta.perspective:'south';
  const rotated=perspective!=='south';
@@ -693,9 +1298,9 @@ function dealViewer(seats,meta={}){
  const slot=pos=>seatMarker(pos,projected[pos].physical,
    longSide===pos?null:projected[pos].data);
  const top=leadAtTop?`<div class="deal-leader-group">${slot('north')}${shown}</div>`:slot('north');
- return `<div class="deal-viewer-wrap"><div class="deal-viewer-shell"><div class="${cls}${leadAtTop?' lead-at-top':''}" data-perspective="${perspective}">${top}${slot('west')}${dealCenter(meta)}${slot('east')}${rotated&&projected.south.data?.rows?.length?`<div class="deal-player-group">${seatMarker('south',projected.south.physical,null)}${slot('south')}</div>`:slot('south')}${leadAtTop?'':shown}${longSide?`<div class="deal-lateral-hand">${seatBox(longSide,projected[longSide].data,projected[longSide].physical)}</div>`:''}</div></div></div>`;
+ return `<div class="deal-viewer-wrap"><div class="deal-viewer-shell">${dealHeading(meta)}<div class="${cls}${leadAtTop?' lead-at-top':''}" data-perspective="${perspective}">${top}${slot('west')}${dealCenter()}${slot('east')}${rotated&&projected.south.data?.rows?.length?`<div class="deal-player-group">${seatMarker('south',projected.south.physical,null)}${slot('south')}</div>`:slot('south')}${leadAtTop?'':shown}${longSide?`<div class="deal-lateral-hand">${seatBox(longSide,projected[longSide].data,projected[longSide].physical)}</div>`:''}</div></div></div>`;
 }
-function buildCardSeats(x){const seats={};if(x.holdings){x.holdings.forEach((h,i)=>{const pos=seatFromLabel(h.label,i===0?'north':'south');seats[pos]={title:h.label,rows:(h.rows||[]).map(r=>({suit:r.suit,ranks:cleanRanks(r.ranks||'')})).filter(r=>r.ranks)}})}else{if(x.north)seats.north={title:x.northLabel||'Mort · Nord',rows:normRows(x.north)};if(x.south){const prompt=(x.prompt||'').toLowerCase();const playerPos=/vous êtes en est/.test(prompt)?'east':/vous êtes en ouest/.test(prompt)?'west':/vous êtes en nord/.test(prompt)?'north':'south';const pos=seatFromLabel(x.southLabel,playerPos);seats[pos]={title:x.southLabel==='Votre main'?`Votre main · ${prettySeat(pos)}`:(x.southLabel||'Votre main'),rows:normRows(x.south)}}}return seats}
+function buildCardSeats(x){const seats={};if(x.holdings){x.holdings.forEach((h,i)=>{const pos=seatFromLabel(h.label,i===0?'north':'south');seats[pos]={title:h.label,rows:(h.rows||[]).map(r=>({suit:r.suit,ranks:cleanRanks(r.ranks||'')})).filter(r=>r.ranks)}})}else{if(x.north)seats.north={title:x.northLabel||'Mort · Nord',rows:normRows(x.north)};if(x.east)seats.east={title:x.eastLabel||'Est',rows:normRows(x.east)};if(x.west)seats.west={title:x.westLabel||'Ouest',rows:normRows(x.west)};if(x.south){const prompt=(x.prompt||'').toLowerCase();const playerPos=/vous êtes en est/.test(prompt)?'east':/vous êtes en ouest/.test(prompt)?'west':/vous êtes en nord/.test(prompt)?'north':'south';const pos=seatFromLabel(x.southLabel,playerPos);seats[pos]={title:x.southLabel==='Votre main'?`Votre main · ${prettySeat(pos)}`:(x.southLabel||'Votre main'),rows:normRows(x.south)}}}return seats}
 // Synchroniser seulement la carte jouée, sans réinitialiser le tableau ni le défilement.
 function syncCardLead(x){
  if(x?.topic!=='Entame')return;
@@ -787,12 +1392,12 @@ function cardAuction(x){
 }
 const SOURCE_PLAY_ORIGINAL={"JC-001":{"post":["Bien que le contrat de 6 Carreaux eût été sur table en coupant un Cœur en Sud, vos chances de gagner le petit chelem à Sans-Atout sont bien réelles. Comment devez-vous manœuvrer pour vous donner les meilleures chances ?"]},"JC-002":{"post":["Il vous manque une levée, quelle couleur attaquez-vous ?"]},"JC-003":{"post":["Après avoir réalisé la première levée de l’As de Pique, comment poursuivez-vous ?"]},"JC-004":{"post":["Les adversaires encaissent trois levées de Cœur puis rejouent Trèfle.","Quelle hypothèse devez-vous formuler pour espérer gagner ce contrat ?"]},"JC-005":{"post":["Vous coupez le deuxième tour de Pique et jouez l’As de Cœur, Ouest fournissant le 10 et Est le 5. Comment essayez-vous de gagner ?"]},"JC-006":{"pre":["Vous êtes assis en Sud, en tant que déclarant. Sur l’entame du Roi de Cœur, quel est votre plan de jeu pour réaliser votre contrat ?"]},"JC-007":{"pre":["Comment envisagez-vous de gagner votre contrat ?"]},"JC-008":{"post":["Vous avez huit levées de tête et miserez probablement sur les Carreaux pour la neuvième. Demandez-vous quand même quel est le partage le plus probable du résidu de cette couleur. Ça pourrait vous aider."]},"JC-009":{"post":["Les adversaires vous laissent réaliser la première levée du Roi de Cœur. Comment envisagez-vous la suite ?"]},"JC-010":{"post":["Ouest entame de l’As de Trèfle. Quelle carte fournissez-vous et pourquoi ?","Rappel : sur l’entame de l’As, à Sans-Atout, le partenaire réagit en fonction de son intérêt pour la continuation de la couleur, une grosse carte (inutile) est donc un appel."]},"JC-011":{"post":["Est s’empare de l’entame avec son As de Carreau et rejoue Trèfle, que vous prenez. Quelle carte jouez-vous à la troisième levée ?"]},"JC-012":{"post":["Rappel : Le barrage de Sud montre sept beaux Carreaux dans une main inférieure à 10H, les limites pouvant descendre très bas non vulnérable contre vulnérable.","Vous prenez le Valet du mort de la Dame, Sud fournissant le 6. Quelle carte rejouez-vous ?"]},"JC-013":{"post":["À la suite d’une séquence d’enchères peu orthodoxe, vous avez quand même atteint le bon contrat de 5 Trèfles. Quelle carte du mort jouez-vous à la première levée ?","Indice : comptez vos levées puis essayez de dédoubler vos atouts…"]},"JC-014":{"post":["Vous jouez le contrat de 3 Sans-Atout en Sud sur l’entame de la Dame de Cœur. Quelle couleur jouez-vous à la 2e levée ?"]},"JC-015":{"post":["Vous prenez l’entame de l’As et devez maintenant tenter une impasse. Laquelle choisissez-vous ?"]},"JC-016":{"post":["Vous jouez le contrat de 4 Cœurs en Sud sur l’entame du Roi de Carreau. Quelle carte le déclarant doit-il jouer après l’As de Carreau ?"]},"JC-017":{"post":["Après une séquence d’enchères pour érudits, vous atteignez le contrat de 3 Sans-Atout. Quel est votre plan de jeu sur l’entame de la quatrième meilleure d’Ouest à Pique ?"]},"JC-018":{"post":["Ouest entame du 4 de Trèfle contre votre manche à Sans-Atout. Essayez de mettre le plus de chances de votre côté pour tenter de gagner ce contrat. Une remarque quand même : vous ne pourrez pas rendre deux fois la main à la défense sous peine de concéder au moins trois levées de Trèfle dans la foulée…"]},"JC-019":{"post":["Ouest entame de la Dame de Cœur pour le 10 d’Est et votre Roi. Quelle couleur offre les meilleures chances de procurer le pli manquant ?"]},"JC-020":{"post":["L’entame Carreau vous permet de prendre la main. Mais dès que vous la rendrez, vous serez sous la menace de concéder trois Trèfles. Alors que faire ?"]},"JC-021":{"pre":["Vous êtes assis en Sud, en tant que déclarant. Sur l’entame de la Dame de Pique, quel est votre plan de jeu pour maximiser vos chances de réussir votre contrat ?"]},"JC-022":{"post":["Quel est votre plan de jeu ?"]},"JC-023":{"post":["Quel est votre plan de jeu pour réaliser neuf levées ?"]}};
 function sourcePlayParagraphs(x,pos){const p=SOURCE_PLAY_ORIGINAL[x.id];if(!p||!p[pos])return '';return `<div class="play-original-statement">${p[pos].map(t=>`<p>${esc(t)}</p>`).join('')}</div>`}
-function quizP(x){const p=visibleAnswer(id);return `<div class="qpjb-quiz-nav"><button class="back" onclick="go('${playBackTarget()}')">← ${randomMode?'Thèmes de carte':'Jeu de la carte'}</button><span class="badge">Exercice ${seqNum(x)}</span></div><div class="panel play-free-panel"><h2>${x.type==='defense'?'À vous de défendre':'À vous de jouer'}</h2>${SOURCE_PLAY_ORIGINAL[x.id]?sourcePlayParagraphs(x,'pre'):`<p>${esc(x.prompt)}</p>`}${cardAuction(x)}${renderLegacyDiagram(x)}${sourcePlayParagraphs(x,'post')}<div style="margin-top:14px"><button class="btn primary" onclick="revealPlay()">${playSeen||p?.done?'Revoir l’analyse':'Découvrir l’analyse'} →</button></div>${playSeen||p?.done?`<div class="feedback"><h3>${x.type==='defense'?'Analyse de la défense':'Analyse du plan de jeu'}</h3><div class="game-solution analysis-body">${formatPlayAnalysis(x.answerText)}</div>${x.keyPoint?`<div class="learning-point"><strong>À retenir</strong><p>${esc(x.keyPoint)}</p></div>`:``}<p class="muted" style="margin-top:15px">Est-ce que votre raisonnement allait dans le bon sens ?</p>${p?.done?`<p class="completion-notice" role="status">${p.ok?"✓ Exercice terminé — réussi":"✓ Exercice terminé — à revoir"}</p>`:`<div class="gamecheck"><button class="btn" onclick="assess(true)">✓ J’avais bon</button><button class="btn" onclick="assess(false)">↻ À revoir</button></div>`}</div>`:''}</div>${nav()}`}
+function quizP(x){const p=visibleAnswer(id);return `<div class="qpjb-quiz-nav"><button class="back" onclick="go('${playBackTarget()}')">← ${randomMode?'Thèmes de carte':'Jeu de la carte'}</button><span class="badge">Exercice ${seqNum(x)}</span></div><div class="panel play-free-panel"><h2>${x.type==='defense'?'À vous de défendre':'À vous de jouer'}</h2>${SOURCE_PLAY_ORIGINAL[x.id]?sourcePlayParagraphs(x,'pre'):`<p>${esc(x.prompt)}</p>`}${cardAuction(x)}${renderLegacyDiagram(x)}${sourcePlayParagraphs(x,'post')}${playSeen||p?.done?'':`<div style="margin-top:14px"><button class="btn primary" onclick="revealPlay()">Découvrir l’analyse →</button></div>`}${playSeen||p?.done?`<div class="feedback"><h3>${x.type==='defense'?'Analyse de la défense':'Analyse du plan de jeu'}</h3><div class="game-solution analysis-body">${formatPlayAnalysis(pedagogicText(x.answerText,x))}</div>${x.keyPoint?`<div class="learning-point"><strong>À retenir</strong><p>${esc(x.keyPoint)}</p></div>`:``}${p?.done?`<p class="completion-notice" role="status">${p.ok?"✓ Exercice terminé — réussi":"✓ Exercice terminé — à revoir"}</p>`:`<p>Votre raisonnement allait-il dans le bon sens ?</p><div class="gamecheck"><button class="btn" onclick="assess(true)">✓ J’avais bon</button><button class="btn" onclick="assess(false)">↻ À revoir</button></div>`}</div>`:''}</div>${nav()}`}
 function cardAnswerMarkup(x,guided=false){
  if(guided)return sourceCorrection(x);
  const p=visibleAnswer(id);
  if(!p?.done)return '';
- return `<div class="feedback qcm-feedback" id="feedback" role="status" aria-live="polite"><h3 class="${p.ok?'feedok':'feedno'}">${p.ok?'✓ Bonne réponse !':'✕ Mauvaise réponse !'}</h3><p>${p.ok?esc(x.explanation):(playHint(x,p.pick)?esc(playHint(x,p.pick)):'Réessayez une autre proposition.')}</p>${p.ok?postPlayAlternatives(x):''}</div>`;
+ return `<div class="feedback qcm-feedback" id="feedback" role="status" aria-live="polite"><h3 class="${p.ok?'feedok':'feedno'}">${p.ok?'✓ Bonne réponse !':'✕ Mauvaise réponse !'}</h3>${p.ok?`<div class="analysis-body">${formatPlayAnalysis(x.explanation)}</div>`:`<p>${playHint(x,p.pick)?esc(playHint(x,p.pick)):'Réessayez une autre proposition.'}</p>`}${p.ok?postPlayAlternatives(x):''}</div>`;
 }
 function cardAnswerArea(x,guided=false){
  const p=visibleAnswer(id),show=guided?(playSeen||!!p?.done):!!p?.done;

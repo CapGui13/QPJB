@@ -64,6 +64,63 @@ const server=http.createServer((req,res)=>{
    await frame.locator('button[onclick="assess(false)"]').click();
    assert.equal(await frame.evaluate(id=>JSON.parse(localStorage.getItem('QPJB_TRAINING_QCM_V1'))[id].validated,id),false);
   }
+  // Counter-audit: the actual East holdings must be present in rendered DOM.
+  for(const [id,expected] of [
+   ['SRC-BH-113-S02-01',['V 10 3','10 9 6 4 2']],
+   ['SRC-BH-121-S02-01',['6 4 3 2','V 9 5']]
+  ]){
+   const check=await frame.evaluate(id=>{
+    const x=D.play.find(e=>e.id===id);
+    const wrapper=document.createElement('div');
+    wrapper.innerHTML=originalDefenseDiagram(x);
+    const east=wrapper.querySelector('.deal-seat[data-seat="east"]');
+    const north=wrapper.querySelector('.deal-seat[data-seat="north"]');
+    return {east:east?.innerText||east?.textContent||'',north:!!north,seatCount:wrapper.querySelectorAll('.deal-seat').length};
+   },id);
+   assert.equal(check.north,true,id+' missing North');
+   assert.equal(check.seatCount,2,id+' expected both known hands');
+   for(const cards of expected)assert.ok(check.east.includes(cards),id+' missing actual cards '+cards);
+  }
+  const diagramReport=await frame.evaluate(()=>{
+   const errors=[];let hands=0;
+   const ranks=v=>(String(v).match(/10|[ARDV2-9]/g)||[]).join(' ');
+   function verify(id,markup,expected){
+    const wrapper=document.createElement('div');wrapper.innerHTML=markup;
+    const sections=[...wrapper.querySelectorAll('.deal-seat')];
+    if(sections.length!==Object.keys(expected).length)errors.push(id+': unexpected seat count');
+    for(const [seat,hand] of Object.entries(expected)){
+     const section=sections.find(s=>s.dataset.seat===seat);
+     if(!section){errors.push(id+': missing '+seat);continue}
+     const rows=[...section.querySelectorAll('.deal-cards li')];
+     const actual=Object.fromEntries(rows.map(row=>[row.querySelector('.deal-suit').textContent,ranks(row.querySelector('.deal-ranks').textContent)]));
+     for(const [i,suit] of [...'♠♥♦♣'].entries())if((actual[suit]||'')!==ranks(hand[i]))errors.push(id+': '+seat+' '+suit+' card mismatch');
+     hands++;
+    }
+   }
+   for(const [id,d] of Object.entries(ORIGINAL_PLAY_DIAGRAMS))verify(id,originalPlayDiagram({id}),{north:d.north,south:d.south});
+   for(const [id,h] of Object.entries(ORIGINAL_LEAD_HANDS))verify(id,originalLeadDiagram({id}),{south:h});
+   for(const [id,d] of Object.entries(ORIGINAL_DEFENSE_DIAGRAMS))if(!d.partial)verify(id,originalDefenseDiagram({id}),{north:d.north,east:d.east});
+   function verifyStructured(id,markup,expected){
+    const wrapper=document.createElement('div');wrapper.innerHTML=markup;
+    const blocks=[...wrapper.querySelectorAll('.original-hand')];
+    if(blocks.length!==expected.length){errors.push(id+': structured hand count');return}
+    blocks.forEach((block,i)=>{
+     const rows=[...block.querySelectorAll('strong')].map(e=>ranks(e.textContent));
+     if(JSON.stringify(rows)!==JSON.stringify(expected[i].map(ranks)))errors.push(id+': structured hand ranks mismatch');
+     hands++;
+    });
+   }
+   for(const [id,d] of Object.entries(ORIGINAL_STRUCTURED_BIDDING))verifyStructured(id,originalBiddingDiagram({id}),[d.hand]);
+   for(const [id,pair] of Object.entries(ORIGINAL_PAIR_HANDS))verifyStructured(id,originalPairDiagram({id}),pair);
+   for(const [id,h] of Object.entries({...ORIGINAL_REVIEWED_HANDS,...ORIGINAL_ADDITIONAL_HANDS})){
+    const expected=h.split(' | ');
+    verifyStructured(id,originalContext(h),[expected]);
+   }
+   return {hands,errors};
+  });
+  console.log('IMPORTED DIAGRAM CONTENT: '+JSON.stringify(diagramReport));
+  assert.ok(diagramReport.hands>0);
+  assert.deepEqual(diagramReport.errors,[]);
   // Tous les sujets intégrés doivent être rendables, sans correction visible par défaut.
   const rendered=await frame.evaluate(()=>{
    let n=0;
@@ -79,6 +136,65 @@ const server=http.createServer((req,res)=>{
   await frame.evaluate(()=>{cat='1m';id='EN-1m-001';view='quiz';redoAttempt=null;render()});
   await frame.locator('.choice').first().waitFor();
   assert.ok(await frame.locator('.choice').count()>=3,'QCM historique toujours utilisable');
+  // Vérifier les vrais DOM des imports, aux deux tailles de fenêtre.
+  for(const size of [{width:390,height:844},{width:1440,height:900}]){
+   await page.setViewportSize(size);
+   const report=await frame.evaluate(()=>{
+    const failures=[];let count=0;
+    for(const [mode,items] of [['bidding',D.bidding],['play',D.play]])for(const x of items.filter(x=>x.exerciseFormat==='original_free')){
+     cat=mode==='bidding'?trainingBiddingTheme(x):'play';ptopic=mode==='play'?playTopicId(x):'all';id=x.id;sessionIds=[];playSeen=false;redoAttempt=null;view='quiz';
+     render();
+     const root=document.getElementById('root');
+     if(root.scrollWidth>root.clientWidth+4)failures.push(x.id+': horizontal overflow');
+     if(root.querySelector('#original-analysis'))failures.push(x.id+': premature correction');
+     if(/Sources et références|SHA-256 sujet|Extrait du corrigé original|Précision éditoriale/.test(root.textContent))failures.push(x.id+': source metadata exposed');
+     revealPlay();
+     if(!root.querySelector('#original-analysis'))failures.push(x.id+': missing correction');
+     if(/Sources et références|SHA-256 sujet|Extrait du corrigé original|Précision éditoriale|selon le corrigé/i.test(root.textContent))failures.push(x.id+': source metadata exposed after reveal');
+     if(root.querySelector('button[onclick="revealPlay()"]'))failures.push(x.id+': redundant reveal');
+     count++;
+    }
+    return {count,failures};
+   });
+   assert.equal(report.count,139);
+   assert.deepEqual(report.failures,[],JSON.stringify(size));
+   console.log('IMPORT DOM QUALITY '+size.width+'px: '+report.count);
+  }
+  // Actual West-oriented exercise shown by the user: contract is above the grid at every width.
+  for(const width of [320,360,390,1280]){
+   await page.setViewportSize({width,height:844});
+   await frame.evaluate(()=>{cat='play';const x=D.play.find(e=>e.id==='JC-BH-129-01');ptopic=playTopicId(x);id=x.id;sessionIds=[];playSeen=false;redoAttempt=null;view='quiz';render()});
+   const info=await frame.locator('.deal-viewer-shell').evaluate(shell=>{
+    const badge=shell.querySelector('.deal-heading .deal-contract'),heading=shell.querySelector('.deal-heading'),grid=shell.querySelector('.deal-viewer');
+    const b=badge.getBoundingClientRect(),h=heading.getBoundingClientRect(),g=grid.getBoundingClientRect(),r=shell.getBoundingClientRect(),c=getComputedStyle(badge);
+    return {text:badge.textContent.trim(),above:h.bottom<=g.top+1,inside:b.left>=r.left&&b.right<=r.right+1,
+      oneLine:b.height<=parseFloat(c.lineHeight)+parseFloat(c.paddingTop)+parseFloat(c.paddingBottom)+3,
+      overflow:shell.scrollWidth>shell.clientWidth+1,west:!!grid.querySelector('.deal-seat.south[data-seat="west"]'),
+      dummy:!!grid.querySelector('.deal-seat.west[data-seat="north"]'),centerContract:!!grid.querySelector('.deal-center .deal-contract')};
+   });
+   assert.equal(info.text.replace(/[\uFE0E\uFE0F]/g,''),'Contrat : 4♥ par Sud');
+   assert.ok(info.above&&info.inside&&info.oneLine&&!info.overflow&&info.west&&info.dummy&&!info.centerContract,JSON.stringify({width,info}));
+  }
+  for(const size of [{width:390,height:844},{width:1440,height:900}]){
+   await page.setViewportSize(size);
+   const report=await frame.evaluate(()=>{
+    const failures=[];let count=0;
+    for(const [mode,items] of [['bidding',D.bidding],['play',D.play]])for(const x of items.filter(x=>x.exerciseFormat!=='original_free')){
+     cat=mode==='bidding'?trainingBiddingTheme(x):'play';ptopic=mode==='play'?playTopicId(x):'all';id=x.id;sessionIds=[];playSeen=false;redoAttempt=null;view='quiz';
+     try{
+      render();
+      const root=document.getElementById('root');
+      if(root.scrollWidth>root.clientWidth+4)failures.push(x.id+': horizontal overflow');
+      if(!root.querySelector('.panel'))failures.push(x.id+': missing panel');
+     }catch(e){failures.push(x.id+': '+e.message)}
+     count++;
+    }
+    return {count,failures};
+   });
+   assert.equal(report.count,826);
+   console.log('HISTORICAL DOM QUALITY '+size.width+'px: '+report.count+' · '+JSON.stringify(report.failures));
+   assert.deepEqual(report.failures,[],JSON.stringify(size));
+  }
   assert.deepEqual(errors,[],'Aucune erreur JavaScript');
   console.log('INTEGRATION BROWSER OK : '+type+' · accès 139 · correction masquée · sauvegarde sans perte · navigation');
  }finally{await browser.close();await new Promise(ok=>server.close(ok))}

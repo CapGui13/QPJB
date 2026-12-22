@@ -111,7 +111,7 @@ def finish_block(page, check_resume=False):
 with sync_playwright() as pw:
     browser = getattr(pw, ENGINE).launch(headless=True)
     ctx, page, errors = fresh(browser)
-    expect(page).to_have_title("QPJB — Quizz · Enchères " + EXPECTED_VERSION)
+    expect(page).to_have_title("QPJB — Quiz libre" if EXPECTED_VERSION == "V37" else "QPJB — Quizz · Enchères V36")
     assert len(MANIFEST["rows"]) == 34
     audit = page.evaluate("""rows => rows.map(row => {
       const q = QPJBPilotV17.getCard(row.id);

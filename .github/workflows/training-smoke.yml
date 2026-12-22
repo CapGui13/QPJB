@@ -10,10 +10,8 @@ permissions:
   actions: read
   deployments: read
 concurrency:
-  # Un ancien WebKit bloqué ne doit pas empêcher les tests du commit suivant.
-  # Sur main, la concurrence reste groupée par branche ; sur PR, par commit.
-  group: qpjb-training-${{ github.ref }}-${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || 'branch' }}
-  cancel-in-progress: true
+  group: qpjb-training-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   plan:
     name: QPJB plan V1

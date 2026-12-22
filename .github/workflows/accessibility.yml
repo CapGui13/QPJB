@@ -19,11 +19,19 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: python3 -m pip install Pillow && python3 scripts/build_public_site.py --output /tmp/pub
-      - run: npm install --no-save playwright && npx playwright install --with-deps chromium webkit
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python3 -m pip install Pillow==12.0.0 && python3 scripts/build_public_site.py --output /tmp/pub
+      - run: npm install --no-save playwright@1.64.1
       - run: |
           mkdir -p /tmp/host
           ln -s /tmp/pub /tmp/host/QPJB
           python3 -m http.server 8000 --directory /tmp/host &
           curl --retry 5 --retry-connrefused -fsS http://localhost:8000/QPJB/ -o /dev/null
-          node tests/accessibility.cjs http://localhost:8000/QPJB/
+          # Build and install the JS package on the hosted runner, where Python TLS works.
+          # Run both pinned browser binaries without downloading their OS packages.
+          docker run --rm --ipc=host --network host \
+            --mount "type=bind,src=$GITHUB_WORKSPACE,dst=/repo,readonly" \
+            --workdir /repo mcr.microsoft.com/playwright:v1.64.1-noble \
+            node tests/accessibility.cjs http://127.0.0.1:8000/QPJB/

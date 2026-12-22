@@ -246,14 +246,21 @@ const server=http.createServer((req,res)=>{
   });
   assert.ok(numbersMatch,'All exercise numbers match the original order');
   const legend=await frame.locator('.training-legend').innerText();
-  assert.ok(legend.includes('premier choix')&&legend.includes('À retravailler'),
-    'Progress legend distinguishes first try from final answer');
+  for(const label of ['Validé','À retravailler','Révision à 30 jours','Pas encore commencé'])
+    assert.ok(legend.includes(label),'Progress legend missing '+label);
   const visibleStates=await frame.locator('#entries .state').evaluateAll(nodes=>
     nodes.every(n=>!!n.getAttribute('aria-label')&&
-      /Validé au premier choix|À retravailler|Révision conseillée|Pas encore commencé/.test(n.getAttribute('aria-label'))));
+      /Validé au premier choix|Validé par auto-évaluation|À retravailler|Révision conseillée|Pas encore commencé/.test(n.getAttribute('aria-label'))));
   assert.ok(visibleStates,'Progress states have meaningful accessible labels');
   await listFilter.selectOption('all');
   assert.equal(await listFilter.evaluate(el=>document.activeElement===el),true,'Focus remains after reset filter');
+  // Mixed QCM / self-assessed lists use generic visible legend, but accessible labels
+  // must distinguish their actual grading semantics.
+  assert.ok(await frame.locator('#entries .state').evaluateAll(nodes=>nodes.every(n=>{
+    const item=n.closest('.item');const id=item.getAttribute('onclick')?.split("'")[1];
+    const x=rel().find(q=>q.id===id);
+    return x&&n.getAttribute('aria-label')===resultLabel(x);
+  })),'Mixed list preserves precise result labels');
 
   // Deux actions internes successives : la dernière ne doit pas disparaître pendant le fondu.
   const previousTopic=await listFilter.evaluate(()=>cat);
@@ -909,8 +916,8 @@ const server=http.createServer((req,res)=>{
   assert.equal(await frame.locator('.deal-viewer.compact .deal-seat.south').count(),1,
     'Declarer and dummy should remain opposite');
   await frame.locator('button[onclick="revealPlay()"]').click();
-  assert.equal(await childFrame.evaluate(()=>document.activeElement?.getAttribute('onclick')==='revealPlay()'),true,
-    'Revealing a free-form analysis preserves keyboard focus');
+  assert.equal(await childFrame.evaluate(()=>document.activeElement?.matches('.play-free-panel .feedback[tabindex="-1"]')),true,
+    'Revealing a free-form analysis transfers keyboard focus to the newly revealed feedback');
   assert.equal(await frame.locator('.play-source').count(),0,
     'The original image toggle is removed from declarer exercises');
   assert.equal(await frame.locator('.deal-viewer.compact .deal-seat.north').count(),1,

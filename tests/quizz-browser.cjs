@@ -14,6 +14,14 @@ const server=http.createServer((req,res)=>{
  try{
   if(fs.statSync(file).isDirectory())file=path.join(file,'index.html');
   res.writeHead(200,{'content-type':types[path.extname(file)]||'application/octet-stream'});
+  // Test-only observation of the exact selected card, inside the private runtime scope.
+  if(path.basename(file)==='quizz.html'){
+   const html=fs.readFileSync(file,'utf8');
+   const marker='function render(){\n const x=deck[position];stats();';
+   if(!html.includes(marker))throw Error('Missing quiz observation point');
+   res.end(html.replace(marker,marker+'\n window.__qpjbTestCurrent=x?JSON.parse(JSON.stringify(x)):null;'));
+   return;
+  }
   fs.createReadStream(file).pipe(res);
  }catch(e){res.writeHead(404);res.end()}
 });
@@ -310,10 +318,11 @@ const server=http.createServer((req,res)=>{
   await page.locator('#new').click();
   // Attendre le montage de la séance, pas seulement le clic pendant le fondu.
   await page.locator('body.session-mode').waitFor({state:'visible',timeout:12000});
-  const hand=await page.locator('#body .hand .suit .rank').allTextContents();
-  const source=JSON.parse(await page.locator('#training-data').textContent());
-  const chosen=source.exercises.find(x=>x.theme==='ouv'&&x.hand.map(s=>s.join('')).join('|')===hand.join('|')&&x.auction.length===0);
-  assert.ok(chosen,'Opening case is identifiable');
+  const source=await page.evaluate(()=>{const data=JSON.parse(document.querySelector('#training-data').textContent);data.exercises=window.QPJBRevisionsV17.prepare(window.QPJBEditorialS1.prepare(data.exercises,window.QPJBPrerequis),window.QPJBPrerequis.byId);return data;});
+  // Identify the exact in-memory exercise selected by this session.
+  const chosen=await page.evaluate(()=>window.__qpjbTestCurrent);
+  assert.ok(chosen&&chosen.id&&chosen.theme==='ouv','Opening case is identifiable');
+  assert.equal((await page.locator('#body .hand .suit .rank').allTextContents()).join('|'),chosen.hand.map(v=>v.join('')).join('|'),'Rendered opening hand matches selected exercise');
   assert.equal(await page.locator('#answers button').count(),0,'Free entry precedes QCM on a fresh question');
   await tapBid(chosen.answer);
   await page.locator('#free-form button[type=submit]').click();
@@ -427,9 +436,21 @@ const server=http.createServer((req,res)=>{
     console.error('QUIZZ_WEBKIT_TRANSITION_DIAGNOSTIC',JSON.stringify(info));
     throw error;
   }
-  const hand2=await page.locator('#body .hand .suit .rank').allTextContents();
-  const case2=blackwoodData.exercises.find(x=>x.theme==='ouv'&&x.auction.length===0&&x.hand.map(s=>s.join('')).join('|')===hand2.join('|'));
-  assert.ok(case2,'Opening question is identifiable in the catalog');
+  const observeOpening=async()=>{
+    await page.waitForFunction(()=>{
+      const x=window.__qpjbTestCurrent;
+      return document.body.classList.contains('session-mode')
+        && !document.querySelector('#qpjb-quiz-local-fade')?.classList.contains('fade-in')
+        && x?.theme==='ouv' && x.auction.length===0
+        && Array.from(document.querySelectorAll('#body .hand .suit .rank'),el=>el.textContent).join('|')===x.hand.map(s=>s.join('')).join('|');
+    },null,{timeout:15000});
+    const x=await page.evaluate(()=>window.__qpjbTestCurrent);
+    assert.ok(x?.id&&x.theme==='ouv'&&x.auction.length===0,'Opening question is identifiable');
+    assert.ok(source.exercises.some(e=>e.id===x.id),'Selected opening exists in prepared catalog');
+    assert.equal((await page.locator('#body .hand .suit .rank').allTextContents()).join('|'),x.hand.map(s=>s.join('')).join('|'),'Rendered opening hand matches selected exercise');
+    return x;
+  };
+  const case2=await observeOpening();
   assert.equal(await page.locator('#answers button').count(),0);
   await setInvalidRawBid('2ZZ');
   await page.locator('#free-form button[type=submit]').click();
@@ -457,9 +478,8 @@ const server=http.createServer((req,res)=>{
   assert.equal(await page.locator('#answers button').count(),4,'Choices may be requested without a failed bid');
   assert.equal(await page.locator('.feedback').count(),0,'Requesting choices does not reveal the correct option');
   const directOptions=(await page.locator('#answers button').allTextContents()).map(s=>s.trim());
-  const hand3=await page.locator('#body .hand .suit .rank').allTextContents();
-  const case3=blackwoodData.exercises.find(x=>x.theme==='ouv'&&x.auction.length===0&&x.hand.map(s=>s.join('')).join('|')===hand3.join('|'));
-  assert.ok(case3,'Second independent opening question is identifiable');
+  const case3=await observeOpening();
+  assert.notEqual(case3.id,case2.id,'Second independent opening question differs from the first');
   await page.locator('#answers button').nth(directOptions.indexOf(case3.answer)).click();
   const directRecord=await page.evaluate(id=>JSON.parse(localStorage.getItem('qpjb-sef-entrainement-v22'))[id],case3.id);
   assert.equal(directRecord.assisted,true,'Direct choice mode also records assistance');
@@ -476,6 +496,9 @@ const server=http.createServer((req,res)=>{
     await app.locator('.training-button-quizz').click();
     await app.waitForFunction(()=>document.getElementById('vquizz').style.display==='block',null,{timeout:12000});
     const embedded=app.frameLocator('#quizz-frame');
+    await embedded.locator('#qpjb-v55-free-return').waitFor({state:'visible',timeout:20000});
+    assert.ok(app.frames().some(f=>new URL(f.url()).pathname.endsWith('/quizz-parcours-fixe-preview.html')),'Home opens V55 directly');
+    await embedded.locator('#qpjb-v55-free-return').click();
     await embedded.locator('#new').waitFor({state:'visible',timeout:12000});
     // #new existe dans le HTML avant la fin du chargement et de l'initialisation de l'iframe.
     // Attendre le signal prêt et la classe intégrée avant d'évaluer les règles CSS.
@@ -534,6 +557,8 @@ const server=http.createServer((req,res)=>{
     await app.addStyleTag({content:'#splash{opacity:0!important;visibility:hidden!important;pointer-events:none!important}'});
     await app.locator('.training-button-quizz').click();
     const embedded=app.frameLocator('#quizz-frame');
+    await embedded.locator('#qpjb-v55-free-return').waitFor({state:'visible',timeout:20000});
+    await embedded.locator('#qpjb-v55-free-return').click();
     await embedded.locator('html.quizz-parent-scroll').waitFor({state:'attached'});
     await app.waitForFunction(()=>{
       const f=document.getElementById('quizz-frame'),d=f.contentDocument;
@@ -587,10 +612,9 @@ const server=http.createServer((req,res)=>{
     await motion.locator('#mode').selectOption('10');
     await motion.locator('#new').click();
     await motion.locator('body.session-mode').waitFor({state:'visible',timeout:12000});
-    const motionHand=await motion.locator('#body .hand .suit .rank').allTextContents();
-    const motionData=JSON.parse(await motion.locator('#training-data').textContent());
-    const motionExercise=motionData.exercises.find(x=>x.theme==='ouv'&&x.auction.length===0&&x.hand.map(v=>v.join('')).join('|')===motionHand.join('|'));
-    assert.ok(motionExercise,'An opening exercise is identifiable for keyboard animation');
+    const motionExercise=await motion.evaluate(()=>window.__qpjbTestCurrent);
+    assert.ok(motionExercise&&motionExercise.id&&motionExercise.theme==='ouv','An opening exercise is identifiable for keyboard animation');
+    assert.equal((await motion.locator('#body .hand .suit .rank').allTextContents()).join('|'),motionExercise.hand.map(v=>v.join('')).join('|'),'Rendered animation hand matches selected exercise');
     await motion.locator('#free-answer').click();
     await motion.locator('#bid-keypad.is-open').waitFor({state:'visible',timeout:1500});
     await motion.waitForTimeout(520);

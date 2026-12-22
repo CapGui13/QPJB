@@ -1,0 +1,47 @@
+name: Entrainement - qualite des exercices
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'entrainement/training-app.js'
+      - 'entrainement/training-originals-*.js'
+      - 'entrainement/training-data-*.js'
+      - 'tests/training-originals*.cjs'
+      - 'tests/training-historical-quality.cjs'
+      - '.github/workflows/exercises-quality.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  targeted:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check entrainement/training-app.js
+      - run: node tests/training-originals.cjs
+      - run: node tests/training-originals-integration.cjs
+      - run: node tests/training-card-integrity.cjs
+      - run: node tests/training-historical-quality.cjs
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    container:
+      image: mcr.microsoft.com/playwright:v1.64.1-noble
+      options: --user 1001
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright@1.64.1
+      - run: PW_BROWSER=chromium node tests/training-originals-browser.cjs

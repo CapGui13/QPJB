@@ -1,0 +1,156 @@
+name: QPJB V55 immutable baseline
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+jobs:
+  baseline:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install Pillow==12.0.0
+      - run: |
+          git worktree add --detach /tmp/reference 70444e8591b3e3f4bf450e38bd3f0afd63b63293
+          python scripts/capture_v55_baseline.py /tmp/reference /tmp/baseline
+          python scripts/capture_v55_baseline.py /tmp/reference /tmp/repeat
+          cmp /tmp/baseline/manifest.json /tmp/repeat/manifest.json
+          cmp /tmp/baseline/v55-unpacked.html /tmp/repeat/v55-unpacked.html
+          cmp /tmp/baseline/v55-packed.html /tmp/repeat/v55-packed.html
+      - name: Extract editable source candidate without changing runtime
+        run: |
+          python - <<'PY'
+          import runpy, pathlib, hashlib
+          root=pathlib.Path('/tmp/reference')
+          b=runpy.run_path(str(root/'scripts/build_public_site.py'))
+          raw=b['compile_v55'](root,packed=False).decode()
+          boot="<style>html.qpjb-fixed-boot body{visibility:hidden}html.qpjb-fixed-boot:after{content:'Chargement du parcours…';position:fixed;inset:0;display:grid;place-items:center;color:#e5d4f4;font:600 14px system-ui;pointer-events:none}</style><script>document.documentElement.classList.add('qpjb-fixed-boot');window.addEventListener('DOMContentLoaded',()=>document.documentElement.classList.remove('qpjb-fixed-boot'),{once:true})</script>"
+          assert raw.count(boot)==1
+          source=raw.replace(boot,'',1)
+          ready="window.parent.postMessage({type:'qpjb-quizz-ready'},location.origin);"
+          assert source.count(ready)==1
+          assert b['pack_v55'](source.replace(ready,'',1))==b['compile_v55'](root)
+          pathlib.Path('/tmp/baseline/v55-source.html').write_bytes(source.encode())
+          print('SOURCE VERIFIED',hashlib.sha256(source.encode()).hexdigest())
+          PY
+      - name: Split canonical source into editable components
+        run: |
+          python - <<'PY'
+          import pathlib,re,json,hashlib,runpy
+          out=pathlib.Path('/tmp/baseline')
+          source=(out/'v55-source.html').read_text()
+          dest=out/'v55-src'
+          dest.mkdir()
+          pattern=re.compile(r'<(script|style)(\s[^>]*|)>([\s\S]*?)</\1>')
+          parts=[]
+          cursor=0
+          for i,m in enumerate(pattern.finditer(source)):
+              tag,attrs,body=m.groups()
+              if not body: continue
+              ext='css' if tag=='style' else 'json' if 'application/json' in attrs else 'js'
+              name=f'{i:03d}.{ext}'
+              (dest/name).write_bytes(body.encode())
+              parts.append(source[cursor:m.start(3)])
+              parts.append({'file':name,'sha256':hashlib.sha256(body.encode()).hexdigest()})
+              cursor=m.end(3)
+          parts.append(source[cursor:])
+          (dest/'assembly.json').write_text(json.dumps(parts,ensure_ascii=False,indent=2))
+          rebuilt=''.join(p if isinstance(p,str) else (dest/p['file']).read_bytes().decode() for p in parts)
+          assert rebuilt.encode()==source.encode()
+          b=runpy.run_path('/tmp/reference/scripts/build_public_site.py')
+          ready="window.parent.postMessage({type:'qpjb-quizz-ready'},location.origin);"
+          assert b['pack_v55'](rebuilt.replace(ready,'',1))==(out/'v55-packed.html').read_bytes()
+          print('SPLIT VERIFIED',len(list(dest.iterdir())),'files')
+          PY
+      - name: Verify candidate build using separated sources
+        run: |
+          cp -r /tmp/baseline/v55-src /tmp/reference/v55-src
+          python - <<'PY'
+          import pathlib
+          p=pathlib.Path('/tmp/reference/scripts/build_public_site.py')
+          s=p.read_text()
+          a=s.index('def compile_v55(')
+          z=s.index('def pack_v55(',a)
+          replacement="""def compile_v55(root, *, packed=True):
+              source=root/'v55-src'
+              parts=json.loads((source/'assembly.json').read_text(encoding='utf-8'))
+              chunks=[]
+              for part in parts:
+                  if isinstance(part,str):
+                      chunks.append(part)
+                  else:
+                      name=safe_path(part['file'])
+                      data=(source/name).read_bytes()
+                      if hashlib.sha256(data).hexdigest()!=part['sha256']:
+                          raise ValueError('V55 source integrity failure: '+str(name))
+                      chunks.append(data.decode('utf-8'))
+              result=''.join(chunks)
+              engine=(root/'qpjb-fixed-engine-v55.js').read_bytes()
+              sri=base64.b64encode(hashlib.sha256(engine).digest()).decode('ascii')
+              if result.count('integrity="sha256-'+sri+'"')!=1:
+                  raise ValueError('V55 engine integrity failure')
+              ready="window.parent.postMessage({type:'qpjb-quizz-ready'},location.origin);"
+              if result.count(ready)!=1:
+                  raise ValueError('Unexpected V55 ready signal')
+              if packed:
+                  return pack_v55(result.replace(ready,'',1))
+              boot=BOOT_PLACEHOLDER
+              return (result[:BOOT_INDEX]+boot+result[BOOT_INDEX:]).encode('utf-8')
+
+
+          """
+          import runpy
+          b=runpy.run_path(str(p))
+          raw=b['compile_v55'](p.parents[1],packed=False).decode()
+          canonical=pathlib.Path('/tmp/baseline/v55-source.html').read_text()
+          import difflib
+          # The only unpacked-only insertion is the original boot block.
+          start=raw.index('<style>html.qpjb-fixed-boot body{visibility:hidden}')
+          boot=raw[start:start+len(raw)-len(canonical)]
+          assert canonical[:start]+boot+canonical[start:]==raw
+          p.write_text(s[:a]+replacement.replace('BOOT_PLACEHOLDER',repr(boot)).replace('BOOT_INDEX',str(start))+s[z:])
+          PY
+          python /tmp/reference/scripts/build_public_site.py --output /tmp/refactored
+          python - <<'PY'
+          import pathlib,hashlib,json
+          root=pathlib.Path('/tmp/refactored')
+          actual={p.relative_to(root).as_posix():hashlib.sha256(p.read_bytes()).hexdigest() for p in root.rglob('*') if p.is_file()}
+          expected=json.loads(pathlib.Path('/tmp/baseline/manifest.json').read_text())
+          assert actual==expected, [k for k in actual.keys()|expected.keys() if actual.get(k)!=expected.get(k)]
+          print('REFACTORED PUBLIC SITE IDENTICAL',len(actual))
+          PY
+          cd /tmp/reference
+          node tests/v55-navigation-regressions.cjs
+      - run: node tests/v55-navigation-regressions.cjs
+      - name: Verify immutable checked-in structural candidate
+        run: |
+          git worktree add --detach /tmp/structural d554debfa5e67fcc0b5e17b4c5371391c4e7532d
+          python /tmp/structural/scripts/build_public_site.py --output /tmp/checked-in
+          python - <<'PY'
+          import pathlib,hashlib,json
+          root=pathlib.Path('/tmp/checked-in')
+          actual={p.relative_to(root).as_posix():hashlib.sha256(p.read_bytes()).hexdigest() for p in root.rglob('*') if p.is_file()}
+          expected=json.loads(pathlib.Path('/tmp/baseline/manifest.json').read_text())
+          assert actual==expected
+          print('CHECKED IN SITE IDENTICAL',len(actual))
+          PY
+          git grep -l 'audit/v55-preview' -- scripts tests .github/workflows || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v55-baseline-70444e85
+          path: |
+            /tmp/baseline/manifest.json
+            /tmp/baseline/storage-expressions.json
+            /tmp/baseline/v55-unpacked.html
+            /tmp/baseline/v55-packed.html
+            /tmp/baseline/v55-source.html
+            /tmp/baseline/v55-src/
+            /tmp/reference/scripts/build_public_site.py

@@ -1,27 +1,14 @@
 # Coordinator #396: candidate receipt, no deployment. Durable checks independent of branch name.
 name: QPJB — laboratoire apprentissage durable
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - 'quizz.html'
-      - 'quizz-*.js'
-      - 'parcours-recommandations.js'
-      - 'service-worker.js'
-      - 'scripts/build*.py'
-      - 'tests/durable-m6-*.cjs'
-      - 'tests/durable-integration-*.cjs'
-      - 'tests/quizz-progression-selection-assets.cjs'
-      - 'tests/progression-guidee-offline.cjs'
-      - 'tests/quizz-*.cjs'
-      - 'tests/editorial-s2-s5.cjs'
-      - 'audits/apprentissage-durable-20261126/**'
-      - '.github/workflows/durable-learning.yml'
   workflow_dispatch:
   schedule:
     - cron: '20 2 * * 1'
 permissions:
   contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   quick:
     runs-on: ubuntu-latest

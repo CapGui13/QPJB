@@ -251,6 +251,12 @@ self.addEventListener('fetch', event => {
       const cached = immutableMedia ? await mediaHit(mediaCache,cache,request) :
         (await cache.match(request) || await cache.match(url.pathname, {ignoreSearch: true}));
       if (cached) return cached;
+      // L'écran de lancement optimisé est facultatif. En cas de cache manquant,
+      // son callback onload active le dessin de secours. Ne jamais mémoriser
+      // cette réponse; le vrai asset sera récupéré dès le retour en ligne.
+      if (kind === 'splash' && request.destination === 'script') {
+        return new Response('', {status:200, headers:{'Content-Type':'application/javascript; charset=utf-8','Cache-Control':'no-store'}});
+      }
       // Les images facultatives (vignettes des documents, logos secondaires)
       // peuvent ne pas avoir été vues avant la déconnexion. Ne pas laisser
       // le fetch rejeté produire une erreur JavaScript globale dans WebKit.

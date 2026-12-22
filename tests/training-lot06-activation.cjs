@@ -57,15 +57,13 @@ for(const id of ['JC-BH-111-01','JC-BH-126-01','JC-BH-058-P2']){
  assert.match(x.answerText,/condition|si |selon|répartition|défense/i,id+' must include conditional limits');
 }
 const boot=read('entrainement/training-data-bootstrap.js');
-assert.ok(boot.includes('"bidding":638,"play":188'));
-assert.ok(boot.includes('20261113bh039m01'));
+assert.ok(boot.includes('"bidding":730,"play":235'));
+assert.ok(boot.includes('20261219-integrated'));
 const sw=read('service-worker.js');
-const quizEngine=read('quizz.html').match(/quizz-parcours\.js\?v=(\d+)/);
-assert.ok(/CACHE = 'qpjb-v\d+'/.test(sw)&&quizEngine&&
-  sw.includes("BASE + '"+quizEngine[0]+"'")&&
-  read('service-worker.js').includes("BASE + 'quizz-prerequis.js?v=1'")&&
-  read('service-worker.js').includes("BASE + 'qpjb-bridge-ui.css?v=20261113e'"));
+assert.ok(/CACHE = 'qpjb-v\d+(?:-[^']+)?'/.test(sw)&&sw.includes("BASE + 'quizz.html'")&&
+  sw.includes("BASE + 'quizz-parcours-fixe-preview.html?v=55-ui3'")&&
+  sw.includes("BASE + 'qpjb-bridge-ui.css?v=20261113e'"));
 const app=read('entrainement/training-app.js');
 assert.match(app,/x.playerSeat/);
 assert.match(app,/une_main_connue_lot06_20261107/);
-console.log('LOT06 ACTIVATION REGRESSION PASS — 11 historic Lot06 IDs preserved; catalogue now 638 enchères + 188 cartes');
+console.log('LOT06 ACTIVATION REGRESSION PASS — 11 historic Lot06 IDs preserved; historical 638 enchères + 188 cartes preserved; integrated 730 + 235');

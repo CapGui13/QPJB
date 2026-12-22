@@ -1196,3 +1196,8 @@ body.theme-dark .review-transfer,body.dark .review-transfer,[data-theme="dark"] 
 #root .feedback .learning-point,#root .feedback .distractor-why{margin-top:14px}
 
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible,[tabindex='0']:focus-visible{outline:3px solid #7955b5;outline-offset:3px;box-shadow:0 0 0 2px #fff}@media(prefers-color-scheme:dark){button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible,[tabindex='0']:focus-visible{outline-color:#d6baff;box-shadow:0 0 0 2px #211d27}}
+
+/* Contract is independent of the seat grid: never split words in a narrow center track. */
+.deal-heading{position:relative;z-index:1;display:flex;justify-content:center;text-align:center;margin:0 auto 12px;max-width:100%;min-width:0}
+.deal-heading>.deal-contract{display:inline-block;box-sizing:border-box;max-width:100%;min-width:0;white-space:normal;overflow-wrap:normal;word-break:normal;hyphens:none;line-height:1.35;padding:7px 12px}
+.deal-viewer .deal-center{background:none;border:0;box-shadow:none;padding:0!important;min-width:0;width:100%;height:1px;visibility:hidden}

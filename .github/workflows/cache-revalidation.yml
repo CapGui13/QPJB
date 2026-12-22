@@ -5,9 +5,26 @@ on:
     paths:
       - 'service-worker.js'
       - 'index.html'
+      - 'quizz*.html'
+      - 'quizz-*.js'
+      - 'qpjb-fixed-*.js'
+      - 'v55-src/**'
+      - 'entrainement/training-core.css'
+      - 'entrainement/training-app.js'
+      - 'entrainement/training-originals-*.js'
+      - 'entrainement/training-data-*.js'
       - 'tests/cache-revalidation-browser.cjs'
+      - 'tests/qpjb-offline-diagnostics.cjs'
+      - 'tests/document-media-cache.cjs'
+      - 'tests/site-update.cjs'
+      - 'scripts/build_public_site.py'
       - '.github/workflows/cache-revalidation.yml'
   workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   targeted:
     runs-on: ubuntu-latest
