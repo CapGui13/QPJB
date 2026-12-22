@@ -21,6 +21,7 @@ const server=http.createServer((req,res)=>{
    await page.locator('#parcours-start').click();
    await page.locator('#show-choices').click();
    await page.locator('#answers button:not([disabled])').first().click();
+   await page.waitForFunction(()=>JSON.parse(localStorage.getItem('qpjb-preview-v55:qpjb-fixed-interface-v53')||'null')?.active?.answers?.length===1);
    const realFixed=await page.evaluate(()=>localStorage.getItem('qpjb-preview-v55:qpjb-fixed-interface-v53'));
    assert(realFixed,'Real V55 progress must persist to localStorage');
    assert.equal(JSON.parse(realFixed).active.answers.length,1);
@@ -37,6 +38,19 @@ const server=http.createServer((req,res)=>{
    await page.locator('#qpjb-global-backup-export').click();
    const file=fs.readFileSync(await (await exported).path(),'utf8'),payload=JSON.parse(file);
    assert(payload.entries.length>=3);assert(!file.includes('unrelated-key'));assert(payload.entries.some(e=>e.key==='qpjb-preview-v55:qpjb-fixed-interface-v53'&&e.value===realFixed));
+   // Interrupted restoration in another tab cannot be approved as a normal export.
+   const other=await context.newPage();await other.goto('http://127.0.0.1:8912/QPJB/',{waitUntil:'domcontentloaded'});
+   await other.evaluate(()=>localStorage.setItem('qpjb-progress-restore-inflight','interrupted-test'));
+   await page.locator('#qpjb-global-backup-export:disabled').waitFor();
+   assert.match(await page.locator('#qpjb-global-backup-status').innerText(),/interrompue/);
+   let unexpectedDownloads=0;const onDownload=()=>unexpectedDownloads++;page.on('download',onDownload);
+   await page.locator('#qpjb-global-backup-export').dispatchEvent('click');
+   await page.waitForFunction(()=>document.querySelector('#qpjb-global-backup-status').textContent.includes('interrompue'));
+   assert.equal(unexpectedDownloads,0,'No incomplete snapshot may download');
+   await other.evaluate(()=>localStorage.removeItem('qpjb-progress-restore-inflight'));
+   await page.locator('#qpjb-global-backup-export:not([disabled])').waitFor();
+   page.off('download',onDownload);await other.close();
+
    await page.evaluate(()=>{localStorage.setItem('QPJB_TRAINING_QCM_V1','{}');localStorage.setItem('qpjb-sef-entrainement-01','{}');localStorage.setItem('unrelated-key','local value');});
    const input=page.locator('#qpjb-global-backup-file');
    await input.setInputFiles({name:'invalid.json',mimeType:'application/json',buffer:Buffer.from('{}')});
