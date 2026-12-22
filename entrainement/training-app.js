@@ -569,19 +569,15 @@ function biddingChoiceEntries(choices){
  if(entries.some(entry=>score(entry.value)===null))return entries;
  return entries.sort((a,b)=>score(a.value)-score(b.value)||a.index-b.index);
 }
-function quizBSource(x){const p=visibleAnswer(id),sel=p?.done&&p.pick!==undefined?p.pick:chosen;const special=x.exerciseFormat==='qcm_main'||x.exerciseFormat==='qcm_fit';return `<div class="qpjb-quiz-nav"><button class="back" onclick="go('${biddingBackTarget()}')">← ${esc(title())}</button><span class="badge">Exercice ${seqNum(x)}</span></div><div class="quizgrid qpjb-bid-quiz"><section class="panel"><h2>${special?'Analyser la séquence':'Vous êtes en Sud'}</h2>${x.handOptions?candidateHands(x):x.hand&&x.hand.length?hand(x):''}<h3>Séquence d’enchères</h3>${auction(x)}${x.sourceContext?`<p class="source-context">${esc(x.sourceContext)}</p>`:''}</section><section class="panel"><h2>${esc(x.question||'Quelle est votre enchère ?')}</h2><p class="muted">Choisissez votre réponse, puis comparez-la au corrigé du document.</p><div class="choices">${biddingChoiceEntries(x.choices).map(({value:b,index:i})=>`<button data-answer-index="${i}" class="choice ${sel===b?'selected':''}" onclick="chooseSource(${i})" aria-pressed="${sel===b}">${esc(b)}</button>`).join('')}</div><div id="source-answer-status" role="status" class="sr-only"></div>${sourceCorrection(x)}</section></div>${nav()}`}
+function quizBSource(x){const p=visibleAnswer(id),sel=p?.done&&p.pick!==undefined?p.pick:chosen;const special=x.exerciseFormat==='qcm_main'||x.exerciseFormat==='qcm_fit';return `<div class="qpjb-quiz-nav"><button class="back" onclick="go('${biddingBackTarget()}')">← ${esc(title())}</button><span class="badge">Exercice ${seqNum(x)}</span></div><div class="quizgrid qpjb-bid-quiz"><section class="panel"><h2>${special?'Analyser la séquence':biddingPlayerHeading(x)}</h2>${x.handOptions?candidateHands(x):x.hand&&x.hand.length?hand(x):''}<h3>Séquence d’enchères</h3>${auction(x)}${x.sourceContext?`<p class="source-context">${esc(x.sourceContext)}</p>`:''}</section><section class="panel"><h2>${esc(x.question||'Quelle est votre enchère ?')}</h2><p class="muted">Choisissez votre réponse, puis comparez-la au corrigé du document.</p><div class="choices">${biddingChoiceEntries(x.choices).map(({value:b,index:i})=>`<button data-answer-index="${i}" class="choice ${sel===b?'selected':''}" onclick="chooseSource(${i})" aria-pressed="${sel===b}">${esc(b)}</button>`).join('')}</div><div id="source-answer-status" role="status" class="sr-only"></div>${sourceCorrection(x)}</section></div>${nav()}`}
 function quizCardSource(x){const p=visibleAnswer(id),sel=p?.done&&p.pick!==undefined?p.pick:chosen;return `<div class="qpjb-quiz-nav"><button class="back" onclick="go('${playBackTarget()}')">← ${randomMode?'Thèmes de carte':'Jeu de la carte'}</button><span class="badge">Exercice ${seqNum(x)}</span></div><div class="panel cq-stage"><h2>À vous de jouer</h2><div class="cq-head">${x.contract?`<span class="pill">Contrat : ${esc(x.contract)}</span>`:''}${x.lead?`<span class="pill">Entame : ${esc(x.lead)}</span>`:''}</div><p class="q">${esc(x.prompt)}</p>${cardAuction(x)}${renderCardDiagram(x)}<p class="muted">${x.pedagogicalArbitration?'Sélectionnez une proposition pour découvrir l’explication pédagogique.':'Sélectionnez une proposition pour découvrir le corrigé d’origine.'}</p><div class="cq-options">${x.options.map((o,i)=>`<button data-answer-index="${i}" class="cq-option ${sel===i?'selected':''}" onclick="chooseSource(${i})" aria-pressed="${sel===i}">${esc(o)}</button>`).join('')}</div><div id="source-answer-status" role="status" class="sr-only"></div>${cardAnswerArea(x,true)}</div>${nav()}`}
 
 function biddingPlayerHeading(x){
- // Lot 06 : conserver le siège physique confirmé par le sujet.
- if(['Sud','Ouest','Nord','Est'].includes(x.playerSeat))return 'Vous êtes en '+x.playerSeat;
- // Le lot 04 reprend les positions physiques du PDF : la main est en Est,
- // même si les anciens QCM supposaient systématiquement Sud.
- if(x.reviewStatus!=='valide_edition_lot04_20261106')return 'Vous êtes en Sud';
- const questionRow=(x.auction||[]).find(row=>Array.isArray(row)&&row.includes('?'));
- if(!questionRow)return 'Analyser la séquence';
- const seat=['Sud','Ouest','Nord','Est'][questionRow.indexOf('?')];
- return seat?'Vous êtes en '+seat:'Analyser la séquence';
+ const seats=['Sud','Ouest','Nord','Est'];
+ if(seats.includes(x.playerSeat))return 'Vous êtes en '+x.playerSeat;
+ const questions=(x.auction||[]).flatMap(row=>Array.isArray(row)?row.map((v,i)=>v==='?'?seats[i]:null).filter(Boolean):[]);
+ if(questions.length===1)return 'Vous êtes en '+questions[0];
+ return questions.length?'Analyser la séquence':'Vous êtes en Sud';
 }
 function biddingAnswerPanel(x,p,selected){
  const dual=!!(x.forcingClassification||x.distributionClassification);
