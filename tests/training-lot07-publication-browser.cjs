@@ -39,8 +39,8 @@ async function run(browser,spec){
  // a new exercise while an earlier parent navigation can still replace it.
  await child.waitForFunction(()=>view==='topics'&&!trainingPendingNav&&!trainingQueuedNav,null,{timeout:30000});
  await child.evaluate(async()=>{await ensureTrainingData('play')});
- const counts=await child.evaluate(()=>({b:D.bidding.length,p:D.play.length}));
- check(counts.b===638&&counts.p===188,'826 public exercises loaded');
+ const counts=await child.evaluate(()=>({b:D.bidding.length,p:D.play.length,bo:D.bidding.filter(x=>x.exerciseFormat==='original_free').length,po:D.play.filter(x=>x.exerciseFormat==='original_free').length}));
+ check(counts.b===730&&counts.p===235&&counts.bo===92&&counts.po===47,'965 public exercises loaded (826 historical + 139 original)');
  for(const id of ids){
   stage='rendu:'+id;
   // Every checked card is an opening lead (topic "Entame"), not a generic

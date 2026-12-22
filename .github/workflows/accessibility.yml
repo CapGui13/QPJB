@@ -14,13 +14,18 @@ jobs:
   readability:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    container:
+      image: mcr.microsoft.com/playwright:v1.64.1-noble
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: python3 -m pip install Pillow && python3 scripts/build_public_site.py --output /tmp/pub
-      - run: npm install --no-save playwright && npx playwright install --with-deps chromium webkit
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python3 -m pip install Pillow==12.0.0 && python3 scripts/build_public_site.py --output /tmp/pub
+      - run: npm install --no-save playwright@1.64.1
       - run: |
           mkdir -p /tmp/host
           ln -s /tmp/pub /tmp/host/QPJB

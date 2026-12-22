@@ -383,12 +383,20 @@ check(splitItems.filter(x=>x.quarantineReason&&x.reviewStatus!=='a_verifier').le
 check(read('entrainement/index.html').includes('training-data-bootstrap.js?v=20261219-integrated')&&
  read('entrainement/qp-training-corrige.html').includes('training-data-bootstrap.js?v=20261219-integrated'),
  'both entry points load the current pedagogical module');
-check(read('service-worker.js').includes("const CACHE = 'qpjb-v102'")&&
- read('service-worker.js').includes("BASE + 'quizz-parcours.js?v=18'")&&
- read('service-worker.js').includes("BASE + 'quizz-prerequis.js?v=3'")&&
- read('quizz.html').includes('quizz-parcours.js?v=18')&&
- read('quizz.html').includes('quizz-prerequis.js?v=3'),
- 'PWA cache revision and guided Quiz module included for offline use');
+// Production inlines all quiz scripts. The worker must prefetch the compiled
+// HTML and the four separately served V55 runtime resources, not stale script URLs.
+const cachedQuiz=worker.match(/const BACKGROUND_QUIZZ\s*=\s*\[([^\]]+)\]/)?.[1]||'';
+const cachedFixed=worker.match(/const BACKGROUND_FIXED\s*=\s*\[([^\]]+)\]/)?.[1]||'';
+const quizSource=read('quizz.html');
+check(/const CACHE = 'qpjb-v\d+(?:-[^']+)?'/.test(worker) &&
+ cachedQuiz.includes("BASE + 'quizz.html'")&&
+ ['quizz-parcours-fixe-preview.html?v=55-ui3','qpjb-fixed-engine-v55.js?v=55-fast1',
+  'qpjb-fixed-entry-v55.js','qpjb-fixed-nav-v55.js?v=55-fast1'].every(p=>cachedFixed.includes("BASE + '"+p+"'"))&&
+ worker.includes('...BACKGROUND_QUIZZ, ...BACKGROUND_FIXED')&&
+ /<script src="\.\/quizz-parcours\.js\?v=[^"]+"><\/script>/.test(quizSource)&&
+ /<script src="\.\/quizz-prerequis\.js\?v=[^"]+"><\/script>/.test(quizSource)&&
+ read('scripts/build_public_site.py').includes('target.write_bytes(compile_quizz(root))'),
+ 'PWA cache revision, compiled Quiz and fixed guided runtime included for offline use');
 // Résolution SEF documentée de deux dernières réserves Texas / réponse naturelle à 2SA.
 for(const {id,answer} of [{id:'EN-BH-019-04',answer:'2♥'},{id:'EN-BH-025-01',answer:'4♥'}]){
  const x=splitItems.find(x=>x.id===id);

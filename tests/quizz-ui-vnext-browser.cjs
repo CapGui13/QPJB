@@ -71,12 +71,16 @@ async function scenario(browser,engine,device,version,url){
  // Stabilise le tirage aléatoire : captures comparables sur la même séance.
  await context.addInitScript(()=>{Math.random=()=>0.42});
  const page=await context.newPage();
+ const assertQuestionFocus=async(label)=>{
+  const focus=await page.evaluate(()=>({actual:document.activeElement?.id,expected:document.querySelector('#free-answer')&&!document.querySelector('#free-answer').readOnly&&!matchMedia('(pointer:coarse)').matches?'free-answer':'question-heading'}));
+  assert.equal(focus.actual,focus.expected,label);
+ };
  if(version==='before')await page.route(/\/quizz-parcours\.js(?:\?.*)?$/,route=>route.fulfill({
   status:200,contentType:'application/javascript; charset=utf-8',body:baselineEngine
  }));
  page.on('pageerror',e=>errors.push(version+'/'+engine+'/'+device+': '+e.message));
  try{
-  await page.goto(url+(version==='before'?'quizz-before.html':'quizz.html'),{
+  await page.goto(url+(version==='before'?'quizz-before.html':'quizz.html?legacy=1'),{
    waitUntil:'domcontentloaded'
   });
   await page.locator('#parcours-start').waitFor({state:'visible'});
@@ -84,8 +88,7 @@ async function scenario(browser,engine,device,version,url){
   await page.waitForFunction(()=>document.body.classList.contains('parcours-session'));
   if(version==='after'){
    assert.equal(await page.locator('#question-heading').count(),1,'Question identifiable');
-   assert.equal(await page.evaluate(()=>document.activeElement?.id),'question-heading',
-    'Focus guidé à l’arrivée dans la question');
+   await assertQuestionFocus('Focus guidé : saisie bureau ou titre mobile à l’arrivée dans la question');
    assert.match(await page.locator('#back-home').textContent(),/Suspendre ma séance/);
   }
   await page.locator('#show-choices').click();
@@ -112,23 +115,22 @@ async function scenario(browser,engine,device,version,url){
   if(version==='after'){
    await page.waitForFunction(()=>document.activeElement?.id==='answer-feedback');
    assert.equal(await page.locator('.feedback-heading').textContent(),'Explication');
-   assert.ok((await page.locator('.feedback-explanation').textContent()).length>10,
+   assert.ok((await page.locator('.feedback-explanation[aria-labelledby="feedback-explanation-heading"]').textContent()).length>10,
     'Correction complète et distincte du verdict');
   }
   await page.screenshot({path:shotName(engine,device,version,'correction'),fullPage:true});
   if(version==='before')return;
   await page.locator('#next').click();
   await page.waitForFunction(()=>document.querySelector('#step')?.textContent.includes('2 / 10'));
-  assert.equal(await page.evaluate(()=>document.activeElement?.id),'question-heading',
-   'Focus sur la question suivante');
+  await assertQuestionFocus('Focus sur la saisie bureau ou le titre mobile de la question suivante');
   await page.locator('#previous').click();
   await page.waitForFunction(()=>document.querySelector('#step')?.textContent.includes('1 / 10'));
   assert.ok(await page.locator('#answer-feedback').isVisible(),
    'La correction reste visible en revenant à une question traitée');
   await page.locator('#next').click();
   await page.waitForFunction(()=>document.querySelector('#step')?.textContent.includes('2 / 10'));
-  const checkpoint=await page.evaluate(()=>localStorage.getItem('qpjb-sef-parcours-01'));
-  const checkpointState=JSON.parse(checkpoint);
+  const checkpoint=await page.evaluate(()=>localStorage.getItem('qpjb-sef-parcours-v22'));
+  const checkpointState=JSON.parse(checkpoint).course;
   assert.equal(checkpointState.active.index,1);
   await page.locator('#back-home').click();
   await page.locator('#parcours-start').waitFor({state:'visible'});
@@ -139,14 +141,14 @@ async function scenario(browser,engine,device,version,url){
    'Les conseils V1 apparaissent à la reprise et sont calculés sans nouveau stockage');
   assert.match(await page.locator('#parcours-recommendations-list').textContent(),/Reprendre la séance/,
    'La recommandation de reprise se fonde sur la séance V1 réellement interrompue');
-  assert.equal(await page.evaluate(()=>localStorage.getItem('qpjb-sef-parcours-01')),
+  assert.equal(await page.evaluate(()=>localStorage.getItem('qpjb-sef-parcours-v22')),
    checkpoint,'Suspendre n’altère pas la sauvegarde');
   await page.reload({waitUntil:'domcontentloaded'});
   assert.match(await page.locator('#parcours-start').textContent(),/Reprendre/);
   assert.ok(await page.locator('#parcours-resume-help').isVisible());
   await page.locator('#parcours-start').click();
   await page.waitForFunction(()=>document.querySelector('#step')?.textContent.includes('2 / 10'));
-  const resumed=await page.evaluate(()=>JSON.parse(localStorage.getItem('qpjb-sef-parcours-01')));
+  const resumed=await page.evaluate(()=>JSON.parse(localStorage.getItem('qpjb-sef-parcours-v22')).course);
   assert.deepEqual(resumed.active.ids,checkpointState.active.ids,'Tirage conservé après rechargement');
   assert.equal(resumed.active.index,1,'Position conservée');
   for(let i=1;i<10;i++){
@@ -164,7 +166,7 @@ async function scenario(browser,engine,device,version,url){
   assert.equal(await page.locator('[data-difficulty-feedback]').count(),3,
    'Le choix du ressenti pédagogique reste présent');
   await page.screenshot({path:shotName(engine,device,version,'bilan'),fullPage:true});
-  const finished=await page.evaluate(()=>JSON.parse(localStorage.getItem('qpjb-sef-parcours-01')));
+  const finished=await page.evaluate(()=>JSON.parse(localStorage.getItem('qpjb-sef-parcours-v22')).course);
   assert.equal(finished.completed,1);
   assert.equal(finished.active,null);
   console.log('QUIZZ UI VNEXT '+engine+'/'+device+' : navigation, réponses, reprise, clavier, bilan OK');

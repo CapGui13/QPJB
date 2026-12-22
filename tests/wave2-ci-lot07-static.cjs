@@ -12,7 +12,7 @@ assert.match(source,/child=await \(await page\.locator\('#training-frame'\)\.ele
 assert.match(source,/prefix\+'-failure\.json'/);
 assert.match(source,/seatCount:document.querySelectorAll/);
 assert.match(source,/await page.screenshot/);
-assert.match(source,/counts\.b===638&&counts\.p===188/);
+assert.match(source,/counts\.b===730&&counts\.p===235&&counts\.bo===92&&counts\.po===47/);
 assert.match(source,/JC-BH-079-03/);
 assert.match(source,/JC-BH-091-04/);
 console.log('WAVE2 CI LOT07 STATIC PASS: frame-bound assertions, failure artifacts and catalogue checks');
