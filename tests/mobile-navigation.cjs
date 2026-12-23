@@ -43,6 +43,53 @@ const base=process.argv[2]||'http://localhost:8000/QPJB/';
  await page.waitForTimeout(80);
  assert.equal(await page.evaluate(()=>localStorage.getItem('QPJB_TRAINING_QCM_V1')),'{}');
  await page.evaluate(progress=>localStorage.setItem('QPJB_TRAINING_QCM_V1',progress),progress);
+ // All real lesson deals, including long suits, must fit their own rectangles.
+ // Use the ordinary renderer and inventory; no fixture changes to card data.
+ const boards=await page.evaluate(async()=>{
+   const catalogue=await(await fetch('./catalogue.json')).json(),all=[];
+   for(const session of catalogue.seances)for(const file of session.fichiers){
+     const name=file.name.replace(/\.pbn$/i,'');
+     const link=catalogue.playLinks[session.folder+'/'+file.name]||catalogue.playLinks[session.folder+'/'+name.split(' - ')[0].trim()]||catalogue.playLinks[file.name]||'';
+     for(const board of parsePBN(await(await fetch(file.download_url)).text())){
+       board._filename=name;board._playLink=link;all.push(board);
+     }
+   }
+   document.querySelector('#vhome').style.display='none';
+   document.querySelector('#vdeal').style.display='block';
+   deals=all;return all.length;
+ });
+ assert(boards>=121,'real published lesson inventory');
+ for(const size of [viewport,{width:viewport.height,height:viewport.width}]){
+   await page.setViewportSize(size);
+   const broken=await page.evaluate(()=>{
+     const bad=[],root=document.documentElement;
+     for(let i=0;i<deals.length;i++){
+       idx=i;render(i);
+       for(const span of document.querySelectorAll('.hand .cds')){
+         const hand=span.closest('.hand').getBoundingClientRect(),box=span.getBoundingClientRect();
+         const range=document.createRange();range.selectNodeContents(span);
+         if(box.right>hand.right+1||[...range.getClientRects()].some(r=>r.right>hand.right+1||r.left<hand.left-1))
+           bad.push([deals[i]._filename,'suit outside hand',span.textContent]);
+       }
+       const play=document.querySelector('.btn-play-diag'),north=document.querySelector('.hand-ns');
+       if(play&&north){const p=play.getBoundingClientRect(),n=north.getBoundingClientRect();
+         if(p.left<n.right-1&&p.bottom>n.top+1&&p.top<n.bottom)bad.push([deals[i]._filename,'play overlaps north']);
+       }
+       const title=document.querySelector('.board-num');
+       if(parseFloat(getComputedStyle(title).fontSize)<12||title.scrollHeight>title.clientHeight+2)
+         bad.push([deals[i]._filename,'title shrunk or clipped']);
+       if(root.scrollWidth>root.clientWidth+2)bad.push([deals[i]._filename,'page overflow']);
+     }
+     return bad;
+   });
+   assert.deepEqual(broken,[],'lesson diagrams '+JSON.stringify(size));
+   console.log('PASS lesson diagrams',engine.name(),size,boards);
+ }
+ await page.setViewportSize(viewport);
+ await page.evaluate(()=>{
+   deals=[];idx=0;document.querySelector('#vdeal').style.display='none';
+   document.querySelector('#vhome').style.display='block';window.scrollTo(0,0);
+ });
  console.log('UI timings',engine.name(),viewport,JSON.stringify(timings));
  await button.scrollIntoViewIfNeeded();
  const before=await page.evaluate(()=>window.scrollY);
