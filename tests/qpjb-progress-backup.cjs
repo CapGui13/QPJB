@@ -80,3 +80,7 @@ assert.equal(dst.getItem(INFLIGHT),null);assert.equal(dst.getItem(EPOCH),'recove
 const empty=api.capture(storage());api.applyLocked(dst,empty,raw(api.capture(dst).entries),'empty');
 assert.equal(api.capture(dst).entries.length,0);assert.equal(dst.getItem('unrelated'),'local');
 console.log('PASS QPJB global backup: all storage families, exact restore, malformed keys/data, stale preview, quota rollback, interrupted recovery');
+
+// The domain's existing static backup gate also exercises the revised key.
+require('./v55-key-revision.cjs');
+require('./michaels-libre-revision.cjs');
