@@ -2636,8 +2636,22 @@ function qpjbTrainingCanWarm(){
  const c=navigator.connection;
  return document.visibilityState!=='hidden'&&navigator.onLine!==false&&!c?.saveData&&!['slow-2g','2g','3g'].includes(c?.effectiveType);
 }
+let qpjbBiddingWarmRuntime=null;
+function qpjbBiddingWarmCache(){
+ if(!qpjbTrainingCanWarm()||document.getElementById('vhome').style.display==='none'||document.getElementById('quizz-frame').dataset.qpjbSpeculative!=='1')return;
+ try{
+   const runtime=sessionStorage.getItem('qpjb-pages-runtime-expected-v1')||sessionStorage.getItem('qpjb-pages-runtime-v1');
+   const worker=navigator.serviceWorker?.controller;
+   if(!worker||!/^[a-f0-9]{64}$/.test(runtime||'')||qpjbBiddingWarmRuntime===runtime)return;
+   worker.postMessage({type:'QPJB_PREFETCH_BIDDING',runtime});
+   qpjbBiddingWarmRuntime=runtime;
+ }catch(_){}
+}
+window.addEventListener('qpjb-runtime-expected',qpjbBiddingWarmCache);
+navigator.serviceWorker?.addEventListener('controllerchange',()=>{qpjbBiddingWarmRuntime=null;qpjbBiddingWarmCache()});
 function qpjbTrainingWarm(mode='bidding',restoringQuiz=false){
- if(!qpjbTrainingCanWarm()||(!restoringQuiz&&document.getElementById('vhome').style.display==='none')||document.getElementById('quizz-frame').dataset.qpjbSpeculative==='1')return;
+ if(!qpjbTrainingCanWarm()||(!restoringQuiz&&document.getElementById('vhome').style.display==='none'))return;
+ if(document.getElementById('quizz-frame').dataset.qpjbSpeculative==='1'){qpjbBiddingWarmCache();return;}
  qpjbTrainingStart(mode);
 }
 function qpjbTrainingSelect(mode){
