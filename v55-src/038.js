@@ -1334,7 +1334,24 @@ function displayContextBeforeCourseReview(q,original){
 }
 // V49: only the three visible, non-discriminating HLD clauses.
 const v49Contexts=Object.freeze({"SEF-V412-001":{"before":"En appliquant la grille de points HLD sans décote du Roi second, quelle est votre redemande ?","after":""},"SEF-Q685-A-136":{"before":"Calcul HLD brut, sans décote des honneurs courts.","after":""},"SEF-Q685-A-137":{"before":"Calcul HLD brut, sans décote des honneurs courts.","after":""}});
+const pedagogyContext20261223=Object.freeze({
+  "SEF-V472-005": "Accord QPJB : Contre et Surcontre de soutien.",
+  "SEF-V472-006": "Accord QPJB : Contre et Surcontre de soutien.",
+  "V2-M3-015": "Accord QPJB : Contre et Surcontre de soutien.",
+  "SEF-L36-002": "Accord QPJB : développements du Spoutnik généralisé avec cue-bid sauté tricolore.",
+  "SEF-L16-007": "Accord QPJB : Spoutnik généralisé et 2SA fitté, avec traitement des soutiens forts.",
+  "SEF-L22-006": "Accord QPJB : cue-bid sauté dans la couleur adverse = Splinter.",
+  "V2-M6-044": "Accord QPJB : cue-bid sauté dans la couleur adverse = Splinter.",
+  "SEF-L36-003": "Accord QPJB : enchères de rencontre après intervention naturelle.",
+  "V2-M2-037": "Accord QPJB en cas de Contre d’entame sur Stayman : la tenue Trèfle détermine la réponse.",
+  "V2-M2-038": "Accord QPJB en cas de Contre d’entame sur Stayman : la tenue Trèfle détermine la réponse.",
+  "V1-M2-002": "Accord QPJB : réponse conventionnelle avec les deux majeures cinquièmes sur 2SA.",
+  "SEF-V44-023": "Accord QPJB : essai généralisé conventionnel après le soutien direct de l’ouvreur.",
+  "SEF-V49-041": "Accord QPJB : essai généralisé conventionnel après le soutien direct de l’ouvreur.",
+  "SEF-V411-009": "Accord QPJB : essai généralisé conventionnel après le soutien direct de l’ouvreur."
+});
 function displayContext(q,original,options={}){
+ if(Object.hasOwn(pedagogyContext20261223,q.id))return pedagogyContext20261223[q.id];
  const prior=Object.hasOwn(v38CourseReviewContexts,q.id)?v38CourseReviewContexts[q.id]:displayContextBeforeCourseReview(q,original);
  const row=Object.hasOwn(v49Contexts,q.id)?v49Contexts[q.id]:null;
  const shown=options.v49Editorial!==false&&row&&prior===row.before?row.after:prior;

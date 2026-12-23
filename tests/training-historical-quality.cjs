@@ -20,3 +20,6 @@ for(const x of p){
  for(const h of [x.north,x.south])if(Array.isArray(h)&&h.length===4)assert.ok(valid(h),x.id);
 }
 console.log('PASS historical structural quality:',b.length,p.length);
+// Domain Chromium runs these independent fast checks once, including FULL.
+require('./training-pedagogical-revisions-unit.cjs');
+require('./pbn-display-alias.cjs');

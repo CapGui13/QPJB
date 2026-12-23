@@ -2981,6 +2981,23 @@ const editorialV36={
 };
 // V49: exact, reviewed text-only corrections; retain previous fixture for regression checks.
 const editorialV49=Object.freeze({"SEF-V49-022":{"before":"Fit ♥ au moins neuvième : 6 H + 1 L + 1 D + 2 (9e atout) = 10 HLD → Passe, sans essai de manche.","after":"Fit Cœur au moins neuvième : 6 H + 1 D (doubleton Pique) + 2 pour le neuvième atout = 9 HLD. Passe, sans essai de manche. Ne pas recompter la longueur d’atout."},"SEF-Q685-C-027":{"before":"13 H réguliers face à 1SA d’intervention (16–18 HL), sans quatre Piques à rechercher par 2♦ Texas impossible → 3SA naturel.","after":"13 H réguliers face à 1SA d’intervention (16–18 HL). La force de manche est atteinte et vous n’avez pas de majeure quatrième à rechercher : 3SA naturel."},"SEF-Q685-C-055":{"before":"1 H, deux Cœurs et aucun arrêt Pique → Passe, faute de force pour un changement de couleur ou un Contre constructif.","after":"1 H et deux Cœurs seulement : ni fit majeur ni force pour un changement de couleur ou un Contre constructif. Passe."},"SEF-Q685-B-070":{"before":"11 H + 1 L = 12 HL, cinq ♥ face à 12–14 H → 2♣ Roudi : trois ♥ et force en cas de fit. 2♥ serait faible ; 2SA ne rechercherait pas le fit.","after":"11 H + 1 L = 12 HL et cinq Cœurs. 2♣ Roudi demande si l’ouvreur possède trois Cœurs et, en cas de soutien, s’il est minimum ou maximum. 2♥ serait faible ; 2SA ne rechercherait pas le fit."},"SEF-Q685-B-133":{"before":"12 H + 1 L = 13 HL, cinq ♥ face à 12–14 H → 2♣ Roudi : trois ♥ et force en cas de soutien. Même après 1♦, 2♣ est artificiel.","after":"12 H + 1 L = 13 HL et cinq Cœurs. 2♣ Roudi demande si l’ouvreur possède trois Cœurs et, en cas de soutien, s’il est minimum ou maximum. Même après 1♦, 2♣ est artificiel."},"SEF-Q400-D-016":{"before":"13 H et ♦AR complètent l’arrêt ♠ annoncé ; pas de soutien troisième à ♥ → 3SA.","after":"13 H face à la redemande de 2SA : le partenaire annonce l’arrêt Pique et nie trois Cœurs. Les As et Roi de Carreau apportent des levées dans leur propre couleur. Sans fit Cœur, concluez à 3SA."},"SEF-V413-009":{"before":"10 H, quatre ♠ et deux ♥ → 1♠ naturel forcing un tour après Passe du n°3, pour rechercher le fit. À distinguer de (1♣)–1♦–(1♥), où la longueur de ♠ intervient dans le traitement enseigné.","after":"10 H, quatre Piques et deux Cœurs. Après l’intervention de votre partenaire et le Passe du n°3, 1♠ est naturel et forcing un tour : vous recherchez le fit Pique."}});
+const pedagogy20261223=Object.freeze({
+  "SEF-V4-020-1": "Cinq Piques, quatre Cœurs et petit singleton Trèfle : 19 HLD (17 H + 2 D), sans point L à l’atout ni neuvième atout garanti → 4♠.",
+  "SEF-V49-022": "Fit Cœur au moins neuvième : 6 H + 1 D (doubleton Pique) + 2 D pour le neuvième atout = 9 HLD. Passe, sans essai de manche.",
+  "SEF-V49-023": "Fit Cœur au moins neuvième : 11 H + 1 D (doubleton Pique) + 2 D pour le neuvième atout = 14 HLD → 4♥.",
+  "SEF-V49-024": "Fit Pique au moins neuvième : 12 H + 2 D pour les deux doubletons + 2 D pour le neuvième atout = 16 HLD, sans recompter la longueur d’atout → 4♠.",
+  "SEF-V416-004": "Cinq Carreaux face à quatre au moins, 12 HLD (8 H + 2 D de doubletons + 2 D pour le neuvième atout), sans recompter la longueur d’atout → 3♦, soutien propositionnel de la seconde couleur après le 1 sur 1.",
+  "SEF-V417-009": "Cinq Trèfles face à quatre au moins, 12 HLD (8 H + 2 D de doubletons + 2 D pour le neuvième atout), sans recompter la longueur d’atout → 3♣, soutien propositionnel de la seconde couleur après le 1 sur 1.",
+  "V2-M3-030": "8 H + 2 D (doubletons) + 2 D (neuvième atout) = 12 HLD → 3♦, soutien propositionnel non forcing de la seconde couleur du bicolore économique.",
+  "SEF-V486-008": "17 HLD (15 H + 2 D à Carreau, sans point L pour le cinquième Pique) face à 11–12 HLD → 4♠.",
+  "SEF-L01-F-04": "12 H + 1 D du doubleton ♣ + 2 D du neuvième atout = 15 HLD, sans recompter la longueur d’atout. Face au Drury constructif et aux quatre atouts confirmés à 3♥ → 4♥.",
+  "SEF-L14-013": "2 H et six ♠ → 3♥ Texas ♠ sur 2SA (22–23 H). Une rectification à 3♠ garantit trois atouts au moins ; avec deux Piques, l’ouvreur refuse à 3SA. Sur ce refus, 4♥ re-Texas permet de jouer 4♠ avec six Piques. Il faut apprécier la manche selon le fit et les levées, et non prévoir automatiquement un arrêt à 3♠.",
+  "SEF-Q400-D-011": "Vous détenez cinq ♦ et quatre ♠ ; la séquence n’a pas à elle seule garanti cinq ♦. Avec trois ♥, 2♥ sur la quatrième couleur forcing est le soutien différé prioritaire.",
+  "SEF-PN26-M1-028": "17 H mais trois petits ♣ → 3♣. 2SA est une modulation positive montrant un complément à Trèfle (en général un honneur troisième), et non la force maximale de l’ouverture.",
+  "SEF-Q685-B-117": "17 H et Roi troisième à ♣ → 2SA, modulation positive du Texas ♣ ; elle montre un complément à Trèfle, généralement un honneur troisième, et ne promet pas le maximum.",
+  "SEF-Q685-B-118": "17 H et Roi troisième à ♣ → 2SA, modulation positive du Texas ♣ ; elle montre un complément à Trèfle, généralement un honneur troisième, et ne promet pas le maximum.",
+  "V2-M2-035": "16 H et ♣RV3, bon complément → 2SA, modulation positive du Texas ♣. Elle montre généralement un honneur troisième à Trèfle, sans exiger une ouverture maximale ; sinon 3♣ est la rectification normale."
+});
 function prepare(ex,meta,editorialOptions={}){
  const prev=ex.find(q=>q.id==='SEF-EDITORIAL-S1-V5-04');if(!prev)throw Error('Missing V14 source');
  const variant={...prev,id:KEY,caseFamily:'editorial-s1-v15-20h',hand:[['A','D','4'],...prev.hand.slice(1).map(a=>a.slice())],h:20,answer:'2SA',choices:['1♦','1♥','1SA','2SA'],explain:'20 H réguliers, sans majeure cinquième : ouverture de 2SA (20–21 H).'};
@@ -3020,7 +3037,7 @@ function prepare(ex,meta,editorialOptions={}){
   if(!old||prepared.some(q=>q.id===row.id)||Object.hasOwn(meta,row.id)||Object.entries(row.beforePrepared).some(([k,v])=>JSON.stringify(old[k])!==JSON.stringify(v))||JSON.stringify(meta[row.source])!==JSON.stringify(row.meta))throw Error('VP3 editorial precondition '+row.source);
   prepared.push(JSON.parse(JSON.stringify(row.after)));meta[row.id]=JSON.parse(JSON.stringify(row.meta));
  }
- return prepared;
+ return prepared.map(q=>Object.hasOwn(pedagogy20261223,q.id)?{...q,explain:pedagogy20261223[q.id]}:q);
 }
 function create(P,ex,meta,opts={}){
  const byId=new Map(ex.map(q=>[q.id,q]));const byConcept=new Map();for(const q of ex){const c=meta[q.id]?.concept;if(!c)continue;if(!byConcept.has(c))byConcept.set(c,[]);byConcept.get(c).push(q)}

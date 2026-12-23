@@ -1739,13 +1739,14 @@ function buildFileListHtml(folderName) {
       const playBtn = link
         ? `<a class="btn-play" href="${esc(bridgeTrainingFr(link))}" target="_blank" rel="noopener" onclick="event.stopPropagation()" style="margin-left:10px">▶ Jouer</a>`
         : '';
-      const sepIdx = baseName.indexOf(' - ');
+      const displayName = (f.displayName || f.name).replace(/\.pbn$/i, '');
+      const sepIdx = displayName.indexOf(' - ');
       let visiblePart, blurredPart;
       if (sepIdx >= 0) {
-        visiblePart = esc(baseName.slice(0, sepIdx));
-        blurredPart = esc(baseName.slice(sepIdx + 3));
+        visiblePart = esc(displayName.slice(0, sepIdx));
+        blurredPart = esc(displayName.slice(sepIdx + 3));
       } else {
-        visiblePart = esc(baseName);
+        visiblePart = esc(displayName);
         blurredPart = '';
       }
       const nameHtml = blurredPart
@@ -1786,7 +1787,7 @@ async function openSeanceAt(fileIdx) {
     deals = [];
     let startIdx = 0;
     texts.forEach((text, fi) => {
-      const displayName = pbnFiles[fi].name.replace(/\.pbn$/i, '');
+      const displayName = (pbnFiles[fi].displayName || pbnFiles[fi].name).replace(/\.pbn$/i, '');
       const f = pbnFiles[fi];
       const key = `${currentFolder}/${f.name}`;
       const baseName = f.name.replace(/\.pbn$/i, '');

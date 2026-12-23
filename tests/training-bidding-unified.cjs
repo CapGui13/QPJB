@@ -13,7 +13,7 @@ const artifact=process.env.PW_ARTIFACT_DIR;
   for(const viewport of [{width:1280,height:900},{width:390,height:844}]){
    const context=await browser.newContext({...(viewport.width<500?devices['iPhone 12']:{}),viewport,locale:'fr-FR',reducedMotion:'reduce',serviceWorkers:'allow'});
    const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
-   await page.addInitScript(()=>{if(!localStorage.getItem('QPJB_TRAINING_QCM_V1'))localStorage.setItem('QPJB_TRAINING_QCM_V1',JSON.stringify({'SRC-BH-126-S01-02':{done:true,ok:true,validated:true,attempts:2,history:[{pick:'auto-évaluation source',ok:true,at:'2026-01-01'}]},'EN-redemande-021':{done:true,ok:true,validated:true,attempts:4,pick:'4♠',history:[{pick:'4♠',ok:true,at:'2026-01-01'}]}}))});
+   await page.addInitScript(()=>{if(!localStorage.getItem('QPJB_TRAINING_QCM_V1'))localStorage.setItem('QPJB_TRAINING_QCM_V1',JSON.stringify({'SRC-BH-126-S01-02':{done:true,ok:true,validated:true,attempts:2,history:[{pick:'auto-évaluation source',ok:true,at:'2026-01-01'}]},'EN-redemande-021':{done:true,ok:true,validated:true,attempts:4,pick:'4♠',history:[{pick:'4♠',ok:true,at:'2026-01-01'}]},'EN-BH-084-04':{done:true,ok:true,validated:true,attempts:2,pick:'Non',history:[{pick:'Non',ok:true,at:'2026-01-01'}]},'EN-2sa-001':{done:true,ok:true,validated:true,attempts:2,pick:'3SA',history:[{pick:'3SA',ok:true,at:'2026-01-01'}]}}))});
    await page.goto(base);
    await page.waitForFunction(()=>!!navigator.serviceWorker?.controller,null,{timeout:35000});
    const warmed=await page.evaluate(()=>new Promise((resolve,reject)=>{const channel=new MessageChannel(),timer=setTimeout(()=>reject(Error('Warm timeout')),90000);channel.port1.onmessage=e=>{clearTimeout(timer);resolve(e.data.ok)};navigator.serviceWorker.controller.postMessage({type:'QPJB_PREFETCH_OFFLINE'},[channel.port2])}));
@@ -66,7 +66,7 @@ const artifact=process.env.PW_ARTIFACT_DIR;
      }
      return {correct,incorrect,unknown};
     });
-    assert.deepEqual(verdicts,{correct:100,incorrect:82,unknown:10});
+    assert.deepEqual(verdicts,{correct:101,incorrect:82,unknown:10}); // 4♦ preferred, existing 3♥ accepted (BH029 two majors)
    }
    const open=async target=>{
     await frame.evaluate(()=>topic('all'));
@@ -268,6 +268,27 @@ const artifact=process.env.PW_ARTIFACT_DIR;
     assert.match(await paintedText('.feedback',/Mauvaise réponse/),/Mauvaise réponse/,'Old 4♠ no longer accepted for a new answer');await checkVerdict(false);
     const changed=await frame.evaluate(()=>JSON.parse(localStorage.getItem('QPJB_TRAINING_QCM_V1'))['EN-redemande-021']);
     assert.equal(changed.validated,true,'Changing an answer cannot rewrite its first-attempt evaluation');assert.equal(changed.history.at(-1).ok,false);
+    // Two newly audited keys: preserve the recorded result and test the new one on a fresh visit.
+    for(const revised of [{id:'EN-BH-084-04',old:'Non',now:'Peut-être'},{id:'EN-2sa-001',old:'3SA',now:'4♠'}]){
+      await open(revised.id);
+      const readRecord=()=>frame.evaluate(target=>JSON.parse(localStorage.getItem('QPJB_TRAINING_QCM_V1'))[target],revised.id);
+      const retainedRevision=await readRecord();
+      assert.equal(retainedRevision.pick,revised.old);assert.equal(retainedRevision.ok,true);assert.equal(retainedRevision.attempts,2);
+      assert.deepEqual(await frame.evaluate(r=>[biddingBidCorrect(current(),r.old),biddingBidCorrect(current(),r.now),biddingChoices(current()).includes(r.now)],revised),[false,true,true]);
+      await frame.evaluate(()=>{redoAttempt={...saved[id]};chosen=redoAttempt.pick;render()});
+      assert.match(await paintedText('.feedback',/Bonne réponse/),/Bonne réponse/);
+      assert.match(await paintedText('.feedback',/Réponse attendue désormais/),/Réponse attendue désormais/);
+      assert.deepEqual(await readRecord(),retainedRevision,'historical attempt remains byte-equivalent');
+      await frame.evaluate(()=>{redoAttempt=null;chosen=null;render()});
+      await frame.locator('.choices>.choice').filter({hasText:revised.now}).click();
+      await frame.waitForFunction(()=>document.querySelector('.qpjb-answer-area.is-open .feedback')?.innerText.includes('Bonne réponse'));
+      const updated=await readRecord();
+      assert.equal(updated.attempts,3);assert.equal(updated.history[0].pick,revised.old);assert.equal(updated.history[0].ok,true);
+      assert.equal(updated.history.at(-1).pick,revised.now);assert.equal(updated.history.at(-1).ok,true);
+      await frame.locator('.choices>.choice').filter({hasText:revised.old}).click();
+      await frame.waitForFunction(()=>document.querySelector('.qpjb-answer-area.is-open .feedback')?.innerText.includes('Mauvaise réponse'));
+      const rechecked=await readRecord();assert.equal(rechecked.validated,true);assert.equal(rechecked.history.at(-1).ok,false);
+    }
     await open('EN-suite-repondant-003');await frame.locator('.choices>.choice').filter({hasText:'6♠'}).click();
     await frame.waitForFunction(()=>document.querySelector('.qpjb-answer-area.is-open .feedback')?.innerText.includes('Réponses possibles'));
     assert.match(await paintedText('.feedback',/Réponses possibles/),/Réponses possibles/,'Source-guided QCM retains the accepted alternatives and no invented grade');
