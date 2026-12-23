@@ -98,10 +98,40 @@ const artifact=process.env.PW_ARTIFACT_DIR;
     assert.equal(await heading.textContent(),expected);
     assert.deepEqual(await heading.evaluate(e=>[getComputedStyle(e).color,getComputedStyle(e).webkitTextFillColor]),[color,color]);
    };
-   const spadeColor=async(locator,expected)=>{
-    assert.deepEqual(await locator.evaluate(e=>[getComputedStyle(e).color,getComputedStyle(e).webkitTextFillColor]),[expected,expected]);
+   // CSS may adapt to the actual surface, not the operating-system theme.
+   const spadeColor=async(locator,outlined)=>{
+    const g=await locator.evaluate(e=>{
+     const s=getComputedStyle(e),rgb=v=>(v.match(/[\d.]+/g)||[]).map(Number);
+     const lum=v=>v.slice(0,3).map(n=>n/255).map(n=>n<=.04045?n/12.92:((n+.055)/1.055)**2.4).reduce((a,n,i)=>a+n*[.2126,.7152,.0722][i],0);
+     const ratio=(a,b)=>(Math.max(lum(a),lum(b))+.05)/(Math.min(lum(a),lum(b))+.05);
+     let bg=[];for(let n=e;n;n=n.parentElement){const v=rgb(getComputedStyle(n).backgroundColor);if(v.length===3||v[3]===1){bg=v;break;}}
+     return {color:s.color,fill:s.webkitTextFillColor,stroke:s.webkitTextStrokeWidth,strokeColor:s.webkitTextStrokeColor,paint:s.paintOrder,contrast:bg.length?ratio(rgb(parseFloat(s.webkitTextStrokeWidth)>0?s.webkitTextStrokeColor:s.color),bg):0};
+    });
+    assert.equal(g.color,'rgb(22, 25, 29)');assert.equal(g.fill,g.color);
+    if(outlined){assert(Math.abs(parseFloat(g.stroke)-1.6)<.06,'external spade stroke '+g.stroke);assert.equal(g.strokeColor,'rgb(196, 184, 206)');assert.match(g.paint,/^stroke/);}
+    else assert.equal(parseFloat(g.stroke),0);
+    assert(g.contrast>=4.5,'spade contrast '+JSON.stringify(g));
    };
-   const lightSpade='rgb(246, 240, 252)',darkSpade='rgb(22, 25, 29)';
+   const lightSpade=true,darkSpade=false;
+   // Regression reports from exercises 388 and 218 on the published app.
+   for(const scheme of ['light','dark']){
+    await page.emulateMedia({colorScheme:scheme});
+    await open('EN-BH-050-05');
+    const note=await frame.locator('.source-context').evaluate(e=>{
+      const s=getComputedStyle(e);return [s.color,s.webkitTextFillColor,s.backgroundColor];
+    });
+    assert.deepEqual(note,['rgb(246, 240, 252)','rgb(246, 240, 252)','rgb(61, 50, 74)']);
+    await open('EN-2sa-003');
+    await frame.locator('.choices>.choice').filter({hasText:'3♥'}).click();await paintedText('.feedback',/Bonne réponse/);
+    await frame.locator('.postsolution-trigger').click();
+    const solution=frame.locator('.feedback .symbol-suit.suit-black:not(.suit-club)');
+    assert(await solution.count()>=3,'Piques in correction and alternatives');
+    for(let i=0;i<await solution.count();i++)await spadeColor(solution.nth(i),true);
+    for(const choice of await frame.locator('.choices .symbol-suit.suit-black:not(.suit-club)').all())await spadeColor(choice,false);
+    const explanation=await frame.locator('.postsolution-item p').first().evaluate(e=>[getComputedStyle(e).color,getComputedStyle(e.closest('.postsolution-item')).backgroundColor]);
+    assert.deepEqual(explanation,['rgb(246, 240, 252)','rgb(56, 44, 72)']);
+   }
+   await page.emulateMedia({colorScheme:'light'});
    await open(qcm);await layout('Sud',4);
    if(artifact){await page.waitForTimeout(500);await page.screenshot({path:path.join(artifact,'qcm-'+viewport.width+'.png'),fullPage:true});}
    const correct=frame.locator('.choices>.choice').filter({hasText:'1♥'});await correct.click();
@@ -290,6 +320,43 @@ const artifact=process.env.PW_ARTIFACT_DIR;
    assert.deepEqual(errors,[]);
    console.log('PASS unified bidding '+viewport.width+'px: QCM, free keyboard, safe score, old history, special fit, offline persistence '+JSON.stringify(metadata));
    await context.close();
+  }
+  // Real PBN view and a card-play exercise: exercise, white hands and contract
+  // are intentionally distinct surfaces. Use the actual navigation and data.
+  for(const scheme of ['light','dark']){
+   const context=await browser.newContext({viewport:{width:1280,height:920},locale:'fr-FR',colorScheme:scheme,reducedMotion:'reduce'});
+   const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
+   await page.goto(base);
+   await page.locator('.seance-card[data-folder="Séance 1-03"]').click();
+   await page.waitForFunction(()=>!_viewFadeBusy);
+   await page.locator('#seance-file-list .file-item').filter({hasText:'B6 - 3P - transfert de coupe'}).locator('.file-icon').click();
+   await page.locator('#deal-content .diag-grid').waitFor();
+   const pbn=await page.locator('#deal-content').evaluate(root=>({board:root.querySelector('.board-num').textContent,spades:[...root.querySelectorAll('.cs,.c-s')].map(e=>{
+    const s=getComputedStyle(e);return {where:e.closest('.badge-contract')?'contract':e.closest('.hand')?'hand':e.closest('.cmt')?'comment':'auction',fill:s.webkitTextFillColor,stroke:parseFloat(s.webkitTextStrokeWidth),outline:s.webkitTextStrokeColor,paint:s.paintOrder};
+   })}));
+   assert.match(pbn.board,/B6.*3P/);assert(pbn.spades.some(e=>e.where==='contract'));assert.equal(pbn.spades.filter(e=>e.where==='hand').length,4);
+   for(const where of ['auction','comment'])assert(pbn.spades.some(e=>e.where===where),'PBN has '+where+' spades');
+   for(const e of pbn.spades){
+    const dark=scheme==='dark'||e.where==='contract';assert.equal(e.fill,'rgb(22, 25, 29)');assert(Math.abs(e.stroke-(dark?1.6:0))<.06,'PBN adaptive stroke '+JSON.stringify(e));
+    if(dark){assert.equal(e.outline,'rgb(196, 184, 206)');assert.match(e.paint,/^stroke/);}
+   }
+   await page.goto(base);
+   await page.locator('.training-button[data-training-mode="play"]').click();
+   await page.frameLocator('#training-frame').locator('.training-overview').waitFor();
+   const frame=page.frames().find(f=>f.url().includes('qp-training-corrige.html'));
+   await frame.evaluate(()=>playTopic('all'));await frame.locator('.item').first().waitFor();
+   await frame.locator('button.item[onclick="item(\'JC-BH-021-Q02\')"]').click();
+   await frame.locator('.cq-stage').waitFor();
+   const card=await frame.locator('.cq-stage').evaluate(root=>[...root.querySelectorAll('.symbol-suit.suit-black:not(.suit-club),.deal-suit.black:not(.suit-club)')].filter(e=>e.textContent.includes('♠')).map(e=>{
+    const s=getComputedStyle(e),rgb=v=>(v.match(/[\d.]+/g)||[]).map(Number);
+    let bg=[255,255,255];for(let n=e;n;n=n.parentElement){const cs=getComputedStyle(n),grad=cs.backgroundImage.match(/rgba?\([^)]+\)/g),color=rgb(cs.backgroundColor);if(cs.backgroundImage.includes('gradient')&&grad?.length){bg=rgb(grad[0]);break;}if(color.length===3||color[3]===1){bg=color;break;}}
+    const l=bg.slice(0,3).map(n=>n/255).map(n=>n<=.04045?n/12.92:((n+.055)/1.055)**2.4).reduce((a,n,i)=>a+n*[.2126,.7152,.0722][i],0);
+    return{light:l>=.3,bg,fill:s.webkitTextFillColor,stroke:parseFloat(s.webkitTextStrokeWidth),outline:s.webkitTextStrokeColor,paint:s.paintOrder};
+   }));
+   assert(card.some(e=>e.light)&&card.some(e=>!e.light),'Card-play sample has both surfaces');
+   for(const e of card){assert.equal(e.fill,'rgb(22, 25, 29)');assert(Math.abs(e.stroke-(e.light?0:1.6))<.06,'card surface '+JSON.stringify(e));if(!e.light){assert.equal(e.outline,'rgb(196, 184, 206)');assert.match(e.paint,/^stroke/);}}
+   assert.deepEqual(errors,[]);await context.close();
+   console.log('PASS real PBN and card-play spade contrast '+scheme);
   }
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

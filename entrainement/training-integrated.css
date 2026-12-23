@@ -563,8 +563,39 @@ html.qpjb-embedded.qpjb-parent-scroll.qpjb-quiz-active main:has(>.qpjb-bid-quiz)
 .qpjb-embedded .bidding-unified .feedback h3.feedok{color:#86e2b2!important;-webkit-text-fill-color:#86e2b2!important}
 .qpjb-embedded .bidding-unified .feedback h3.feedno{color:#ff9ea9!important;-webkit-text-fill-color:#ff9ea9!important}
 
-/* Pique clair exclusivement sur les supports violets des enchères. */
-.qpjb-embedded.qpjb-quiz-active #root .qpjb-bid-quiz.bidding-unified .suits .sym.black:not(.suit-club),
-.qpjb-embedded.qpjb-quiz-active #root .qpjb-bid-quiz.bidding-unified :is(.bidding-auction,.bidding-keyboard,.bidding-sequence-chips) .symbol-suit.suit-black:not(.suit-club){
+/* Piques : noir plein, fin liseré gris-lilas uniquement sur les surfaces sombres.
+   Le fond intégré est sombre indépendamment du thème du système.
+   Le plus proche conteneur clair désactive le contour, sans pastille. */
+.qpjb-embedded #root{
+  --qpjb-spade-outline:1.6px;
+}
+.qpjb-embedded #root :is(.choice,.cq-option,.suits,.candidate-hand,.deal-seat,.deal-playing-card,.deal-contract,.auction-box){
+  --qpjb-spade-outline:0px;
+}
+.qpjb-embedded #root .bidding-unified .suits{
+  --qpjb-spade-outline:1.6px;
+}
+@media(prefers-color-scheme:light){
+  .qpjb-embedded #root .pill{--qpjb-spade-outline:0px}
+}
+.qpjb-embedded #root :is(.symbol-suit.suit-black,.sym.black,.candidate-suits b.black,.deal-suit.black):not(.suit-club){
+  color:#16191d!important;-webkit-text-fill-color:#16191d!important;
+  -webkit-text-stroke:var(--qpjb-spade-outline) #c4b8ce!important;
+  paint-order:stroke fill!important;text-shadow:none!important;
+}
+/* Les encadrés intégrés doivent rester lisibles même avec le thème système clair,
+   car le reste de l'application conserve son fond violet. */
+.qpjb-embedded #root .source-context{
+  background:#3d324a!important;color:#f6f0fc!important;
+  -webkit-text-fill-color:#f6f0fc!important;border-left-color:#b198d8!important;
+}
+.qpjb-embedded #root :is(.postsolution-item,.distractor-why,.learning-point){
+  background:#382c48!important;color:#f6f0fc!important;border-color:#685681!important;
+  --qpjb-spade-outline:1.6px;
+}
+.qpjb-embedded #root :is(.postsolution-item,.distractor-why,.learning-point) p{
   color:#f6f0fc!important;-webkit-text-fill-color:#f6f0fc!important;
+}
+.qpjb-embedded #root :is(.distractor-why,.learning-point) strong{
+  color:#e1ccf4!important;-webkit-text-fill-color:#e1ccf4!important;
 }

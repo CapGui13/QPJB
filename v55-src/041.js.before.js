@@ -746,6 +746,7 @@ function sortedBridgeChoices(values){
 
 const bidSuitClass=s=>({"♠":'bid-spade',"♥":'bid-heart',"♦":'bid-diamond',"♣":'bid-club'}[s]||'');
 function richText(text){return escapeHTML(text).replace(/[♠♥♦♣]/g,m=>`<span class="bid-suit ${bidSuitClass(m)}">${m}</span>`)}
+function spadeText(text){return escapeHTML(text).replace(/♠/g,'<span class="bid-suit bid-spade">♠</span>')}
 function richBid(text){return `<span class="choice-label">${richText(text)}</span>`}
 function normalizeBid(input){
  const raw=String(input||'').trim();if(!raw)return null;
@@ -760,7 +761,7 @@ function normalizeBid(input){
 
 function bidKeypadHTML(){
  const row=(values,kind)=>`<div class='bid-key-row bid-key-${kind}'>${values.map(v=>`<button type='button' data-bid-key='${v}' aria-label='${v==="⌫"?"Effacer":v}'>${v}</button>`).join('')}</div>`;
- return `<div class='quiz-bid-actions'><button type='button' id='bid-key-toggle' class='bid-key-toggle' aria-controls='bid-keypad' aria-expanded='false'>♠ Clavier bridge</button><button type='button' id='show-choices' class='free-reveal'>Voir les 4 propositions</button></div>
+ return `<div class='quiz-bid-actions'><button type='button' id='bid-key-toggle' class='bid-key-toggle' aria-controls='bid-keypad' aria-expanded='false'><span class="bid-suit bid-spade">♠</span> Clavier bridge</button><button type='button' id='show-choices' class='free-reveal'>Voir les 4 propositions</button></div>
  <div id='bid-keypad' class='bid-keypad' hidden aria-label='Clavier de bridge'>
  ${row(['1','2','3','4','5','6','7','⌫'],'levels')}
  ${row(['♣','♦','♥','♠','SA'],'suits')}
@@ -1293,8 +1294,8 @@ function professeurFeedbackHTML(x,current){
    const args={exercise:x,answer:current,history:sessionType==='parcours'?parcoursState:null};
    const result=(sessionType==='parcours'?window.QPJBDurableIntegration?.feedback(args):null)||window.QPJBProfesseur.feedback(args);
    const lines=[];
-   if(result.feedback||result.reminder)lines.push('<p class="feedback-explanation">'+escapeHTML(result.feedback||result.reminder)+'</p>');
-   if(result.checkNext)lines.push('<p class="feedback-explanation"><strong>Pour progresser : </strong>'+escapeHTML(result.checkNext)+'</p>');
+   if(result.feedback||result.reminder)lines.push('<p class="feedback-explanation">'+spadeText(result.feedback||result.reminder)+'</p>');
+   if(result.checkNext)lines.push('<p class="feedback-explanation"><strong>Pour progresser : </strong>'+spadeText(result.checkNext)+'</p>');
    if(!lines.length)return '';
    return '<div class="professeur-feedback" aria-label="Conseil personnalisé">'+lines.join('')+'</div>';
  }catch(error){console.warn('QPJB : remédiation indisponible',error);return ''}
@@ -1323,14 +1324,14 @@ function render(){
  const choices=sessionChoices[x.id];
  const displayChoices=stage.choicesShown||Boolean(current?.assisted);
  const answers=displayChoices?`<div class="answers" id="answers" role="group" aria-label="Quatre propositions de réponse">${choices.map((o,i)=>`<button type="button" data-choice="${i}" aria-label="Proposition ${i+1} : ${escapeHTML(o)}" class="${answered?(o===x.answer?'good':o===selection?'bad':''):''}" ${answered?'disabled':''}>${richBid(o)}</button>`).join('')}</div>`:'';
- const prompt=!answered&&!displayChoices?`<form id="free-form" class="free-answer-form" autocomplete="off"><label for="free-answer">Ton enchère, sans propositions</label><div class="free-entry-row"><input id="free-answer" name="bid" type="text" value="${escapeHTML(stage.draft)}" placeholder="Écris ton enchère" enterkeyhint="done" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-invalid="${Boolean(stage.error)}" ${stage.error?'aria-describedby="bid-free-error"':''}/><span class="bid-entry-display" id="bid-entry-display" aria-hidden="true"></span><button type="submit" class="primary">Valider</button></div>${bidKeypadHTML()}${stage.error?`<p id="bid-free-error" class="free-entry-error" role="alert">${escapeHTML(stage.error)}</p>`:''}</form>`:!answered&&displayChoices?`<div class="quiz-bid-actions"><button type="button" class="bid-key-toggle" disabled>♠ Clavier bridge</button><button type="button" class="free-reveal" disabled>Voir les 4 propositions</button></div>`:'';
+ const prompt=!answered&&!displayChoices?`<form id="free-form" class="free-answer-form" autocomplete="off"><label for="free-answer">Ton enchère, sans propositions</label><div class="free-entry-row"><input id="free-answer" name="bid" type="text" value="${escapeHTML(stage.draft)}" placeholder="Écris ton enchère" enterkeyhint="done" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-invalid="${Boolean(stage.error)}" ${stage.error?'aria-describedby="bid-free-error"':''}/><span class="bid-entry-display" id="bid-entry-display" aria-hidden="true"></span><button type="submit" class="primary">Valider</button></div>${bidKeypadHTML()}${stage.error?`<p id="bid-free-error" class="free-entry-error" role="alert">${escapeHTML(stage.error)}</p>`:''}</form>`:!answered&&displayChoices?`<div class="quiz-bid-actions"><button type="button" class="bid-key-toggle" disabled><span class="bid-suit bid-spade">♠</span> Clavier bridge</button><button type="button" class="free-reveal" disabled>Voir les 4 propositions</button></div>`:'';
  const freeError=!answered&&stage.freeWrong?`<p class="free-retry-note" role="status">Ta première enchère (${richBid(stage.firstGuess)}) n’est pas la réponse attendue. À toi de choisir parmi ces quatre propositions.</p>`:'';
  const verdict=current?.result==='skipped'?'Question passée · Bonne réponse : '+richBid(x.answer):
    current?.result==='correct'?(current.assisted?'✓ Bonne réponse avec les propositions !':'✓ Bonne réponse sans aide !'):'Bonne réponse : '+richBid(x.answer);
  const personalised=answered&&sessionType!=='fixed'?professeurFeedbackHTML(x,current):'';
  const reviewBadge=answered&&current?.assisted?'<p class="free-retry-note">À retravailler</p>':'';
- const feedback=answered?`<section class="feedback" id="answer-feedback" role="region" tabindex="-1" aria-labelledby="answer-verdict"><strong id="answer-verdict">${verdict}</strong><h3 class="feedback-heading" id="feedback-explanation-heading">Explication</h3><p class="feedback-explanation" aria-labelledby="feedback-explanation-heading">${escapeHTML(x.explain)}${(()=>{const cue=supplement(x,parcoursState.active?.mode==="consolidation"?"consolidation":sessionType,current?.result);return cue?" "+escapeHTML(cue):""})()}</p>${personalised}${reviewBadge}</section>`:'';
- $('body').innerHTML=`<h2 class="seat-headline">Vous êtes en Sud</h2>${seq}<div class="hand" role="img" tabindex="0" aria-label="Votre main : ${x.hand.map((s,i)=>['Pique','Coeur','Carreau','Trèfle'][i]+' '+s.join(' ')).join(', ')}">${hands}</div><div class="meta">${x.h} points H · ${x.shape.join('-')} (♠-♥-♦-♣)</div>${conventionNote(x)}<h3 class="question" id="question-heading" tabindex="-1">Quelle enchère convient le mieux ?</h3>${prompt}${freeError}${answers}${feedback}<div class="nextrow session-navigation"><button id="previous" ${position===0?'disabled':''}>← Question précédente</button><button id="pass" ${answered?'disabled':''}>Passer</button><button id="next" class="primary" ${!answered?'disabled':''}>${position===deck.length-1?'Terminer la séance':'Question suivante →'}</button></div>`;
+ const feedback=answered?`<section class="feedback" id="answer-feedback" role="region" tabindex="-1" aria-labelledby="answer-verdict"><strong id="answer-verdict">${verdict}</strong><h3 class="feedback-heading" id="feedback-explanation-heading">Explication</h3><p class="feedback-explanation" aria-labelledby="feedback-explanation-heading">${spadeText(x.explain)}${(()=>{const cue=supplement(x,parcoursState.active?.mode==="consolidation"?"consolidation":sessionType,current?.result);return cue?" "+spadeText(cue):""})()}</p>${personalised}${reviewBadge}</section>`:'';
+ $('body').innerHTML=`<h2 class="seat-headline">Vous êtes en Sud</h2>${seq}<div class="hand" role="img" tabindex="0" aria-label="Votre main : ${x.hand.map((s,i)=>['Pique','Coeur','Carreau','Trèfle'][i]+' '+s.join(' ')).join(', ')}">${hands}</div><div class="meta">${x.h} points H · ${x.shape.join('-')} (<span class="bid-suit bid-spade">♠</span>-♥-♦-♣)</div>${conventionNote(x)}<h3 class="question" id="question-heading" tabindex="-1">Quelle enchère convient le mieux ?</h3>${prompt}${freeError}${answers}${feedback}<div class="nextrow session-navigation"><button id="previous" ${position===0?'disabled':''}>← Question précédente</button><button id="pass" ${answered?'disabled':''}>Passer</button><button id="next" class="primary" ${!answered?'disabled':''}>${position===deck.length-1?'Terminer la séance':'Question suivante →'}</button></div>`;
  if(answered){const turnCell=$('body').querySelector('.auc .ask');if(turnCell)turnCell.classList.remove('pulse')}
  if(displayChoices)$('answers').querySelectorAll('button').forEach(btn=>btn.addEventListener('click',()=>choose(x,Number(btn.dataset.choice))));
  if(!answered&&!displayChoices){

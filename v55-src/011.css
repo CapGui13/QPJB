@@ -1,1 +1,18 @@
 html,body{overflow-anchor:none}.free-answer-form>.bid-keypad{transition-timing-function:ease-in-out!important}
+/* Piques : même glyphe noir sur toutes les surfaces, liseré gris-lilas sur les fonds sombres uniquement. */
+#body{--qpjb-quiz-spade-stroke:1.6px}
+#body :is(.hand,.answers button,.bid-keypad button,.bid-entry-display){--qpjb-quiz-spade-stroke:0px}
+/* Le survol hérité assombrit les touches; le fond pressé est à nouveau clair. */
+#body .bid-keypad button:hover:not(:disabled){--qpjb-quiz-spade-stroke:1.6px}
+#body .bid-keypad button:active{--qpjb-quiz-spade-stroke:0px}
+#body :is(.bid-spade,.symbol-suit.suit-spade),
+#body .auc td:not(.ask) :is(.bid-spade,.symbol-suit.suit-spade),
+#body .hand .suit:nth-child(1) b,
+#body .bid-keypad button[data-bid-key="♠"],
+#body .bid-entry-display .bid-entry-suit[data-suit="♠"]{
+  color:#16191d!important;
+  -webkit-text-fill-color:#16191d!important;
+  -webkit-text-stroke:var(--qpjb-quiz-spade-stroke) #c4b8ce!important;
+  paint-order:stroke fill;
+  text-shadow:none!important;
+}

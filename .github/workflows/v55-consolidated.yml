@@ -141,7 +141,17 @@ jobs:
           python scripts/capture_v55_baseline.py "$PWD" /tmp/current-after
           python tests/v55-reviewed-structure.py
           python scripts/v55-reviewed-structure.py /tmp/current-before /tmp/current-after docs/v55-reviewed-changes.json "$BASE"
-          git diff --exit-code fd6a0c3825a43d6421c017ecc0239990332f3660 -- v55-src ':!v55-src/041.js.before.js' ':!v55-src/assembly.json' qpjb-fixed-entry-v55.js qpjb-fixed-nav-v55.js qpjb-fixed-engine-v55.js entrainement/training-data.js entrainement/training-data-bidding.js entrainement/training-data-play.js entrainement/training-originals-data.js
+          # Approved contrast stylesheet only; the precise Git blob is pinned
+          # while the full V55 packed/unpacked byte hashes are checked above.
+          test "$(git rev-parse 55a5999e7609b982bf819811b9ec099d65503373:v55-src/011.css)" = "75c3dc413663103b4cca78d6b91f022b9e63a6a0"
+          test "$(git hash-object v55-src/011.css)" = "75c3dc413663103b4cca78d6b91f022b9e63a6a0"
+          # The live bidding data were intentionally revised in PR #749 and
+          # attested by Pages. Freeze those two exact, already deployed blobs
+          # instead of requiring a rollback to the older historical baseline.
+          test "$(git rev-parse 8a236c8e76b6e7816a7bd73e7a3dd0f5e5d0e508:entrainement/training-data.js)" = "8460b97dbf235b665c840fe93183293595aa2a08"
+          test "$(git rev-parse 8a236c8e76b6e7816a7bd73e7a3dd0f5e5d0e508:entrainement/training-data-bidding.js)" = "77061f84726368d883a95899939397263e0a6449"
+          git diff --exit-code 8a236c8e76b6e7816a7bd73e7a3dd0f5e5d0e508 -- entrainement/training-data.js entrainement/training-data-bidding.js
+          git diff --exit-code fd6a0c3825a43d6421c017ecc0239990332f3660 -- v55-src ':!v55-src/011.css' ':!v55-src/041.js.before.js' ':!v55-src/assembly.json' qpjb-fixed-entry-v55.js qpjb-fixed-nav-v55.js qpjb-fixed-engine-v55.js entrainement/training-data-play.js entrainement/training-originals-data.js
           node tests/v55-navigation-regressions.cjs
           mkdir -p /tmp/report
           git grep -nE 'audit/v55-preview|compile_v55' -- scripts tests .github/workflows > /tmp/report/references.txt || true
