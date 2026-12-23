@@ -102,14 +102,14 @@ body{font-family:var(--qpjb-font-text,'Source Serif 4',Georgia,serif);background
 /* ── Splash : deux calques issus du même fichier, transition sans filtre de teinte ── */
 html:has(#splash:not(.fade-out):not(.hidden)){overflow-y:hidden;background:#c0a8dc}
 html:has(#splash:not(.fade-out):not(.hidden)) body{overflow:hidden}
-#splash{position:fixed;inset:0;z-index:9999;background:#c0a8dc;display:flex;align-items:center;justify-content:center;transition:opacity .85s cubic-bezier(.4,0,.2,1),visibility 0s linear .85s}
+#splash{position:fixed;inset:0;z-index:9999;background:#c0a8dc;display:flex;align-items:center;justify-content:center;transition:opacity .30s cubic-bezier(.4,0,.2,1),visibility 0s linear .30s}
 #splash.hidden{opacity:0;visibility:hidden;pointer-events:none;transition:none}
 #splash.fade-out{opacity:0;visibility:hidden;pointer-events:none}
 .splash-stack{position:relative;width:min(82vw,350px,calc(79dvh * 1052 / 1272));aspect-ratio:1052/1272;transform:translate(var(--logo-offset-x,0%),var(--logo-offset-y,0%))}
 .splash-original,.splash-blue{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain}
 /* Apparition du groupe entier : ne modifie pas le mélange violet/bleu. */
 .splash-stack{opacity:0}
-.splash-stack.intro-ready{animation:qpjbSoftEntry .65s ease-out both}
+.splash-stack.intro-ready{animation:qpjbSoftEntry .35s ease-out both}
 @keyframes qpjbSoftEntry{from{opacity:0}to{opacity:1}}
 /* Android : fond lavande seul tant que le vrai logo n'est pas prêt.
    Aucun logo intermédiaire, aucune translation ni animation d'entrée. */
@@ -558,9 +558,9 @@ header{
   background:#211b29;
   pointer-events:none;
   opacity:0;
-  transition:opacity .45s cubic-bezier(.22,1,.36,1);
+  transition:opacity .16s cubic-bezier(.22,1,.36,1);
 }
-#fade-overlay.fade-in {opacity:1;pointer-events:all;transition-duration:.25s;transition-timing-function:ease-in}
+#fade-overlay.fade-in {opacity:1;pointer-events:all;transition-duration:.12s;transition-timing-function:ease-in}
 
 .btn-play{
   display:flex;align-items:center;gap:5px;
@@ -910,7 +910,8 @@ async function fetchPBN(url) {
 // ── helpers ────────────────────────────────────────────────────────────
 const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 const _splashShown = Date.now();
-const _SPLASH_MIN = 2000;
+// Assez longtemps pour afficher le logo prêt, sans imposer deux secondes d’attente.
+const _SPLASH_MIN = 800;
 function finishSplash() {
   if (_splashCompleted) return;
   _splashCompleted = true;
@@ -957,10 +958,11 @@ function fadeSwap(doSwap) {
     finally {
       requestAnimationFrame(() => requestAnimationFrame(() => {
         ov.classList.remove('fade-in');
-        setTimeout(() => { _viewFadeBusy = false; }, 460);
+        // Conserver le verrou jusqu’après le fondu de sortie CSS (.16 s).
+        setTimeout(() => { _viewFadeBusy = false; }, 170);
       }));
     }
-  }, 255);
+  }, 125);
   return true;
 }
 
