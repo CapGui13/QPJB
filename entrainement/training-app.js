@@ -45,7 +45,7 @@ function trainingScrollTo(y){(trainingOuterScroll?window.parent:window).scrollTo
 // Les déplacements d'accompagnement sont réservés aux enchères sur écran tactile.
 // Le navigateur garde le contrôle du geste si l'élève touche ou fait défiler.
 let biddingScrollTimer=0;
-function cancelBiddingScroll(){clearTimeout(biddingScrollTimer);biddingScrollTimer=0;}
+function cancelBiddingScroll(){if(biddingScrollTimer)clearTimeout(biddingScrollTimer);biddingScrollTimer=0;}
 for(const type of ['pointerdown','touchstart','wheel','keydown'])window.addEventListener(type,cancelBiddingScroll,{passive:true});
 function mobileBiddingScroll(){
  return embeddedMode&&!trainingOuterScroll&&view==='quiz'&&cat!=='play'&&
