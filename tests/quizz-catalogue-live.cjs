@@ -155,8 +155,9 @@ if(require.main===module){
  }
  console.log('FIXED_FREE_ARCHIVE_PASS '+Object.keys(supplement.archiveCoverage).length+'/'+historical.length+' historical decisions ; exact old-plan imports retained');
 
- console.log('FIXED_FREE_COVERAGE_PASS '+Object.keys(supplement.coverage).length+'/'+active.length+' ; '+pool.cards.length+' selectable, '+Object.keys(supplement.aliases).length+' aliases');
+ console.log('FIXED_FREE_COVERAGE_PASS '+Object.keys(supplement.coverage).length+'/'+active.length+' ; '+pool.select().length+' selectable ('+pool.cards.length+' retained IDs), '+Object.keys(supplement.aliases).length+' aliases');
 
+ require('node:child_process').execFileSync(process.execPath,[path.join(__dirname,'quiz-free-reviewed-pairs.cjs')],{stdio:'inherit'});
  if(process.argv.includes('--early'))verifyEarlyProfiles(data,require('../quizz-parcours.js'));
  if(process.argv.includes('--simulate')){
   const api=require('../quizz-parcours.js');verifyEarlyProfiles(data,api);simulate(data,api);

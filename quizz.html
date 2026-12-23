@@ -582,7 +582,7 @@ if(window.QPJBParcours?.audit3000Revision!=='audit3000-guided-v1'){
 }
 const $=id=>document.getElementById(id);
 const qCount=$('qpjb-qcm-count'),qNotice=$('qpjb-qcm-notice');
-const qN=FREE_EXERCISES.length.toLocaleString('fr-FR');
+const qN=freeCatalogue.select().length.toLocaleString('fr-FR');
 const qFamilies=new Set(FREE_EXERCISES.map(x=>x.caseFamily||x.id)).size.toLocaleString('fr-FR');
 if(qCount)qCount.textContent=qN+' exercices sélectionnés';
 if(qNotice)qNotice.textContent=qN+' exercices après diversification et enrichissement de la base, regroupés en '+qFamilies+' familles pédagogiques indicatives';
@@ -1363,7 +1363,8 @@ function auctionHTML(auction){
   return `<div class="auction-wrap"><div class="auction-label">Séquence d’enchères</div><table class="auc" aria-label="Séquence des enchères par joueur"><thead><tr><th scope="col">Sud</th><th scope="col">Ouest</th><th scope="col">Nord</th><th scope="col">Est</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
 }
 function makeOptions(){const t=$('topic');t.innerHTML='<option value="all">Tout le programme — toutes rubriques</option>'+DATA.themes.map(x=>`<option value="${x.id}">${escapeHTML(x.name)}</option>`).join('')}
-function themePool(){return FREE_EXERCISES.filter(x=>$('topic').value==='all'||x.theme===$('topic').value)}
+function hasPendingFreeReveal(id){try{return JSON.parse(localStorage.getItem(saveKey+':pending-reveal:'+id)||'null')?.choicesShown===true}catch(_){return false}}
+function themePool(){return freeCatalogue.select(saved,hasPendingFreeReveal).filter(x=>$('topic').value==='all'||x.theme===$('topic').value)}
 function difficultyPool(){const choice=$('difficulty').value;return themePool().filter(x=>!['1','2','3','4','5'].includes(choice)||x.difficulty===Number(choice))}
 function updateLevelCounts(){
  const a=themePool(),choice=$('difficulty').value;
@@ -1445,7 +1446,7 @@ function recordAttempt(x,result,choice,meta={}){
 function adaptiveLevel(){
   let level=1;
   for(let i=1;i<5;i++){
-    const attempts=FREE_EXERCISES.filter(x=>x.difficulty===i).map(getRecord).filter(v=>v&&v.lastResult&&v.lastResult!=='skipped');
+    const attempts=freeCatalogue.select(saved).filter(x=>x.difficulty===i).map(getRecord).filter(v=>v&&v.lastResult&&v.lastResult!=='skipped');
     if(attempts.length<8)break;
     const accuracy=attempts.filter(v=>v.lastResult==='correct'&&!v.assisted).length/attempts.length;
     if(accuracy<0.75)break;
