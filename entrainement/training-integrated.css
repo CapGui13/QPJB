@@ -616,3 +616,20 @@ html.qpjb-embedded.qpjb-parent-scroll.qpjb-quiz-active main:has(>.qpjb-bid-quiz)
   background:var(--qpjb-page-dark,#211d27);
  }
 }
+
+/* When both lateral hands are visible, give their real labels/ranks the
+   available width rather than reserving it for the empty center cell. */
+@media(max-width:420px){
+ .qpjb-embedded .deal-viewer:has(>.deal-seat.west):has(>.deal-seat.east){
+  grid-template-columns:minmax(0,1fr) 24px minmax(0,1fr)!important;
+ }
+ .qpjb-embedded .deal-viewer:has(>.deal-seat.west):has(>.deal-seat.east) :is(.deal-seat.west,.deal-seat.east) .deal-seat-head{
+  gap:4px;
+ }
+ .qpjb-embedded .deal-viewer:has(>.deal-seat.west):has(>.deal-seat.east) :is(.deal-seat.west,.deal-seat.east) .deal-seat-name{
+  min-width:0;overflow-wrap:anywhere;
+ }
+ .qpjb-embedded .deal-viewer:has(>.deal-seat.west):has(>.deal-seat.east) :is(.deal-seat.west,.deal-seat.east) .deal-seat-pos{
+  flex:none;
+ }
+}

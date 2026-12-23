@@ -390,5 +390,40 @@ const artifact=process.env.PW_ARTIFACT_DIR;
     assert.deepEqual(errors,[]);console.log('PASS unified mobile navigation/scroll '+device,JSON.stringify({short,corrected,long,resolved}));
    }finally{await context.close()}
   }
+
+  // The actual BH31 single-suit diagrams have both lateral hands visible.
+  // Verify text remains within its physical seat on the narrowest devices.
+  {
+   const context=await browser.newContext({...devices['iPhone SE'],viewport:{width:320,height:568},locale:'fr-FR',reducedMotion:'reduce'});
+   try {
+    const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
+    await page.goto(base);await page.locator('.training-button[data-training-mode="play"]').click();
+    await page.frameLocator('#training-frame').locator('.training-overview').waitFor();
+    const frame=page.frames().find(f=>f.url().includes('qp-training-corrige.html'));
+    for(const target of ['JC-BH-031-Q01','JC-BH-031-Q02','JC-BH-031-Q03','JC-BH-031-Q04']){
+     await frame.evaluate(()=>playTopic('all'));await frame.locator('.item').first().waitFor();
+     await frame.locator('button.item[onclick="item(\''+target+'\')"]').click();
+     await frame.waitForFunction(target=>id===target,target);
+     for(const viewport of [{width:320,height:568},{width:375,height:667},{width:412,height:732}]){
+      await page.setViewportSize(viewport);
+      await frame.waitForFunction(w=>innerWidth===w,viewport.width);
+      const measured=await frame.evaluate(()=>{
+       const viewer=document.querySelector('.deal-viewer'),west=viewer.querySelector(':scope>.deal-seat.west'),east=viewer.querySelector(':scope>.deal-seat.east'),bad=[];
+       for(const el of viewer.querySelectorAll('.deal-seat-name,.deal-ranks,.deal-seat-pos')){
+        const seat=el.closest('.deal-seat').getBoundingClientRect(),r=document.createRange();r.selectNodeContents(el);
+        for(const box of r.getClientRects())if(box.left<seat.left-1||box.right>seat.right+1||box.bottom>seat.bottom+1)bad.push(el.textContent);
+       }
+       return {bad,west:west.getBoundingClientRect().right,east:east.getBoundingClientRect().left,
+        seats:[...viewer.querySelectorAll('.deal-seat')].map(e=>e.dataset.seat).sort(),overflow:document.documentElement.scrollWidth>document.documentElement.clientWidth+2};
+      });
+      assert.deepEqual(measured.seats,['east','north','south','west'],'four physical seats');
+      assert.deepEqual(measured.bad,[],target+' '+viewport.width+'px seat text remains visible');
+      assert(measured.west<measured.east,'lateral positions retained');
+      assert.equal(measured.overflow,false);
+     }
+    }
+    assert.deepEqual(errors,[]);console.log('PASS BH31 four diagrams on 320/375/412 px');
+   }finally{await context.close()}
+  }
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
