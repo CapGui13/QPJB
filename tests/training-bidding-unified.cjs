@@ -341,7 +341,13 @@ const artifact=process.env.PW_ARTIFACT_DIR;
     const projection=await frame.evaluate(()=>({ambiguous:D.bidding.filter(x=>x.presentation?.ambiguous).length,multi:D.bidding.filter(x=>x.presentation?.acceptedBids?.length>1).length,choices:D.bidding.filter(x=>x.presentation?.choices).length,analyses:D.bidding.filter(x=>x.presentation?.analysis).length}));
     // Exact reviewed projection: two extra defensible alternatives,
     // a replaced obsolete 2SA-Texas choice, and 29 newly projected explanations.
-    assert.deepEqual(projection,{ambiguous:35,multi:39,choices:16,analyses:210});
+    // Four additional analysis overrides place the course reminder after the answer.
+    assert.deepEqual(projection,{ambiguous:35,multi:39,choices:16,analyses:214});
+    const movedReminders=await frame.evaluate(()=>['EN-BH-117-06','EN-BH-123-01','EN-BH-123-02','EN-BH-123-05'].map(id=>{
+     const p=D.bidding.find(x=>x.id===id)?.presentation;
+     return [id,p?.context,p?.analysis?.includes(id==='EN-BH-117-06'?'5 à 9–10 H':'8 à 18 HL')];
+    }));
+    assert.deepEqual(movedReminders,[['EN-BH-117-06','',true],['EN-BH-123-01','',true],['EN-BH-123-02','',true],['EN-BH-123-05','',true]]);
     await open('EN-BH-078-05');await frame.locator('.choices>.choice').filter({hasText:'Passe'}).click();await frame.locator('.source-correction').waitFor();
     assert.match(await paintedText('.source-correction',/Réponses possibles/),/Réponses possibles/);
     assert.equal(await frame.evaluate(()=>JSON.parse(localStorage.getItem('QPJB_TRAINING_QCM_V1'))['EN-BH-078-05']||null),null,'No invented grade for underdetermined alternative');
