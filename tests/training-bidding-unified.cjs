@@ -425,5 +425,60 @@ const artifact=process.env.PW_ARTIFACT_DIR;
     assert.deepEqual(errors,[]);console.log('PASS BH31 four diagrams on 320/375/412 px');
    }finally{await context.close()}
   }
+  // Card-play screens use desktop width only for that mode; all known hands
+  // stay legible on a rotated table and only real auction content is displayed.
+  for(const [viewport,touch] of [[{width:1920,height:919},false],[{width:320,height:568},true]]){
+   const context=await browser.newContext({...(touch?devices['iPhone SE']:{}),viewport,locale:'fr-FR',reducedMotion:'reduce'});
+   try{
+    const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
+    await page.goto(base);await page.locator('.training-button[data-training-mode="play"]').click();
+    await page.frameLocator('#training-frame').locator('.training-overview').waitFor();
+    const frame=page.frames().find(f=>f.url().includes('qp-training-corrige.html'));
+    await frame.evaluate(()=>playTopic('all'));await frame.locator('.item').first().waitFor();
+    const open=async target=>{
+      await frame.evaluate(target=>{cat='play';ptopic='all';sessionIds=[];view='quiz';id=target;chosen=null;playSeen=false;redoAttempt=null;render();trainingScrollTo(0)},target);
+      await page.waitForFunction(()=>document.body.classList.contains('qpjb-training-card-in-quiz'));
+      await frame.waitForFunction(()=>document.documentElement.classList.contains('qpjb-card-play-active'));
+    };
+    await open('JC-BH-020-Q03');
+    const before=await frame.evaluate(()=>localStorage.getItem('QPJB_TRAINING_QCM_V1'));
+    const known=await frame.evaluate(()=>{
+      const view=document.querySelector('.deal-viewer');
+      return {central:[...view.querySelectorAll('.deal-center .auction-named-call')].map(e=>e.innerText.trim().replace(/\s+/g,' ')),contract:[...document.querySelectorAll('.deal-contract')].map(e=>e.innerText),seat:view.querySelector('.deal-seat').dataset.seat,options:[...document.querySelectorAll('.cq-option')].map(e=>e.innerText.trim())};
+    });
+    assert.deepEqual(known.central,['Nord 1SA','Sud 3SA']);assert.deepEqual(known.contract,['Contrat : 3SA']);
+    assert.equal(known.seat,'east');assert.deepEqual(known.options.map(v=>v.replace(/[\uFE0E\uFE0F]/g,'')),['♦7','♣2','♠R','♥6']);
+    if(!touch){
+      await page.waitForFunction(()=>document.body.getBoundingClientRect().width>900);
+      const bounds=()=>frame.evaluate(()=>{const n=document.querySelector('.footnav').getBoundingClientRect(),c=document.querySelector('.cq-options,.play-free-panel .btn.primary').getBoundingClientRect();return {nav:n.bottom,content:c.bottom,w:document.body.clientWidth}});
+      let a=await bounds();assert(a.nav<viewport.height&&a.content<viewport.height&&a.w>900);
+      for(const id of ['JC-BH-017-Q03','JC-BH-114-P2-03']){
+       await open(id);
+       const b=await bounds();assert(b.nav<viewport.height&&b.content<viewport.height,'No scroll to answer or navigate: '+id+' '+JSON.stringify(b));
+       assert(Math.abs(a.nav-b.nav)<2,'Stable desktop navigation');
+      }
+    }
+    const audit=await frame.evaluate(()=>{
+     const bad=[],list=D.play.filter(x=>x.reviewStatus!=='a_verifier');
+     for(const x of list){
+      cat='play';ptopic=playTopicId(x);id=x.id;sessionIds=[];view='quiz';chosen=null;playSeen=false;redoAttempt=null;render();
+      const bounds=[...document.querySelectorAll('.deal-seat,.deal-played,.deal-center.has-auction')].map(e=>({label:e.className,r:e.getBoundingClientRect()}));
+      const shell=document.querySelector('.deal-viewer-shell');if(shell&&shell.scrollWidth>shell.clientWidth+2)bad.push([x.id,'table overflow']);
+      if(document.documentElement.scrollWidth>document.documentElement.clientWidth+2)bad.push([x.id,'page overflow']);
+      for(const el of document.querySelectorAll('.deal-ranks,.deal-seat-name,.deal-seat-pos,.auction-flow,.auction-table td,.auction-table th')){
+       const box=el.closest('.deal-seat,.auction-box,td,th');if(!box||!el.getClientRects().length)continue;const b=box.getBoundingClientRect(),range=document.createRange();range.selectNodeContents(el);
+       if([...range.getClientRects()].some(r=>r.left<b.left-1||r.right>b.right+1||r.bottom>b.bottom+1))bad.push([x.id,'text overflow',el.textContent]);
+      }
+      for(let i=0;i<bounds.length;i++)for(let j=i+1;j<bounds.length;j++){
+       const a=bounds[i].r,b=bounds[j].r;if(Math.min(a.right,b.right)-Math.max(a.left,b.left)>2&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>2)bad.push([x.id,'diagram overlap',bounds[i].label,bounds[j].label]);
+      }
+     }
+     return {count:list.length,bad};
+    });
+    assert.equal(audit.count,235);assert.deepEqual(audit.bad,[]);
+    assert.equal(await frame.evaluate(()=>localStorage.getItem('QPJB_TRAINING_QCM_V1')),before,'Viewing every card exercise is non-destructive');
+    assert.deepEqual(errors,[]);console.log('PASS 235 responsive card exercises, '+viewport.width+'px');
+   }finally{await context.close()}
+  }
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
