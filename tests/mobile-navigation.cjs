@@ -162,6 +162,25 @@ const base=process.argv[2]||'http://localhost:8000/QPJB/';
    await q.locator('#qpjb-fixed-start').click();
    await cold.waitForFunction(()=>qpjbQuizzRoute==='fixed'&&qpjbQuizzReady&&document.querySelector('#quizz-loading').hidden);
    await q.locator('#qpjb-v55-free-return').waitFor();
+   // An interrupted cross-document announcement must not leave the retry
+   // route pointing to the wrong quiz after the destination actually loads.
+   await q.locator('#qpjb-v55-free-return').click();
+   await cold.waitForFunction(()=>qpjbQuizzRoute==='free'&&qpjbQuizzReady&&document.querySelector('#quizz-loading').hidden);
+   await cold.evaluate(()=>{
+     window.__qpjbDropDeparture=e=>{
+       if(e.source===document.querySelector('#quizz-frame').contentWindow&&e.data?.type==='qpjb-quizz-loading-fixed')e.stopImmediatePropagation();
+     };
+     window.addEventListener('message',window.__qpjbDropDeparture,true);
+   });
+   await q.locator('#qpjb-fixed-start').click();
+   await cold.waitForFunction(()=>qpjbQuizzRoute==='fixed'&&qpjbQuizzReady&&document.querySelector('#quizz-loading').hidden);
+   await q.locator('#qpjb-v55-free-return').waitFor();
+   await cold.evaluate(()=>{
+     window.removeEventListener('message',window.__qpjbDropDeparture,true);
+     // Simulate an announcement delivered late after the real document loaded.
+     dispatchEvent(new MessageEvent('message',{source:document.querySelector('#quizz-frame').contentWindow,origin:location.origin,data:{type:'qpjb-quizz-loading-fixed'}}));
+   });
+   assert(await cold.evaluate(()=>qpjbQuizzRoute==='fixed'&&qpjbQuizzReady&&document.querySelector('#quizz-loading').hidden));
    assert.deepEqual(coldErrors,[]);console.log('PASS cold free quiz route, retry and return '+engine.name());
   }finally{await cold.close()}
  }
