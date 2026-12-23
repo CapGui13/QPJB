@@ -33,6 +33,9 @@ const artifact=process.env.PW_ARTIFACT_DIR;
     assert.equal(metadata.unmapped,0,'All bidding exercises need source-reviewed presentation');
     const audit=await frame.evaluate(()=>{
       const errors=[];const counts={bidding:0,free:0,ambiguous:0,fit:0,main:0};
+      // A context is an indispensable situation or system agreement, not a rule reminder.
+      // Any new formulation requires an explicit pedagogical review.
+      const allowedContexts=new Set(["", "Après intervention, la paire conserve un soutien à saut propositionnel en majeure.", "Donneur : Est. Vulnérabilité : personne.", "Donneur : Sud.", "La paire applique le principe d’arrivée rapide après 2 sur 1.", "La paire joue le Stayman à quatre réponses.", "La paire joue le chassé-croisé après Stayman.", "La paire joue les enchères de rencontre après une intervention du partenaire.", "La paire joue les soutiens majeurs à saut propositionnels.", "La paire joue les soutiens à saut constructifs après ouverture mineure.", "La paire joue les soutiens à saut constructifs en mineure après intervention.", "La paire ne joue pas de bicolore conventionnel dans cette séquence.", "La paire ne joue pas l’essai généralisé à 2SA après le soutien simple en majeure.", "La paire ne joue pas l’essai généralisé à 2SA.", "Le 2 sur 1 n’est pas systématiquement forcing de manche.", "Les Texas sont conservés après une intervention à 1SA.", "Soutiens directs au poids : méthode d’initiation.", "Sur 2♦ forcing de manche, la paire utilise les réponses aux As.", "Vulnérabilité : Est-Ouest.", "Vulnérabilité : Nord-Sud.", "Vulnérabilité : Personne.", "Vulnérabilité : Tous.", "Vulnérabilité : personne.", "Vulnérabilité : personne. La paire ne joue pas de bicolore conventionnel dans cette séquence.", "Vulnérabilité : tous."]);
       for(const x of D.bidding){
        const box=document.createElement('div');box.innerHTML=quizB(x);counts.bidding++;
        if(x.exerciseFormat==='qcm_fit')counts.fit++;
@@ -45,6 +48,8 @@ const artifact=process.env.PW_ARTIFACT_DIR;
         if(!marker.length&&!['qcm_fit','qcm_main'].includes(x.exerciseFormat))errors.push(x.id+' no question marker');
         if(marker.length===1){const actual=['Sud','Ouest','Nord','Est'][marker[0].cellIndex];if(actual!==biddingMeta(x).seat)errors.push(x.id+' wrong question seat');}
        }
+       const pupilContext=box.querySelector('.source-context')?.textContent.trim()||'';
+       if(!allowedContexts.has(pupilContext)||pupilContext!==(x.presentation.context||''))errors.push(x.id+' unreviewed pre-answer context '+pupilContext);
        if(box.querySelector('details')||/Énoncé détaillé|Sources et références|SHA-256 sujet|Exercice ADAPTÉ/.test(box.textContent))errors.push(x.id+' redundant/provenance display');
        if(x.exerciseFormat==='original_free'){counts.free++;if(biddingAccepted(x).ambiguous)counts.ambiguous++;if(!box.querySelector('.bidding-keyboard'))errors.push(x.id+' missing keyboard');}
        else if(box.querySelectorAll('.choices>.choice').length!==x.choices.length&&!x.forcingClassification&&!x.distributionClassification)errors.push(x.id+' changed choices');
@@ -132,6 +137,14 @@ const artifact=process.env.PW_ARTIFACT_DIR;
     assert.deepEqual(explanation,['rgb(246, 240, 252)','rgb(56, 44, 72)']);
    }
    await page.emulateMedia({colorScheme:'light'});
+   if(process.env.QPJB_UI_FIXTURES!=='1'){
+    await open('EN-BH-123-01');
+    assert.equal(await frame.locator('.source-context').count(),0,'No course reminder before answering BH123');
+    assert.equal(await frame.locator('.bidding-unified .feedback').count(),0);
+    await frame.locator('.choices>.choice').filter({hasText:'Passe'}).click();
+    await paintedText('.feedback',/8 à 18 HL/);
+    await checkVerdict(true);
+   }
    await open(qcm);await layout('Sud',4);
    if(artifact){await page.waitForTimeout(500);await page.screenshot({path:path.join(artifact,'qcm-'+viewport.width+'.png'),fullPage:true});}
    const correct=frame.locator('.choices>.choice').filter({hasText:'1♥'});await correct.click();
