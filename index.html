@@ -2607,19 +2607,25 @@ function qpjbTrainingSetTabs(mode){
    btn.classList.toggle('active',on);btn.setAttribute('aria-pressed',String(on));btn.disabled=on;
  });
 }
+// A confirmed worker/runtime pair gets its own document URL. Avoid WebKit
+// reusing a previous iframe navigation after a complete app reload.
+function qpjbAdoptedRuntimeUrl(u){
+ try{const runtime=sessionStorage.getItem('qpjb-pages-runtime-v1');if(/^[a-f0-9]{64}$/.test(runtime||''))u.searchParams.set('runtime',runtime)}catch(_){}
+ return u;
+}
 function qpjbTrainingStart(mode){
  const frame=document.getElementById('training-frame');
  if(frame.dataset.started)return;
  frame.dataset.started='true';
  qpjbTrainingReady=false;
- frame.src='./entrainement/qp-training-corrige.html?embedded=1&rev=20261031-random-play&mode='+encodeURIComponent(mode);
+ frame.src=qpjbAdoptedRuntimeUrl(new URL('./entrainement/qp-training-corrige.html?embedded=1&rev=20261031-random-play&mode='+encodeURIComponent(mode),location.href)).href;
 }
 function qpjbTrainingCanWarm(){
  const c=navigator.connection;
  return document.visibilityState!=='hidden'&&navigator.onLine!==false&&!c?.saveData&&!['slow-2g','2g','3g'].includes(c?.effectiveType);
 }
-function qpjbTrainingWarm(mode='bidding'){
- if(!qpjbTrainingCanWarm()||document.getElementById('vhome').style.display==='none')return;
+function qpjbTrainingWarm(mode='bidding',restoringQuiz=false){
+ if(!qpjbTrainingCanWarm()||(!restoringQuiz&&document.getElementById('vhome').style.display==='none'))return;
  qpjbTrainingStart(mode);
 }
 function qpjbTrainingSelect(mode){
@@ -2679,7 +2685,7 @@ function qpjbQuizzUrl(route='fixed',retry=false){
  u.searchParams.set('embedded','1');u.searchParams.set('rev','55-recovery1');
  if(route==='legacy')u.searchParams.set('legacy','1');
  if(retry)u.searchParams.set('retry',String(Date.now()));
- return u;
+ return qpjbAdoptedRuntimeUrl(u);
 }
 let qpjbQuizWarmAt=0,qpjbQuizWarmPending=false;
 function qpjbQuizzWarm(){
@@ -2943,8 +2949,13 @@ for(const btn of document.querySelectorAll('.training-button[data-training-mode=
  btn.addEventListener('focus',()=>qpjbTrainingWarm(btn.dataset.trainingMode));
 }
 if(qpjbTrainingCanWarm()){
- if(typeof requestIdleCallback==='function')requestIdleCallback(()=>qpjbTrainingWarm(),{timeout:800});
- else setTimeout(()=>qpjbTrainingWarm(),350);
+ // An automatic runtime update restoring the Quiz also discarded the old
+ // Training iframe. Prepare the replacement once, on a normal connection,
+ // just as at home, so an immediate loss of network cannot strand WebKit.
+ const restoringQuiz=qpjbAutoReload&&history.state?.qpjbQuizz===true;
+ const warm=()=>qpjbTrainingWarm('bidding',restoringQuiz);
+ if(typeof requestIdleCallback==='function')requestIdleCallback(warm,{timeout:800});
+ else setTimeout(warm,350);
 }
 const quizEntry=document.querySelector('.training-button[data-training-mode="quizz"]');
 quizEntry?.addEventListener('pointerenter',qpjbQuizzWarm,{passive:true});

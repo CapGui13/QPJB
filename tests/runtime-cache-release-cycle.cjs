@@ -57,13 +57,20 @@ async function waitRequest(v,after){const deadline=Date.now()+10000;while(Date.n
  assert.equal(navs,oldNavs,'No automatic reload in active V55 during A→B');assert.equal(await epoch(),revisions.A);assert.deepEqual(await qf.evaluate(()=>QPJBFixedPilot.state()),v55);
  await q.locator('#back-home').click();await p.waitForFunction(v=>sessionStorage.getItem('qpjb-pages-release-v2')===v,revisions.B,{timeout:30000});
  await p.waitForFunction(n=>performance.getEntriesByType('navigation')[0]?.type==='reload',null,{timeout:30000});await p.waitForFunction(()=>navigator.serviceWorker.controller,{timeout:30000});
- await q.locator('#parcours-start').waitFor({timeout:40000});qf=await(await p.locator('#quizz-frame').elementHandle()).contentFrame();assert.deepEqual(await qf.evaluate(()=>QPJBFixedPilot.state()),v55);assert.equal(await trainingRecord(),initialTraining);
+ await q.locator('#parcours-start').waitFor({timeout:40000});qf=await(await p.locator('#quizz-frame').elementHandle()).contentFrame();
+ // The newly adopted runtime must use a distinct iframe URL, so an old HTTP
+ // cache entry cannot pair A HTML/SRI with B's engine after reload.
+ if(releases.B.runtime)assert.equal(new URL(qf.url()).searchParams.get('runtime'),releases.B.runtime,'iframe URL pinned to adopted B runtime');
+ const fixedEngine=await qf.evaluate(()=>document.querySelector('script[src*="qpjb-fixed-engine-v55.js"]')?.integrity);
+ const expectedEngine='sha256-'+crypto.createHash('sha256').update(fs.readFileSync(path.join(roots.B,'qpjb-fixed-engine-v55.js'))).digest('base64');
+ assert.equal(fixedEngine,expectedEngine,'B iframe references the actual B engine SRI');
+ assert.deepEqual(await qf.evaluate(()=>QPJBFixedPilot.state()),v55);assert.equal(await trainingRecord(),initialTraining);
  // Before opening the first B bidding exercise, verify the newly added projection
  // is in the actual worker cache and both shell code files belong to B.
  console.log('Adoption safe',type,await epoch(), 'navs',navs);await waitAuto('B');await assertCache('B');
  console.log('PASS',type,'A→B no interrupted V55; synthetic progression and new offline projection intact');
  await p.evaluate(()=>qpjbQuizzExit());await p.locator('.training-button[data-training-mode="bidding"]').waitFor({timeout:30000});
- await c.setOffline(true);f=await openBid('EN-BH-078-02');assert.equal(await f.locator('.bidding-unified').count(),1);await f.locator('.choices>.choice').filter({hasText:'4♥'}).click();await f.waitForFunction(()=>document.querySelector('.qpjb-answer-area.is-open .feedback h3')?.textContent==='✓ Bonne réponse');const updatedTraining=await trainingRecord();assert(JSON.parse(updatedTraining)['EN-BH-078-02'].ok);
+ await c.setOffline(true);f=await openBid('EN-BH-078-02');if(releases.B.runtime)assert.equal(new URL(f.url()).searchParams.get('runtime'),releases.B.runtime,'Training iframe URL pinned to adopted B runtime');assert.equal(await f.locator('.bidding-unified').count(),1);await f.locator('.choices>.choice').filter({hasText:'4♥'}).click();await f.waitForFunction(()=>document.querySelector('.qpjb-answer-area.is-open .feedback h3')?.textContent==='✓ Bonne réponse');const updatedTraining=await trainingRecord();assert(JSON.parse(updatedTraining)['EN-BH-078-02'].ok);
  if(legacyForward){console.log('PASS',type,'Installed legacy A migrates to corrected B, offline bidding answer persisted');await c.close();return;}
  // Revert the served archive during an active B training quiz.
  const lastVersionB=Math.max(...requests.filter(r=>r.path==='/QPJB/site-version.json').map(r=>r.at)),beforeRollbackNavs=navs;

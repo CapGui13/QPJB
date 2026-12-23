@@ -1,7 +1,7 @@
 {
   "base": "e55ddf875a43aeeccf3689e556715bb3c50650f3",
   "reviewedCandidate": "9860cba869556cd35ca074a4d7919d509ca81de9",
-  "review": "Révision explicite du lot pédagogique : 235 exercices carte relus, 24 sièges historiques et quatre tables Ouest protégés ; deux clés versionnées sans renotation historique, trois mains/contexte validés ; catalogue Libre 3105 questions incluant toutes les variantes guidées utiles. Le moteur, le stockage et le catalogue ne sont autorisés qu’aux empreintes présentes, avant/après exactes.",
+  "review": "Révision explicite du lot pédagogique : 235 exercices carte relus, 24 sièges historiques et quatre tables Ouest protégés ; deux clés versionnées sans renotation historique, trois mains/contexte validés ; catalogue Libre 3105 questions incluant toutes les variantes guidées utiles. Le moteur, le stockage et le catalogue ne sont autorisés qu’aux empreintes présentes, avant/après exactes. Correction reprise WebKit : URL des iframe inclut le runtime adopté confirmé, réamorçage unique de Training à la reprise automatique du Quizz sur réseau normal, et fallback de préchauffage authentifié ; aucun changement pédagogique ni de progression.",
   "publicChanges": {
     "entrainement/training-app.js": {
       "before": "ce02143c320eecee36bbb0261881e2f5aa5dd01d95ad76f32aca0586052ad80a",
@@ -22,6 +22,10 @@
     "entrainement/training-originals-data.js": {
       "before": "079d27c13d53be56c7ddcaa0be4e57498e49271c5867cf06725007201d472b60",
       "after": "00b94b2cf363d29ce7307757ba163a750f075414819ffb61dc59a1f9c37d5eac"
+    },
+    "index.html": {
+      "before": "caafef40644e6dbb6caabc0d90d8c586bf666f2d24da7c3c3e2947e4a58ab19a",
+      "after": "fec667425ea55ce1e776824d4122b3b84c63c05e0fad9918f9c0f40af890260a"
     },
     "qpjb-fixed-engine-v55.js": {
       "before": "dfb2a7feb5f510c57a8e3f65956ef31bfd57d55b4f30b450919ddb1676d02bc5",
@@ -49,14 +53,18 @@
     },
     "service-worker.js": {
       "before": "18f1a062566d5de6e5d3b3efcbcf2e8ab1bf247583efa6cce57e3a4b4baddeae",
-      "after": "0bafd09788ed77378bd869bc117a3b2016f9f8534d402a20e8032943c2dbafed"
+      "after": "38bfcc46208d1ce1f24a343d9519587a1b0da26e162ca9efe2a33c3a41a30c8a"
     },
     "site-version.json": {
       "before": "b310652604a305730ebaa00cfe453ee97bbd9914aebc31a194dab12dc269621d",
-      "after": "d74fe08a39f02ba527b25b9c72a94b7806c227ada48f12bf6d9037e2aa5ba47f"
+      "after": "6125fc7deb30ef95488eafd6957fd23641df8b9c70bdb0965e9b9202af48b915"
     }
   },
   "storageChanges": {
+    "index.html": {
+      "before": "98ac8ab4628bc508907fc3e5d140ee618f6f4255ae63de892b49f1de9b492400",
+      "after": "a5e10b7e4bd6ec573ff0661b1f161c65deb52274c88dbea1ff8d3841b006e490"
+    },
     "quizz-parcours-fixe-preview.html": {
       "before": "36561db7b533d48c68abc125a0b9abd2fe78d41f49f200f2af0552582bab971f",
       "after": "47b7fe906e26dda102997aa1c62496451bcc5481c684e97fd149aacf93a55dc2"
