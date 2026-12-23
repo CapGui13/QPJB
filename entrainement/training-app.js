@@ -42,6 +42,47 @@ if(trainingOuterScroll){
 }
 function trainingScrollY(){return trainingOuterScroll?window.parent.scrollY:window.scrollY}
 function trainingScrollTo(y){(trainingOuterScroll?window.parent:window).scrollTo({top:y,left:0,behavior:'instant'})}
+// Les déplacements d'accompagnement sont réservés aux enchères sur écran tactile.
+// Le navigateur garde le contrôle du geste si l'élève touche ou fait défiler.
+let biddingScrollTimer=0;
+function cancelBiddingScroll(){if(biddingScrollTimer)clearTimeout(biddingScrollTimer);biddingScrollTimer=0;}
+for(const type of ['pointerdown','touchstart','wheel','keydown'])window.addEventListener(type,cancelBiddingScroll,{passive:true});
+function mobileBiddingScroll(){
+ return embeddedMode&&!trainingOuterScroll&&view==='quiz'&&cat!=='play'&&
+  window.matchMedia('(max-width:767px), (pointer:coarse)').matches;
+}
+function scheduleBiddingScroll(kind,delay=0){
+ cancelBiddingScroll();
+ if(!mobileBiddingScroll())return;
+ const exercise=id,quiz=document.querySelector('.bidding-unified');
+ biddingScrollTimer=setTimeout(()=>{
+   biddingScrollTimer=0;
+   if(!mobileBiddingScroll()||id!==exercise||!quiz?.isConnected||trainingPendingNav)return;
+   const nav=document.querySelector('#root>.footnav');
+   const usable=Math.min(window.innerHeight,nav?.getBoundingClientRect().top||window.innerHeight);
+   let target=null;
+   if(kind==='entry'){
+     const keyboard=quiz.querySelector('.bidding-free-form');
+     const prompt=quiz.querySelector('.bidding-prompt')?.textContent.trim();
+     const response=keyboard||(prompt==='Quelle est votre enchère ?'?quiz.querySelector('.choices'):null);
+     const hand=quiz.querySelector('.suits');
+     // Ne jamais masquer une consigne spécifique, ni déplacer un exercice qui tient.
+     if(!response||!hand||response.getBoundingClientRect().bottom<=usable-6)return;
+     // Faire apparaître le plus de contenu utile sans dépasser la main.
+     target=Math.min(hand.getBoundingClientRect().top-6,response.getBoundingClientRect().bottom-usable+8);
+     if(target<8)return;
+   }else{
+     const feedback=quiz.querySelector('.qpjb-bidding-answer-area.is-open .feedback,#bidding-free-analysis');
+     if(!feedback)return;
+     const r=feedback.getBoundingClientRect();
+     const wanted=Math.min(r.height,Math.max(130,usable-16));
+     if(r.top>=6&&r.top+wanted<=usable-6)return;
+     target=r.top-8;
+   }
+   window.scrollTo({top:Math.max(0,window.scrollY+target),left:0,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+ },delay);
+}
+
 function trainingReportHeight(){
  if(!trainingOuterScroll||!embeddedMode)return;
  const root=document.getElementById('root');if(!root)return;
@@ -194,6 +235,7 @@ function focusTrainingPage(){
 }
 let trainingTopicsScroll={topics:0,playtopics:0};
 function trainingApplyPage(next,restoreList=false,recordRoute=true){
+ cancelBiddingScroll();
  // An old browser route must never reopen a quarantined or unknown exercise.
  if(next==='quiz'&&!availableExercise(id)){next='list';id='';sessionIds=[];}
  view=next;redoAttempt=null;redoAnswered=false;activeVisitId=null;chosen=null;revealed=false;playSeen=false;forcingChoice=null;distributionChoice=null;biddingDraft='';biddingSequenceDraft=[];biddingSubmitted=null;
@@ -210,6 +252,7 @@ function trainingApplyPage(next,restoreList=false,recordRoute=true){
    requestAnimationFrame(()=>trainingScrollTo(trainingTopicsScroll[next]||0));
  }else trainingScrollTo(0);
  requestAnimationFrame(focusTrainingPage);
+ if(next==='quiz'&&cat!=='play')scheduleBiddingScroll('entry',210);
  if(recordRoute&&embeddedMode){
    window.parent.postMessage({type:'qpjb-training-route',route:{
      view,cat,id,status,ptopic,randomMode,sessionIds:sessionIds.slice()
@@ -417,6 +460,7 @@ function updateBiddingAnswer(x,guided=false){
  if(!area)return false;
  const open=guided?(playSeen||!!p?.done):!!p?.done;
  if(!open){
+  cancelBiddingScroll();
   // Conserver le contenu masqué pendant l'animation inverse : pas de saut brutal.
   area.dataset.openRequested='no';
   area.classList.remove('is-open');
@@ -438,6 +482,7 @@ function updateBiddingAnswer(x,guided=false){
    if(area.isConnected&&area.dataset.openRequested==='yes')area.classList.add('is-open');
   });
  }
+ scheduleBiddingScroll('answer',290);
  return true;
 }
 /* Recliquer sur le choix actif revient à l'écran vierge, sans recharger l'exercice. */
@@ -1398,6 +1443,7 @@ function biddingSubmitFree(event){
  biddingSubmitted={pick,ambiguity:verdict===null};chosen=pick;
  if(verdict!==null)recordAnswer(id,pick,verdict,{answerMode:'free_bid'});
  render();document.getElementById('bidding-free-analysis')?.focus({preventScroll:true});
+ scheduleBiddingScroll('answer',80);
 }
 function biddingAssessFree(ok){
  const x=current();if(!x||!biddingSubmitted?.ambiguity||visibleAnswer(id)?.done||!trainingProgressWriteAllowed())return;

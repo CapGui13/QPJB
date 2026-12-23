@@ -599,3 +599,20 @@ html.qpjb-embedded.qpjb-parent-scroll.qpjb-quiz-active main:has(>.qpjb-bid-quiz)
 .qpjb-embedded #root :is(.distractor-why,.learning-point) strong{
   color:#e1ccf4!important;-webkit-text-fill-color:#e1ccf4!important;
 }
+
+/* Enchères mobile : même position de navigation sur écran court ou long.
+   Le pied reste dans le flux (aucun contenu inaccessible sous les boutons). */
+@media (max-width:767px), (pointer:coarse){
+ html.qpjb-embedded:not(.qpjb-parent-scroll).qpjb-quiz-active:has(.bidding-unified){
+  scroll-padding-bottom:calc(76px + env(safe-area-inset-bottom,0px));
+ }
+ html.qpjb-embedded:not(.qpjb-parent-scroll).qpjb-quiz-active main:has(>.bidding-unified){
+  display:flex!important;flex-direction:column!important;
+  min-height:100dvh!important;padding-bottom:0!important;
+ }
+ html.qpjb-embedded:not(.qpjb-parent-scroll).qpjb-quiz-active main:has(>.bidding-unified)>.footnav{
+  flex:0 0 auto!important;position:sticky;bottom:0;z-index:5;
+  margin-top:auto!important;padding:8px 0 calc(12px + env(safe-area-inset-bottom,0px));
+  background:var(--qpjb-page-dark,#211d27);
+ }
+}
