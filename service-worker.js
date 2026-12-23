@@ -286,11 +286,26 @@ self.addEventListener('fetch', event => {
       if(existing&&Date.now()-existing.time<30000){
         const hit=await existing.promise;if(hit)return hit.clone();
       }
-      const promise=fetch(url.href,{cache:'no-cache',signal:AbortSignal.timeout(30000)}).then(async response=>{
+      const promise=(async()=>{
+        // Le même HTML V55 est déjà dans le cache hors ligne sous son URL
+        // canonique. Le réutiliser seulement si son empreinte est celle de
+        // ce runtime ; un cache ancien ou corrompu ne devient jamais prêt.
+        const canonical=BACKGROUND_FIXED[0],digest=runtimeDigest(url.href);
+        if(digest&&runtimeDigest(canonical)===digest){
+          const cached=await cache.match(canonical);
+          if(await verifiedRuntime(cached,url.href))return await cache.match(canonical);
+        }
+        const response=await fetch(url.href,{cache:'no-cache',signal:AbortSignal.timeout(30000)});
         if(!await verifiedRuntime(response,url.href))return null;
-        try{await cache.put(url.href,response.clone())}catch(_){}
+        try{
+          await cache.put(url.href,response.clone());
+          // Le téléchargement anticipé valide aussi la ressource canonique,
+          // pour que la préparation hors ligne ne retélécharge pas le HTML.
+          if(digest&&runtimeDigest(canonical)===digest&&url.href!==new URL(canonical,self.location.origin).href)
+            await cache.put(canonical,response.clone());
+        }catch(_){}
         return response;
-      }).catch(()=>null);
+      })().catch(()=>null);
       quizWarm.set(url.href,{time:Date.now(),promise});
       const hit=await promise;
       return hit?hit.clone():((await cache.match(request)) || (await cache.match(url.pathname,{ignoreSearch:true})) || new Response(null,{status:503}));

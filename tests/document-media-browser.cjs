@@ -76,7 +76,19 @@ async function scenario(browser,base,legacy){
   await thumb.click();
   await page.waitForFunction(()=>document.querySelector('#lightbox-img-a').naturalWidth>270);
   assert(requests.some(u=>u.includes('/Docs/')&&u.includes('?v=')),'full-size document loaded on demand');
-  await page.waitForFunction(()=>parseFloat(getComputedStyle(document.querySelector('#lightbox-img-a')).opacity)>.98);
+  // The actual HD layer starts at the clicked thumb's position with a square
+  // crop, then expands proportionally to its full aspect ratio.
+  await page.waitForFunction(()=>!!_documentOpening);
+  const opening=await page.evaluate(()=>{
+    const animation=_documentOpening,frames=animation.effect.getKeyframes();
+    const pose=documentThumbPose(imgA(),0),style=document.createElement('div').style;
+    if(pose){style.transform=pose.transform;style.clipPath=pose.clipPath;}
+    return {duration:animation.effect.getTiming().duration,from:frames[0],to:frames.at(-1),pose:pose?{transform:style.transform,clipPath:style.clipPath}:null};
+  });
+  assert.equal(opening.duration,380);
+  assert(opening.pose&&opening.from.transform===opening.pose.transform&&opening.from.clipPath===opening.pose.clipPath,'opening originates at clicked thumbnail');
+  assert.equal(opening.to.transform,'none');
+  await page.waitForFunction(()=>!_documentOpening&&parseFloat(getComputedStyle(document.querySelector('#lightbox-img-a')).opacity)>.98);
   if(!legacy){
     const expectDoc=async index=>{
       await page.waitForFunction(index=>lightboxIdx===index&&!_lbBusy&&document.querySelector('#lightbox-img-a').naturalWidth>270&&document.querySelector('#lightbox-img-a').src===new URL(lightboxImages[index].url,location.href).href,index);
@@ -107,8 +119,45 @@ async function scenario(browser,base,legacy){
     });
     await expectDoc(2);assert.equal(await page.locator('#lightbox-img-b').evaluate(el=>parseFloat(getComputedStyle(el).opacity)),0);
     await page.locator('.lightbox-close').click();
-    await page.waitForFunction(()=>!document.querySelector('#lightbox').classList.contains('open')&&!document.querySelector('#lightbox').classList.contains('closing')&&document.body.style.overflow==='');
-    console.log('DOCUMENT_MOTION_PASS','HD opening, reversal, fast swipe, cancel, close');
+    const closed=()=>page.waitForFunction(()=>!document.querySelector('#lightbox').classList.contains('open')&&!document.querySelector('#lightbox').classList.contains('returning')&&document.body.style.overflow==='');
+    await closed();
+    // Vertical motion follows the finger, short drags settle back, and a
+    // committed drag returns to the visible thumb rather than flying below it.
+    await thumb.click();await page.waitForFunction(()=>imgA().naturalWidth>270&&!_documentOpening&&getComputedStyle(imgA()).opacity==='1');
+    const touch=async(type,dx,dy)=>page.evaluate(({type,dx,dy})=>{
+      const ev=new Event(type,{bubbles:true,cancelable:true}),p={clientX:innerWidth/2+dx,clientY:innerHeight/2+dy};
+      Object.defineProperty(ev,'touches',{value:type==='touchend'?[]:[p]});Object.defineProperty(ev,'changedTouches',{value:[p]});
+      document.dispatchEvent(ev);
+    },{type,dx,dy});
+    await touch('touchstart',0,0);await touch('touchmove',5,35);
+    await page.waitForTimeout(120);
+    const drag=await page.evaluate(()=>({x:new DOMMatrix(getComputedStyle(imgA()).transform).m41,y:new DOMMatrix(getComputedStyle(imgA()).transform).m42,background:getComputedStyle(document.querySelector('#lightbox')).backgroundColor}));
+    assert(Math.abs(drag.x-5)<1&&Math.abs(drag.y-35)<1,'image follows finger exactly');
+    assert.notEqual(drag.background,'rgba(0, 0, 0, 0.95)');
+    await touch('touchend',5,35);
+    await page.waitForFunction(()=>document.querySelector('#lightbox').classList.contains('open')&&getComputedStyle(imgA()).transform==='none');
+    await touch('touchstart',0,0);await touch('touchmove',15,140);
+    await touch('touchend',15,140);
+    const close=await page.evaluate(()=>({returning:document.querySelector('#lightbox').classList.contains('returning'),target:imgA().style.transform,clip:imgA().style.clipPath,pose:(()=>{const p=documentThumbPose(imgA(),0);if(!p)return null;const style=document.createElement('div').style;style.transform=p.transform;style.clipPath=p.clipPath;return {transform:style.transform,clipPath:style.clipPath}})(),busy:_lbBusy}));
+    assert(close.returning&&close.busy&&close.pose&&close.target===close.pose.transform&&close.clip===close.pose.clipPath,'committed gesture returns to the thumbnail');
+    // Extra touch and navigation cannot interrupt close and strand the overlay.
+    await touch('touchstart',0,0);await touch('touchmove',10,55);await touch('touchend',10,55);
+    await page.evaluate(()=>navLightbox(1));await closed();
+    await thumb.click();await page.waitForFunction(()=>imgA().naturalWidth>270&&!_documentOpening&&getComputedStyle(imgA()).opacity==='1');
+    assert.equal(await page.evaluate(()=>lightboxIdx),0,'reopen resets to selected document');
+    // Last thumbnail is outside the visible horizontal strip. No teleportation:
+    // keep the release target close to the finger and fade out.
+    for(let i=1;i<catalogue.images.length;i++){await page.locator('#lightbox-next').click();await expectDoc(i);}
+    assert.equal(await page.evaluate(()=>documentThumbPose(imgA(),lightboxIdx)),null);
+    await touch('touchstart',0,0);await touch('touchmove',0,120);await touch('touchend',0,120);
+    const fallback=await page.evaluate(()=>({target:new DOMMatrix(imgA().style.transform).m42,opacity:imgA().style.opacity}));
+    assert(fallback.target>=120&&fallback.target<=216&&fallback.opacity==='0','offscreen target settles a short distance');
+    await closed();
+    await page.emulateMedia({reducedMotion:'reduce'});
+    await thumb.click();await page.waitForFunction(()=>imgA().naturalWidth>270&&!_documentOpening&&getComputedStyle(imgA()).opacity==='1');
+    assert(await page.evaluate(()=>documentReducedMotion()&&documentThumbPose(imgA(),0)===null));
+    await page.locator('.lightbox-close').click();await closed();
+    console.log('DOCUMENT_MOTION_PASS','HD opening, thumbnail geometry, reversal, fast swipe, cancel, vertical drag and return, reopen, offscreen fallback, reduced motion');
   }
   assert.deepEqual(errors,[]);
   console.log('DOCUMENT_MEDIA_BROWSER_PASS',legacy?'legacy catalogue':'cold start',splash);
@@ -177,6 +226,73 @@ async function offlineScenario(browser,base){
   console.log('DOCUMENTS_UPDATE_PASS','new document downloaded, existing originals reused');
  }finally{updated=false;await context.close()}
 }
+// The official, byte-verified offline V55 HTML also serves the short-lived
+// prewarm response; a corrupted copy must instead be recovered from network.
+async function quizWarmScenario(browser,base){
+ const context=await browser.newContext({...devices['iPhone 12'],locale:'fr-FR',serviceWorkers:'allow'});
+ try{
+  const page=await context.newPage(),errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  await page.addInitScript(()=>Object.defineProperty(navigator,'connection',{configurable:true,value:{effectiveType:'2g',saveData:true}}));
+  await page.goto(base,{waitUntil:'domcontentloaded'});
+  await page.waitForFunction(()=>!!navigator.serviceWorker?.controller,null,{timeout:35000});
+  assert.equal(await page.locator('#quizz-frame').getAttribute('src'),'about:blank');
+  const canonical=new URL('quizz-parcours-fixe-preview.html?v=55-ui3',base).href;
+  const expected=createHash('sha256').update(fs.readFileSync(path.join(site,'quizz-parcours-fixe-preview.html'))).digest('hex');
+  const warm=async url=>page.evaluate(async url=>{
+    const response=await fetch(url,{headers:{'X-QPJB-Prewarm':'1'}});
+    const bytes=await response.arrayBuffer();
+    const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
+    return {status:response.status,digest};
+  },url);
+  const hits=()=>served.filter(url=>url.includes('/quizz-parcours-fixe-preview.html')).length;
+  assert.deepEqual(await warm(canonical),{status:200,digest:expected});
+  const alias=new URL('quizz-parcours-fixe-preview.html?embedded=1&rev=cache-reuse-test',base).href;
+  let previous=hits();
+  assert.deepEqual(await warm(alias),{status:200,digest:expected});
+  assert.equal(hits(),previous,'Verified canonical cache reused without network');
+  // Corrupt the actual runtime cache location, not the in-memory response for
+  // a previous alias. The next fresh prewarm must request and repair it.
+  await page.evaluate(async url=>{
+    let found=false;
+    for(const name of await caches.keys()){
+      const cache=await caches.open(name);
+      if(await cache.match(url)){
+        await cache.put(url,new Response('corrupt V55',{headers:{'content-type':'text/html'}}));found=true;
+      }
+    }
+    if(!found)throw Error('canonical V55 cache missing');
+  },canonical);
+  const repair=new URL('quizz-parcours-fixe-preview.html?embedded=1&rev=cache-repair-test',base).href;
+  previous=hits();
+  assert.deepEqual(await warm(repair),{status:200,digest:expected});
+  assert.equal(hits(),previous+1,'Corrupt canonical refetched once');
+  const repaired=await page.evaluate(async url=>{
+    for(const name of await caches.keys()){
+      const cached=await (await caches.open(name)).match(url);
+      if(cached){
+        const body=await cached.arrayBuffer();
+        return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',body)),b=>b.toString(16).padStart(2,'0')).join('');
+      }
+    }
+    return null;
+  },canonical);
+  assert.equal(repaired,expected,'Canonical cache repaired with exact runtime bytes');
+  const offlineReady=await page.evaluate(()=>new Promise(resolve=>{
+    const channel=new MessageChannel(),timer=setTimeout(()=>resolve(false),90000);
+    channel.port1.onmessage=e=>{clearTimeout(timer);channel.port1.close();resolve(e.data?.ok)};
+    navigator.serviceWorker.controller.postMessage({type:'QPJB_PREFETCH_OFFLINE'},[channel.port2]);
+  }));
+  assert(offlineReady,'Runtime fully available offline');
+  await context.setOffline(true);
+  await page.goto(repair);
+  await page.waitForFunction(()=>!!window.QPJBFixedPilot&&!document.documentElement.classList.contains('qpjb-fixed-boot'));
+  await page.reload();
+  await page.waitForFunction(()=>!!window.QPJBFixedPilot&&!document.documentElement.classList.contains('qpjb-fixed-boot'));
+  assert.deepEqual(errors,[]);
+  console.log('QUIZ_WARM_CACHE_PASS','verified alias without network, corrupt cache recovered, offline exact reload');
+ }finally{await context.close()}
+}
 (async()=>{
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
  const base='http://127.0.0.1:'+server.address().port+'/QPJB/';
@@ -187,6 +303,7 @@ async function offlineScenario(browser,base){
     await scenario(browser,base,false);
     await scenario(browser,base,true);
     await offlineScenario(browser,base);
+    await quizWarmScenario(browser,base);
     console.log('MEDIA_MOBILE_PASS',name);
    }finally{await browser.close()}
   }

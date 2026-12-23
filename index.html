@@ -490,14 +490,14 @@ header{
   overflow:hidden;
   opacity:0;
   pointer-events:none;
-  transition:opacity .24s cubic-bezier(.4,0,.2,1);
+  transition:opacity .34s cubic-bezier(.22,.72,.25,1);
   will-change:opacity;
   -webkit-transform:translateZ(0);
   transform:translateZ(0);
 }
 .lightbox.open{opacity:1;pointer-events:all}
-.lightbox.closing{opacity:0;pointer-events:none;transition:opacity .24s cubic-bezier(.4,0,.2,1)}
-.lightbox.closing .lightbox-img{opacity:0!important;transition:opacity .20s ease-in-out!important}
+.lightbox.returning{pointer-events:none}
+@media(prefers-reduced-motion:reduce){.lightbox{transition-duration:.08s}}
 .lightbox-track{
   display:flex;
   align-items:center;
@@ -1174,10 +1174,37 @@ function applyLightboxZoom() {
 function resetSlots() {
   resetLightboxZoom();
   const a = imgA(), b = imgB();
-  a.style.transition = 'none'; a.style.transform = ''; a.style.opacity = '1';
-  b.style.transition = 'none'; b.style.transform = ''; b.style.opacity = '0'; b.src = '';
+  a.style.transition = 'none'; a.style.transform = ''; a.style.clipPath = ''; a.style.opacity = '1';
+  b.style.transition = 'none'; b.style.transform = ''; b.style.clipPath = ''; b.style.opacity = '0'; b.src = '';
 }
 
+// Match the thumbnail's centre and square crop without distorting the HD image.
+const DOCUMENT_MOTION_EASE = 'cubic-bezier(.22,.72,.25,1)';
+const DOCUMENT_FULL_CLIP = 'inset(0px 0px 0px 0px round 6px)';
+function documentReducedMotion(){return window.matchMedia('(prefers-reduced-motion: reduce)').matches}
+function documentThumbPose(image,index){
+  const thumb=document.querySelectorAll('#images-scroll .img-thumb')[index],strip=document.getElementById('images-scroll');
+  if(!thumb||!strip||!image.offsetWidth||!image.offsetHeight||documentReducedMotion())return null;
+  const r=thumb.getBoundingClientRect(),scroll=strip.getBoundingClientRect();
+  const left=Math.max(r.left,scroll.left,0),right=Math.min(r.right,scroll.right,innerWidth);
+  const top=Math.max(r.top,scroll.top,0),bottom=Math.min(r.bottom,scroll.bottom,innerHeight);
+  if(right-left<r.width*.9||bottom-top<r.height*.9)return null;
+  const track=document.getElementById('lightbox-track').getBoundingClientRect();
+  const w=image.offsetWidth,h=image.offsetHeight,scale=Math.max(r.width/w,r.height/h);
+  const x=r.left+r.width/2-(track.left+track.width/2);
+  const y=r.top+r.height/2-(track.top+track.height/2);
+  const cropX=Math.max(0,(w-r.width/scale)/2),cropY=Math.max(0,(h-r.height/scale)/2);
+  return {transform:`translate(${x}px,${y}px) scale(${scale})`,
+    clipPath:`inset(${cropY}px ${cropX}px ${cropY}px ${cropX}px round ${10/scale}px)`};
+}
+let _documentOpening = null;
+function finishDocumentOpening(freeze=false){
+  if(!_documentOpening)return;
+  const image=imgA(),motion=_documentOpening,style=getComputedStyle(image);
+  const pose=freeze?{transform:style.transform,clipPath:style.clipPath,opacity:style.opacity}:null;
+  _documentOpening=null;motion.cancel();
+  if(pose){image.style.transform=pose.transform;image.style.clipPath=pose.clipPath;image.style.opacity=pose.opacity;}
+}
 let _openTimer = null;
 let _lightboxCloseTimer = null;
 let _lightboxSession = 0;
@@ -1190,7 +1217,9 @@ function openLightbox(i) {
   _lbBusy = false;
   if (_lightboxCloseTimer) { clearTimeout(_lightboxCloseTimer); _lightboxCloseTimer = null; }
   const lightbox = document.getElementById('lightbox');
-  lightbox.classList.remove('closing');
+  lightbox.classList.remove('returning');
+  finishDocumentOpening();
+  lightbox.style.background=lightbox.style.opacity=lightbox.style.transition='';
   lightboxIdx = i;
   resetSlots();
   const image = imgA();
@@ -1212,8 +1241,18 @@ function openLightbox(i) {
       if (session !== _lightboxSession || !lb.classList.contains('open') || imgA() !== image || image.src !== expectedUrl) return;
       requestAnimationFrame(() => requestAnimationFrame(() => {
         if (session !== _lightboxSession || !lb.classList.contains('open') || imgA() !== image || image.src !== expectedUrl) return;
-        image.style.transition = 'opacity .22s cubic-bezier(.4,0,.2,1)';
-        image.style.opacity = '1';
+        const reduced=documentReducedMotion(),pose=documentThumbPose(image,i);
+        image.style.opacity='1';
+        const start=pose?{...pose,opacity:.65}:{transform:'scale(.98)',clipPath:DOCUMENT_FULL_CLIP,opacity:0};
+        const duration=reduced?80:380;
+        if(typeof image.animate==='function'){
+          const motion=image.animate([reduced?{opacity:0}:start,{transform:'none',clipPath:DOCUMENT_FULL_CLIP,opacity:1}],{duration,easing:DOCUMENT_MOTION_EASE});
+          _documentOpening=motion;
+          motion.onfinish=()=>{if(_documentOpening===motion)_documentOpening=null};
+        }else{
+          image.style.opacity='0';void image.offsetWidth;
+          image.style.transition=`opacity ${duration}ms ${DOCUMENT_MOTION_EASE}`;image.style.opacity='1';
+        }
         warmDocuments([i+1,i-1]);
       }));
     }, 0);
@@ -1242,6 +1281,8 @@ function jumpToDocument(dir) {
   lbUpdate(next);
 }
 async function navLightbox(dir) {
+  if(document.getElementById('lightbox').classList.contains('returning'))return;
+  finishDocumentOpening();
   if (_lbBusy) { jumpToDocument(dir); return; }
   const next = lightboxIdx + dir;
   if (next < 0 || next >= lightboxImages.length) return;
@@ -1298,29 +1339,56 @@ async function navLightbox(dir) {
 
 function closeLightbox(e) {
   if (e && e.target !== e.currentTarget && !e.target.classList.contains('lightbox-close')) return;
-  const lb = document.getElementById('lightbox');
-  if (!lb.classList.contains('open')) return;
-  ++_lightboxSession;
-  ++_navGeneration;
-  _pendingDocIndex = null;
-  _lbBusy = false;
-  if (_openTimer) { clearTimeout(_openTimer); _openTimer = null; }
-  if (_lightboxCloseTimer) clearTimeout(_lightboxCloseTimer);
-  // Le document et le fond disparaissent ensemble, puis seulement on nettoie.
-  lb.classList.add('closing');
-  lb.classList.remove('open');
-  _lightboxCloseTimer = setTimeout(() => {
-    _lightboxCloseTimer = null;
-    if (lb.classList.contains('open')) return;
-    imgA().src = ''; imgB().src = '';
-    _docWarmers.clear();resetSlots();
-    imgA().style.opacity = '';
-    imgA().style.transform = '';
-    imgA().style.transition = '';
-    lb.classList.remove('closing');
-    document.querySelectorAll('.lightbox-nav, .lightbox-close').forEach(n => n.style.opacity = '');
-    document.body.style.overflow = '';
-  }, 260);
+  returnDocumentToGallery();
+}
+function returnDocumentToGallery(gesture=false) {
+  const lb=document.getElementById('lightbox');
+  if(!lb.classList.contains('open')||lb.classList.contains('returning'))return;
+  const interrupted=_lbBusy,image=imgA(),reduced=documentReducedMotion();
+  finishDocumentOpening(true);
+  ++_lightboxSession;++_navGeneration;
+  _pendingDocIndex=null;_lbBusy=true;
+  if(_openTimer){clearTimeout(_openTimer);_openTimer=null}
+  if(_lightboxCloseTimer)clearTimeout(_lightboxCloseTimer);
+  const session=_lightboxSession,pose=interrupted?null:documentThumbPose(image,lightboxIdx);
+  const style=getComputedStyle(image),matrix=style.transform==='none'?null:new DOMMatrix(style.transform);
+  // Freeze the actual pose, including any interrupted opening, so release never jumps.
+  image.style.transition='none';
+  image.style.transform=style.transform;image.style.clipPath=style.clipPath==='none'?DOCUMENT_FULL_CLIP:style.clipPath;
+  image.style.opacity=style.opacity;
+  const background=getComputedStyle(lb).backgroundColor;
+  lb.style.transition='none';lb.style.background=background;
+  lb.classList.add('returning');
+  document.querySelectorAll('.lightbox-nav,.lightbox-close').forEach(n=>n.style.opacity='0');
+  void image.offsetWidth;
+  const duration=reduced?80:350;
+  image.style.transition=`transform ${duration}ms ${DOCUMENT_MOTION_EASE}, clip-path ${duration}ms ${DOCUMENT_MOTION_EASE}, opacity ${duration}ms ${DOCUMENT_MOTION_EASE}`;
+  if(pose){
+    image.style.transform=pose.transform;image.style.clipPath=pose.clipPath;image.style.opacity='1';
+  }else{
+    // When the thumbnail is outside the visible strip, continue only a short
+    // distance from the finger instead of launching the image off screen.
+    if(!reduced&&!interrupted){
+      const x=matrix?.m41||0,y=matrix?.m42||0,scale=matrix?Math.hypot(matrix.m11,matrix.m12):1;
+      image.style.transform=`translate(${x}px,${y+(gesture?Math.min(96,innerHeight*.14):0)}px) scale(${scale*.94})`;
+    }
+    image.style.opacity='0';
+  }
+  imgB().style.transition=`opacity ${duration}ms ease`;imgB().style.opacity='0';
+  lb.style.transition=`background-color ${duration}ms ${DOCUMENT_MOTION_EASE}`;
+  lb.style.background='rgba(0,0,0,0)';
+  _lightboxCloseTimer=setTimeout(()=>{
+    _lightboxCloseTimer=null;
+    if(session!==_lightboxSession)return;
+    lb.style.transition='none';lb.style.opacity='0';
+    lb.classList.remove('open','returning');
+    imgA().src='';imgB().src='';_docWarmers.clear();resetSlots();
+    imgA().style.opacity='';imgA().style.transition='';
+    document.querySelectorAll('.lightbox-nav,.lightbox-close').forEach(n=>n.style.opacity='');
+    document.body.style.overflow='';_lbBusy=false;
+    // Keep the invisible overlay out of the hit-test tree before resetting it.
+    requestAnimationFrame(()=>{if(session===_lightboxSession&&!lb.classList.contains('open'))lb.style.transition=lb.style.opacity=lb.style.background=''});
+  },duration+30);
 }
 
 // ── swipe sur la lightbox ──────────────────────────────────────────────
@@ -1421,7 +1489,8 @@ function closeLightbox(e) {
   }
 
   document.addEventListener('touchstart', e => {
-    if (!lb().classList.contains('open')) return;
+    if (!lb().classList.contains('open')||lb().classList.contains('returning')) return;
+    finishDocumentOpening();
     if (_lbBusy && e.touches.length === 1 && activeSwipe) interruptSwipe();
     if (_lbBusy) return;
     // Invalider le nettoyage différé d'un geste annulé si un nouveau geste commence.
@@ -1499,7 +1568,7 @@ function closeLightbox(e) {
       const clampedDy = Math.max(0, dy);
       const progress = Math.min(clampedDy / (window.innerHeight * 0.6), 1);
       const scale = 1 - progress * 0.25;
-      imgA().style.transform = `translateY(${clampedDy}px) scale(${scale})`;
+      imgA().style.transform = `translate(${dx}px,${clampedDy}px) scale(${scale})`;
       lb().style.background = `rgba(0,0,0,${0.95 * (1 - progress)})`;
     }
   }, {passive:false});
@@ -1527,43 +1596,16 @@ function closeLightbox(e) {
     if (swipeDir === 'v') {
       dragOriginX = 0;
       const vy = dy / dt;
-      if (dy > 80 || vy > 0.4) {
-        // Fermeture : l'image glisse vers le bas, le fond disparaît
-        const generation=++_navGeneration,session=_lightboxSession;
-        imgA().style.transition = 'transform .24s ease, opacity .24s ease';
-        imgA().style.transform  = `translateY(${window.innerHeight}px) scale(0.8)`;
-        imgA().style.opacity    = '0';
-        lb().style.transition   = 'background .24s ease';
-        lb().style.background   = 'rgba(0,0,0,0)';
-        setTimeout(() => {
-          if(generation!==_navGeneration||session!==_lightboxSession||!lb().classList.contains('open'))return;
-          // Retirer .open sans flash : on garde opacity:0 inline le temps du nettoyage
-          lb().style.transition = 'none';
-          lb().style.opacity = '0';
-          lb().style.background = 'rgba(0,0,0,0)';
-          lb().classList.remove('open');
-          imgA().src = ''; imgB().src = '';
-          _docWarmers.clear();resetSlots();
-          imgA().style.opacity = '';
-          imgA().style.transform = '';
-          imgA().style.transition = '';
-          // Nettoyer les styles inline au prochain frame, une fois .open retiré
-          requestAnimationFrame(() => {
-            lb().style.transition = '';
-            lb().style.opacity = '';
-            lb().style.background = '';
-          });
-          document.querySelectorAll('.lightbox-nav, .lightbox-close').forEach(n => n.style.opacity = '');
-          document.body.style.overflow = '';
-        }, 240);
+      if (dy > 80 || (dy > 22 && vy > 0.4)) {
+        returnDocumentToGallery(true);
       } else {
         // Annulation : retour en place
         const generation=++_navGeneration,session=_lightboxSession;
-        imgA().style.transition = 'transform .20s ease';
+        imgA().style.transition = `transform 300ms ${DOCUMENT_MOTION_EASE}`;
         imgA().style.transform  = '';
-        lb().style.transition   = 'background .20s ease';
+        lb().style.transition   = `background-color 300ms ${DOCUMENT_MOTION_EASE}`;
         lb().style.background   = '';
-        setTimeout(() => { if(generation===_navGeneration&&session===_lightboxSession){lb().style.transition = ''; showNavs(true)} }, 200);
+        setTimeout(() => { if(generation===_navGeneration&&session===_lightboxSession){lb().style.transition = ''; showNavs(true)} }, 300);
       }
       return;
     }
@@ -2493,11 +2535,12 @@ document.addEventListener('keydown', e => {
 /* Navigateur interne : un seul document QPJB est conservé. */
 let qpjbTrainingReady=false,qpjbTrainingMode='bidding',qpjbTrainingHomeScroll=0;
 let qpjbTrainingActionToken=0;
-function qpjbTrainingWithFade(action){
+function qpjbTrainingWithFade(action,onStarted=null){
  const token=++qpjbTrainingActionToken;
  const attempt=()=>{
    if(token!==qpjbTrainingActionToken)return;
    if(!fadeSwap(action))setTimeout(attempt,75);
+   else if(onStarted)onStarted();
  };
  attempt();
 }
@@ -2624,6 +2667,25 @@ let qpjbQuizzReady=false,qpjbQuizzContentHeight=900,qpjbQuizzHomeScroll=0,qpjbQu
 let qpjbQuizzNavAck=null;
 let qpjbQuizzLoadTimer=0;
 let qpjbQuizzRoute='fixed';
+// Préparer le document V55 sans démarrer son moteur ni lire/écrire la progression.
+// Le service worker possède déjà une réponse préchauffée vérifiée, à usage unique.
+function qpjbQuizzUrl(route='fixed',retry=false){
+ const u=new URL(route==='fixed'?'./quizz-parcours-fixe-preview.html':'./quizz.html',location.href);
+ u.searchParams.set('embedded','1');u.searchParams.set('rev','55-recovery1');
+ if(route==='legacy')u.searchParams.set('legacy','1');
+ if(retry)u.searchParams.set('retry',String(Date.now()));
+ return u;
+}
+let qpjbQuizWarmAt=0,qpjbQuizWarmPending=false;
+function qpjbQuizzWarm(){
+ const frame=document.getElementById('quizz-frame');
+ if(frame.dataset.started||qpjbQuizWarmPending||!qpjbTrainingCanWarm()||document.getElementById('vhome').style.display==='none')return;
+ // Sans contrôleur le transfert serait probablement doublé lors de la navigation.
+ if(!navigator.serviceWorker?.controller||Date.now()-qpjbQuizWarmAt<25000)return;
+ qpjbQuizWarmPending=true;qpjbQuizWarmAt=Date.now();
+ fetch(qpjbQuizzUrl(),{headers:{'X-QPJB-Prewarm':'1'},priority:'low'})
+   .then(response=>response.arrayBuffer()).catch(()=>{}).finally(()=>{qpjbQuizWarmPending=false});
+}
 function qpjbQuizzLoading(on){
  const panel=document.getElementById('quizz-loading');
  panel.hidden=!on;
@@ -2641,11 +2703,7 @@ function qpjbQuizzLoad(retry=false){
  document.getElementById('quizz-loading-actions').hidden=true;
  qpjbQuizzLoading(true);
  if(!retry)qpjbQuizzRoute='fixed';
- const u=new URL(qpjbQuizzRoute==='fixed'?'./quizz-parcours-fixe-preview.html':'./quizz.html',location.href);
- u.searchParams.set('embedded','1');u.searchParams.set('rev','55-recovery1');
- if(qpjbQuizzRoute==='legacy')u.searchParams.set('legacy','1');
- if(retry)u.searchParams.set('retry',String(Date.now()));
- frame.src=u.href;
+ frame.src=qpjbQuizzUrl(qpjbQuizzRoute,retry).href;
  qpjbQuizzLoadTimer=setTimeout(()=>{
    if(qpjbQuizzReady)return;
    panel.classList.add('is-error');
@@ -2685,6 +2743,8 @@ function qpjbQuizzResize(){
  frame.style.height=outer?Math.max(height,qpjbQuizzContentHeight)+'px':(qpjbQuizzSession?'100dvh':'calc(100dvh - 60px)');
 }
 function qpjbQuizzShow(navigate=true){
+ // Lancer immédiatement uniquement quand le fondu est accepté.
+ const start=()=>{if(!document.getElementById('quizz-frame').dataset.started)qpjbQuizzLoad()};
  const apply=()=>{
    const view=document.getElementById('vquizz');
    if(view.style.display==='none')qpjbQuizzHomeScroll=window.scrollY;
@@ -2702,7 +2762,7 @@ function qpjbQuizzShow(navigate=true){
    window.scrollTo(0,0);
    if(navigate)history.pushState({qpjbQuizz:true},'',location.pathname+location.search);
  };
- if(navigate)qpjbTrainingWithFade(apply);
+ if(navigate)qpjbTrainingWithFade(apply,start);
  else apply();
 }
 function qpjbQuizzHide(focus=false){
@@ -2880,6 +2940,17 @@ if(qpjbTrainingCanWarm()){
  if(typeof requestIdleCallback==='function')requestIdleCallback(()=>qpjbTrainingWarm(),{timeout:800});
  else setTimeout(()=>qpjbTrainingWarm(),350);
 }
+const quizEntry=document.querySelector('.training-button[data-training-mode="quizz"]');
+quizEntry?.addEventListener('pointerenter',qpjbQuizzWarm,{passive:true});
+quizEntry?.addEventListener('focus',qpjbQuizzWarm);
+function qpjbScheduleQuizWarm(){
+ if(!qpjbTrainingCanWarm())return;
+ // Après le premier amorçage entraînement, limiter la préparation au réseau normal.
+ if(typeof requestIdleCallback==='function')requestIdleCallback(qpjbQuizzWarm,{timeout:1000});
+ else setTimeout(qpjbQuizzWarm,350);
+}
+if(navigator.serviceWorker?.controller)qpjbScheduleQuizWarm();
+else navigator.serviceWorker?.addEventListener('controllerchange',qpjbScheduleQuizWarm,{once:true});
 </script>
 <script defer src="./site-update.js?v=1"></script>
 </body>

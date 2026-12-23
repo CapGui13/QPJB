@@ -3,7 +3,7 @@ const {chromium,webkit}=require('playwright');
 const base=process.argv[2]||'http://localhost:8000/QPJB/';
 (async()=>{for(const engine of process.env.PW_BROWSER?[({chromium,webkit})[process.env.PW_BROWSER]]:[chromium,webkit])for(const viewport of [{width:320,height:568},{width:375,height:667},{width:768,height:1024}]){
  const browser=await engine.launch(process.env.PW_EXECUTABLE?{executablePath:process.env.PW_EXECUTABLE,args:engine===chromium?['--no-sandbox','--disable-dev-shm-usage']:[]}:{});try{
- const page=await browser.newPage({viewport,hasTouch:true,isMobile:true});const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ const context=await browser.newContext({viewport,hasTouch:true,isMobile:true});const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
  // Wait for the actual interactive milestone, not an arbitrary sleep.
  await page.addInitScript(()=>{Object.defineProperty(navigator,'connection',{configurable:true,value:{effectiveType:'4g',saveData:false}});window.addEventListener('qpjb-splash-finished',()=>{window.__qpjbSplashEnd=performance.now()})});
  await page.goto(base);const button=page.locator('.training-button[data-training-mode="bidding"]');
@@ -122,8 +122,35 @@ const base=process.argv[2]||'http://localhost:8000/QPJB/';
  assert.ok(await frame.locator('html').evaluate(el=>el.scrollWidth<=el.clientWidth+2),'training horizontal overflow '+JSON.stringify(size));
  }
  await page.locator('.training-return').click();await page.locator('#vhome').waitFor({state:'visible'});
+ // The network warm must not initialize a hidden quiz runtime. In particular
+ // legacy revisions, imports and progress may still change until first opening.
+ assert.equal(await page.locator('#quizz-frame').getAttribute('src'),'about:blank');
+ let latestFixed=null;
+ if(viewport.width===320){
+   await page.waitForFunction(()=>!!navigator.serviceWorker?.controller);
+   await page.evaluate(()=>qpjbQuizzWarm());
+   await page.waitForFunction(()=>qpjbQuizWarmAt>0&&!qpjbQuizWarmPending);
+   const other=await page.context().newPage();
+   try{
+     await other.goto(new URL('quizz-parcours-fixe-preview.html',base).href);
+     await other.waitForFunction(()=>!!window.QPJBFixedPilot);
+     if(await other.evaluate(()=>typeof navigator.locks?.request==='function')){
+       await other.locator('#parcours-start').click();
+       await other.locator('#pass').waitFor({state:'visible'});
+       await other.locator('#pass').click();
+       await other.waitForFunction(()=>QPJBFixedPilot.state().active?.answers.length===1);
+       latestFixed=await other.evaluate(()=>localStorage.getItem('qpjb-preview-v55:qpjb-fixed-interface-v53'));
+     }
+   }finally{await other.close()}
+   assert.equal(await page.locator('#quizz-frame').getAttribute('src'),'about:blank');
+ }
  await page.locator('.training-button[data-training-mode="quizz"]').click();
  await page.frameLocator('#quizz-frame').locator('#qpjb-v55-free-return').waitFor({timeout:30000});
+ if(latestFixed){
+   const f=page.frames().find(frame=>frame.url().includes('quizz-parcours-fixe-preview.html'));
+   assert.deepEqual(await f.evaluate(()=>QPJBFixedPilot.state()),JSON.parse(latestFixed),'Quiz opens with newest progress after network warm');
+   assert.equal(await page.evaluate(()=>localStorage.getItem('qpjb-preview-v55:qpjb-fixed-interface-v53')),latestFixed,'Opening did not change saved V55 progress');
+ }
  assert.ok(await page.frameLocator('#quizz-frame').locator('html').evaluate(el=>el.scrollWidth<=el.clientWidth+2),'quiz horizontal overflow');
 
  // Cold transition from V55 to the free quiz: its HTML can paint long before
@@ -132,7 +159,9 @@ const base=process.argv[2]||'http://localhost:8000/QPJB/';
   const cold=await browser.newPage({viewport,hasTouch:true,isMobile:true,serviceWorkers:'block',reducedMotion:'reduce'});
   const coldErrors=[];cold.on('pageerror',e=>coldErrors.push(e.message));
   try{
+   await cold.addInitScript(()=>Object.defineProperty(navigator,'connection',{configurable:true,value:{effectiveType:'2g',saveData:true}}));
    await cold.goto(base);await cold.waitForFunction(()=>document.querySelector('#splash').classList.contains('fade-out'));
+   assert(await cold.evaluate(()=>!qpjbTrainingCanWarm()&&qpjbQuizWarmAt===0&&document.querySelector('#quizz-frame').getAttribute('src')==='about:blank'));
    await cold.locator('.training-button[data-training-mode="quizz"]').click();
    const q=cold.frameLocator('#quizz-frame'),free=q.locator('#qpjb-v55-free-return');
    await free.waitFor({timeout:30000});
