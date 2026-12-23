@@ -32,6 +32,10 @@ const server=http.createServer((req,res)=>{
     'qpjb-sef-entrainement-v22':JSON.stringify({'SEF-001-1':{seen:true,ok:true,attempts:5}}),
     'unrelated-key':'do not export'};
    await page.evaluate(sample=>{for(const [k,v] of Object.entries(sample))localStorage.setItem(k,v)},sample);
+   assert.equal(await page.locator('#qpjb-backup-controls').isVisible(),false,'Backup controls are not exposed on the home screen');
+   assert.equal(await page.getByRole('button',{name:'Sauvegarder / restaurer ma progression'}).count(),0,'Hidden backup is excluded from accessibility tree');
+   // Re-enable presentation only in the test, then exercise the original real buttons.
+   await page.locator('#qpjb-backup-controls').evaluate(el=>el.removeAttribute('data-qpjb-feature-hidden'));
    await page.getByRole('button',{name:'Sauvegarder / restaurer ma progression'}).click();
    await page.locator('#qpjb-global-backup-panel').waitFor({state:'visible'});
    const exported=page.waitForEvent('download');

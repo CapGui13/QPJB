@@ -126,6 +126,9 @@ async function offlineScenario(browser,base){
   await page.waitForFunction(()=>document.querySelector('#splash').classList.contains('fade-out'));
   assert.equal(await page.locator('#training-frame').getAttribute('src'),'about:blank','Save-data skips eager training preparation');
   // User explicitly opts in on the constrained emulated network; stays opted in on reload.
+  assert.equal(await page.locator('#qpjb-offline-controls').isVisible(),false,'Offline controls stay hidden on the home screen');
+  // Reveal the retained control only inside this regression test.
+  await page.locator('#qpjb-offline-controls').evaluate(el=>el.removeAttribute('data-qpjb-feature-hidden'));
   await page.locator('#qpjb-offline-download').click();
   await page.waitForFunction(()=>document.querySelector('#docs-offline-status')?.dataset.ready==='true',null,{timeout:90000});
   const entries=await page.evaluate(async()=>{
