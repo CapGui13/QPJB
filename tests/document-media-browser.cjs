@@ -291,6 +291,26 @@ async function quizWarmScenario(browser,base){
   await page.waitForFunction(()=>!!window.QPJBFixedPilot&&!document.documentElement.classList.contains('qpjb-fixed-boot'));
   assert.deepEqual(errors,[]);
   console.log('QUIZ_WARM_CACHE_PASS','verified alias without network, corrupt cache recovered, offline exact reload');
+  // The expanded free catalogue is packed into the verified cached HTML. It must
+  // be usable offline without requesting its source module as a separate resource.
+  await page.goto(new URL('quizz.html?legacy=1',base).href);
+  await page.waitForFunction(()=>!!window.QPJBFixeQuizLibre&&document.querySelector('#new'));
+  const added=await page.evaluate(()=>QPJBFixeQuizLibre.additions.find(q=>q.id.startsWith('QPJB-')));
+  assert(added,'Newly selectable guided case available offline');
+  await page.evaluate(q=>localStorage.setItem('qpjb-sef-entrainement-v22',JSON.stringify({[q.id]:{seen:true,ok:false,lastResult:'wrong',attempts:1}})),added);
+  await page.reload();
+  await page.locator('#topic').selectOption(added.theme);await page.locator('#difficulty').selectOption(String(added.difficulty));
+  await page.locator('#selection-mode').selectOption('review');await page.locator('#new').click();
+  await page.locator('#body .hand').waitFor();
+  assert.equal((await page.locator('#body .hand .suit .rank').allTextContents()).join('|'),added.hand.map(x=>x.join('')).join('|'));
+  await page.locator('#show-choices').click();
+  await page.locator('#answers button').filter({hasText:added.answer}).click();
+  await page.locator('.feedback').waitFor();
+  const outcome=await page.evaluate(id=>JSON.parse(localStorage.getItem('qpjb-sef-entrainement-v22'))[id],added.id);
+  assert.equal(outcome.lastResult,'correct');assert.equal(outcome.attempts,2);
+  assert.deepEqual(errors,[],'Offline expanded free quiz has no runtime errors');
+  console.log('QUIZ_FIXED_FREE_OFFLINE_PASS',added.id);
+
  }finally{await context.close()}
 }
 (async()=>{

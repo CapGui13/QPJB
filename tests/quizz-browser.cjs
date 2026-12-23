@@ -19,7 +19,9 @@ const server=http.createServer((req,res)=>{
    const html=fs.readFileSync(file,'utf8');
    const marker='function render(){\n const x=deck[position];stats();';
    if(!html.includes(marker))throw Error('Missing quiz observation point');
-   res.end(html.replace(marker,marker+'\n window.__qpjbTestCurrent=x?JSON.parse(JSON.stringify(x)):null;'));
+   const catalogMarker='const FREE_EXERCISES=freeCatalogue.cards;';
+   if(!html.includes(catalogMarker))throw Error('Missing free catalogue observation point');
+   res.end(html.replace(catalogMarker,catalogMarker+'\n window.__qpjbTestCatalog={count:FREE_EXERCISES.length,base:DATA.exercises.length,ids:FREE_EXERCISES.map(q=>q.id),added:QPJBFixeQuizLibre.additions,aliases:QPJBFixeQuizLibre.aliases,blocked:QPJBFixeQuizLibre.blocked};').replace(marker,marker+'\n window.__qpjbTestCurrent=x?JSON.parse(JSON.stringify(x)):null;'));
    return;
   }
   fs.createReadStream(file).pipe(res);
@@ -653,6 +655,46 @@ const server=http.createServer((req,res)=>{
     assert.equal(motionRecord.lastResult,'correct','Answer remains recorded after animated folding');
     await motion.close();
   }finally{await motionContext.close()}
+
+  const extensionContext=await browser.newContext({...devices['iPhone 12'],locale:'fr-FR',reducedMotion:'reduce'});
+  try{
+    const extension=await extensionContext.newPage();extension.on('pageerror',e=>errors.push(e.message));
+    const url='http://127.0.0.1:8766/QPJB/quizz.html?legacy=1&test-observe=1';
+    await extension.goto(url,{waitUntil:'domcontentloaded'});
+    await extension.locator('#new').waitFor();
+    const catalogue=await extension.evaluate(()=>window.__qpjbTestCatalog);
+    assert.equal(new Set(catalogue.ids).size,catalogue.count);
+    assert.equal(catalogue.base,3008,'legacy programme bootstrap unchanged');
+    assert(catalogue.added.length>0&&Object.keys(catalogue.aliases).length>0);
+    for(const alias of Object.keys(catalogue.aliases))assert(!catalogue.ids.includes(alias)&&catalogue.ids.includes(catalogue.aliases[alias]));
+    for(const id of Object.keys(catalogue.blocked))assert(!catalogue.ids.includes(id));
+    // Select any added question in the ordinary 'À retravailler' filter. Existing
+    // records are separate; an old fixed journal must remain byte-identical.
+    const q=catalogue.added.find(q=>q.id.startsWith('QPJB-'));
+    const fixedKey='qpjb-preview-v55:qpjb-fixed-interface-v53',oldFixed='{"old-journal-test":true}';
+    await extension.evaluate(({q,fixedKey,oldFixed})=>{
+      localStorage.setItem('qpjb-sef-entrainement-v22',JSON.stringify({[q.id]:{seen:true,ok:false,lastResult:'wrong',attempts:1}}));
+      localStorage.setItem(fixedKey,oldFixed);
+    },{q,fixedKey,oldFixed});
+    await extension.reload({waitUntil:'domcontentloaded'});
+    await extension.locator('#topic').selectOption(q.theme);
+    await extension.locator('#difficulty').selectOption(String(q.difficulty));
+    await extension.locator('#selection-mode').selectOption('review');
+    await extension.locator('#new').click();
+    await extension.waitForFunction(()=>window.__qpjbTestCurrent);
+    assert.equal(await extension.evaluate(()=>window.__qpjbTestCurrent.id),q.id);
+    assert.equal((await extension.locator('#body .hand .suit .rank').allTextContents()).join('|'),q.hand.map(x=>x.join('')).join('|'));
+    await extension.locator('#free-answer').click();
+    await extension.locator('#bid-keypad.is-open').waitFor();
+    const parsed=String(q.answer).match(/^([1-7])(SA|[♣♦♥♠])$/);
+    for(const key of parsed?[parsed[1],parsed[2]]:[q.answer])await extension.locator('#bid-keypad [data-bid-key="'+key+'"]').click();
+    assert.equal(await extension.locator('#free-answer').inputValue(),q.answer);
+    await extension.locator('#free-form button[type=submit]').click();
+    await extension.locator('.feedback').waitFor();
+    const record=await extension.evaluate(({id,fixedKey})=>({free:JSON.parse(localStorage.getItem('qpjb-sef-entrainement-v22'))[id],fixed:localStorage.getItem(fixedKey)}),{id:q.id,fixedKey});
+    assert.equal(record.free.lastResult,'correct');assert.equal(record.free.assisted,false);assert.equal(record.free.attempts,2);assert.equal(record.fixed,oldFixed);
+    console.log('FIXED_FREE_BROWSER_PASS '+catalogue.count+' selectable; filters, answer, legacy record unchanged');
+  }finally{await extensionContext.close()}
 
   assert.deepEqual(errors,[],'No JavaScript runtime exceptions');
   console.log('Quizz browser: PASS ('+engine+')');

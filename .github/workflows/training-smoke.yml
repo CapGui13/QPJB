@@ -438,7 +438,11 @@ jobs:
         run: |
           node tests/lot3-offline-performance.cjs
           node tests/v55-multitab.cjs http://127.0.0.1:8765/QPJB/
-          node tests/qpjb-progress-backup-browser.cjs
+          # Exercise the actual packed V55 and current quiz; the source stub
+          # deliberately still points at immutable historical segments.
+          mkdir -p /tmp/public/tests
+          cp tests/qpjb-progress-backup-browser.cjs /tmp/public/tests/
+          node /tmp/public/tests/qpjb-progress-backup-browser.cjs
           node tests/post-audit-resilience.cjs /tmp/public
       - name: Géométrie et interaction
         run: node tests/lot4-interface.cjs
@@ -550,7 +554,11 @@ jobs:
         run: |
           node tests/lot3-offline-performance.cjs
           node tests/v55-multitab.cjs http://127.0.0.1:8765/QPJB/
-          node tests/qpjb-progress-backup-browser.cjs
+          # Exercise the actual packed V55 and current quiz; the source stub
+          # deliberately still points at immutable historical segments.
+          mkdir -p /tmp/public/tests
+          cp tests/qpjb-progress-backup-browser.cjs /tmp/public/tests/
+          node /tmp/public/tests/qpjb-progress-backup-browser.cjs
           node tests/post-audit-resilience.cjs /tmp/public
       - name: Géométrie et interaction
         run: node tests/lot4-interface.cjs

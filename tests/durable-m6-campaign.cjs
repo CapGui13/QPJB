@@ -151,11 +151,23 @@ if(require.main===module){
   let editorialView;
   if(fs.existsSync(editorialPath)){
    // The M7 verifier compares the entire embedded catalogue against its
-   // immutable approved object, plus the single explicitly listed V23 relabel.
+   // immutable approved object, the explicitly listed V23 relabel and the
+   // two exact, separately pinned pedagogical corrections.
    // Do not whitelist a candidate HTML hash (UI changes are irrelevant).
    cp.execFileSync(process.execPath,[editorialPath],{cwd:root,encoding:'utf8',maxBuffer:24*1024*1024});
    const ed=require('../quizz-editorial-s1.js');
-   editorialView=q=>ed.diagnosticView(q.id==='SEF-L05-014'&&q.caseFamily==='V23-1m-contre-punitif-sur-intervention-1SA-10H'?{...q,caseFamily:'V22-1m-contre-punitif-sur-intervention-1SA-10H'}:q);
+   const pinnedCatalogue=sha=>data(cp.execFileSync('git',['cat-file','blob',sha],{cwd:root,encoding:'utf8',maxBuffer:24*1024*1024}));
+   const ids=new Set(['SEF-L19-005','SEF-L27-001']);
+   const original=new Map(pinnedCatalogue('d8bf41c35a9307ffa2525c4671474bacb116a654').filter(q=>ids.has(q.id)).map(q=>[q.id,q]));
+   const reviewed=new Map(pinnedCatalogue('22bb64932d94e3c3097d10b9573a863da3fc4c02').filter(q=>ids.has(q.id)).map(q=>[q.id,q]));
+   assert(original.size===ids.size&&reviewed.size===ids.size,'Incomplete pinned editorial review');
+   editorialView=q=>{
+    if(reviewed.has(q.id)){
+     assert(GUARDS.sameHistorical(q,reviewed.get(q.id)),'Unapproved reviewed exercise '+q.id);
+     return ed.diagnosticView(original.get(q.id));
+    }
+    return ed.diagnosticView(q.id==='SEF-L05-014'&&q.caseFamily==='V23-1m-contre-punitif-sur-intervention-1SA-10H'?{...q,caseFamily:'V22-1m-contre-punitif-sur-intervention-1SA-10H'}:q);
+   };
    // This projection is for historical comparison only; the candidate simulation
    // still runs with the actual V23 family and the untouched candidate data.
   }

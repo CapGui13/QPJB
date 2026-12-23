@@ -353,6 +353,8 @@ for(const [id,revision] of Object.entries(revisedSefNov2126)){
  revisedSefProgress=true;
 }
 if(revisedSefProgress){try{testStorage.setItem(saveKey,JSON.stringify(saved))}catch(e){}}
+const michaelsRevisionMigration=QPJBRevisionsV17.reviseMichaelsFree(saved);
+if(michaelsRevisionMigration.changed){saved=michaelsRevisionMigration.records;try{testStorage.setItem(saveKey,JSON.stringify(saved))}catch(_){}}
 let deck=[],position=0,answered=false,selection=null,sessionResults={},sessionChoices={},sessionStages={};
 const parcoursKey='qpjb-sef-parcours-v25';
 const legacyParcoursKey='qpjb-sef-parcours-01';
@@ -888,7 +890,7 @@ function submitFreeAnswerNow(x){
  stage.error='';
  if(bid===x.answer){finalizeAnswerNow(x,bid,'libre');return}
  stage.firstGuess=bid;stage.freeWrong=true;stage.choicesShown=true;
- if(sessionType==='fixed'){fixedState.active.draft=bid;if(!fixedSave())return}
+ if(sessionType==='fixed'){if(!fixedEngine.setDraft(fixedState,bid)||!fixedSave())return}
  transitionToChoices();
 }
 function quizReplaceContent(renderContent,target){
@@ -1050,7 +1052,7 @@ function recordAttempt(x,result,choice,meta={}){
     attempts,correct,wrong,skipped,streak:result==='correct'&&!assisted?(Number(prev.streak)||0)+1:0,
     independentCorrect:(Number(prev.independentCorrect)||0)+(result==='correct'&&!assisted?1:0),
     assistedCorrect:(Number(prev.assistedCorrect)||0)+(result==='correct'&&assisted?1:0),
-    first:prev.first||at,last:at,history};
+    first:prev.first||at,last:at,history,...(x.id===QPJBRevisionsV17.MICHAELS_REVISION.id?{pedagogicalRevision:QPJBRevisionsV17.MICHAELS_REVISION.version}:{})};
   try{testStorage.setItem(saveKey,JSON.stringify(saved))}catch(e){}
 
 }
@@ -1512,10 +1514,14 @@ function fixedStart(kind='main'){return fixedAction(()=>fixedStartNow(kind))}
 function fixedStartNow(kind='main'){
  if(fixedError)return;
  if(!fixedState.active&&!fixedEngine.start(fixedState,kind))return;
- const a=fixedState.active;sessionType='fixed';deck=a.ids.map(id=>fixedDisplayById.get(id));
+ const a=fixedState.active;sessionType='fixed';deck=a.ids.map((id,i)=>{
+   const q=fixedDisplayById.get(id),revision=a.answers[i]?a.answers[i].gradingRevision:(i===a.answers.length&&a.draft?a.draftRevision:fixedEngine.currentRevision(id));
+   const answer=fixedEngine.answerFor(id,revision);
+   return answer===q.answer?q:{...q,answer,explain:'Cette tentative conserve sa notation antérieure. La réponse attendue désormais est '+q.answer+'. '+q.explain};
+ });
  sessionResults={};sessionStages={};sessionChoices={};bidKeyboardOpen=false;
  for(const [i,v] of a.answers.entries()){
-   const result=v.mode==='skip'?'skipped':v.choice===fixedEngine.cards[v.id].answer?'correct':'wrong';
+   const result=v.mode==='skip'?'skipped':v.choice===fixedEngine.answerFor(v.id,v.gradingRevision)?'correct':'wrong';
    sessionResults[i]={result,choice:v.choice,mode:v.mode,assisted:v.mode==='qcm',hadFreeError:!!(v.firstGuess||v.historicalError),firstGuess:v.firstGuess};
    sessionStages[i]={choicesShown:v.mode==='qcm',freeWrong:!!(v.firstGuess||v.historicalError),firstGuess:v.firstGuess,draft:'',error:''};
  }

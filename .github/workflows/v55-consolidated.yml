@@ -149,8 +149,10 @@ jobs:
           git diff --exit-code fd6a0c3825a43d6421c017ecc0239990332f3660 a626cafc580c3a88a7ef892ba9ea9a896a12ad4c -- v55-src ':!v55-src/011.css' ':!v55-src/041.js.before.js' ':!v55-src/assembly.json' qpjb-fixed-entry-v55.js qpjb-fixed-nav-v55.js qpjb-fixed-engine-v55.js entrainement/training-data-play.js entrainement/training-originals-data.js
           # Live source equivalence requires the independently pinned reviewed
           # commit when any protected source changes relative to the attested base.
-          git diff --exit-code "$BASE" -- qpjb-fixed-entry-v55.js qpjb-fixed-nav-v55.js qpjb-fixed-engine-v55.js
-          protected=(v55-src entrainement/training-data.js entrainement/training-data-bidding.js entrainement/training-data-play.js entrainement/training-originals-data.js)
+          git diff --exit-code "$BASE" -- qpjb-fixed-entry-v55.js qpjb-fixed-nav-v55.js
+          # The narrowly versioned grading migration is separately referenced
+          # by the reviewed commit and exact public/storage byte manifest.
+          protected=(qpjb-fixed-engine-v55.js v55-src entrainement/training-data.js entrainement/training-data-bidding.js entrainement/training-data-play.js entrainement/training-originals-data.js)
           if ! git diff --quiet "$BASE" -- "${protected[@]}"; then
             REVIEWED=$(python -c 'import json;print(json.load(open("docs/v55-reviewed-changes.json"))["reviewedCandidate"])')
             test "$(python -c 'import json;print(json.load(open("docs/v55-reviewed-changes.json"))["base"])')" = "$BASE"
@@ -230,7 +232,9 @@ jobs:
           npx playwright install --with-deps chromium webkit
           git worktree add --detach /tmp/reference 70444e8591b3e3f4bf450e38bd3f0afd63b63293
           python scripts/build_public_site.py --output /tmp/public
-          python -c "import runpy,pathlib; r=pathlib.Path('/tmp/reference'); pathlib.Path('/tmp/public/v55-benchmark-baseline.html').write_bytes(runpy.run_path(str(r/'scripts/build_public_site.py'))['compile_v55'](r,packed=False))"
+          mkdir -p /tmp/public/v55-benchmark-baseline
+          python -c "import runpy,pathlib; r=pathlib.Path('/tmp/reference'); pathlib.Path('/tmp/public/v55-benchmark-baseline/v55-benchmark-baseline.html').write_bytes(runpy.run_path(str(r/'scripts/build_public_site.py'))['compile_v55'](r,packed=False))"
+          cp /tmp/reference/qpjb-fixed-engine-v55.js /tmp/reference/qpjb-fixed-nav-v55.js /tmp/public/v55-benchmark-baseline/
           ln -s . /tmp/public/QPJB
           python -m http.server 8765 --directory /tmp/public --bind 127.0.0.1 >/tmp/http.log 2>&1 &
           set -o pipefail

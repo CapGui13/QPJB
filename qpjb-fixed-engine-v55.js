@@ -4,8 +4,13 @@ function createFixedEngine(program, cards) {
   const clone=x=>JSON.parse(JSON.stringify(x));
   const empty=()=>({schema,planId,history:[],active:null});
   function bid(v){return typeof v==='string'&&/^(?:[1-7](?:♣|♦|♥|♠|SA)|Passe|Contre|Surcontre)$/.test(v)}
-  function answerValid(a,id){return a&&a.id===id&&(!Object.hasOwn(a,'historicalError')||(a.historicalError===true&&a.firstGuess===null&&a.mode!=='free'))&&['free','qcm','skip'].includes(a.mode)&&(a.firstGuess===null||(bid(a.firstGuess)&&a.firstGuess!==cards[id].answer&&a.mode!=='free'))&&(a.mode==='free'?a.choice===cards[id].answer:a.mode==='qcm'?cards[id].choices.includes(a.choice):a.choice===null);}
-  function outcome(a){return (a.firstGuess||a.historicalError)?'wrong':a.mode==='skip'?'skip':a.choice!==cards[a.id].answer?'wrong':a.mode==='qcm'?'help':'correct';}
+  // Keys of archived attempts must never be recalculated from today's corrigé.
+  const keyRevisions=Object.freeze({'QPJB-V40-S27Q7':['3♣','2SA'],'SEF-L19-005':['4♣','2♠']});
+  const isTarget=id=>Object.hasOwn(keyRevisions,id)&&Object.hasOwn(cards,id);
+  const currentRevision=id=>isTarget(id)&&cards[id].answer===keyRevisions[id][1]?1:undefined;
+  const answerFor=(id,revision)=>isTarget(id)?keyRevisions[id][revision===1?1:0]:cards[id]?.answer;
+  function answerValid(a,id){const key=answerFor(id,a?.gradingRevision);return a&&a.id===id&&(!Object.hasOwn(a,'gradingRevision')||(isTarget(id)&&a.gradingRevision===1))&&(!Object.hasOwn(a,'historicalError')||(a.historicalError===true&&a.firstGuess===null&&a.mode!=='free'))&&['free','qcm','skip'].includes(a.mode)&&(a.firstGuess===null||(bid(a.firstGuess)&&a.firstGuess!==key&&a.mode!=='free'))&&(a.mode==='free'?a.choice===key:a.mode==='qcm'?cards[id].choices.includes(a.choice):a.choice===null);}
+  function outcome(a){return (a.firstGuess||a.historicalError)?'wrong':a.mode==='skip'?'skip':a.choice!==answerFor(a.id,a.gradingRevision)?'wrong':a.mode==='qcm'?'help':'correct';}
   function facts(s){
     const pending=new Map();let cursor=s.migrationStart??0,remedies=0,serial=0;
     for(const id of s.migrationPending||[])pending.set(id,{id,first:++serial});
@@ -20,11 +25,12 @@ function createFixedEngine(program, cards) {
   }
   function expected(s,kind){const f=facts(s);if(kind==='main')return f.next?f.next.ids.slice():[];if(kind==='remedy')return f.allowed?f.pending.slice(0,maxLot):[];return [];}
   function start(s,kind){if(s.active)return false;const ids=expected(s,kind);if(!ids.length)return false;s.active={kind,ids,answers:[],draft:null};return true;}
-  function answer(s,mode,choice,firstGuess=null){const a=s.active;if(!a||a.answers.length>=a.ids.length)return false;const v={id:a.ids[a.answers.length],mode,choice,firstGuess};if(a.draft!==null&&a.draft!==firstGuess||!answerValid(v,v.id))return false;a.answers.push(v);a.draft=null;return true;}
+  function setDraft(s,choice){const a=s.active;if(!a||a.answers.length>=a.ids.length||a.draft!==null)return false;const id=a.ids[a.answers.length];if(!bid(choice)||choice===answerFor(id,currentRevision(id)))return false;a.draft=choice;if(currentRevision(id)===1)a.draftRevision=1;return true;}
+  function answer(s,mode,choice,firstGuess=null){const a=s.active;if(!a||a.answers.length>=a.ids.length)return false;const id=a.ids[a.answers.length],v={id,mode,choice,firstGuess};if(isTarget(id)&&(a.draftRevision===1||a.draft===null&&currentRevision(id)===1))v.gradingRevision=1;if(a.draft!==null&&a.draft!==firstGuess||!answerValid(v,v.id))return false;a.answers.push(v);a.draft=null;delete a.draftRevision;return true;}
   function finish(s){if(!s.active||s.active.answers.length!==s.active.ids.length)return false;s.history.push(clone(s.active));s.active=null;return true;}
-  function validateLot(s,lot,complete){if(!lot||!Array.isArray(lot.ids)||!Array.isArray(lot.answers))throw Error('Séance illisible');const ids=expected(s,lot.kind);if(!ids.length||JSON.stringify(lot.ids)!==JSON.stringify(ids))throw Error('Tirage incompatible');if(lot.draft!==null&&(!bid(lot.draft)||complete||lot.answers.length>=ids.length||lot.draft===cards[ids[lot.answers.length]].answer))throw Error('Brouillon incohérent');if(lot.answers.length>ids.length||(complete&&lot.answers.length!==ids.length)||!lot.answers.every((a,i)=>answerValid(a,ids[i])))throw Error('Réponses incohérentes');}
+  function validateLot(s,lot,complete){if(!lot||!Array.isArray(lot.ids)||!Array.isArray(lot.answers))throw Error('Séance illisible');const ids=expected(s,lot.kind);if(!ids.length||JSON.stringify(lot.ids)!==JSON.stringify(ids))throw Error('Tirage incompatible');if(Object.hasOwn(lot,'draftRevision')&&(lot.draftRevision!==1||lot.draft===null||!isTarget(ids[lot.answers.length])))throw Error('Révision de brouillon incohérente');if(lot.draft!==null&&(!bid(lot.draft)||complete||lot.answers.length>=ids.length||lot.draft===answerFor(ids[lot.answers.length],lot.draftRevision)))throw Error('Brouillon incohérent');if(lot.answers.length>ids.length||(complete&&lot.answers.length!==ids.length)||!lot.answers.every((a,i)=>answerValid(a,ids[i])))throw Error('Réponses incohérentes');}
   function load(raw){const p=typeof raw==='string'?JSON.parse(raw):clone(raw);if(!p||p.schema!==schema||p.planId!==planId||!Array.isArray(p.history)||!Object.hasOwn(p,'active'))throw Error('Progression incompatible avec ce prototype');const s=empty();if(Object.hasOwn(p,'migrationStart')||Object.hasOwn(p,'migrationPending')){if(!Number.isInteger(p.migrationStart)||p.migrationStart<0||p.migrationStart>blocks.length||!Array.isArray(p.migrationPending)||new Set(p.migrationPending).size!==p.migrationPending.length||p.migrationPending.some(id=>!Object.hasOwn(cards,id)))throw Error('Position historique invalide');s.migrationStart=p.migrationStart;s.migrationPending=clone(p.migrationPending);}for(const lot of p.history){validateLot(s,lot,true);s.history.push(clone(lot));}if(p.active!==null){validateLot(s,p.active,false);s.active=clone(p.active);}return s;}
-  return {empty,facts,expected,start,answer,finish,load,outcome,threshold,maxLot,blocks,cards};
+  return {empty,facts,expected,start,answer,finish,load,outcome,answerFor,currentRevision,setDraft,threshold,maxLot,blocks,cards};
 }
 if(typeof module!=='undefined'&&module.exports)module.exports=createFixedEngine;
 
@@ -36,7 +42,7 @@ function createPrototypeEngine(program, cards) {
   const clone=x=>JSON.parse(JSON.stringify(x));
   const empty=()=>({schema,planId,history:[],active:null});
   function answerValid(a,id){return a&&a.id===id&&['choice','help'].includes(a.mode)&&((a.mode==='choice'&&cards[id].choices.includes(a.choice))||(a.mode==='help'&&a.choice===null));}
-  function outcome(a){return a.mode==='help'?'help':a.choice===cards[a.id].answer?'correct':'wrong';}
+  function outcome(a){return a.mode==='help'?'help':a.choice===(a.id==='QPJB-V40-S27Q7'?'3♣':a.id==='SEF-L19-005'?'4♣':cards[a.id].answer)?'correct':'wrong';}
   function facts(s){
     const pending=new Map();let cursor=0,remedies=0,serial=0;
     for(const lot of s.history){
@@ -74,10 +80,10 @@ function createFixedMigration(E, prototypeEngine, compatibleIds) {
  }
  function legacyAnswer(a,id){
   if(!compat.has(id)||!object(a)||a.id!==id||typeof a.assisted!=='boolean'||(a.hadFreeError!==undefined&&typeof a.hadFreeError!=='boolean'))return null;
-  const q=cards[id], guess=a.firstGuess??null, had=a.hadFreeError===true||guess!==null;
-  if(guess!==null&&(!bid(guess)||guess===q.answer))return null;
+  const q=cards[id], key=E.answerFor(id), guess=a.firstGuess??null, had=a.hadFreeError===true||guess!==null;
+  if(guess!==null&&(!bid(guess)||guess===key))return null;
   if(a.result==='skipped'&&a.choice==null)return {id,mode:'skip',choice:null,firstGuess:guess,...(had&&guess===null?{historicalError:true}:{})};
-  if(!['correct','wrong'].includes(a.result)||!q.choices.includes(a.choice)||(a.choice===q.answer)!==(a.result==='correct'))return null;
+  if(!['correct','wrong'].includes(a.result)||!q.choices.includes(a.choice)||(a.choice===key)!==(a.result==='correct'))return null;
   return {id,mode:a.result==='correct'&&!a.assisted&&!had?'free':'qcm',choice:a.choice,firstGuess:guess,...(had&&guess===null?{historicalError:true}:{})};
  }
  function protoAnswer(a){return {id:a.id,mode:a.mode==='help'?'skip':'qcm',choice:a.choice,firstGuess:null};}

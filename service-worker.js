@@ -308,7 +308,7 @@ self.addEventListener('fetch', event => {
       })().catch(()=>null);
       quizWarm.set(url.href,{time:Date.now(),promise});
       const hit=await promise;
-      return hit?hit.clone():((await cache.match(request)) || (await cache.match(url.pathname,{ignoreSearch:true})) || new Response(null,{status:503}));
+      return hit?hit.clone():((await compatibleHit(cache,request,url)) || new Response(null,{status:503}));
     }
     const kind = mediaKind(url);
     const immutableMedia = !!kind;

@@ -64,10 +64,20 @@ async function offline(engine,viewport){
       cat=x.category==='encheres'?x.theme:'play';ptopic=x.category==='encheres'?'all':x.playTopic;status='all';sessionQuizStates.clear();id=x.id;
       if(!rel().some(q=>q.id===x.id))throw Error('missing from theme');
       trainingApplyPage('quiz',false,false);
-      const expectedPrompt=x.category==='entame'?'Quelle carte entamez-vous en Sud ?':reviewedText.prompts[x.id]||x.prompt;
-      const expectedSolution=reviewedText.solutions[x.id]||x.solution;
+      const expectedPrompt=reviewedText.prompts[x.id];
+      if(!expectedPrompt)throw Error('missing independent reviewed prompt');
+      const expectedSolution=reviewedText.solutions[x.id];
+      if(!expectedSolution)throw Error('missing independent reviewed solution');
       const prompt=document.querySelector('.play-free-panel > .q');
       if(!prompt||canonical(prompt.textContent)!==canonical(expectedPrompt))throw Error('question not displayed');
+      if(x.id.startsWith('SRC-BH-091-S01-')){
+       const expected={'SRC-BH-091-S01-01':[['1♠','passe','2♠','fin']], 'SRC-BH-091-S01-02':[['1♠','passe','4♠','fin']], 'SRC-BH-091-S01-05':[['1♠','passe','2♣','passe'],['2♠','passe','4♠','fin']], 'SRC-BH-091-S01-06':[['1♠','passe','1SA','passe'],['2♥','passe','3♥','passe'],['4♥','fin','—','—']]}[x.id];
+       if(expected){const hand=document.querySelector('.deal-viewer[data-perspective="west"] .deal-seat.south[data-seat="west"]');
+        if(!hand||hand.querySelector('.deal-seat-name')?.textContent!=='Ouest'||hand.querySelectorAll('.deal-cards li').length!==4)throw Error('wrong physical opening leader');
+        const rows=[...document.querySelectorAll('.auc tbody tr')].map(r=>[...r.cells].map(c=>canonical(c.textContent)));
+        if(JSON.stringify(rows)!==JSON.stringify(expected))throw Error('wrong source compass auction '+JSON.stringify(rows));
+       }
+      }
       if(document.querySelector('#original-analysis'))throw Error('premature solution');
       document.querySelector('button[onclick="revealPlay()"]').click();
       const correction=document.querySelector('#original-analysis .analysis-body');

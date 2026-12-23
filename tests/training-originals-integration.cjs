@@ -7,7 +7,7 @@ const initial={'EN-1m-001':{done:true,ok:true,validated:true,attempts:4},'SRC-BH
 const data=new Map([[KEY,JSON.stringify(initial)]]),loads=[];
 const main={innerHTML:'',focus(){},setAttribute(){},querySelector(){return null},insertAdjacentHTML(){}};
 const doc={documentElement:{classList:{toggle(){},add(){}}},getElementById:id=>id==='root'?main:null,querySelector:()=>null,
- createTreeWalker:()=>({nextNode:()=>null}),createElement:()=>({remove(){}}),
+ createTreeWalker:()=>({nextNode:()=>null}),createElement:()=>({remove(){},setAttribute(){}}),body:{appendChild(){}},
  head:{appendChild(script){queueMicrotask(()=>{try{const file=script.src.split('?')[0];loads.push(file);vm.runInContext(read(file),ctx);script.onload()}catch(e){script.onerror();throw e}})}}};
 const window={addEventListener(){},scrollTo(){},scrollY:0};window.parent=window;
 const ctx=vm.createContext({window,document:doc,location:{search:'?mode=bidding'},URLSearchParams,NodeFilter:{SHOW_TEXT:4},console,localStorage:{getItem:k=>data.get(k)||null,setItem:(k,v)=>data.set(k,v)},requestAnimationFrame:fn=>fn()});
@@ -46,7 +46,8 @@ const run=code=>vm.runInContext(code,ctx);
  assert.equal(run("Object.keys(ORIGINAL_REVIEWED_HANDS).length+Object.keys(ORIGINAL_ADDITIONAL_HANDS).length"),51);
  assert.equal(run("Object.values({...ORIGINAL_REVIEWED_HANDS,...ORIGINAL_ADDITIONAL_HANDS}).every(h=>{const suits=h.split(' | ').map(s=>s.match(/10|[ARDV2-9]/g)||[]);return suits.length===4&&suits.flat().length===13&&suits.every(s=>new Set(s).size===s.length)})"),true);
  assert.equal(run("Object.values(ORIGINAL_LEAD_HANDS).every(h=>h.join(' ').match(/10|[ARDV2-9]/g).length===13)"),true);
- assert.equal(run("Object.values(ORIGINAL_PLAY_DIAGRAMS).every(d=>[d.north,d.south].every(h=>h.join(' ').match(/10|[ARDV2-9]/g).length===13)&&d.statement.length>0)"),true);
+ assert.equal(run("Object.keys(ORIGINAL_PLAY_DIAGRAMS).length"),21);
+ assert.equal(run("Object.values(ORIGINAL_PLAY_DIAGRAMS).every(d=>[d.north,d.south].every(h=>h.join(' ').match(/10|[ARDV2-9]/g).length===13))"),true);
  assert.equal(run("new Set([...Object.keys(ORIGINAL_REVIEWED_HANDS),...Object.keys(ORIGINAL_ADDITIONAL_HANDS),...Object.keys(ORIGINAL_PLAY_DIAGRAMS),...Object.keys(ORIGINAL_LEAD_HANDS),...Object.keys(ORIGINAL_STRUCTURED_BIDDING),...Object.keys(ORIGINAL_PAIR_HANDS),...Object.keys(ORIGINAL_DEFENSE_DIAGRAMS)]).size"),139);
  assert.equal(run("Object.values(ORIGINAL_PAIR_HANDS).every(pair=>pair.length===2&&pair.every(h=>h.join(' ').match(/10|[ARDV2-9]/g).length===13)&&pair[0].every((s,i)=>!(s.match(/10|[ARDV2-9]/g)||[]).some(k=>(pair[1][i].match(/10|[ARDV2-9]/g)||[]).includes(k))))"),true);
  assert.equal(run("Object.values(ORIGINAL_STRUCTURED_BIDDING).every(d=>d.hand.join(' ').match(/10|[ARDV2-9]/g).length===13&&d.auction.at(-1)['SONE'.indexOf(d.seat)]==='?')"),true);
@@ -94,6 +95,24 @@ const run=code=>vm.runInContext(code,ctx);
   }
   return n;
  })()`),139);
+ // Exercise-by-exercise actual renderer check for all 235 card items.
+ assert.equal(run(`(()=>{
+  for(const x of D.play){
+    cat='play';ptopic=playTopicId(x);id=x.id;sessionIds=[];view='quiz';redoAttempt=null;playSeen=false;chosen=null;render();
+    const before=document.getElementById('root').innerHTML;
+    if(!/class="(?:deal-seat|deal-viewer|game-img)|cartes connues/.test(before))throw Error('Missing cards '+x.id);
+    if(/Énoncé détaillé|Note de source|Répondez librement|Indice :|Mains strictement reprises du SUJET/.test(before))throw Error('Editorial leak '+x.id);
+    if(x.exerciseFormat==='original_free' && !before.includes(esc(x.prompt)))throw Error('Missing original prompt '+x.id);
+    if(x.exerciseFormat==='carte_qcm'){
+      if(sourceGuided(x)){chosen=x.answerIndex;playSeen=true;render();}
+      else {pickCard(x.answerIndex);render();}
+    }else{revealPlay();render();}
+    const after=document.getElementById('root').innerHTML;
+    if(/le corrigé (?:préconise|recommande|retient)|selon le corrigé|Le fascicule|Note de source|Précautions :|plan initial gelé/i.test(after))throw Error('Editorial feedback leak '+x.id);
+    if(!/analysis-body|Analyse du plan de jeu|Analyse de la défense/.test(after))throw Error('Missing feedback '+x.id);
+  }
+  return D.play.length;
+ })()`),235);
  run("cat='1m';id='EN-1m-001';view='quiz';redoAttempt=null;render()");
  assert.match(main.innerHTML,/class="choice /);
  run("startRandomBidding()");

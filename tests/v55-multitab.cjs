@@ -67,6 +67,43 @@ const view=new URL('quizz-parcours-fixe-preview.html',base).href;
   f.on('dialog',d=>d.accept());await f.locator('#fixed-import-file').setInputFiles({name:'old.json',mimeType:'application/json',buffer:Buffer.from(old)});
   await f.locator('#fixed-concurrency-warning').waitFor();await f.waitForFunction(()=>document.querySelector('#progress-export-status').textContent.includes('Import refusé'));
   assert.equal(await raw(f),five,'Direct stale import must fail without any earlier conflict');
+  // The actual V55 UI must display the revised key while preserving an
+  // already answered historic card and an interrupted historic first guess.
+  const cardsData=require('../v55-src/039.json'),target='QPJB-V40-S27Q7';
+  const engineContext=require('node:vm').createContext({});
+  require('node:vm').runInContext(require('node:fs').readFileSync(require('node:path').join(__dirname,'../qpjb-fixed-engine-v55.js'),'utf8'),engineContext);
+  const oldCards=JSON.parse(JSON.stringify(cardsData.cards));oldCards[target].answer='3♣';
+  const oldEngine=engineContext.createFixedEngine(cardsData.program,oldCards);
+  const targetBlock=cardsData.program.blocks.findIndex(b=>b.ids.includes(target)),seed=oldEngine.empty();
+  for(let i=0;i<targetBlock;i++){assert(oldEngine.start(seed,'main'));for(const id of seed.active.ids)assert(oldEngine.answer(seed,'free',oldCards[id].answer));assert(oldEngine.finish(seed))}
+  assert(oldEngine.start(seed,'main'));
+  while(seed.active.ids[seed.active.answers.length]!==target){const id=seed.active.ids[seed.active.answers.length];assert(oldEngine.answer(seed,'free',oldCards[id].answer))}
+  const beforeTarget=seed.active.answers.length;
+  const gradeContext=async record=>{
+   const ctx=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'reduce',serviceWorkers:'block'});
+   await ctx.addInitScript(({key,record})=>{if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify(record))},{key,record});
+   return ctx;
+  };
+  const draft=JSON.parse(JSON.stringify(seed));draft.active.draft='2SA';
+  const historic=await gradeContext(draft);
+  try{
+   const page=await historic.newPage();await load(page);await start(page);
+   assert.equal(await page.evaluate(()=>QPJBFixedPilot.card('QPJB-V40-S27Q7').answer),'2SA','published card uses new key');
+   await page.locator('#answers button[aria-label$=": 3♣"]').click();await answerCount(page,beforeTarget+1);
+   const answer=JSON.parse(await raw(page)).active.answers.at(-1);
+   assert.equal(answer.choice,'3♣');assert.equal(answer.firstGuess,'2SA');assert.equal(Object.hasOwn(answer,'gradingRevision'),false);
+   await page.waitForFunction(()=>document.querySelector('#answer-feedback')?.innerText.includes('La réponse attendue désormais est 2SA'));
+  }finally{await historic.close()}
+  const current=await gradeContext(seed);
+  try{
+   const page=await current.newPage();await load(page);await start(page);
+   await page.locator('#free-answer').fill('2SA');await page.locator('#free-form button[type=submit]').click();await answerCount(page,beforeTarget+1);
+   const answer=JSON.parse(await raw(page)).active.answers.at(-1);
+   assert.equal(answer.choice,'2SA');assert.equal(answer.mode,'free');assert.equal(answer.gradingRevision,1);
+   await page.waitForFunction(()=>document.querySelector('#answer-feedback')?.innerText.includes('Bonne réponse'));
+   await page.reload();await page.waitForFunction(()=>window.QPJBFixedPilot&&!document.documentElement.classList.contains("qpjb-fixed-boot")&&QPJBFixedPilot.state().active?.answers.at(-1)?.gradingRevision===1);
+  }finally{await current.close()}
+  console.log('PASS historic V55 draft and revised fresh answer in real UI');
   // Simulate older Safari: the local-storage write must not become an unsafe
   // check-and-set when Web Locks are unavailable.
   const unsupported=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'reduce',serviceWorkers:'block'});
