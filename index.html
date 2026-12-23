@@ -241,18 +241,15 @@ header{
   color:#fff;font-size:12px;font-weight:600;
   line-height:1.45;
   flex:1;min-width:0;
-  max-height:calc(1.45em * 3);
-  overflow:hidden;
-  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;
+  overflow-wrap:anywhere;
   align-self:center;
 }
 .board-badges{
   display:flex;gap:5px;flex-direction:row;align-items:center;
   flex-shrink:0;
 }
-@media(max-width:480px){
+@media(max-width:700px){
   .board-badges{flex-direction:column;align-items:flex-end;gap:4px}
-  .board-num{font-size:clamp(10px,2.8vw,12px)}
   .badge-dealer,.badge-vul-box,.badge-contract{width:auto}
 }
 .badge{
@@ -302,6 +299,7 @@ header{
   transition:background .12s;
 }
 .btn-play-diag:hover{background:rgba(0,0,0,.55)}
+@media(max-width:350px){.btn-play-diag{padding-inline:7px}}
 /* ── DIAGRAM ── */
 .diag-grid{display:flex;flex-direction:column;gap:5px}
 .diag-row{display:flex;flex-direction:row;gap:5px;align-items:stretch;justify-content:center}
@@ -366,7 +364,7 @@ header{
 /* SUIT ROWS */
 .sr{display:flex;align-items:baseline;gap:5px;line-height:1.72;flex-wrap:nowrap;min-height:22px}
 .sym{font-size:14px;width:18px;text-align:center;flex-shrink:0;line-height:1;display:inline-block}
-.cds{font-size:13px;font-weight:700;font-family:-apple-system,'SF Pro Text',system-ui,sans-serif;word-spacing:2px;letter-spacing:0;white-space:nowrap;color:var(--txt)}
+.cds{font-size:13px;font-weight:700;font-family:-apple-system,'SF Pro Text',system-ui,sans-serif;word-spacing:2px;letter-spacing:0;white-space:normal;min-width:0;color:var(--txt)}
 .vd{font-size:11px;color:var(--txt3);font-weight:400;line-height:1.72}
 /* Lead card — circular white outline around the card value */
 .lead-card{
@@ -2043,18 +2041,6 @@ function render(i) {
   }
 
   document.getElementById('deal-content').innerHTML = html;
-
-  // Réduire la police du nom si trop long
-  const boardNum = document.querySelector('.board-num');
-  if (boardNum) {
-    let fs = 12;
-    boardNum.style.fontSize = fs + 'px';
-    const maxH = parseFloat(getComputedStyle(boardNum).lineHeight) * 2;
-    while (boardNum.scrollHeight > maxH + 2 && fs > 7) {
-      fs -= 0.5;
-      boardNum.style.fontSize = fs + 'px';
-    }
-  }
 }
 
 // ── format comment — replace suit codes with symbols ───────────────────
