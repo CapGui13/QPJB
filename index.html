@@ -102,14 +102,14 @@ body{font-family:var(--qpjb-font-text,'Source Serif 4',Georgia,serif);background
 /* ── Splash : deux calques issus du même fichier, transition sans filtre de teinte ── */
 html:has(#splash:not(.fade-out):not(.hidden)){overflow-y:hidden;background:#c0a8dc}
 html:has(#splash:not(.fade-out):not(.hidden)) body{overflow:hidden}
-#splash{position:fixed;inset:0;z-index:9999;background:#c0a8dc;display:flex;align-items:center;justify-content:center;transition:opacity .30s cubic-bezier(.4,0,.2,1),visibility 0s linear .30s}
+#splash{position:fixed;inset:0;z-index:9999;background:#c0a8dc;display:flex;align-items:center;justify-content:center;transition:opacity .85s cubic-bezier(.4,0,.2,1),visibility 0s linear .85s}
 #splash.hidden{opacity:0;visibility:hidden;pointer-events:none;transition:none}
 #splash.fade-out{opacity:0;visibility:hidden;pointer-events:none}
 .splash-stack{position:relative;width:min(82vw,350px,calc(79dvh * 1052 / 1272));aspect-ratio:1052/1272;transform:translate(var(--logo-offset-x,0%),var(--logo-offset-y,0%))}
 .splash-original,.splash-blue{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain}
 /* Apparition du groupe entier : ne modifie pas le mélange violet/bleu. */
 .splash-stack{opacity:0}
-.splash-stack.intro-ready{animation:qpjbSoftEntry .35s ease-out both}
+.splash-stack.intro-ready{animation:qpjbSoftEntry .65s ease-out both}
 @keyframes qpjbSoftEntry{from{opacity:0}to{opacity:1}}
 /* Android : fond lavande seul tant que le vrai logo n'est pas prêt.
    Aucun logo intermédiaire, aucune translation ni animation d'entrée. */
@@ -492,14 +492,14 @@ header{
   overflow:hidden;
   opacity:0;
   pointer-events:none;
-  transition:opacity .7s cubic-bezier(.4,0,.2,1);
+  transition:opacity .24s cubic-bezier(.4,0,.2,1);
   will-change:opacity;
   -webkit-transform:translateZ(0);
   transform:translateZ(0);
 }
 .lightbox.open{opacity:1;pointer-events:all}
-.lightbox.closing{opacity:0;pointer-events:none;transition:opacity .7s cubic-bezier(.4,0,.2,1)}
-.lightbox.closing .lightbox-img{opacity:0!important;transition:opacity .5s ease-in-out!important}
+.lightbox.closing{opacity:0;pointer-events:none;transition:opacity .24s cubic-bezier(.4,0,.2,1)}
+.lightbox.closing .lightbox-img{opacity:0!important;transition:opacity .20s ease-in-out!important}
 .lightbox-track{
   display:flex;
   align-items:center;
@@ -585,6 +585,7 @@ header{
 .training-switch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .training-tab{cursor:pointer;border:1px solid #806797;border-radius:10px;min-height:44px;background:#3d3454;color:white;font:700 14px 'Exo 2',system-ui,sans-serif}
 .training-tab.active{background:#e8d9f8;color:#382650;border-color:#e8d9f8}
+.training-tab:disabled{cursor:default;opacity:1}
 .training-return:focus-visible,.training-tab:focus-visible{outline:3px solid #c8a6ff;outline-offset:2px}
 #training-frame-wrap{position:relative;flex:1;min-height:0;background:#211d27}
 #training-frame{display:block;height:100%;width:100%;border:0;background:#211d27}
@@ -911,7 +912,7 @@ async function fetchPBN(url) {
 const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 const _splashShown = Date.now();
 // Assez longtemps pour afficher le logo prêt, sans imposer deux secondes d’attente.
-const _SPLASH_MIN = 800;
+const _SPLASH_MIN = 1400;
 function finishSplash() {
   if (_splashCompleted) return;
   _splashCompleted = true;
@@ -1110,6 +1111,7 @@ function renderImages(images) {
       thumb.height = 90;
       thumb.decoding = 'async';
       thumb.loading = i < 4 ? 'eager' : 'lazy';
+      thumb.addEventListener('pointerenter', () => warmDocumentIntent(i),{passive:true});
       thumb.addEventListener('click', () => openLightbox(i));
       if (img.thumb) thumb.addEventListener('error', () => {
         thumb.src = img.fullUrl || img.url;
@@ -1130,7 +1132,27 @@ function renderImages(images) {
 function imgA() { return document.getElementById('lightbox-img-a'); }
 function imgB() { return document.getElementById('lightbox-img-b'); }
 
+// Deux documents voisins au maximum : conserver la résolution et anticiper le prochain geste.
+let _docWarmers=new Map();
+function canWarmImages(){
+  const connection=navigator.connection;
+  return navigator.onLine!==false&&!connection?.saveData&&!['slow-2g','2g','3g'].includes(connection?.effectiveType);
+}
+function warmDocumentIntent(idx){if(canWarmImages())warmDocuments([idx]);}
+function warmDocuments(indices){
+  if(!canWarmImages())return;
+  const urls=indices.map(i=>lightboxImages[i]?.url).filter(Boolean);
+  for(const key of _docWarmers.keys())if(!urls.includes(key))_docWarmers.delete(key);
+  for(const url of urls){
+    if(_docWarmers.has(url))continue;
+    const image=new Image();image.decoding='async';image.fetchPriority='low';
+    _docWarmers.set(url,image);image.src=url;
+    // Le cache d'images du navigateur peut réutiliser le décodage sans altérer la source HD.
+    if(!navigator.deviceMemory||navigator.deviceMemory>=4)image.decode?.().catch(()=>{});
+  }
+}
 function lbUpdate(idx) {
+  if(document.getElementById('lightbox').classList.contains('open'))warmDocuments([idx+1,idx-1]);
   document.getElementById('lightbox-prev').style.visibility = idx > 0 ? 'visible' : 'hidden';
   document.getElementById('lightbox-next').style.visibility = idx < lightboxImages.length-1 ? 'visible' : 'hidden';
 }
@@ -1190,10 +1212,11 @@ function openLightbox(i) {
       if (session !== _lightboxSession || !lb.classList.contains('open') || imgA() !== image || image.src !== expectedUrl) return;
       requestAnimationFrame(() => requestAnimationFrame(() => {
         if (session !== _lightboxSession || !lb.classList.contains('open') || imgA() !== image || image.src !== expectedUrl) return;
-        image.style.transition = 'opacity .85s cubic-bezier(.4,0,.2,1)';
+        image.style.transition = 'opacity .22s cubic-bezier(.4,0,.2,1)';
         image.style.opacity = '1';
+        warmDocuments([i+1,i-1]);
       }));
-    }, 220);
+    }, 0);
   };
   if (image.complete && image.naturalWidth) reveal();
   else {
@@ -1242,8 +1265,8 @@ async function navLightbox(dir) {
     return;
   }
   // Fondu doux : calques superposés, sans recharger le document après coup.
-  outgoing.style.transition = 'opacity .34s ease-in';
-  incoming.style.transition = 'opacity .54s cubic-bezier(.22,1,.36,1)';
+  outgoing.style.transition = 'opacity .16s ease-in';
+  incoming.style.transition = 'opacity .22s cubic-bezier(.22,1,.36,1)';
   void incoming.offsetWidth;
   incoming.style.opacity = '1';
   outgoing.style.opacity = '0';
@@ -1270,7 +1293,7 @@ async function navLightbox(dir) {
     lbUpdate(next);
     _lbBusy = false;
     _pendingDocIndex = null;
-  }, 560);
+  }, 240);
 }
 
 function closeLightbox(e) {
@@ -1290,14 +1313,14 @@ function closeLightbox(e) {
     _lightboxCloseTimer = null;
     if (lb.classList.contains('open')) return;
     imgA().src = ''; imgB().src = '';
-    resetSlots();
+    _docWarmers.clear();resetSlots();
     imgA().style.opacity = '';
     imgA().style.transform = '';
     imgA().style.transition = '';
     lb.classList.remove('closing');
     document.querySelectorAll('.lightbox-nav, .lightbox-close').forEach(n => n.style.opacity = '');
     document.body.style.overflow = '';
-  }, 730);
+  }, 260);
 }
 
 // ── swipe sur la lightbox ──────────────────────────────────────────────
@@ -1312,6 +1335,12 @@ function closeLightbox(e) {
   const STEP = () => W() + 32;
 
   function showNavs(v) { navs().forEach(n => n.style.opacity = v ? '1' : '0'); }
+  function setSwipeIncoming(index,image=imgB()){
+    if(index<0||index>=lightboxImages.length){image.style.opacity='0';return false}
+    const url=new URL(lightboxImages[index].url,location.href).href;
+    if(image.src!==url)image.src=url;
+    image.style.opacity='1';return true;
+  }
   let activeSwipe = null;
   let dragOriginX = 0;
   const translateX = element => {
@@ -1353,8 +1382,9 @@ function closeLightbox(e) {
     const generation = ++_navGeneration;
     _pendingDocIndex = nextIdx;
     const outgoing = imgA(), incoming = imgB(), session = _lightboxSession;
+    setSwipeIncoming(nextIdx,incoming);
     const remaining = Math.max(0, Math.min(1, 1 - Math.abs(dx) / W()));
-    const settleMs = Math.round(480 + remaining * 300);
+    const settleMs = Math.round(190 + remaining * 160);
     const settleEase = 'cubic-bezier(.25,.7,.25,1)';
     outgoing.style.transition = `transform ${settleMs}ms ${settleEase}`;
     outgoing.style.transform = `translateX(${dir > 0 ? -STEP() : STEP()}px)`;
@@ -1394,6 +1424,8 @@ function closeLightbox(e) {
     if (!lb().classList.contains('open')) return;
     if (_lbBusy && e.touches.length === 1 && activeSwipe) interruptSwipe();
     if (_lbBusy) return;
+    // Invalider le nettoyage différé d'un geste annulé si un nouveau geste commence.
+    ++_navGeneration;
     if (!dragOriginX) dragOriginX = 0;
     if (e.touches.length >= 2) {
       pinch = true; suppressSwipe = true; dragging = false; swipeDir = null;
@@ -1447,9 +1479,7 @@ function closeLightbox(e) {
       showNavs(false);
       if (swipeDir === 'h') {
         const ni = lightboxIdx + (dx < 0 ? 1 : -1);
-        if (ni >= 0 && ni < lightboxImages.length) {
-          imgB().src = lightboxImages[ni].url;
-          imgB().style.opacity = '1';
+        if (setSwipeIncoming(ni)) {
           imgB().style.transform = `translateX(${dx < 0 ? STEP() : -STEP()}px)`;
         }
       }
@@ -1461,7 +1491,7 @@ function closeLightbox(e) {
       const draggedX = dx;
       imgA().style.transform = `translateX(${dragOriginX + draggedX}px)`;
       const ni = lightboxIdx + (dx < 0 ? 1 : -1);
-      if (ni >= 0 && ni < lightboxImages.length) {
+      if (setSwipeIncoming(ni)) {
         imgB().style.transform = `translateX(${dragOriginX + draggedX + (dx < 0 ? STEP() : -STEP())}px)`;
       }
     } else {
@@ -1499,19 +1529,21 @@ function closeLightbox(e) {
       const vy = dy / dt;
       if (dy > 80 || vy > 0.4) {
         // Fermeture : l'image glisse vers le bas, le fond disparaît
-        imgA().style.transition = 'transform .35s ease, opacity .35s ease';
+        const generation=++_navGeneration,session=_lightboxSession;
+        imgA().style.transition = 'transform .24s ease, opacity .24s ease';
         imgA().style.transform  = `translateY(${window.innerHeight}px) scale(0.8)`;
         imgA().style.opacity    = '0';
-        lb().style.transition   = 'background .35s ease';
+        lb().style.transition   = 'background .24s ease';
         lb().style.background   = 'rgba(0,0,0,0)';
         setTimeout(() => {
+          if(generation!==_navGeneration||session!==_lightboxSession||!lb().classList.contains('open'))return;
           // Retirer .open sans flash : on garde opacity:0 inline le temps du nettoyage
           lb().style.transition = 'none';
           lb().style.opacity = '0';
           lb().style.background = 'rgba(0,0,0,0)';
           lb().classList.remove('open');
           imgA().src = ''; imgB().src = '';
-          resetSlots();
+          _docWarmers.clear();resetSlots();
           imgA().style.opacity = '';
           imgA().style.transform = '';
           imgA().style.transition = '';
@@ -1523,14 +1555,15 @@ function closeLightbox(e) {
           });
           document.querySelectorAll('.lightbox-nav, .lightbox-close').forEach(n => n.style.opacity = '');
           document.body.style.overflow = '';
-        }, 350);
+        }, 240);
       } else {
         // Annulation : retour en place
-        imgA().style.transition = 'transform .3s ease';
+        const generation=++_navGeneration,session=_lightboxSession;
+        imgA().style.transition = 'transform .20s ease';
         imgA().style.transform  = '';
-        lb().style.transition   = 'background .3s ease';
+        lb().style.transition   = 'background .20s ease';
         lb().style.background   = '';
-        setTimeout(() => { lb().style.transition = ''; showNavs(true); }, 300);
+        setTimeout(() => { if(generation===_navGeneration&&session===_lightboxSession){lb().style.transition = ''; showNavs(true)} }, 200);
       }
       return;
     }
@@ -1545,17 +1578,26 @@ function closeLightbox(e) {
         dragOriginX = 0;
       } else {
         dragOriginX = 0;
-        imgA().style.transition = 'transform .3s ease';
+        const generation=++_navGeneration,session=_lightboxSession;
+        imgA().style.transition = 'transform .20s ease';
         imgA().style.transform  = '';
-        imgB().style.transition = 'transform .3s ease';
+        imgB().style.transition = 'transform .20s ease';
         imgB().style.transform  = `translateX(${dx < 0 ? STEP() : -STEP()}px)`;
         setTimeout(() => {
+          if(generation!==_navGeneration||session!==_lightboxSession||!lb().classList.contains('open'))return;
           imgB().style.transition='none'; imgB().style.opacity='0'; imgB().src='';
           showNavs(true);
-        }, 300);
+        }, 200);
       }
     }
   }, {passive:true});
+  document.addEventListener('touchcancel',()=>{
+    if(!lb().classList.contains('open')||_lbBusy)return;
+    ++_navGeneration;dragging=false;pinch=false;swipeDir=null;suppressSwipe=false;dragOriginX=0;
+    lb().style.background='';lb().style.transition='';
+    imgA().style.transition='none';applyLightboxZoom();
+    imgB().style.transition='none';imgB().style.opacity='0';imgB().src='';showNavs(true);
+  },{passive:true});
 })();
 
 // ── ouverture d'un dossier → vue séance ───────────────────────────────
@@ -2488,10 +2530,7 @@ function qpjbTrainingFadeNavigate(seq,route=null,mode=null){
        qpjbTrainingMode=mode||qpjbTrainingMode;
        document.getElementById('vhome').style.display='none';
        document.getElementById('vtraining').style.display='block';
-       document.querySelectorAll('.training-tab').forEach(btn=>{
-         const on=btn.dataset.mode===qpjbTrainingMode;
-         btn.classList.toggle('active',on);btn.setAttribute('aria-pressed',String(on));
-       });
+       qpjbTrainingSetTabs(qpjbTrainingMode);
        qpjbTrainingResize();
        frame.contentWindow.postMessage({type:'qpjb-training-route-restore',seq,route},location.origin);
      }else frame.contentWindow.postMessage({type:'qpjb-training-nav-apply',seq},location.origin);
@@ -2526,28 +2565,48 @@ function qpjbTrainingResize(){
    wrap.style.height='';wrap.style.flex='';frame.style.height='100%';
  }
 }
+function qpjbTrainingSetTabs(mode){
+ document.querySelectorAll('.training-tab').forEach(btn=>{
+   const on=btn.dataset.mode===mode;
+   btn.classList.toggle('active',on);btn.setAttribute('aria-pressed',String(on));btn.disabled=on;
+ });
+}
+function qpjbTrainingStart(mode){
+ const frame=document.getElementById('training-frame');
+ if(frame.dataset.started)return;
+ frame.dataset.started='true';
+ qpjbTrainingReady=false;
+ frame.src='./entrainement/qp-training-corrige.html?embedded=1&rev=20261031-random-play&mode='+encodeURIComponent(mode);
+}
+function qpjbTrainingCanWarm(){
+ const c=navigator.connection;
+ return document.visibilityState!=='hidden'&&navigator.onLine!==false&&!c?.saveData&&!['slow-2g','2g','3g'].includes(c?.effectiveType);
+}
+function qpjbTrainingWarm(mode='bidding'){
+ if(!qpjbTrainingCanWarm()||document.getElementById('vhome').style.display==='none')return;
+ qpjbTrainingStart(mode);
+}
 function qpjbTrainingSelect(mode){
  const frame=document.getElementById('training-frame');
  if(qpjbTrainingReady&&frame.contentWindow)frame.contentWindow.postMessage({type:'qpjb-training-select',mode},location.origin);
 }
 function qpjbTrainingShow(mode,navigate=true){
  if(mode!=='bidding'&&mode!=='play')return;
+ // Un onglet déjà sélectionné ne doit ni relancer le chargement ni réinitialiser sa vue.
+ if(navigate&&document.getElementById('vtraining').style.display!=='none'&&mode===qpjbTrainingMode)return;
+ // Commencer immédiatement, pendant le fondu d'entrée, plutôt qu'après celui-ci.
+ qpjbTrainingStart(mode);
  const apply=()=>{
    if(document.getElementById('vtraining').style.display==='none')qpjbTrainingHomeScroll=window.scrollY;
    qpjbTrainingMode=mode;
    document.getElementById('vhome').style.display='none';
    document.getElementById('vtraining').style.display='block';
-   document.querySelectorAll('.training-tab').forEach(btn=>{
-     const on=btn.dataset.mode===mode;
-     btn.classList.toggle('active',on);btn.setAttribute('aria-pressed',String(on));
-   });
+   qpjbTrainingSetTabs(mode);
    qpjbTrainingResize();window.scrollTo(0,0);
    const frame=document.getElementById('training-frame');
    document.getElementById('training-loading').hidden=false;
-   if(!frame.dataset.started){
-     frame.dataset.started='true';
-     frame.src='./entrainement/qp-training-corrige.html?embedded=1&rev=20261031-random-play&mode='+encodeURIComponent(mode);
-   }else qpjbTrainingSelect(mode);
+   if(!frame.dataset.started)qpjbTrainingStart(mode);
+   else qpjbTrainingSelect(mode);
    if(navigate){
      if(history.state?.qpjbTraining)history.replaceState({qpjbTraining:mode,trainingDepth:history.state.trainingDepth||0},'', location.pathname+location.search);
      else history.pushState({qpjbTraining:mode,trainingDepth:0},'', location.pathname+location.search);
@@ -2743,11 +2802,15 @@ window.addEventListener('message',e=>{
  }else if(e.data?.type==='qpjb-training-error'){
   // The child has a real, actionable error screen. Never cover its Retry button.
   qpjbTrainingReady=false;delete frame.dataset.started;
+  if(document.getElementById('vtraining').style.display==='none')return;
   document.getElementById('training-loading').hidden=true;
   document.body.classList.remove('qpjb-training-in-quiz');
   document.getElementById('main-header').style.display='';qpjbTrainingResize();
  }else if(e.data?.type==='qpjb-training-ready'){
   frame.dataset.started='true';qpjbTrainingReady=true;
+  // Le préchargement du second jeu ne change jamais la vue ou la progression.
+  if(qpjbTrainingCanWarm())frame.contentWindow.postMessage({type:'qpjb-training-preload',mode:e.data.mode==='play'?'bidding':'play'},location.origin);
+  if(document.getElementById('vtraining').style.display==='none')return;
   qpjbTrainingResize();
   // Le volet reste masqué jusqu'au rendu confirmé du bon parcours.
   if(history.state?.trainingRoute){
@@ -2755,6 +2818,8 @@ window.addEventListener('message',e=>{
   }else qpjbTrainingSelect(qpjbTrainingMode);
  }
  else if(e.data?.type==='qpjb-training-view'){
+  // Le rendu d'une iframe chauffée mais encore masquée ne doit pas bouger l'accueil.
+  if(document.getElementById('vtraining').style.display==='none'||e.data.mode!==qpjbTrainingMode)return;
   const quiz=!!e.data.quiz;
   // Le module renvoie aussi ce message après chaque réponse au QCM.
   // Ne pas redimensionner l'iframe ni recaler la page si la vue n'a pas changé.
@@ -2797,6 +2862,16 @@ if((!qpjbIsReload||qpjbAutoReload)&&history.state?.qpjbQuizz)qpjbQuizzShow(false
 else if((!qpjbIsReload||qpjbAutoReload)&&history.state?.qpjbTraining)qpjbTrainingShow(history.state.qpjbTraining,false);
 else if((!qpjbIsReload||qpjbAutoReload)&&(location.hash==='#entrainement-bidding'||location.hash==='#entrainement-play'))
  qpjbTrainingShow(location.hash.endsWith('play')?'play':'bidding',false);
+// Sur connexion normale, préparer l'unique iframe en arrière-plan pendant le logo.
+// Ne pas charger une seconde iframe, ni bloquer le démarrage ou le cache hors ligne.
+for(const btn of document.querySelectorAll('.training-button[data-training-mode="bidding"],.training-button[data-training-mode="play"]')){
+ btn.addEventListener('pointerenter',()=>qpjbTrainingWarm(btn.dataset.trainingMode),{passive:true});
+ btn.addEventListener('focus',()=>qpjbTrainingWarm(btn.dataset.trainingMode));
+}
+if(qpjbTrainingCanWarm()){
+ if(typeof requestIdleCallback==='function')requestIdleCallback(()=>qpjbTrainingWarm(),{timeout:800});
+ else setTimeout(()=>qpjbTrainingWarm(),350);
+}
 </script>
 <script defer src="./site-update.js?v=1"></script>
 </body>

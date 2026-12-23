@@ -18,6 +18,22 @@ catch(e){saved={};storageWarning=true}
 const initialMode=new URLSearchParams(location.search).get('mode');
 const integratedMode=initialMode==='bidding'||initialMode==='play';
 const embeddedMode=window.parent!==window&&new URLSearchParams(location.search).get('embedded')==='1';
+// Une iframe préchargée n'est pas encore une session élève : aucun événement
+// de stockage ne doit fusionner sa copie tant que l'utilisateur n'est pas entré.
+let trainingOpened=!embeddedMode;
+function activateTraining(){
+ if(trainingOpened)return;
+ trainingOpened=true;
+ try{
+   const fresh=cleanProgress(JSON.parse(localStorage.getItem(KEY)||'{}'));
+   const changed=JSON.stringify(fresh)!==JSON.stringify(saved);
+   saved=fresh;trainingRestoreEpoch=localStorage.getItem(TRAINING_RESTORE_EPOCH);
+   trainingRestoreConflict=!!localStorage.getItem(TRAINING_RESTORE_BUSY);
+   storageWarning=trainingRestoreConflict;
+   if(changed)render();
+   else syncStorageNotice();
+ }catch(_){storageWarning=true;syncStorageNotice()}
+}
 if(embeddedMode)document.documentElement.classList.add('qpjb-embedded');
 let trainingOuterScroll=embeddedMode&&window.parent.matchMedia('(min-width: 768px) and (pointer: fine)').matches;
 if(trainingOuterScroll){
@@ -153,7 +169,7 @@ function restoreQuizDetails(s){
   if(button&&body){box.classList.add('is-open');button.setAttribute('aria-expanded','true');body.inert=false;body.setAttribute('aria-hidden','false')}
  }
 }
-let trainingNavSeq=0,trainingPendingNav=null,trainingQueuedNav=null;
+let trainingNavSeq=0,trainingPendingNav=null,trainingQueuedNav=null,trainingSelectSeq=0;
 let trainingListScroll=0,trainingListScope='';
 function trainingScope(){return cat+'|'+ptopic+'|'+status}
 function trainingNavigate(action){
@@ -1666,7 +1682,7 @@ function nav(){
 }
 function colorAllSuits(root){if(!root)return;const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);const list=[];let node;while((node=walker.nextNode())){if(!/[♠♥♦♣]/.test(node.nodeValue||''))continue;const el=node.parentElement;if(!el||el.closest('script,style,select,option,textarea,.sym,.symbol-suit,.deal-suit,.deal-playing-card'))continue;list.push(node)}for(const n of list){const frag=document.createDocumentFragment();// Inclure FE0F/FE0E : Safari peut autrement afficher un glyphe emoji monochrome/blanc.
 const parts=n.nodeValue.split(/([♠♥♦♣])[\uFE0E\uFE0F]?/g);for(const piece of parts){if(/^[♠♥♦♣]$/.test(piece)){const span=document.createElement('span');span.className='symbol-suit '+(piece==='♣'?'suit-black suit-club':piece==='♦'?'suit-red suit-diamond':piece==='♥'?'suit-red':'suit-black');span.textContent=piece+'\uFE0E';frag.appendChild(span)}else if(piece){frag.appendChild(document.createTextNode(piece))}}n.parentNode.replaceChild(frag,n)}}
-function render(){document.documentElement.classList.toggle('qpjb-quiz-active',view==='quiz');const root=document.getElementById('root');root.innerHTML=view==='home'?pageHome():view==='topics'?pageTopics():view==='playtopics'?pagePlayTopics():view==='list'||view==='plays'?pageList():view==='quiz'?(cat==='play'?(current().exerciseFormat==='original_free'?quizOriginal(current()):current().exerciseFormat==='carte_qcm'?quizCard(current()):quizP(current())):quizB(current())):pageHome();if(storageWarning)root.insertAdjacentHTML('afterbegin',storageNotice());colorAllSuits(root);if(embeddedMode)window.parent.postMessage({type:'qpjb-training-view',quiz:view==='quiz'},location.origin);trainingReportHeight()}
+function render(){document.documentElement.classList.toggle('qpjb-quiz-active',view==='quiz');const root=document.getElementById('root');root.innerHTML=view==='home'?pageHome():view==='topics'?pageTopics():view==='playtopics'?pagePlayTopics():view==='list'||view==='plays'?pageList():view==='quiz'?(cat==='play'?(current().exerciseFormat==='original_free'?quizOriginal(current()):current().exerciseFormat==='carte_qcm'?quizCard(current()):quizP(current())):quizB(current())):pageHome();if(storageWarning)root.insertAdjacentHTML('afterbegin',storageNotice());colorAllSuits(root);if(embeddedMode)window.parent.postMessage({type:'qpjb-training-view',quiz:view==='quiz',mode:cat==='play'?'play':'bidding'},location.origin);trainingReportHeight()}
 // Un autre onglet du même navigateur vient de sauver des réponses.
 // L'événement contient aussi les changements perdus lors d'une écriture
 // concurrente : les fusionner et réécrire uniquement si nécessaire.
@@ -1685,6 +1701,7 @@ function refreshSharedProgress(){
  // Ne pas détruire un QCM pendant la réponse : la progression est déjà à jour.
 }
 window.addEventListener('storage',event=>{
+ if(!trainingOpened)return;
  if(event.key===TRAINING_RESTORE_EPOCH||event.key===TRAINING_RESTORE_BUSY){trainingProgressWriteAllowed();return;}
  if(event.key!==KEY||event.newValue===null||!trainingProgressWriteAllowed())return;
  try{
@@ -1728,6 +1745,8 @@ if(embeddedMode){
    const r=event.data.route;
    const valid=['topics','playtopics','list','plays','quiz','home'];
    if(!r||!valid.includes(r.view))return;
+   activateTraining();
+   ++trainingSelectSeq;
    const required=r.cat==='play'||r.view==='playtopics'?'play':'bidding';
    if(!trainingDataReady(required)){
     ensureTrainingData(required).then(()=>window.dispatchEvent(
@@ -1747,12 +1766,25 @@ if(embeddedMode){
    }
    return;
   }
+  if(event.data?.type==='qpjb-training-preload'){
+   const mode=event.data.mode;
+   if(mode==='bidding'||mode==='play')ensureTrainingData(mode).catch(()=>{});
+   return;
+  }
   if(event.data?.type!=='qpjb-training-select')return;
-  if(event.data.mode==='bidding'||event.data.mode==='play'){
-   const target=event.data.mode==='bidding'?'topics':'playtopics';
-   if(view===target&&(event.data.mode==='play'?cat==='play':cat!=='play')){
-    window.parent.postMessage({type:'qpjb-training-view',quiz:false},location.origin);
-   }else typ(event.data.mode,true);
+  const mode=event.data.mode;
+  if(mode==='bidding'||mode==='play'){
+   activateTraining();
+   const seq=++trainingSelectSeq,target=mode==='bidding'?'topics':'playtopics';
+   const apply=()=>{
+    if(seq!==trainingSelectSeq)return;
+    if(view===target&&(mode==='play'?cat==='play':cat!=='play')){
+     trainingReportHeight();
+     window.parent.postMessage({type:'qpjb-training-view',quiz:false,mode},location.origin);
+    }else typ(mode,true);
+   };
+   if(trainingDataReady(mode))apply();
+   else ensureTrainingData(mode).then(apply).catch(error=>{if(seq===trainingSelectSeq)trainingDataFailure(error)});
   }
  });
 }
@@ -1771,6 +1803,6 @@ ensureTrainingData(initialMode==='play'?'play':'bidding').then(()=>{
  if(embeddedMode)document.fonts.ready.then(()=>{
   performance.mark('qpjb-training-fonts-ready');
   trainingReportHeight();
-  window.parent.postMessage({type:'qpjb-training-ready'},location.origin);
+  window.parent.postMessage({type:'qpjb-training-ready',mode:initialMode==='play'?'play':'bidding'},location.origin);
  });
 }).catch(trainingDataFailure);
