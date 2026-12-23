@@ -76,6 +76,40 @@ async function scenario(browser,base,legacy){
   await thumb.click();
   await page.waitForFunction(()=>document.querySelector('#lightbox-img-a').naturalWidth>270);
   assert(requests.some(u=>u.includes('/Docs/')&&u.includes('?v=')),'full-size document loaded on demand');
+  await page.waitForFunction(()=>parseFloat(getComputedStyle(document.querySelector('#lightbox-img-a')).opacity)>.98);
+  if(!legacy){
+    const expectDoc=async index=>{
+      await page.waitForFunction(index=>lightboxIdx===index&&!_lbBusy&&document.querySelector('#lightbox-img-a').naturalWidth>270&&document.querySelector('#lightbox-img-a').src===new URL(lightboxImages[index].url,location.href).href,index);
+    };
+    const swipe=async points=>page.evaluate(points=>{
+      const y=innerHeight/2,x=innerWidth/2;
+      for(let i=0;i<points.length;i++){
+        const type=i===0?'touchstart':i===points.length-1?'touchend':'touchmove';
+        const ev=new Event(type,{bubbles:true,cancelable:true});
+        const point={clientX:x+points[i],clientY:y};
+        Object.defineProperty(ev,'touches',{value:type==='touchend'?[]:[point]});
+        Object.defineProperty(ev,'changedTouches',{value:[point]});
+        document.dispatchEvent(ev);
+      }
+    },points);
+    await page.locator('#lightbox-next').click();await expectDoc(1);
+    // Reversal uses the actual document on the final side, not the first side dragged towards.
+    await swipe([0,-90,180,180]);await expectDoc(0);
+    // Fast consecutive gestures must settle on the newest document and retain HD.
+    await swipe([0,-180,-180]);await page.waitForTimeout(60);await swipe([0,-180,-180]);await expectDoc(2);
+    // An interrupted partial drag has no stale second image or stuck scroll lock.
+    await page.evaluate(()=>{
+      const x=innerWidth/2,y=innerHeight/2;
+      for(const [type,dx] of [['touchstart',0],['touchmove',50],['touchcancel',50]]){
+        const ev=new Event(type,{bubbles:true,cancelable:true}),p={clientX:x+dx,clientY:y};
+        Object.defineProperty(ev,'touches',{value:type==='touchcancel'?[]:[p]});Object.defineProperty(ev,'changedTouches',{value:[p]});document.dispatchEvent(ev);
+      }
+    });
+    await expectDoc(2);assert.equal(await page.locator('#lightbox-img-b').evaluate(el=>parseFloat(getComputedStyle(el).opacity)),0);
+    await page.locator('.lightbox-close').click();
+    await page.waitForFunction(()=>!document.querySelector('#lightbox').classList.contains('open')&&!document.querySelector('#lightbox').classList.contains('closing')&&document.body.style.overflow==='');
+    console.log('DOCUMENT_MOTION_PASS','HD opening, reversal, fast swipe, cancel, close');
+  }
   assert.deepEqual(errors,[]);
   console.log('DOCUMENT_MEDIA_BROWSER_PASS',legacy?'legacy catalogue':'cold start',splash);
  }finally{await context.close()}
@@ -89,6 +123,8 @@ async function offlineScenario(browser,base){
   await page.addInitScript(()=>{Object.defineProperty(navigator,'connection',{configurable:true,value:{type:'unknown',effectiveType:'2g',saveData:true}})});
   await page.goto(base,{waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>!!navigator.serviceWorker?.controller,null,{timeout:35000});
+  await page.waitForFunction(()=>document.querySelector('#splash').classList.contains('fade-out'));
+  assert.equal(await page.locator('#training-frame').getAttribute('src'),'about:blank','Save-data skips eager training preparation');
   // User explicitly opts in on the constrained emulated network; stays opted in on reload.
   await page.locator('#qpjb-offline-download').click();
   await page.waitForFunction(()=>document.querySelector('#docs-offline-status')?.dataset.ready==='true',null,{timeout:90000});
@@ -142,8 +178,8 @@ async function offlineScenario(browser,base){
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
  const base='http://127.0.0.1:'+server.address().port+'/QPJB/';
  try{
-  for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
-   const browser=await engine.launch({headless:true});
+  for(const [name,engine] of [['chromium',chromium],['webkit',webkit]].filter(([name])=>!process.env.PW_BROWSER||name===process.env.PW_BROWSER)){
+   const browser=await engine.launch({headless:true,...(process.env.PW_EXECUTABLE?{executablePath:process.env.PW_EXECUTABLE,args:name==='chromium'?['--no-sandbox','--disable-dev-shm-usage']:[]}:{} )});
    try{
     await scenario(browser,base,false);
     await scenario(browser,base,true);

@@ -5,7 +5,7 @@ const base=process.argv[2]||'http://localhost:8000/QPJB/';
  const browser=await engine.launch(process.env.PW_EXECUTABLE?{executablePath:process.env.PW_EXECUTABLE,args:engine===chromium?['--no-sandbox','--disable-dev-shm-usage']:[]}:{});try{
  const page=await browser.newPage({viewport,hasTouch:true,isMobile:true});const errors=[];page.on('pageerror',e=>errors.push(e.message));
  // Wait for the actual interactive milestone, not an arbitrary sleep.
- await page.addInitScript(()=>window.addEventListener('qpjb-splash-finished',()=>{window.__qpjbSplashEnd=performance.now()}));
+ await page.addInitScript(()=>{Object.defineProperty(navigator,'connection',{configurable:true,value:{effectiveType:'4g',saveData:false}});window.addEventListener('qpjb-splash-finished',()=>{window.__qpjbSplashEnd=performance.now()})});
  await page.goto(base);const button=page.locator('.training-button[data-training-mode="bidding"]');
  await button.waitFor();
  await page.waitForFunction(()=>window.__qpjbSplashEnd!==undefined&&document.querySelector('#splash').classList.contains('fade-out'));
@@ -20,8 +20,8 @@ const base=process.argv[2]||'http://localhost:8000/QPJB/';
    overlay.classList.remove('fade-in');
    return {startup:Math.round(window.__qpjbSplashEnd),minimum:_SPLASH_MIN,enter,out,splash};
  });
- assert(timings.minimum<=1000,'Splash must not impose a two-second delay');
- assert(timings.enter<=150&&timings.out<=200&&timings.splash<=350,'Animations must stay within the short transition budget');
+ assert(timings.minimum>=1200&&timings.minimum<=1600,'Splash retains the chosen pause');
+ assert(timings.enter<=150&&timings.out<=200&&timings.splash<=900,'Animations must stay within the short transition budget');
  // The lock still rejects a duplicate action and stays active until the first swap completes.
  const lock=await page.evaluate(()=>{
   window.__qpjbSwapCount=0;
@@ -32,11 +32,40 @@ const base=process.argv[2]||'http://localhost:8000/QPJB/';
  assert.deepEqual(lock,{first:true,second:false,busy:true});
  await page.waitForFunction(()=>!_viewFadeBusy);
  assert.equal(await page.evaluate(()=>window.__qpjbSwapCount),1,'Exactly one action executed');
+ // On a normal connection the single hidden iframe is ready before the first click.
+ await page.waitForFunction(()=>qpjbTrainingReady&&document.getElementById('training-frame').contentWindow.trainingDataReady?.('play'),null,{timeout:30000});
+ assert(await page.evaluate(()=>document.getElementById('vtraining').style.display==='none'&&!history.state?.qpjbTraining),'Background warm must not open training or change history');
+ // The hidden iframe must not resurrect stale progress or amend fresh data.
+ const progress='{"EN-1m-001":{"done":true,"ok":true,"attempts":2}}';
+ await page.evaluate(progress=>localStorage.setItem('QPJB_TRAINING_QCM_V1',progress),progress);
+ await page.waitForTimeout(80);
+ await page.evaluate(()=>localStorage.setItem('QPJB_TRAINING_QCM_V1','{}'));
+ await page.waitForTimeout(80);
+ assert.equal(await page.evaluate(()=>localStorage.getItem('QPJB_TRAINING_QCM_V1')),'{}');
+ await page.evaluate(progress=>localStorage.setItem('QPJB_TRAINING_QCM_V1',progress),progress);
  console.log('UI timings',engine.name(),viewport,JSON.stringify(timings));
  await button.scrollIntoViewIfNeeded();
  const before=await page.evaluate(()=>window.scrollY);
  await button.click();const frame=page.frameLocator('#training-frame');
  await frame.locator('.training-overview').waitFor({timeout:30000});
+ await page.waitForFunction(()=>document.querySelector('#training-loading').hidden);
+ assert.equal(await frame.locator('body').evaluate(()=>JSON.stringify(saved)),progress,'First opening reads the latest exact progress');
+ assert.equal(await page.evaluate(()=>localStorage.getItem('QPJB_TRAINING_QCM_V1')),progress,'Opening cannot write a progress record');
+ const activeBid=page.locator('.training-tab[data-mode="bidding"]'),activePlay=page.locator('.training-tab[data-mode="play"]');
+ assert.equal(await activeBid.isEnabled(),false);assert.equal(await activePlay.isEnabled(),true);
+ const historyBefore=await page.evaluate(()=>({state:history.state,length:history.length,y:scrollY}));
+ await page.evaluate(()=>{document.querySelector('.training-tab[data-mode="bidding"]').click();qpjbTrainingShow('bidding')});
+ assert.deepEqual(await page.evaluate(()=>({state:history.state,length:history.length,y:scrollY})),historyBefore,'Click active mode must not reload or reset');
+ await activePlay.click();
+ await page.waitForFunction(()=>qpjbTrainingMode==='play'&&document.querySelector('#training-loading').hidden);
+ assert.equal(await activePlay.isEnabled(),false);assert.equal(await activeBid.isEnabled(),true);
+ assert.match(await frame.locator('.training-overview').innerText(),/Jeu de la carte/i);
+ const playHistory=await page.evaluate(()=>({state:history.state,length:history.length,y:scrollY}));
+ await page.evaluate(()=>{document.querySelector('.training-tab[data-mode="play"]').click();qpjbTrainingShow('play')});
+ assert.deepEqual(await page.evaluate(()=>({state:history.state,length:history.length,y:scrollY})),playHistory);
+ await activeBid.click();
+ await page.waitForFunction(()=>qpjbTrainingMode==='bidding'&&document.querySelector('#training-loading').hidden);
+ assert.match(await frame.locator('.training-overview').innerText(),/Enchères/i);
  await page.locator('.training-return').click();await page.locator('#vhome').waitFor({state:'visible'});
  await page.waitForTimeout(900);
  assert.ok(Math.abs(await page.evaluate(()=>window.scrollY)-before)<=3,'home scroll restoration');
