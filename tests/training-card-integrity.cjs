@@ -186,7 +186,7 @@ for(const ex of lot02CardLessons){
     error(ex.id,'lot02-wrong-defender','BH-131 source is played by East');
   if(ex.id==='JC-BH-135-J01'&&
       (!ex.sourceAudit?.suitIssue?.includes('♣6 dupliqué')||
-       !ex.prompt.includes('mains affichées sont donc partielles')||
+       !ex.prompt.includes('Les mains sont partielles')||
        !seats.north?.rows?.some(r=>r.suit==='♣'&&r.ranks==='9842')||
        !seats.south?.rows?.some(r=>r.suit==='♣'&&r.ranks==='A103')))
     error(ex.id,'lot02-unaltered-source-duplicate','BH-135 must not invent which hand owns ♣6');
@@ -256,3 +256,14 @@ fs.mkdirSync(out,{recursive:true});
 fs.writeFileSync(path.join(out,'report.json'),JSON.stringify(report,null,2)+'\n');
 console.log('QPJB card integrity: '+JSON.stringify({result:report.result,stats,errors:errors.length,warnings:warnings.length}));
 if(errors.length){console.error(JSON.stringify(errors.slice(0,35),null,2));process.exitCode=1}
+// The neutral editorial prompt must not remove necessary physical seat
+// information. These 24 situations explicitly identify the player in source.
+const leadSeats={'020':'east','021':'west','023':'east','034':'west'};
+for(const [issue,seat] of Object.entries(leadSeats))for(let n=1;n<=6;n++){
+ const id='JC-BH-'+issue+'-Q0'+n,q=D.play.find(x=>x.id===id);
+ assert(q,id);const seats=actual.buildCardSeats(q);
+ assert.deepEqual(Object.keys(seats),[seat],id+' physical hand');
+ assert.equal(actual.playerSeatFromExercise(q,seats),seat,id+' physical perspective');
+ assert.equal(q.prompt,'Quelle est votre entame ?',id+' neutral prompt');
+}
+console.log('PASS 24 source opening leader positions preserved after editorial neutralization');

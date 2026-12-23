@@ -371,7 +371,7 @@ const artifact=process.env.PW_ARTIFACT_DIR;
    await page.frameLocator('#training-frame').locator('.training-overview').waitFor();
    const frame=page.frames().find(f=>f.url().includes('qp-training-corrige.html'));
    await frame.evaluate(()=>playTopic('all'));await frame.locator('.item').first().waitFor();
-   await frame.locator('button.item[onclick="item(\'JC-BH-021-Q02\')"]').click();
+   await frame.locator('button.item[onclick="item(\'JC-BH-042-Q01\')"]').click();
    await frame.locator('.cq-stage').waitFor();
    const card=await frame.locator('.cq-stage').evaluate(root=>[...root.querySelectorAll('.symbol-suit.suit-black:not(.suit-club),.deal-suit.black:not(.suit-club)')].filter(e=>e.textContent.includes('♠')).map(e=>{
     const s=getComputedStyle(e),rgb=v=>(v.match(/[\d.]+/g)||[]).map(Number);
