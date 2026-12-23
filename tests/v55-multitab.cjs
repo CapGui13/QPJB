@@ -101,7 +101,7 @@ const view=new URL('quizz-parcours-fixe-preview.html',base).href;
    const answer=JSON.parse(await raw(page)).active.answers.at(-1);
    assert.equal(answer.choice,'2SA');assert.equal(answer.mode,'free');assert.equal(answer.gradingRevision,1);
    await page.waitForFunction(()=>document.querySelector('#answer-feedback')?.innerText.includes('Bonne réponse'));
-   await page.reload();await page.waitForFunction(()=>QPJBFixedPilot.state().active?.answers.at(-1)?.gradingRevision===1);
+   await page.reload();await page.waitForFunction(()=>window.QPJBFixedPilot&&!document.documentElement.classList.contains("qpjb-fixed-boot")&&QPJBFixedPilot.state().active?.answers.at(-1)?.gradingRevision===1);
   }finally{await current.close()}
   console.log('PASS historic V55 draft and revised fresh answer in real UI');
   // Simulate older Safari: the local-storage write must not become an unsafe
