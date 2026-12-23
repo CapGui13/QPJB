@@ -73,20 +73,40 @@ async function scenario(browser,base,legacy){
   await page.evaluate(()=>{window.firstThumb=document.querySelector('.img-thumb')});
   await page.evaluate(()=>discoverSeances(true));
   assert(await page.evaluate(()=>window.firstThumb===document.querySelector('.img-thumb')),'unchanged catalogue must not recreate thumbnails');
+  // Capture the real animation at invocation, rather than racing a
+  // 380ms transient object and recomputing pose after viewport movement.
+  await page.evaluate(()=>{
+    const animate=Element.prototype.animate;
+    Element.prototype.animate=function(keyframes,options){
+      const result=animate.call(this,keyframes,options);
+      if(this.id==='lightbox-img-a'&&options?.duration===380&&!window.__documentOpeningProof){
+        const pose=documentThumbPose(this,lightboxIdx),style=document.createElement('div').style;
+        if(pose){style.transform=pose.transform;style.clipPath=pose.clipPath;}
+        const frames=result.effect.getKeyframes();
+        const thumb=document.querySelectorAll('.img-thumb')[lightboxIdx].getBoundingClientRect();
+        const track=document.querySelector('#lightbox-track').getBoundingClientRect(),matrix=new DOMMatrix(frames[0].transform);
+        const scale=Math.hypot(matrix.m11,matrix.m12);
+        const centerError=Math.hypot(track.left+track.width/2+matrix.m41-thumb.left-thumb.width/2,track.top+track.height/2+matrix.m42-thumb.top-thumb.height/2);
+        const cover=Math.max(thumb.width/this.offsetWidth,thumb.height/this.offsetHeight);
+        // Verify geometry before any animation/scroll can change layout. CSS
+        // serialization differences (scale vs scale(x,y)) are immaterial.
+        const clip=(frames[0].clipPath.match(/-?[\d.]+px/g)||[]).map(parseFloat);
+        const expectedCrop=[Math.max(0,(this.offsetHeight-thumb.height/scale)/2),Math.max(0,(this.offsetWidth-thumb.width/scale)/2)];
+        window.__documentOpeningProof={duration:result.effect.getTiming().duration,from:frames[0],to:frames.at(-1),pose:pose?{transform:style.transform,clipPath:style.clipPath}:null,centerError,scale,cover,clip,expectedCrop};
+      }
+      return result;
+    };
+  });
   await thumb.click();
   await page.waitForFunction(()=>document.querySelector('#lightbox-img-a').naturalWidth>270);
   assert(requests.some(u=>u.includes('/Docs/')&&u.includes('?v=')),'full-size document loaded on demand');
   // The actual HD layer starts at the clicked thumb's position with a square
   // crop, then expands proportionally to its full aspect ratio.
-  await page.waitForFunction(()=>!!_documentOpening);
-  const opening=await page.evaluate(()=>{
-    const animation=_documentOpening,frames=animation.effect.getKeyframes();
-    const pose=documentThumbPose(imgA(),0),style=document.createElement('div').style;
-    if(pose){style.transform=pose.transform;style.clipPath=pose.clipPath;}
-    return {duration:animation.effect.getTiming().duration,from:frames[0],to:frames.at(-1),pose:pose?{transform:style.transform,clipPath:style.clipPath}:null};
-  });
+  await page.waitForFunction(()=>!!window.__documentOpeningProof);
+  const opening=await page.evaluate(()=>window.__documentOpeningProof);
   assert.equal(opening.duration,380);
-  assert(opening.pose&&opening.from.transform===opening.pose.transform&&opening.from.clipPath===opening.pose.clipPath,'opening originates at clicked thumbnail');
+  assert(opening.pose&&opening.centerError<2&&Math.abs(opening.scale-opening.cover)<.002,'opening center and cover scale match clicked thumbnail');
+  assert(opening.clip.length>=2&&Math.abs(opening.clip[0]-opening.expectedCrop[0])<1&&Math.abs(opening.clip[1]-opening.expectedCrop[1])<1,'opening crop matches thumbnail aspect ratio');
   assert.equal(opening.to.transform,'none');
   await page.waitForFunction(()=>!_documentOpening&&parseFloat(getComputedStyle(document.querySelector('#lightbox-img-a')).opacity)>.98);
   if(!legacy){
@@ -118,9 +138,22 @@ async function scenario(browser,base,legacy){
       }
     });
     await expectDoc(2);assert.equal(await page.locator('#lightbox-img-b').evaluate(el=>parseFloat(getComputedStyle(el).opacity)),0);
+    // Sample every rendered frame through close. Alpha may only decrease;
+    // a closed layer never becomes visible again when restoring its styles.
+    await page.evaluate(()=>{
+      window.__closePaint=[];const paint=()=>{
+        const lb=document.querySelector('#lightbox'),style=getComputedStyle(lb);
+        window.__closePaint.push({open:lb.classList.contains('open'),returning:lb.classList.contains('returning'),alpha:parseFloat(style.backgroundColor.match(/[, ]([\d.]+)\)$/)?.[1]||'0'),visibility:style.visibility,opacity:Number(style.opacity)});
+        if(window.__closePaint.length<60)requestAnimationFrame(paint);
+      };requestAnimationFrame(paint);
+    });
     await page.locator('.lightbox-close').click();
     const closed=()=>page.waitForFunction(()=>!document.querySelector('#lightbox').classList.contains('open')&&!document.querySelector('#lightbox').classList.contains('returning')&&document.body.style.overflow==='');
-    await closed();
+    await closed();await page.waitForFunction(()=>window.__closePaint.length===60);
+    const paints=await page.evaluate(()=>window.__closePaint);
+    const closedPaints=paints.filter(p=>!p.open&&!p.returning),returning=paints.filter(p=>p.returning);
+    assert(closedPaints.length&&closedPaints.every(p=>p.visibility==='hidden'&&p.opacity===0),'closed lightbox cannot paint a black frame');
+    assert(returning.length>=2&&returning.every((p,i)=>!i||p.alpha<=returning[i-1].alpha+.015),'backdrop alpha decreases during close');
     // Vertical motion follows the finger, short drags settle back, and a
     // committed drag returns to the visible thumb rather than flying below it.
     await thumb.click();await page.waitForFunction(()=>imgA().naturalWidth>270&&!_documentOpening&&getComputedStyle(imgA()).opacity==='1');

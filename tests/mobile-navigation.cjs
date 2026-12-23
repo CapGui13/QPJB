@@ -122,8 +122,7 @@ const base=process.argv[2]||'http://localhost:8000/QPJB/';
  assert.ok(await frame.locator('html').evaluate(el=>el.scrollWidth<=el.clientWidth+2),'training horizontal overflow '+JSON.stringify(size));
  }
  await page.locator('.training-return').click();await page.locator('#vhome').waitFor({state:'visible'});
- // The network warm must not initialize a hidden quiz runtime. In particular
- // legacy revisions, imports and progress may still change until first opening.
+ // Tactile clients keep the verified network warm; the hidden Quiz engine is not initialized.
  assert.equal(await page.locator('#quizz-frame').getAttribute('src'),'about:blank');
  let latestFixed=null;
  if(viewport.width===320){
@@ -152,6 +151,52 @@ const base=process.argv[2]||'http://localhost:8000/QPJB/';
    assert.equal(await page.evaluate(()=>localStorage.getItem('qpjb-preview-v55:qpjb-fixed-interface-v53')),latestFixed,'Opening did not change saved V55 progress');
  }
  assert.ok(await page.frameLocator('#quizz-frame').locator('html').evaluate(el=>el.scrollWidth<=el.clientWidth+2),'quiz horizontal overflow');
+
+ // A fresh start really initializes V55 during the logo, without changing
+ // existing quiz progression. Promotion reuses the exact document.
+ if(viewport.width===320){
+   const warm=await browser.newPage({viewport,serviceWorkers:'block'});
+   const release=await (await warm.request.get(new URL('site-version.json',base).href)).json();
+   await warm.addInitScript(release=>{
+    Object.defineProperty(navigator,'connection',{configurable:true,value:{effectiveType:'4g',saveData:false}});
+    // Same exact published-runtime fingerprint, not a bypass of a runtime change.
+    if(window===window.top){sessionStorage.setItem('qpjb-pages-runtime-v1',release.runtime);sessionStorage.setItem('qpjb-pages-runtime-expected-v1',release.runtime);}else{window.__specWrites=[];for(const method of ['setItem','removeItem','clear']){const native=Storage.prototype[method];Storage.prototype[method]=function(...args){window.__specWrites.push([method,args[0]]);return native.apply(this,args)}}}
+   },release);
+   try{
+    await warm.goto(base);await warm.waitForFunction(()=>qpjbQuizzReady&&document.querySelector('#quizz-frame').dataset.qpjbSpeculative==='1',null,{timeout:30000});
+    assert(await warm.evaluate(()=>!document.querySelector('#training-frame').dataset.started&&!history.state?.qpjbQuizz&&!Object.keys(localStorage).some(k=>k.startsWith('qpjb-preview-v55:'))));
+    const q=warm.frameLocator('#quizz-frame');
+    assert.deepEqual(await q.locator('html').evaluate(()=>window.__specWrites),[],'no speculative storage writes, including transient probes');
+    await q.locator('html').evaluate(()=>window.__qpjbWarmInstance='proof');
+    const t=Date.now();await warm.locator('.training-button[data-training-mode="quizz"]').click();await q.locator('#qpjb-v55-free-return').waitFor({state:'visible'});
+    assert.equal(await q.locator('html').evaluate(()=>window.__qpjbWarmInstance),'proof','exact speculative instance is reused');
+    assert(await warm.evaluate(()=>!document.querySelector('#quizz-frame').dataset.qpjbSpeculative&&document.querySelector('#quizz-loading').hidden));
+    console.log('QUIZ_WARM_REUSED_MS',Date.now()-t);
+   }finally{await warm.close()}
+   const migration=await browser.newPage({viewport,serviceWorkers:'block'});
+   const key='qpjb-preview-v55:qpjb-sef-entrainement-v25',legacy=JSON.stringify({'SEF-V49-016':{seen:true,ok:true,attempts:1}});
+   await migration.addInitScript(({key,legacy,release})=>{
+     Object.defineProperty(navigator,'connection',{configurable:true,value:{effectiveType:'4g',saveData:false}});
+     if(window===window.top){localStorage.setItem(key,legacy);sessionStorage.setItem('qpjb-pages-runtime-v1',release.runtime);sessionStorage.setItem('qpjb-pages-runtime-expected-v1',release.runtime);}
+   },{key,legacy,release});
+   try{
+    await migration.goto(base);await migration.waitForFunction(()=>qpjbQuizzReady&&document.querySelector('#quizz-frame').dataset.qpjbSpeculative==='1',null,{timeout:30000});
+    assert.equal(await migration.evaluate(k=>localStorage.getItem(k),key),legacy,'speculative boot must not archive or mutate old saved responses');
+    const q=migration.frameLocator('#quizz-frame');await q.locator('html').evaluate(()=>window.__qpjbWarmInstance='discard');
+    await migration.locator('.training-button[data-training-mode="quizz"]').click();await q.locator('#qpjb-v55-free-return').waitFor({state:'visible'});
+    assert.equal(await q.locator('html').evaluate(()=>window.__qpjbWarmInstance),undefined,'pending migration requires normal fresh load');
+    const after=JSON.parse(await migration.evaluate(k=>localStorage.getItem(k),key));
+    assert.equal(after['SEF-V49-016'].pedagogicalRevision,'SEF-2026-11-01-stayman-6H');
+    assert.deepEqual(after['SEF-V49-016'].archivedPreRevision,JSON.parse(legacy)['SEF-V49-016']);
+   }finally{await migration.close()}
+   const stale=await browser.newPage({viewport,serviceWorkers:'block'});
+   await stale.addInitScript(release=>{if(window===window.top){sessionStorage.setItem('qpjb-pages-runtime-v1',release.runtime);sessionStorage.setItem('qpjb-pages-runtime-expected-v1',release.runtime)}},release);
+   try{
+    await stale.goto(base);await stale.waitForFunction(()=>qpjbQuizzReady&&document.querySelector('#quizz-frame').dataset.qpjbSpeculative==='1',null,{timeout:30000});
+    await stale.evaluate(()=>{sessionStorage.setItem('qpjb-pages-runtime-expected-v1','a'.repeat(64));window.dispatchEvent(new Event('qpjb-runtime-expected'))});
+    assert.equal(await stale.locator('#quizz-frame').getAttribute('src'),'about:blank','new runtime expectation invalidates speculative document');
+   }finally{await stale.close()}
+ }
 
  // Cold transition from V55 to the free quiz: its HTML can paint long before
  // the data and click handlers are ready. Keep the existing loader above it.
