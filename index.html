@@ -493,13 +493,14 @@ header{
   align-items:center;justify-content:center;
   overflow:hidden;
   opacity:0;
+  visibility:hidden;
   pointer-events:none;
   transition:opacity .34s cubic-bezier(.22,.72,.25,1);
   will-change:opacity;
   -webkit-transform:translateZ(0);
   transform:translateZ(0);
 }
-.lightbox.open{opacity:1;pointer-events:all}
+.lightbox.open{opacity:1;visibility:visible;pointer-events:all}
 .lightbox.returning{pointer-events:none}
 @media(prefers-reduced-motion:reduce){.lightbox{transition-duration:.08s}}
 .lightbox-track{
@@ -934,7 +935,17 @@ function hideSplash() {
   if (_splashReadyAt === null) return;
   if (_splashHideTimer !== null) return;
   const remaining = Math.max(0, _SPLASH_MIN - (Date.now() - _splashReadyAt));
-  _splashHideTimer = setTimeout(finishSplash, remaining);
+  _splashHideTimer = setTimeout(()=> {
+    // At most .9s of extra logo time on a normal connection. Slow, offline
+    // and data-saver contexts never wait for speculation.
+    const extraUntil=Date.now()+900;
+    const finishWhenUseful=()=>{
+      if(qpjbQuizWarmPending&&document.getElementById('quizz-frame').dataset.qpjbSpeculative==='1'&&qpjbTrainingCanWarm()&&Date.now()<extraUntil)
+        _splashHideTimer=setTimeout(finishWhenUseful,50);
+      else finishSplash();
+    };
+    finishWhenUseful();
+  }, remaining);
 }
 
 function setHint(msg, err) {
@@ -1390,8 +1401,9 @@ function returnDocumentToGallery(gesture=false) {
     imgA().style.opacity='';imgA().style.transition='';
     document.querySelectorAll('.lightbox-nav,.lightbox-close').forEach(n=>n.style.opacity='');
     document.body.style.overflow='';_lbBusy=false;
-    // Keep the invisible overlay out of the hit-test tree before resetting it.
-    requestAnimationFrame(()=>{if(session===_lightboxSession&&!lb.classList.contains('open'))lb.style.transition=lb.style.opacity=lb.style.background=''});
+    // Keep the closed composited layer transparent and hidden. Restoring its
+    // black backdrop during cleanup can paint a black intermediate frame.
+    // openLightbox resets the styles while the layer is still invisible.
   },duration+30);
 }
 
@@ -2625,7 +2637,7 @@ function qpjbTrainingCanWarm(){
  return document.visibilityState!=='hidden'&&navigator.onLine!==false&&!c?.saveData&&!['slow-2g','2g','3g'].includes(c?.effectiveType);
 }
 function qpjbTrainingWarm(mode='bidding',restoringQuiz=false){
- if(!qpjbTrainingCanWarm()||(!restoringQuiz&&document.getElementById('vhome').style.display==='none'))return;
+ if(!qpjbTrainingCanWarm()||(!restoringQuiz&&document.getElementById('vhome').style.display==='none')||document.getElementById('quizz-frame').dataset.qpjbSpeculative==='1')return;
  qpjbTrainingStart(mode);
 }
 function qpjbTrainingSelect(mode){
@@ -2636,6 +2648,8 @@ function qpjbTrainingShow(mode,navigate=true){
  if(mode!=='bidding'&&mode!=='play')return;
  // Un onglet déjà sélectionné ne doit ni relancer le chargement ni réinitialiser sa vue.
  if(navigate&&document.getElementById('vtraining').style.display!=='none'&&mode===qpjbTrainingMode)return;
+ // L'appel réel à l'entraînement préempte l'iframe Quizz spéculative.
+ qpjbDiscardQuizWarm();
  // Commencer immédiatement, pendant le fondu d'entrée, plutôt qu'après celui-ci.
  qpjbTrainingStart(mode);
  const apply=()=>{
@@ -2678,8 +2692,7 @@ let qpjbQuizzReady=false,qpjbQuizzContentHeight=900,qpjbQuizzHomeScroll=0,qpjbQu
 let qpjbQuizzNavAck=null;
 let qpjbQuizzLoadTimer=0;
 let qpjbQuizzRoute='fixed';
-// Préparer le document V55 sans démarrer son moteur ni lire/écrire la progression.
-// Le service worker possède déjà une réponse préchauffée vérifiée, à usage unique.
+// URL V55 commune au préchargement vérifié et au chargement du document.
 function qpjbQuizzUrl(route='fixed',retry=false){
  const u=new URL(route==='fixed'?'./quizz-parcours-fixe-preview.html':'./quizz.html',location.href);
  u.searchParams.set('embedded','1');u.searchParams.set('rev','55-recovery1');
@@ -2687,16 +2700,71 @@ function qpjbQuizzUrl(route='fixed',retry=false){
  if(retry)u.searchParams.set('retry',String(Date.now()));
  return qpjbAdoptedRuntimeUrl(u);
 }
-let qpjbQuizWarmAt=0,qpjbQuizWarmPending=false;
+let qpjbQuizWarmAt=0,qpjbQuizWarmPending=false,qpjbQuizWarmSnapshot=null;
+function qpjbQuizStorageSnapshot(){
+ try{
+   if(localStorage.getItem('qpjb-progress-restore-inflight')!==null||sessionStorage.getItem('qpjb-preview-v55-fallback-v1')!==null)return null;
+   const keys=Object.keys(localStorage).filter(k=>k.startsWith('qpjb-preview-v55:')||k.startsWith('qpjb-progress-restore-')||k.startsWith('qpjb-fixed-interface-v53:revealed:')).sort();
+   return JSON.stringify([sessionStorage.getItem('qpjb-pages-runtime-v1'),sessionStorage.getItem('qpjb-pages-runtime-expected-v1'),keys.map(k=>[k,localStorage.getItem(k)])]);
+ }catch(_){return null}
+}
+function qpjbDiscardQuizWarm(restart=false){
+ const frame=document.getElementById('quizz-frame');
+ if(frame.dataset.qpjbSpeculative!=='1')return;
+ // Replace the frame, not just its URL: pending old messages cannot be confused
+ // with readiness of the new normal load (WindowProxy would otherwise persist).
+ const demanded=frame.dataset.qpjbSpeculativeDemand==='1';
+ const fresh=frame.cloneNode(false);fresh.src='about:blank';delete fresh.dataset.started;delete fresh.dataset.qpjbSpeculative;delete fresh.dataset.qpjbSpeculativeDemand;
+ frame.replaceWith(fresh);fresh.addEventListener('load',qpjbQuizzMarkReady);
+ qpjbQuizWarmSnapshot=null;qpjbQuizWarmPending=false;qpjbQuizzReady=false;
+ qpjbQuizzLoading(false);
+ if(restart&&demanded)qpjbQuizzLoad();
+}
+function qpjbCanSpeculateQuiz(){return matchMedia('(pointer: fine)').matches&&!(navigator.deviceMemory<=2)}
 function qpjbQuizzWarm(){
  const frame=document.getElementById('quizz-frame');
  if(frame.dataset.started||qpjbQuizWarmPending||!qpjbTrainingCanWarm()||document.getElementById('vhome').style.display==='none')return;
- // Sans contrôleur le transfert serait probablement doublé lors de la navigation.
- if(!navigator.serviceWorker?.controller||Date.now()-qpjbQuizWarmAt<25000)return;
- qpjbQuizWarmPending=true;qpjbQuizWarmAt=Date.now();
- fetch(qpjbQuizzUrl(),{headers:{'X-QPJB-Prewarm':'1'},priority:'low'})
-   .then(response=>response.arrayBuffer()).catch(()=>{}).finally(()=>{qpjbQuizWarmPending=false});
+ if(!qpjbCanSpeculateQuiz()){
+   // Sur tactile / faible mémoire, le décodage de 12 Mo pendant le logo
+   // ralentirait l'accès aux autres modules. Garder le préchauffage réseau.
+   if(!navigator.serviceWorker?.controller||Date.now()-qpjbQuizWarmAt<25000)return;
+   qpjbQuizWarmAt=Date.now();qpjbQuizWarmPending=true;
+   fetch(qpjbQuizzUrl(),{headers:{'X-QPJB-Prewarm':'1'},priority:'low'})
+     .then(response=>response.arrayBuffer()).catch(()=>{}).finally(()=>{qpjbQuizWarmPending=false});
+   return;
+ }
+ if(qpjbQuizWarmAt||document.getElementById('training-frame').dataset.started)return;
+ const snapshot=qpjbQuizStorageSnapshot();if(snapshot===null)return;
+ qpjbQuizWarmAt=Date.now();qpjbQuizWarmPending=true;qpjbQuizWarmSnapshot=snapshot;
+ frame.dataset.qpjbSpeculative='1';qpjbQuizzLoad();
 }
+function qpjbPromoteQuizWarm(){
+ const frame=document.getElementById('quizz-frame');
+ if(frame.dataset.qpjbSpeculative!=='1')return;
+ const stillCurrent=qpjbQuizStorageSnapshot()===qpjbQuizWarmSnapshot&&frame.src===qpjbQuizzUrl().href;
+ if(stillCurrent&&!qpjbQuizzReady){frame.dataset.qpjbSpeculativeDemand='1';return;}
+ try{
+   if(stillCurrent&&qpjbQuizzReady&&frame.contentWindow.QPJBFixedActivateSpeculative?.()){
+     delete frame.dataset.qpjbSpeculative;delete frame.dataset.qpjbSpeculativeDemand;qpjbQuizWarmSnapshot=null;qpjbQuizWarmPending=false;return;
+   }
+ }catch(_){}
+ qpjbDiscardQuizWarm();
+}
+// Any actual progression change before the user's click invalidates speculation.
+window.addEventListener('storage',e=>{
+ if(e.key===null||e.key.startsWith('qpjb-preview-v55:')||e.key.startsWith('qpjb-progress-restore-')||e.key.startsWith('qpjb-fixed-interface-v53:revealed:'))qpjbDiscardQuizWarm(true);
+});
+// A new controller may belong to another runtime release. Never promote a
+// speculative document across that transition.
+let qpjbWarmController=navigator.serviceWorker?.controller;
+navigator.serviceWorker?.addEventListener('controllerchange',()=>{
+ const next=navigator.serviceWorker.controller;
+ if(next!==qpjbWarmController)qpjbDiscardQuizWarm(true);
+ qpjbWarmController=next;
+});
+window.addEventListener('qpjb-runtime-expected',()=>{if(qpjbQuizWarmSnapshot!==null&&qpjbQuizStorageSnapshot()!==qpjbQuizWarmSnapshot)qpjbDiscardQuizWarm(true)});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&document.getElementById('quizz-frame').dataset.qpjbSpeculativeDemand!=='1')qpjbDiscardQuizWarm()});
+
 function qpjbQuizzLoading(on){
  const panel=document.getElementById('quizz-loading');
  panel.hidden=!on;
@@ -2717,6 +2785,7 @@ function qpjbQuizzLoad(retry=false){
  frame.src=qpjbQuizzUrl(qpjbQuizzRoute,retry).href;
  qpjbQuizzLoadTimer=setTimeout(()=>{
    if(qpjbQuizzReady)return;
+   if(frame.dataset.qpjbSpeculative==='1'){qpjbDiscardQuizWarm(true);return;}
    panel.classList.add('is-error');
    document.getElementById('quizz-loading-text').textContent='Le quiz ne répond pas. Tu peux réessayer sans perdre ta progression.';
    document.getElementById('quizz-loading-actions').hidden=false;
@@ -2740,7 +2809,13 @@ function qpjbQuizzMarkReady(){
  const route=qpjbQuizzReadyRoute();
  if(!route)return;
  qpjbQuizzRoute=route;
- qpjbQuizzReady=true;qpjbQuizzLoading(false);qpjbQuizzResize();
+ qpjbQuizzReady=true;qpjbQuizWarmPending=false;
+ const frame=document.getElementById('quizz-frame');
+ if(frame.dataset.qpjbSpeculativeDemand==='1'){
+   qpjbPromoteQuizWarm();
+   if(!document.getElementById('quizz-frame').dataset.started){qpjbQuizzLoad();return;}
+ }
+ qpjbQuizzLoading(false);qpjbQuizzResize();
 }
 // Recover a missed message only when the child confirms its own runtime.
 document.getElementById('quizz-frame').addEventListener('load',qpjbQuizzMarkReady);
@@ -2755,7 +2830,7 @@ function qpjbQuizzResize(){
 }
 function qpjbQuizzShow(navigate=true){
  // Lancer immédiatement uniquement quand le fondu est accepté.
- const start=()=>{if(!document.getElementById('quizz-frame').dataset.started)qpjbQuizzLoad()};
+ const start=()=>{qpjbPromoteQuizWarm();if(!document.getElementById('quizz-frame').dataset.started)qpjbQuizzLoad()};
  const apply=()=>{
    const view=document.getElementById('vquizz');
    if(view.style.display==='none')qpjbQuizzHomeScroll=window.scrollY;
@@ -2764,6 +2839,7 @@ function qpjbQuizzShow(navigate=true){
    document.getElementById('main-header').style.display=qpjbQuizzSession?'none':'';
    view.classList.toggle('is-session',qpjbQuizzSession);
    view.style.display='block';
+   qpjbPromoteQuizWarm();
    const frame=document.getElementById('quizz-frame');
    if(!frame.dataset.started){
      qpjbQuizzLoad();
@@ -2948,6 +3024,7 @@ for(const btn of document.querySelectorAll('.training-button[data-training-mode=
  btn.addEventListener('pointerenter',()=>qpjbTrainingWarm(btn.dataset.trainingMode),{passive:true});
  btn.addEventListener('focus',()=>qpjbTrainingWarm(btn.dataset.trainingMode));
 }
+if(qpjbCanSpeculateQuiz()&&document.getElementById('vhome').style.display!=='none')qpjbQuizzWarm();
 if(qpjbTrainingCanWarm()){
  // An automatic runtime update restoring the Quiz also discarded the old
  // Training iframe. Prepare the replacement once, on a normal connection,
@@ -2961,7 +3038,7 @@ const quizEntry=document.querySelector('.training-button[data-training-mode="qui
 quizEntry?.addEventListener('pointerenter',qpjbQuizzWarm,{passive:true});
 quizEntry?.addEventListener('focus',qpjbQuizzWarm);
 function qpjbScheduleQuizWarm(){
- if(!qpjbTrainingCanWarm())return;
+ if(!qpjbTrainingCanWarm()||qpjbCanSpeculateQuiz())return;
  // Après le premier amorçage entraînement, limiter la préparation au réseau normal.
  if(typeof requestIdleCallback==='function')requestIdleCallback(qpjbQuizzWarm,{timeout:1000});
  else setTimeout(qpjbQuizzWarm,350);

@@ -1,87 +1,43 @@
 {
-  "base": "e55ddf875a43aeeccf3689e556715bb3c50650f3",
-  "reviewedCandidate": "9860cba869556cd35ca074a4d7919d509ca81de9",
-  "review": "Révision explicite du lot pédagogique : 235 exercices carte relus, 24 sièges historiques et quatre tables Ouest protégés ; deux clés versionnées sans renotation historique, trois mains/contexte validés ; catalogue Libre 3105 questions incluant toutes les variantes guidées utiles. Le moteur, le stockage et le catalogue ne sont autorisés qu’aux empreintes présentes, avant/après exactes. Correction reprise WebKit : URL des iframe inclut le runtime adopté confirmé, réamorçage unique de Training à la reprise automatique du Quizz sur réseau normal, et fallback de préchauffage authentifié ; aucun changement pédagogique ni de progression.",
+  "base": "700c6f18a34d7df768f8519f07d0a1b749145ad3",
+  "reviewedCandidate": "bb4494947b843c84c4bd3cc3df689925b1f46837",
+  "review": "Révision explicite du lot fluidité et galerie : document Quizz spéculatif sans aucune écriture de stockage, activation au clic réel seulement après validation du snapshot et du runtime, fallback normal si ancienne progression ou cache change ; fermeture galerie transparente. Données, moteur pédagogique et cache hors connexion inchangés. Tests Chromium et cycle A/B/A réels, WebKit exact exigé en CI.",
   "publicChanges": {
-    "entrainement/training-app.js": {
-      "before": "ce02143c320eecee36bbb0261881e2f5aa5dd01d95ad76f32aca0586052ad80a",
-      "after": "dd51d53a6be022d0be92e3ba6a12475b8babd77af042b0d63003a2d3a495a88e"
-    },
-    "entrainement/training-bidding-presentation.js": {
-      "before": "7fb958105e9f2a05c51710e67b1c16980e3ae1c7f12bb96195bf213ad0068830",
-      "after": "f57ccc16b2df8ac325f4c05e761f6cb99631bb149e24ac274b6a70d30ec7be99"
-    },
-    "entrainement/training-data-play.js": {
-      "before": "3b48f4d7436d3231079c09b837d5b94ea5b7fe7588dde4cb89bf23188d9710ba",
-      "after": "2cba2770ffe26808139b83e6c874d795a39c1909984f00e0b8625751c4207cc1"
-    },
-    "entrainement/training-data.js": {
-      "before": "c0277c19fdfa03525b300aff900536d8430c4ead97f0b3bbc594153c29d0b82a",
-      "after": "a22a97feded1aaf6c0ea3f561ad4a5f123dcfc49473b1ff16a5f2e0ce234d29b"
-    },
-    "entrainement/training-originals-data.js": {
-      "before": "079d27c13d53be56c7ddcaa0be4e57498e49271c5867cf06725007201d472b60",
-      "after": "00b94b2cf363d29ce7307757ba163a750f075414819ffb61dc59a1f9c37d5eac"
-    },
     "index.html": {
-      "before": "caafef40644e6dbb6caabc0d90d8c586bf666f2d24da7c3c3e2947e4a58ab19a",
-      "after": "fec667425ea55ce1e776824d4122b3b84c63c05e0fad9918f9c0f40af890260a"
-    },
-    "qpjb-fixed-engine-v55.js": {
-      "before": "dfb2a7feb5f510c57a8e3f65956ef31bfd57d55b4f30b450919ddb1676d02bc5",
-      "after": "c31e61089cf71e1906069d58dd822e31f18cbfb570117a0786f5482360c82ba5"
-    },
-    "qpjb-progress-backup.js": {
-      "before": "c14259be9d007316974c0c51248a980c34fc88c17822b5645fe477b041d40630",
-      "after": "c2cc607faeb5798dc5c0bdc51b4f1091e546d7e40ecf643e817f27ae6910e2e4"
-    },
-    "quizz-fixed-free.js": {
-      "before": null,
-      "after": "841ddc68d415013c740c729347c26a99c261a2506ed588154625d65a9b370816"
+      "before": "fec667425ea55ce1e776824d4122b3b84c63c05e0fad9918f9c0f40af890260a",
+      "after": "3afb6e141626f4491b8455f6ccfd4c950b9efdb979ae1d9b18ae124cc7cb094a"
     },
     "quizz-parcours-fixe-preview.html": {
-      "before": "90b8bb8e187efcd60c104e8e9d5bd509f0e505ccdfce7e10fbe74cfc0532bc3f",
-      "after": "93a7ccecb77eb4f43ae444aba5af8a3c0aecf64d65943ff2cab9d8647ecced1a"
-    },
-    "quizz-revisions-v17.js": {
-      "before": "b22bbf55dd5a91314d5e520a461d5e50c4b095e9319ee1c4b3656450073d9476",
-      "after": "6c3fa4db8c15cc9c5ef48a00ac338ac20412cd5b54f26a1479b466d15436af12"
-    },
-    "quizz.html": {
-      "before": "dc1bc8afaf914deedaac750db4b499a5ff0c59df4eb9a1a59051be74a1c1ff24",
-      "after": "e4a580f4afd2f01fa43404484f8e6864c5b30662500ea73779421495f804641f"
+      "before": "93a7ccecb77eb4f43ae444aba5af8a3c0aecf64d65943ff2cab9d8647ecced1a",
+      "after": "70e19cac9c443d752b7a5a986b3b149ad7f83b99f03b2e7dd9475e35053375b5"
     },
     "service-worker.js": {
-      "before": "18f1a062566d5de6e5d3b3efcbcf2e8ab1bf247583efa6cce57e3a4b4baddeae",
-      "after": "38bfcc46208d1ce1f24a343d9519587a1b0da26e162ca9efe2a33c3a41a30c8a"
+      "before": "38bfcc46208d1ce1f24a343d9519587a1b0da26e162ca9efe2a33c3a41a30c8a",
+      "after": "75a4f8464c352eac99cb7e8000512fcdb400552b9e5375a9f7d6f18af1fcb6c1"
     },
     "site-version.json": {
-      "before": "b310652604a305730ebaa00cfe453ee97bbd9914aebc31a194dab12dc269621d",
-      "after": "6125fc7deb30ef95488eafd6957fd23641df8b9c70bdb0965e9b9202af48b915"
+      "before": "21b0503464b24a4821cdc2616c5336894b6dadb76ab64bd35b78a158148492c1",
+      "after": "1e95ce313838fe6bfacab842b5d6656f55c3aa16f5427dc886a2708c2743c748"
+    }
+  },
+  "v55Changes": {
+    "v55-unpacked.html": {
+      "before": "17bb918d313e08152e5ee7d7674eda4b0b4ce2914c060b0dad0d8b94b20ff653",
+      "after": "ae872054fafe469581257301ccbdaff6bb3aea8db5e4a023ba6eda4588ec6242"
+    },
+    "v55-packed.html": {
+      "before": "93a7ccecb77eb4f43ae444aba5af8a3c0aecf64d65943ff2cab9d8647ecced1a",
+      "after": "70e19cac9c443d752b7a5a986b3b149ad7f83b99f03b2e7dd9475e35053375b5"
     }
   },
   "storageChanges": {
     "index.html": {
-      "before": "98ac8ab4628bc508907fc3e5d140ee618f6f4255ae63de892b49f1de9b492400",
-      "after": "a5e10b7e4bd6ec573ff0661b1f161c65deb52274c88dbea1ff8d3841b006e490"
+      "before": "a5e10b7e4bd6ec573ff0661b1f161c65deb52274c88dbea1ff8d3841b006e490",
+      "after": "75775dfb08ed84d08d01ed43f74ed2dd94f26a2d4fb837e89adcc0fcaeba7222"
     },
     "quizz-parcours-fixe-preview.html": {
-      "before": "36561db7b533d48c68abc125a0b9abd2fe78d41f49f200f2af0552582bab971f",
-      "after": "47b7fe906e26dda102997aa1c62496451bcc5481c684e97fd149aacf93a55dc2"
-    },
-    "quizz.html": {
-      "before": "fcef02ab1fd733fd384d7dbffb5794d26d833497d53b67e3e7cd3703ed19e037",
-      "after": "c51bf5e01798c939f83aeecf2e5902ccda78ab158eaf63aa4ad9d7ef73ed0ec7"
-    }
-  },
-  "v55Changes": {
-    "v55-packed.html": {
-      "before": "90b8bb8e187efcd60c104e8e9d5bd509f0e505ccdfce7e10fbe74cfc0532bc3f",
-      "after": "93a7ccecb77eb4f43ae444aba5af8a3c0aecf64d65943ff2cab9d8647ecced1a"
-    },
-    "v55-unpacked.html": {
-      "before": "aba2f33625aa795834a7d88bf9e3ccde00673cc736c8d5266d2c7c54b222478b",
-      "after": "17bb918d313e08152e5ee7d7674eda4b0b4ce2914c060b0dad0d8b94b20ff653"
+      "before": "47b7fe906e26dda102997aa1c62496451bcc5481c684e97fd149aacf93a55dc2",
+      "after": "5ec25cf01ba774789d0e8266a7873960baa461908d04a42b8fc5e99fabfc5f2d"
     }
   }
 }

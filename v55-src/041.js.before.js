@@ -1,5 +1,9 @@
 
 (()=>{'use strict';
+// A hidden, speculative frame may run all parsing/rendering, but not persist
+// anything. An ordinary load still performs the existing migrations.
+let qpjbSpeculativeBoot=false,qpjbSpeculativePending=false;
+try{qpjbSpeculativeBoot=window.parent!==window&&window.frameElement?.dataset.qpjbSpeculative==='1'}catch(_){}
 
 /* V51 test autonome : stockage local prioritaire, repli onglet puis mémoire.
    Ce module ne modifie aucun calcul ni aucune sélection de QCM. */
@@ -12,20 +16,27 @@ const testStorage=(()=>{
  function report(){if(typeof document!=='undefined')document.dispatchEvent(new Event('qpjb-test-storage-change'))}
  function snapshot(){return JSON.stringify(Object.fromEntries(activeKeys.filter(k=>cache.has(k)).map(k=>[k,cache.get(k)])))}
  function persistFallback(){
+   if(qpjbSpeculativeBoot){qpjbSpeculativePending=true;return;}
    try{if(!tab)throw Error('sessionStorage indisponible');tab.setItem(key,snapshot());mode='session'}
    catch(e){mode='memory';try{tab?.removeItem(key)}catch(_){} }
    report();
  }
  try{const prior=tab?.getItem(key);if(prior){const parsed=JSON.parse(prior);for(const k of activeKeys)if(typeof parsed[k]==='string')cache.set(k,parsed[k]);mode='session';reason='Reprise de la sauvegarde de secours de cet onglet.'}}catch(e){}
- if(mode==='local')try{if(!native)throw Error('localStorage indisponible');const probe=key+'-probe';native.setItem(probe,'1');native.removeItem(probe)}catch(e){reason=String(e.message||e);mode='memory';persistFallback()}
+ if(mode==='local'&&!qpjbSpeculativeBoot)try{if(!native)throw Error('localStorage indisponible');const probe=key+'-probe';native.setItem(probe,'1');native.removeItem(probe)}catch(e){reason=String(e.message||e);mode='memory';persistFallback()}
  else if(mode==='memory')persistFallback();
  function getItem(k){k=String(k);if(cache.has(k))return cache.get(k);try{const v=native?.getItem(prefix+k)??null;if(v!==null)cache.set(k,v);return v}catch(e){if(mode==='local'){reason=String(e.message||e);persistFallback()}return null}}
- function setItem(k,v){k=String(k);v=String(v);cache.set(k,v);if(mode==='local'){try{native.setItem(prefix+k,v);return}catch(e){reason=String(e.message||e)}}persistFallback()}
+ function setItem(k,v){if(qpjbSpeculativeBoot){qpjbSpeculativePending=true;return;}k=String(k);v=String(v);cache.set(k,v);if(mode==='local'){try{native.setItem(prefix+k,v);return}catch(e){reason=String(e.message||e)}}persistFallback()}
  function keys(){const all=new Set(cache.keys());try{for(let i=0;i<native.length;i++){const k=native.key(i);if(k?.startsWith(prefix))all.add(k.slice(prefix.length))}}catch(e){}return [...all]}
  // Lire la valeur brute sans le cache de cet onglet : le cache est volontairement
  // conservé pour le secours local, mais ne peut pas servir de référence concurrente.
  function freshItem(k){return native.getItem(prefix+String(k))}
- return {getItem,setItem,freshItem,key:i=>keys()[i]??null,get length(){return keys().length},get mode(){return mode},get reason(){return reason}};
+ function activateSpeculative(){
+   if(!qpjbSpeculativeBoot||qpjbSpeculativePending||mode!=='local'||!native)return false;
+   try{const probe=key+'-probe';native.setItem(probe,'1');native.removeItem(probe)}catch(_){return false}
+   qpjbSpeculativeBoot=false;
+   return true;
+ }
+ return {getItem,setItem,freshItem,activateSpeculative,key:i=>keys()[i]??null,get length(){return keys().length},get mode(){return mode},get reason(){return reason}};
 })();
 
 
@@ -1427,6 +1438,7 @@ function fixedCurrent(){
  return true;
 }
 function fixedAction(action){
+ if(qpjbSpeculativeBoot)return false;
  if(fixedBusy||fixedBlocked)return false;
  const run=()=>{
    if(!fixedCurrent())return false;
@@ -1595,6 +1607,10 @@ function installTestStorageNotice(){
 }
 
 fixedInstall();updateLevelCounts();renderHomePlaceholder();stats();
+if(qpjbSpeculativeBoot)window.QPJBFixedActivateSpeculative=()=>{
+ if(!fixedCurrent()||!testStorage.activateSpeculative())return false;
+ delete window.QPJBFixedActivateSpeculative;return true;
+};
 if(quizEmbedded){
  const returnLink=document.getElementById('qpjb-quiz-return');
  returnLink?.addEventListener('click',event=>{
