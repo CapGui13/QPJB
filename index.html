@@ -37,6 +37,10 @@ if (/Android/i.test(navigator.userAgent) &&
 /* En exercice QCM, seule la barre de retour interne reste visible. */
 body.qpjb-training-in-quiz #vtraining .training-toolbar{display:none!important}
 body.qpjb-training-in-quiz #vtraining{background:#211d27!important}
+@media(min-width:900px) and (pointer:fine){
+ html:has(body.qpjb-training-card-in-quiz){background:#211d27!important}
+ body.qpjb-training-card-in-quiz{max-width:1060px!important;width:100%}
+}
 /* Hauteur du workspace d'entraînement : gérée uniquement par qpjbTrainingResize(). */
 body.qpjb-training-in-quiz #vtraining #training-frame-wrap{height:100%!important;flex:1;min-height:0}
 body.qpjb-training-outer-scroll.qpjb-training-in-quiz #vtraining #training-frame-wrap{height:auto!important;flex:none!important}
@@ -2647,7 +2651,7 @@ function qpjbTrainingShow(mode,navigate=true){
  else apply();
 }
 function qpjbTrainingHide(focus=false){
- document.body.classList.remove('qpjb-training-in-quiz');document.getElementById('main-header').style.display='';qpjbTrainingResize();
+ document.body.classList.remove('qpjb-training-in-quiz','qpjb-training-card-in-quiz');document.getElementById('main-header').style.display='';qpjbTrainingResize();
  document.getElementById('vtraining').style.display='none';
  document.body.classList.remove('qpjb-training-outer-scroll');
  document.getElementById('vhome').style.display='block';window.scrollTo({top:qpjbTrainingHomeScroll,behavior:'instant'});
@@ -2872,7 +2876,7 @@ window.addEventListener('message',e=>{
   qpjbTrainingReady=false;delete frame.dataset.started;
   if(document.getElementById('vtraining').style.display==='none')return;
   document.getElementById('training-loading').hidden=true;
-  document.body.classList.remove('qpjb-training-in-quiz');
+  document.body.classList.remove('qpjb-training-in-quiz','qpjb-training-card-in-quiz');
   document.getElementById('main-header').style.display='';qpjbTrainingResize();
  }else if(e.data?.type==='qpjb-training-ready'){
   frame.dataset.started='true';qpjbTrainingReady=true;
@@ -2889,6 +2893,7 @@ window.addEventListener('message',e=>{
   // Le rendu d'une iframe chauffée mais encore masquée ne doit pas bouger l'accueil.
   if(document.getElementById('vtraining').style.display==='none'||e.data.mode!==qpjbTrainingMode)return;
   const quiz=!!e.data.quiz;
+  document.body.classList.toggle('qpjb-training-card-in-quiz',quiz&&e.data.mode==='play');
   // Le module renvoie aussi ce message après chaque réponse au QCM.
   // Ne pas redimensionner l'iframe ni recaler la page si la vue n'a pas changé.
   if(quiz!==document.body.classList.contains('qpjb-training-in-quiz')){
