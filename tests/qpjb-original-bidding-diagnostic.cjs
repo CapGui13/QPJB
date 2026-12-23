@@ -26,7 +26,7 @@ const reviewedBidding=
     "acceptedBids": [
       "4♠"
     ],
-    "analysis": "Nord possède quatre Piques, deux As et un singleton Carreau. Face à l’intervention de Sud à 2♠, le soutien à 4♠ exploite le fit de dix cartes."
+    "analysis": "Nord possède quatre Piques, trois As et un singleton Carreau. Face à l’intervention de Sud à 2♠, le soutien à 4♠ exploite le fit de dix cartes."
   },
   "SRC-BH-004-2-S01-01": {
     "prompt": "Quelle séquence d’enchères proposez-vous ?",
@@ -83,8 +83,10 @@ const reviewedBidding=
   "SRC-BH-029-S01-04": {
     "prompt": "Quelle est votre enchère ?",
     "acceptedBids": [
+      "4♦",
       "3♥"
-    ]
+    ],
+    "analysis": "Avec cinq Piques et cinq Cœurs face à une ouverture régulière de 2SA, un fit majeur est assuré. 4♦ conventionnel décrit les deux majeures cinquièmes et laisse l’ouvreur choisir et jouer la meilleure manche. Le Texas Pique à 3♥ reste possible : sur 3♠ fitté, concluez à 4♠ ; sur 3SA, le refus du troisième Pique garantit au moins trois Cœurs avec une main régulière classique, concluez à 4♥. Ce chemin est toutefois moins précis et peut faire jouer la main faible."
   },
   "SRC-BH-029-S01-06": {
     "prompt": "Quelle est votre enchère ?",
@@ -559,7 +561,7 @@ const reviewedBidding=
       "1♠"
     ],
     "ambiguous": true,
-    "analysis": "Avec 6 H, vous n’êtes plus obligé de répondre après l’intervention. Dans une méthode où une enchère libre au palier de 1 demande 7–8 H, Passe est raisonnable. Si les enchères libres sont autorisées à partir de 6 H, 1♠ est également possible."
+    "analysis": "Avec 6 H, vous n’êtes plus obligé de répondre après l’intervention. Dans une méthode où une enchère libre au palier de 1 demande 7–8 H, Passe est raisonnable. Si les enchères libres sont autorisées à partir de 6 H, 1♠ est également possible. Ce changement de couleur libre est forcing un tour, sans être auto-forcing."
   },
   "SRC-BH-136-S01-02": {
     "prompt": "Quelle est votre enchère ?",
@@ -731,7 +733,7 @@ const reviewedText={
     "SRC-BH-091-S01-01": "Vos couleurs latérales comportent des honneurs qu’il est risqué d’attaquer. Contre 2♠, choisissez l’entame neutre à l’atout dans 853. Le 3 est un petit atout possible.",
     "SRC-BH-091-S01-06": "L’ouvreur a cinq Piques et joue finalement à Cœur. Vous détenez AV103 à Pique : limitez les coupes adverses en entamant d’un petit atout. À la première reprise à Pique, jouez As de Cœur puis Cœur si la situation le permet.",
     "SRC-BH-098-S01-04": "Avec cinq Trèfles, 9 H et un singleton Cœur, le soutien à saut à 3♣ est ici constructif (9–11 H). La distribution est adaptée au contrat à l’atout.",
-    "SRC-BH-105-S02-01": "À 4♥, vous disposez de huit levées immédiates ; une coupe de Trèfle au mort donne la neuvième. Pour la dixième, jouez petit Carreau de Sud vers la Dame du mort : la manœuvre réussit si le Roi est en Ouest. L’impasse à la Dame de Pique nécessiterait au contraire la Dame en Est.",
+    "SRC-BH-105-S02-01": "Vous disposez de huit levées immédiates ; une coupe de Trèfle au mort donne la neuvième. Pour choisir la dernière impasse, examinez l’entame : si Ouest, qui a ouvert de 1♣, a au moins 12 H, Est ne dispose que de 3 H au plus. L’As de Trèfle serait donc en Ouest. Or une entame As-Roi à Trèfle aurait été naturelle ; l’entame atout suggère que le Roi de Trèfle est en Est. Dans cette hypothèse, il possède déjà tous ses points et Ouest détient la Dame de Pique et le Roi de Carreau. Après les atouts, privilégiez donc l’impasse au Roi de Carreau : jouez petit de Sud vers la Dame du mort, puis exploitez As-Roi de Pique et la coupe de Trèfle. Ce raisonnement dépend du style d’ouverture et d’entame adverse.",
     "SRC-BH-111-S01-01": "Après la redemande à saut à 2SA (18–19 H), vos 6 H très plats offrent peu de communications vers la main faible. Le total est au mieux de 25 H : arrêtez-vous à 2SA.",
     "SRC-BH-126-S01-03": "Avec quatre Cœurs et 7 H, le Carreau cinquième, le singleton Pique et le neuvième atout valorisent la main : environ 12 HLD. Soutenez à 3♥, proposition non forcing selon l’accord utilisé ici.",
     "SRC-BH-126-S01-05": "Après 1♥–3♥, le soutien à saut est propositionnel dans cet accord (11–12 HLD). Votre ouverture est minimale, avec peu de potentiel supplémentaire : déclinez la proposition.",

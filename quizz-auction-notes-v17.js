@@ -1331,7 +1331,24 @@ const v38CourseReviewContexts=Object.freeze({
 function displayContextBeforeCourseReview(q,original){
  return Object.hasOwn(v38M4FinalContexts,q.id)?v38M4FinalContexts[q.id]:displayContextBeforeFinal(q,original);
 }
+const pedagogyContext20261223=Object.freeze({
+  "SEF-V472-005": "Accord QPJB : Contre et Surcontre de soutien.",
+  "SEF-V472-006": "Accord QPJB : Contre et Surcontre de soutien.",
+  "V2-M3-015": "Accord QPJB : Contre et Surcontre de soutien.",
+  "SEF-L36-002": "Accord QPJB : développements du Spoutnik généralisé avec cue-bid sauté tricolore.",
+  "SEF-L16-007": "Accord QPJB : Spoutnik généralisé et 2SA fitté, avec traitement des soutiens forts.",
+  "SEF-L22-006": "Accord QPJB : cue-bid sauté dans la couleur adverse = Splinter.",
+  "V2-M6-044": "Accord QPJB : cue-bid sauté dans la couleur adverse = Splinter.",
+  "SEF-L36-003": "Accord QPJB : enchères de rencontre après intervention naturelle.",
+  "V2-M2-037": "Accord QPJB en cas de Contre d’entame sur Stayman : la tenue Trèfle détermine la réponse.",
+  "V2-M2-038": "Accord QPJB en cas de Contre d’entame sur Stayman : la tenue Trèfle détermine la réponse.",
+  "V1-M2-002": "Accord QPJB : réponse conventionnelle avec les deux majeures cinquièmes sur 2SA.",
+  "SEF-V44-023": "Accord QPJB : essai généralisé conventionnel après le soutien direct de l’ouvreur.",
+  "SEF-V49-041": "Accord QPJB : essai généralisé conventionnel après le soutien direct de l’ouvreur.",
+  "SEF-V411-009": "Accord QPJB : essai généralisé conventionnel après le soutien direct de l’ouvreur."
+});
 function displayContext(q,original){
+ if(Object.hasOwn(pedagogyContext20261223,q.id))return pedagogyContext20261223[q.id];
  return Object.hasOwn(v38CourseReviewContexts,q.id)?v38CourseReviewContexts[q.id]:displayContextBeforeCourseReview(q,original);
 }
 function displayAuction(q){

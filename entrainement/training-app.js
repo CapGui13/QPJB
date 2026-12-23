@@ -924,6 +924,7 @@ const ORIGINAL_PLAY_DIAGRAMS = {
     ],
     "contract": "3 Sans-Atout",
     "lead": "6 de Pique",
+    "declarer": "north",
     "statement": "Vous prenez le Roi de Pique de l’As et constatez que trois différentes impasses se proposent vous pour établir la neuvième levée. Laquelle choisissez-vous ?"
   },
   "SRC-BH-085-S02-01": {
@@ -1097,7 +1098,7 @@ const ORIGINAL_PLAY_DIAGRAMS = {
     "statement": "Après avoir coupé le troisième tour de Trèfle, pouvez-vous assurer ce contrat ?"
   }
 };
-function originalPlayDiagram(x){const d=ORIGINAL_PLAY_DIAGRAMS[x.id];if(!d)return '';return dealViewer(buildCardSeats({north:d.north,south:d.south,northLabel:'Mort · Nord',southLabel:'Sud'}),{perspective:'south',title:'Plan de jeu',contract:d.contract,lead:d.lead})+'<p class="q">'+esc(d.statement)+'</p>';}
+function originalPlayDiagram(x){const d=ORIGINAL_PLAY_DIAGRAMS[x.id];if(!d)return '';const northDecl=d.declarer==='north';return dealViewer(buildCardSeats({north:d.north,south:d.south,northLabel:northDecl?'Vous · Nord':'Mort · Nord',southLabel:northDecl?'Mort · Sud':'Sud'}),{perspective:northDecl?'north':'south',title:'Plan de jeu',contract:d.contract,lead:d.lead,...(northDecl?{leadSeat:'east'}:{})})+'<p class="q">'+esc(d.statement)+'</p>';}
 const ORIGINAL_LEAD_HANDS = {
   "SRC-BH-079-S01-04": [
     "D 10 2",
@@ -1257,7 +1258,6 @@ const ORIGINAL_CLARIFIED_PROMPTS={
  "SRC-BH-134-S02-01":"Vous possédez sept levées immédiates. Où trouver les deux qui vous manquent ? Y a-t-il un danger qui vous guette ?"
 };
 function originalVisibleContext(x){
- if(x.id==='SRC-BH-113-S02-01')return '<p class="muted">Deux versions de la donne existent : la main affichée correspond à la question. Le raisonnement à Trèfle est identique.</p>';
  if(x.id==='SRC-BH-121-S02-01')return '<div class="game-solution"><p>Choix 1 : je le dissuade de jouer son Roi en fournissant le 2.</p><p>Choix 2 : je l’encourage en fournissant le 9.</p><p>Justifiez votre réponse.</p></div>';
  return '';
 }
@@ -1282,7 +1282,6 @@ const ORIGINAL_CLARIFIED_SOLUTIONS={
   "SRC-BH-091-S01-01": "Vos couleurs latérales comportent des honneurs qu’il est risqué d’attaquer. Contre 2♠, choisissez l’entame neutre à l’atout dans 853. Le 3 est un petit atout possible.",
   "SRC-BH-091-S01-06": "L’ouvreur a cinq Piques et joue finalement à Cœur. Vous détenez AV103 à Pique : limitez les coupes adverses en entamant d’un petit atout. À la première reprise à Pique, jouez As de Cœur puis Cœur si la situation le permet.",
   "SRC-BH-098-S01-04": "Avec cinq Trèfles, 9 H et un singleton Cœur, le soutien à saut à 3♣ est ici constructif (9–11 H). La distribution est adaptée au contrat à l’atout.",
-  "SRC-BH-105-S02-01": "À 4♥, vous disposez de huit levées immédiates ; une coupe de Trèfle au mort donne la neuvième. Pour la dixième, jouez petit Carreau de Sud vers la Dame du mort : la manœuvre réussit si le Roi est en Ouest. L’impasse à la Dame de Pique nécessiterait au contraire la Dame en Est.",
   "SRC-BH-111-S01-01": "Après la redemande à saut à 2SA (18–19 H), vos 6 H très plats offrent peu de communications vers la main faible. Le total est au mieux de 25 H : arrêtez-vous à 2SA.",
   "SRC-BH-126-S01-03": "Avec quatre Cœurs et 7 H, le Carreau cinquième, le singleton Pique et le neuvième atout valorisent la main : environ 12 HLD. Soutenez à 3♥, proposition non forcing selon l’accord utilisé ici.",
   "SRC-BH-126-S01-05": "Après 1♥–3♥, le soutien à saut est propositionnel dans cet accord (11–12 HLD). Votre ouverture est minimale, avec peu de potentiel supplémentaire : déclinez la proposition.",
@@ -1304,9 +1303,7 @@ const ORIGINAL_PEDAGOGICAL_NOTES = {
   "SRC-BH-082-S01-05": "On suppose que Nord ouvre de 1SA.",
   "SRC-BH-082-S01-06": "On suppose que Nord ouvre de 1SA.",
   "SRC-BH-087-S01-03": "La séquence et les rangs de certaines cartes ne sont pas établis avec certitude.",
-  "SRC-BH-105-S02-01": "Ce plan suppose que le Roi de Carreau est en Ouest.",
   "SRC-BH-111-S01-06": "Le singleton Trèfle de Sud est supposé.",
-  "SRC-BH-096-S02-01": "Préservez le Roi de Carreau comme rentrée au mort après capture des atouts et avant la manœuvre Trèfle, pour éviter une promotion des atouts adverses.",
   "SRC-BH-097-S02-01": "Si Est couvre le 10 de Cœur de la Dame, adaptez le maniement vers l’As et le Valet."
 };
 
