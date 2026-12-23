@@ -26,11 +26,13 @@ function fixture(search='?embedded=1'){
   const classes=new Set();
   const document={head:{appendChild(){}},title:'Candidat',body:{classList:{contains:c=>classes.has(c)}},getElementById:id=>elements.get(id)||null,
     querySelector:q=>({'.qpjb-quiz-skip':skip,'.qpjb-quiz-nav':nav,'#parcours-card > p':intro})[q]||null,createElement:t=>new El(t)};
-  const location={href:'https://test.invalid/QPJB/quizz.html'+search,search,assign:v=>location.assigned=v,replace:v=>location.replaced=v};
-  const ctx=vm.createContext({document,location,navigator:{},URL,URLSearchParams,MutationObserver:class{
+  const messages=[];
+  const location={href:'https://test.invalid/QPJB/quizz.html'+search,origin:'https://test.invalid',search,assign:v=>location.assigned=v,replace:v=>{messages.push({replaced:v});location.replaced=v}};
+  const parent={postMessage:(data,origin)=>messages.push({data:JSON.parse(JSON.stringify(data)),origin})};
+  const ctx=vm.createContext({document,location,parent,navigator:{},URL,URLSearchParams,MutationObserver:class{
     constructor(cb){observer=cb} observe(){}
   }});
-  return {ctx,document,location,card,skip,nav,back,intro,banner,box,el,classes,notify(){observer?.()}};
+  return {ctx,document,location,messages,card,skip,nav,back,intro,banner,box,el,classes,notify(){observer?.()}};
 }
 function run(file,f){vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),f.ctx)}
 const f=fixture();
@@ -61,6 +63,11 @@ for(const search of ['?embedded=1','']){
     free.listeners.click({button:0,preventDefault(){prevented=true}});
     assert.equal(prevented,true);
     assert.equal(n.location.replaced,free.href,'Embedded navigation replaces joint history');
+    assert.deepEqual(n.messages,[{data:{type:'qpjb-quizz-loading-free',legacy:false},origin:n.location.origin},{replaced:free.href}],'Loader is announced before replacing the document');
+    const archive=n.box.beforeNodes[0].children.find(el=>el.tagName==='a');
+    n.messages.length=0;
+    archive.listeners.click({button:0,preventDefault(){}});
+    assert.deepEqual(n.messages,[{data:{type:'qpjb-quizz-loading-free',legacy:true},origin:n.location.origin},{replaced:archive.href}],'Archive retains its own retry destination');
   }else assert.equal(free.listeners?.click,undefined);
 }
 console.log('PASS V55 navigation: sortie de séance, archive, retour accueil, retour quiz libre');
