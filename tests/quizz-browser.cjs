@@ -21,7 +21,7 @@ const server=http.createServer((req,res)=>{
    if(!html.includes(marker))throw Error('Missing quiz observation point');
    const catalogMarker='const FREE_EXERCISES=freeCatalogue.cards;';
    if(!html.includes(catalogMarker))throw Error('Missing free catalogue observation point');
-   res.end(html.replace(catalogMarker,catalogMarker+'\n window.__qpjbTestCatalog={count:FREE_EXERCISES.length,base:DATA.exercises.length,ids:FREE_EXERCISES.map(q=>q.id),added:QPJBFixeQuizLibre.additions,aliases:QPJBFixeQuizLibre.aliases,blocked:QPJBFixeQuizLibre.blocked};').replace(marker,marker+'\n window.__qpjbTestCurrent=x?JSON.parse(JSON.stringify(x)):null;'));
+   res.end(html.replace(catalogMarker,catalogMarker+'\n window.__qpjbTestCatalog={count:FREE_EXERCISES.length,base:DATA.exercises.length,ids:FREE_EXERCISES.map(q=>q.id),added:QPJBFixeQuizLibre.additions,aliases:QPJBFixeQuizLibre.aliases,blocked:QPJBFixeQuizLibre.blocked,representatives:QPJBFixeQuizLibre.representatives}; window.__qpjbTestPool=()=>themePool().map(q=>q.id);').replace(marker,marker+'\n window.__qpjbTestCurrent=x?JSON.parse(JSON.stringify(x)):null;'));
    return;
   }
   fs.createReadStream(file).pipe(res);
@@ -664,6 +664,13 @@ const server=http.createServer((req,res)=>{
     await extension.locator('#new').waitFor();
     const catalogue=await extension.evaluate(()=>window.__qpjbTestCatalog);
     assert.equal(new Set(catalogue.ids).size,catalogue.count);
+    assert.equal(catalogue.count,3105,'historical free IDs retained');
+    const selectIds=await extension.evaluate(()=>window.__qpjbTestPool());
+    assert.equal(selectIds.length,3097,'only distinct free presentations selectable');
+    for(const [alias,canonical] of Object.entries(catalogue.representatives)){
+      assert(catalogue.ids.includes(alias)&&catalogue.ids.includes(canonical));
+      assert(!selectIds.includes(alias)&&selectIds.includes(canonical),'default canonical '+alias);
+    }
     assert.equal(catalogue.base,3008,'legacy programme bootstrap unchanged');
     assert(catalogue.added.length>0&&Object.keys(catalogue.aliases).length>0);
     for(const alias of Object.keys(catalogue.aliases))assert(!catalogue.ids.includes(alias)&&catalogue.ids.includes(catalogue.aliases[alias]));
@@ -693,7 +700,18 @@ const server=http.createServer((req,res)=>{
     await extension.locator('.feedback').waitFor();
     const record=await extension.evaluate(({id,fixedKey})=>({free:JSON.parse(localStorage.getItem('qpjb-sef-entrainement-v22'))[id],fixed:localStorage.getItem(fixedKey)}),{id:q.id,fixedKey});
     assert.equal(record.free.lastResult,'correct');assert.equal(record.free.assisted,false);assert.equal(record.free.attempts,2);assert.equal(record.fixed,oldFixed);
-    console.log('FIXED_FREE_BROWSER_PASS '+catalogue.count+' selectable; filters, answer, legacy record unchanged');
+    // Actual Libre selection after restoring two historical records for an equivalent pair.
+    const [reviewAlias,reviewCanon]=Object.entries(catalogue.representatives)[0];
+    const reviewKey='qpjb-sef-entrainement-v22';
+    const oldPair=JSON.stringify({[reviewCanon]:{seen:true,ok:true,lastResult:'correct',attempts:2,last:'2026-12-20T11:00:00Z'},[reviewAlias]:{seen:true,ok:false,lastResult:'wrong',attempts:1,last:'2026-12-21T11:00:00Z'}});
+    await extension.evaluate(({reviewKey,oldPair})=>localStorage.setItem(reviewKey,oldPair),{reviewKey,oldPair});
+    await extension.reload({waitUntil:'domcontentloaded'});
+    await extension.locator('#topic').selectOption('all');
+    const reviewPool=await extension.evaluate(()=>window.__qpjbTestPool());
+    assert.equal(reviewPool.length,3097);
+    assert(reviewPool.includes(reviewAlias)&&!reviewPool.includes(reviewCanon),'newer historical weakness is selectable');
+    assert.equal(await extension.evaluate(key=>localStorage.getItem(key),reviewKey),oldPair,'navigation never rewrites historic records');
+    console.log('FIXED_FREE_BROWSER_PASS '+selectIds.length+' selectable; '+catalogue.count+' retained IDs; filters, answer, legacy records unchanged');
   }finally{await extensionContext.close()}
 
   assert.deepEqual(errors,[],'No JavaScript runtime exceptions');
