@@ -148,7 +148,10 @@ const artifact=process.env.PW_ARTIFACT_DIR;
     await spadeColor(rightSpade.locator('.symbol-suit.suit-black:not(.suit-club)'),darkSpade);
     await rightSpade.click();await paintedText('.feedback',/Bonne réponse/);
     await spadeColor(rightSpade.locator('.symbol-suit.suit-black:not(.suit-club)'),darkSpade);
-    assert.match(await paintedText('.feedback',/Avec 16HLD/),/Avec 16HLD/);
+    // 12 H + singleton (2 D), eight-card fit minimum. L at trump is not counted.
+    const revisedHld=await paintedText('.feedback',/au moins 14 HLD/);
+    assert.match(revisedHld,/12 H et 2 D/);assert.match(revisedHld,/au moins 14 HLD/);
+    assert.doesNotMatch(revisedHld,/16\s*HLD/);
     assert.doesNotMatch(await frame.locator('.feedback').innerText(),/Cette fois/i);
     await open('EN-BH-033-P2-02');await frame.locator('.choices>.choice').filter({hasText:'3SA'}).click();
     assert.match(await paintedText('.feedback',/13-14 HL/),/13-14 HL/);
@@ -323,7 +326,9 @@ const artifact=process.env.PW_ARTIFACT_DIR;
      assert.equal(await frame.evaluate(pair=>JSON.parse(localStorage.getItem('QPJB_TRAINING_QCM_V1'))[pair].history.at(-1).pick,pair),bids.join(' – '));
     }
     const projection=await frame.evaluate(()=>({ambiguous:D.bidding.filter(x=>x.presentation?.ambiguous).length,multi:D.bidding.filter(x=>x.presentation?.acceptedBids?.length>1).length,choices:D.bidding.filter(x=>x.presentation?.choices).length,analyses:D.bidding.filter(x=>x.presentation?.analysis).length}));
-    assert.deepEqual(projection,{ambiguous:35,multi:37,choices:15,analyses:181});
+    // Exact reviewed projection: two extra defensible alternatives,
+    // a replaced obsolete 2SA-Texas choice, and 29 newly projected explanations.
+    assert.deepEqual(projection,{ambiguous:35,multi:39,choices:16,analyses:210});
     await open('EN-BH-078-05');await frame.locator('.choices>.choice').filter({hasText:'Passe'}).click();await frame.locator('.source-correction').waitFor();
     assert.match(await paintedText('.source-correction',/Réponses possibles/),/Réponses possibles/);
     assert.equal(await frame.evaluate(()=>JSON.parse(localStorage.getItem('QPJB_TRAINING_QCM_V1'))['EN-BH-078-05']||null),null,'No invented grade for underdetermined alternative');
