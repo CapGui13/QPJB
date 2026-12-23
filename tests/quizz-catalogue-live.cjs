@@ -100,6 +100,63 @@ function simulate(data,api,horizon=65){
 if(require.main===module){
  const data=validate(readLive(),require('../quizz-prerequis.js'));
  console.log('LIVE_CATALOGUE_PASS '+data.exercises.length+' QCM, stable IDs and exact prerequisites');
+ // Verify the exact generated bridge from the fixed programme to the selectable free pool,
+ // with the single documented historical-key exception until its migration is approved.
+ require('node:child_process').execFileSync(process.execPath,[path.join(root,'scripts/generate-quiz-free-catalogue.cjs'),'--check'],{stdio:'inherit'});
+ const supplement=require('../quizz-fixed-free.js'),fixed=require('../v55-src/039.json');
+ const meta=JSON.parse(JSON.stringify(require('../quizz-prerequis.js')));
+ const editor=require('../quizz-editorial-s1.js'),rev=require('../quizz-revisions-v17.js');
+ const prior=rev.prepare(editor.prepare(JSON.parse(JSON.stringify(data.exercises)),meta),meta.byId);
+ const oldIds=prior.map(q=>q.id),pool=supplement.create(prior,editor.isVariant);
+ assert.deepEqual(prior.map(q=>q.id),oldIds,'legacy adaptive pool unchanged');
+ assert.equal(new Set(pool.cards.map(q=>q.id)).size,pool.cards.length,'unique selectable IDs');
+ const known=new Map(pool.cards.map(q=>[q.id,q])),active=fixed.program.blocks.flatMap(b=>b.ids);
+ const legacyId='SEF-EDITORIAL-S1-V5-04',legacyCard=known.get(pool.resolve(legacyId));
+ assert(legacyCard&&!active.includes(legacyId),'approved V5 early variant restored only in free pool');
+ assert.equal(legacyCard.answer,'1SA');assert.equal(legacyCard.h,16);
+ assert.deepEqual(legacyCard.hand,[['D','8','4'],['R','7','3'],['A','D','9','5'],['A','V','6']]);
+
+ assert.deepEqual(active.filter(id=>!known.has(pool.resolve(id))),Object.keys(supplement.blocked),'only explicit historic-key exception');
+ for(const id of active){
+  const q=known.get(pool.resolve(id));if(!q)continue;
+  const c=fixed.cards[id];assert.deepEqual(q.hand,c.hand,id+' hand');assert.equal(q.answer,c.answer,id+' answer');
+  assert.deepEqual([...q.choices].sort(),[...c.choices].sort(),id+' four choices');
+ }
+ for(const q of supplement.additions){
+  assert(known.has(q.id)&&data.themes.some(t=>t.id===q.theme));
+  assert([1,2,3,4,5].includes(q.difficulty));assert.equal(q.shape.reduce((a,b)=>a+b),13);
+  assert(supplement.metadata[q.id]?.concept);
+ }
+ // All archive-only questions are either selectable, represented by a reviewed
+ // canonical equivalent, or explicitly reserved rather than silently omitted.
+ const historical=[...new Set(Object.values(fixed).filter(p=>p?.id&&p.blocks).flatMap(p=>p.blocks.flatMap(b=>b.ids)))].filter(id=>!active.includes(id));
+ assert.deepEqual(new Set(historical),new Set([...Object.keys(supplement.archiveCoverage),...Object.keys(supplement.archiveBlocked)]));
+ for(const id of historical){
+  const q=known.get(pool.resolve(id));if(!q){assert(supplement.archiveBlocked[id]);continue;}
+  const c=fixed.cards[id];assert.deepEqual(q.hand,c.hand,id+' archived hand');assert.equal(q.answer,c.answer,id+' archived answer');
+  if(id==='QPJB-V35-S53Q4'){assert.equal(q.id,'SEF-L19-005');assert.deepEqual(q.auction,c.auction);assert.equal(q.explain,c.explain);}else assert.deepEqual([...q.choices].sort(),[...c.choices].sort(),id+' archived choices');
+ }
+ // New records remain exportable/restorable under their own stable ID.
+ const backup=require('../qpjb-progress-backup.js');
+ const entries=[{key:'qpjb-sef-entrainement-v22',value:JSON.stringify(Object.fromEntries(supplement.additions.map(q=>[q.id,{seen:true,ok:true,attempts:1,lastResult:'correct'}])))}];
+ const snapshot={format:backup.FORMAT,version:backup.VERSION,createdAt:new Date().toISOString(),entries};
+ assert.deepEqual(backup.parse(JSON.stringify(snapshot)).entries,entries,'new records preserved by backup format');
+ // Pick an actual old plan containing each history-only ID and seed complete
+ // preceding main lots plus a valid partial active lot; import must preserve
+ // the old ID/answer/plan byte for byte, regardless of free canonical aliases.
+ const archivedKey='qpjb-preview-v55:qpjb-fixed-interface-v53';
+ for(const id of historical){
+  const plan=Object.values(fixed).find(p=>p?.id&&p.blocks?.some(b=>b.ids.includes(id)));
+  const at=plan.blocks.findIndex(b=>b.ids.includes(id)),b=plan.blocks[at],pos=b.ids.indexOf(id);
+  const completed=lot=>({kind:'main',ids:lot.ids,answers:lot.ids.map(x=>({id:x,mode:'free',choice:({'QPJB-V40-S27Q7':'3♣','SEF-L19-005':'4♣'}[x]||fixed.cards[x].answer),firstGuess:null})),draft:null});
+  const old={schema:'QPJB_FIXE_INTERFACE_1',planId:plan.id,history:plan.blocks.slice(0,at).map(completed),active:{...completed(b),answers:completed(b).answers.slice(0,pos+1)}};
+  const item={key:archivedKey,value:JSON.stringify(old)};
+  assert.deepEqual(backup.parse(JSON.stringify({...snapshot,entries:[item]})).entries,[item],'historic import exact '+id);
+ }
+ console.log('FIXED_FREE_ARCHIVE_PASS '+Object.keys(supplement.archiveCoverage).length+'/'+historical.length+' historical decisions ; exact old-plan imports retained');
+
+ console.log('FIXED_FREE_COVERAGE_PASS '+Object.keys(supplement.coverage).length+'/'+active.length+' ; '+pool.cards.length+' selectable, '+Object.keys(supplement.aliases).length+' aliases');
+
  if(process.argv.includes('--early'))verifyEarlyProfiles(data,require('../quizz-parcours.js'));
  if(process.argv.includes('--simulate')){
   const api=require('../quizz-parcours.js');verifyEarlyProfiles(data,api);simulate(data,api);
