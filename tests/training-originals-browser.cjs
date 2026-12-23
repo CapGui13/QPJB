@@ -104,7 +104,21 @@ const server=http.createServer((req,res)=>{
     }
    }
    for(const [id,d] of Object.entries(ORIGINAL_PLAY_DIAGRAMS))verify(id,originalPlayDiagram({id}),{north:d.north,south:d.south});
-   for(const [id,h] of Object.entries(ORIGINAL_LEAD_HANDS))verify(id,originalLeadDiagram({id}),{south:h});
+   // BH091 source p.1: Sud declares, West is on opening lead. Freeze
+   // the four hands independently rather than trusting a renderer seat map.
+   const westLeadExpected={
+    'SRC-BH-091-S01-01':['8 5 3','R V 5 2','D 9 5','A 6 4'],
+    'SRC-BH-091-S01-02':['9 6 2','R V 10 7 2','7','D V 9 4'],
+    'SRC-BH-091-S01-05':['7 3','R V 5 2','D 6 5 4 2','R 7'],
+    'SRC-BH-091-S01-06':['A V 10 3','A 6 2','9 4','R D 9 3']
+   };
+   for(const [id,h] of Object.entries(westLeadExpected)){
+    if(!Object.hasOwn(ORIGINAL_LEAD_HANDS,id))errors.push(id+': missing source lead');
+    const markup=originalLeadDiagram({id});verify(id,markup,{west:h});
+    const wrapper=document.createElement('div');wrapper.innerHTML=markup;
+    if(!wrapper.querySelector('.deal-viewer[data-perspective="west"] .deal-seat.south[data-seat="west"]'))errors.push(id+': West must face the player');
+   }
+   for(const [id,h] of Object.entries(ORIGINAL_LEAD_HANDS))if(!Object.hasOwn(westLeadExpected,id))verify(id,originalLeadDiagram({id}),{south:h});
    for(const [id,d] of Object.entries(ORIGINAL_DEFENSE_DIAGRAMS))if(!d.partial)verify(id,originalDefenseDiagram({id}),{north:d.north,east:d.east});
    function verifyStructured(id,markup,expected){
     const wrapper=document.createElement('div');wrapper.innerHTML=markup;

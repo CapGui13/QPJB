@@ -232,7 +232,9 @@ jobs:
           npx playwright install --with-deps chromium webkit
           git worktree add --detach /tmp/reference 70444e8591b3e3f4bf450e38bd3f0afd63b63293
           python scripts/build_public_site.py --output /tmp/public
-          python -c "import runpy,pathlib; r=pathlib.Path('/tmp/reference'); pathlib.Path('/tmp/public/v55-benchmark-baseline.html').write_bytes(runpy.run_path(str(r/'scripts/build_public_site.py'))['compile_v55'](r,packed=False))"
+          mkdir -p /tmp/public/v55-benchmark-baseline
+          python -c "import runpy,pathlib; r=pathlib.Path('/tmp/reference'); pathlib.Path('/tmp/public/v55-benchmark-baseline/v55-benchmark-baseline.html').write_bytes(runpy.run_path(str(r/'scripts/build_public_site.py'))['compile_v55'](r,packed=False))"
+          cp /tmp/reference/qpjb-fixed-engine-v55.js /tmp/reference/qpjb-fixed-nav-v55.js /tmp/public/v55-benchmark-baseline/
           ln -s . /tmp/public/QPJB
           python -m http.server 8765 --directory /tmp/public --bind 127.0.0.1 >/tmp/http.log 2>&1 &
           set -o pipefail
