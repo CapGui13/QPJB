@@ -41,6 +41,21 @@ const TRAINING_FACSIMILES = Array.from({length:23}, (_,i)=>
 // L'installation ne récupère que le squelette, pas les ~1,1 Mo de QCM
 // ni les 23 images d'origine. Ils seront téléchargés après l'affichage.
 const BACKGROUND_TRAINING = [...TRAINING_MODULES, ...TRAINING_FACSIMILES];
+// Prepare only the bidding bank while the Quiz document is being decoded.
+const BIDDING_PREWARM = TRAINING_MODULES.filter(resource=>!resource.includes('training-data-play.js'));
+const trainingRuntimeResources = [...TRAINING_SHELL,...TRAINING_MODULES]
+  .filter(resource=>resource.startsWith(BASE+'entrainement/'));
+const trainingRuntimeLoads=new Map();
+async function ensureRuntimeCached(cache,resource) {
+  if(trainingRuntimeLoads.has(resource))return trainingRuntimeLoads.get(resource);
+  const task=(async()=>{
+    if(await verifiedRuntime(await cache.match(resource),resource))return true;
+    await cache.put(resource,await freshRuntime(resource));
+    return true;
+  })().finally(()=>trainingRuntimeLoads.delete(resource));
+  trainingRuntimeLoads.set(resource,task);
+  return task;
+}
 // Les scripts du quiz sont intégrés dans quizz.html à la publication : ne pas les retélécharger.
 const BACKGROUND_QUIZZ = [BASE + 'quizz.html', BASE + 'qpjb-design-tokens.css?v=20261113b', BASE + 'qpjb-bridge-ui.css?v=20261113e'];
 // Parcours fixe V55 : préchargement en arrière-plan, jamais bloquant pour l'installation.
@@ -101,9 +116,7 @@ async function reusableRuntime(cache,resource,previous) {
 async function cacheOfflineResources() {
   const cache=await caches.open(CACHE);
   for (const resource of requiredRuntime) {
-    const hit=await cache.match(resource);
-    if (hit && await verifiedRuntime(hit,resource)) continue;
-    await cache.put(resource,await freshRuntime(resource));
+    await ensureRuntimeCached(cache,resource);
   }
   return true;
 }
@@ -217,6 +230,15 @@ self.addEventListener('message', event => {
     })().catch(()=>false).then(ok=>{try{event.ports?.[0]?.postMessage({type:'QPJB_OFFLINE_READY',ok,...(RUNTIME_STAMP?{runtime:RUNTIME_STAMP}:{})})}catch(_){}});
     event.waitUntil(task);return;
   }
+  if(event.data?.type==='QPJB_PREFETCH_BIDDING'){
+    // A worker from a previous update cannot certify the new bank.
+    if(!RUNTIME_STAMP||event.data.runtime!==RUNTIME_STAMP)return;
+    const task=(async()=>{
+      const cache=await caches.open(CACHE);
+      for(const resource of BIDDING_PREWARM)await ensureRuntimeCached(cache,resource);
+    })().catch(()=>{});
+    event.waitUntil(task);return;
+  }
   if (event.data?.type !== 'QPJB_PREFETCH_OFFLINE') return;
   if (!warmPromise) {
     warmPromise = cacheOfflineResources().catch(() => false).finally(() => {
@@ -309,6 +331,25 @@ self.addEventListener('fetch', event => {
       quizWarm.set(url.href,{time:Date.now(),promise});
       const hit=await promise;
       return hit?hit.clone():((await compatibleHit(cache,request,url)) || new Response(null,{status:503}));
+    }
+    // Current-runtime training assets have a cryptographic digest. A verified
+    // cache hit is the exact current byte sequence, not a stale HTTP response.
+    // Keep explicit reloads and mismatched navigation runtime network-first.
+    if(runtimeDigest(url.href)&&request.cache!=='reload'&&request.cache!=='no-cache'&&
+       (!url.searchParams.has('runtime')||url.searchParams.get('runtime')===RUNTIME_STAMP)){
+      const canonical=trainingRuntimeResources.find(resource=>new URL(resource,self.location.origin).pathname===url.pathname);
+      if(canonical){
+        const cached=await compatibleHit(cache,request,url);
+        if(cached)return cached;
+        const loading=trainingRuntimeLoads.get(canonical);
+        if(loading){
+          // Do not wait on a slow background fetch: the normal request can
+          // proceed after a short bounded head start.
+          await Promise.race([loading.catch(()=>{}),new Promise(resolve=>setTimeout(resolve,150))]);
+          const hit=await compatibleHit(cache,request,url);
+          if(hit)return hit;
+        }
+      }
     }
     const kind = mediaKind(url);
     const immutableMedia = !!kind;
