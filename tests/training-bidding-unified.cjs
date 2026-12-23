@@ -358,5 +358,37 @@ const artifact=process.env.PW_ARTIFACT_DIR;
    assert.deepEqual(errors,[]);await context.close();
    console.log('PASS real PBN and card-play spade contrast '+scheme);
   }
+
+  // Same viewport-anchored navigation for short and long auctions, with
+  // real smooth scrolling on a small iPhone and an Android-sized viewport.
+  for(const [device,viewport] of [['iPhone SE',{width:375,height:667}],['Pixel 7',{width:412,height:732}]]){
+   const context=await browser.newContext({...devices[device],viewport,locale:'fr-FR',reducedMotion:'no-preference',serviceWorkers:'allow'});
+   try{
+    const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
+    await page.goto(base);await page.locator('.training-button[data-training-mode="bidding"]').click();
+    await page.frameLocator('#training-frame').locator('.training-overview').waitFor();
+    const frame=page.frames().find(f=>f.url().includes('qp-training-corrige.html'));
+    const open=async target=>{
+     await frame.evaluate(()=>topic('all'));await frame.locator('.item').first().waitFor();
+     await frame.locator('button.item[onclick="item(\''+target+'\')"]').click();
+     await frame.waitForFunction(target=>id===target,target);
+    };
+    const position=()=>frame.evaluate(()=>{const n=document.querySelector('#root>.footnav').getBoundingClientRect();return {top:n.top,bottom:n.bottom,h:innerHeight,y:scrollY}});
+    await open(qcm);await frame.waitForFunction(()=>document.querySelector('#root>.footnav').getBoundingClientRect().bottom>=innerHeight-2);
+    const short=await position();assert.equal(short.y,0,'Short question should not scroll');
+    assert(Math.abs(short.bottom-short.h)<2,'Navigation at viewport bottom');
+    await frame.locator('.choices>.choice').filter({hasText:'1♥'}).click();
+    await frame.waitForFunction(()=>{const r=document.querySelector('.qpjb-answer-area.is-open .feedback')?.getBoundingClientRect(),nav=document.querySelector('#root>.footnav').getBoundingClientRect();return r&&r.top>=-1&&r.top+Math.min(r.height,nav.top-16)<=nav.top+2;});
+    const corrected=await position();assert(Math.abs(short.top-corrected.top)<2,'Navigation stable during correction');
+    await open('SRC-BH-053-S01-06');
+    await frame.waitForFunction(()=>{const hand=document.querySelector('.suits')?.getBoundingClientRect(),form=document.querySelector('.bidding-free-form')?.getBoundingClientRect(),nav=document.querySelector('#root>.footnav').getBoundingClientRect();return scrollY>0&&hand&&hand.top>=0&&form&&form.bottom<=nav.top-3;},null,{timeout:15000});
+    const long=await position();assert(Math.abs(short.top-long.top)<2,'Navigation stable on longer auction');
+    await frame.locator('[data-bid-key="Passe"]').click();
+    await frame.locator('.bidding-validate').click();
+    await frame.waitForFunction(()=>{const r=document.querySelector('#bidding-free-analysis')?.getBoundingClientRect(),nav=document.querySelector('#root>.footnav').getBoundingClientRect();return r&&r.top>=-1&&r.top+Math.min(r.height,nav.top-16)<=nav.top+2;});
+    const resolved=await position();assert(Math.abs(short.top-resolved.top)<2,'Navigation stable after free answer');
+    assert.deepEqual(errors,[]);console.log('PASS unified mobile navigation/scroll '+device,JSON.stringify({short,corrected,long,resolved}));
+   }finally{await context.close()}
+  }
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

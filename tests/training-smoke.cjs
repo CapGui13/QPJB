@@ -313,6 +313,7 @@ const harness=[
  "const sent=[],scrolls=[];let renders=0;",
  "const window={scrollY:0,scrollTo:(x,y)=>scrolls.push(y),parent:{postMessage:msg=>sent.push(msg)}};", 
   "const trainingScrollY=()=>window.scrollY,trainingScrollTo=y=>window.scrollTo(0,y);let randomMode=false;",
+ "const cancelBiddingScroll=()=>{},scheduleBiddingScroll=()=>{};",
  "const location={origin:'https://test.invalid'},embeddedMode=true,integratedMode=true;",
  "const trainingDataReady=()=>true;const ensureTrainingData=()=>Promise.resolve();",
  "const requestAnimationFrame=callback=>callback();",
