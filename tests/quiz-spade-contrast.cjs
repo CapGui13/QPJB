@@ -57,10 +57,18 @@ const server=http.createServer((req,res)=>{
      }
      return [...host.querySelectorAll('*')].filter(e=>e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden'&&[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.includes('♠'))).map(e=>{
       const s=getComputedStyle(e),bg=surface(e);
-      return {text:e.textContent.trim(),cls:e.className,bg,dark:luminance(bg)<.35,fill:s.webkitTextFillColor||s.color,stroke:parseFloat(s.webkitTextStrokeWidth||'0'),strokeColor:s.webkitTextStrokeColor,order:s.paintOrder,shadow:s.textShadow,feedback:!!e.closest('.feedback'),entry:e.matches('.bid-entry-suit')};
+      return {text:e.textContent.trim(),cls:e.className,metadata:e.matches('.meta'),color:s.color,bg,dark:luminance(bg)<.35,fill:s.webkitTextFillColor||s.color,stroke:parseFloat(s.webkitTextStrokeWidth||'0'),strokeColor:s.webkitTextStrokeColor,order:s.paintOrder,shadow:s.textShadow,feedback:!!e.closest('.feedback'),entry:e.matches('.bid-entry-suit')};
      });
     });
+    // The four distribution labels form one neutral, monochrome text line.
+    const distribution=findings.filter(g=>g.metadata);
+    assert.equal(distribution.length,1,mode+' '+scene+' distribution ♠ is plain text, like ♥♦♣');
+    assert.match(distribution[0].text,/points H · \d+-\d+-\d+-\d+ \(♠-♥-♦-♣\)$/);
+    assert.equal(distribution[0].fill,distribution[0].color);
+    assert.notEqual(distribution[0].fill,'rgb(22, 25, 29)');
+    assert.equal(distribution[0].stroke,0);
     for(const g of findings){
+     if(g.metadata)continue;
      assert.equal(g.text,'♠',mode+' '+scene+' apply styling to the suit alone: '+g.text);
      assert.equal(g.fill,'rgb(22, 25, 29)',mode+' '+scene+' black fill: '+JSON.stringify(g));
      assert.ok(Math.abs(g.stroke-(g.dark?1.6:0))<.06,mode+' '+scene+' adaptive stroke: '+JSON.stringify(g));
@@ -97,5 +105,39 @@ const server=http.createServer((req,res)=>{
    console.log('PASS Quiz suits '+engine+' '+colorScheme+' '+mode+': '+light+' light, '+dark+' dark, '+feedback+' feedback, '+entry+' typed');
   }finally{await c.close()}
  }
+ // The exact desktop report: course 6, question 1, 0 H, 2-5-3-3.
+ const data=require('../v55-src/039.json');
+ const vm=require('node:vm'),box=vm.createContext({});
+ vm.runInContext(fs.readFileSync(path.join(__dirname,'../qpjb-fixed-engine-v55.js'),'utf8'),box);
+ const fixed=box.createFixedEngine(data.program,data.cards),state=fixed.empty();
+ const block=data.program.blocks.findIndex(b=>b.kind==='course'&&b.number===6);
+ assert.ok(block>=0);assert.equal(data.program.blocks[block].ids[0],'SEF-N082-2');
+ for(let i=0;i<block;i++){
+  assert.ok(fixed.start(state,'main'));
+  for(const id of state.active.ids)assert.ok(fixed.answer(state,'free',fixed.answerFor(id,fixed.currentRevision(id))));
+  assert.ok(fixed.finish(state));
+ }
+ const desktop=await browser.newContext({viewport:{width:1920,height:1080},locale:'fr-FR',reducedMotion:'reduce',serviceWorkers:'block'});
+ try{
+  await desktop.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
+  await desktop.addInitScript(saved=>localStorage.setItem('qpjb-preview-v55:qpjb-fixed-interface-v53',saved),JSON.stringify(state));
+  const page=await desktop.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
+  await page.goto(base,{waitUntil:'domcontentloaded'});
+  await page.locator('.training-button[data-training-mode="quizz"]').click();
+  const q=page.frameLocator('#quizz-frame');
+  await q.locator('#parcours-start').waitFor({state:'visible',timeout:45000});
+  assert.match(await q.locator('#parcours-start').textContent(),/Séance 6/);
+  await q.locator('#parcours-start').click();
+  await q.locator('#show-choices').waitFor({state:'visible',timeout:15000});
+  const visual=await q.locator('#body .meta').evaluate(e=>{
+   const s=getComputedStyle(e),spade=e.previousElementSibling.querySelector('.suit:first-child b');
+   return {text:e.textContent.trim(),plain:e.childElementCount===0,color:s.color,fill:s.webkitTextFillColor||s.color,
+    stroke:parseFloat(s.webkitTextStrokeWidth||'0'),handSpade:(getComputedStyle(spade).webkitTextFillColor||getComputedStyle(spade).color),
+    hand:e.previousElementSibling.querySelectorAll('.rank').length};
+  });
+  assert.deepEqual(visual,{text:'0 points H · 2-5-3-3 (♠-♥-♦-♣)',plain:true,color:visual.color,fill:visual.color,stroke:0,handSpade:'rgb(22, 25, 29)',hand:4});
+  assert.notEqual(visual.color,'rgb(22, 25, 29)');assert.deepEqual(errors,[]);
+  console.log('PASS exact desktop S6Q1 distribution metadata: '+JSON.stringify(visual));
+ }finally{await desktop.close()}
  }finally{await browser.close();server.close()}
 })().catch(err=>{console.error(err.stack||err);process.exitCode=1;server.close()});

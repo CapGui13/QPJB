@@ -582,7 +582,7 @@ if(window.QPJBParcours?.audit3000Revision!=='audit3000-guided-v1'){
 }
 const $=id=>document.getElementById(id);
 const qCount=$('qpjb-qcm-count'),qNotice=$('qpjb-qcm-notice');
-const qN=FREE_EXERCISES.length.toLocaleString('fr-FR');
+const qN=freeCatalogue.select().length.toLocaleString('fr-FR');
 const qFamilies=new Set(FREE_EXERCISES.map(x=>x.caseFamily||x.id)).size.toLocaleString('fr-FR');
 if(qCount)qCount.textContent=qN+' exercices sélectionnés';
 if(qNotice)qNotice.textContent=qN+' exercices après diversification et enrichissement de la base, regroupés en '+qFamilies+' familles pédagogiques indicatives';
@@ -1363,7 +1363,8 @@ function auctionHTML(auction){
   return `<div class="auction-wrap"><div class="auction-label">Séquence d’enchères</div><table class="auc" aria-label="Séquence des enchères par joueur"><thead><tr><th scope="col">Sud</th><th scope="col">Ouest</th><th scope="col">Nord</th><th scope="col">Est</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
 }
 function makeOptions(){const t=$('topic');t.innerHTML='<option value="all">Tout le programme — toutes rubriques</option>'+DATA.themes.map(x=>`<option value="${x.id}">${escapeHTML(x.name)}</option>`).join('')}
-function themePool(){return FREE_EXERCISES.filter(x=>$('topic').value==='all'||x.theme===$('topic').value)}
+function hasPendingFreeReveal(id){try{return JSON.parse(localStorage.getItem(saveKey+':pending-reveal:'+id)||'null')?.choicesShown===true}catch(_){return false}}
+function themePool(){return freeCatalogue.select(saved,hasPendingFreeReveal).filter(x=>$('topic').value==='all'||x.theme===$('topic').value)}
 function difficultyPool(){const choice=$('difficulty').value;return themePool().filter(x=>!['1','2','3','4','5'].includes(choice)||x.difficulty===Number(choice))}
 function updateLevelCounts(){
  const a=themePool(),choice=$('difficulty').value;
@@ -1445,7 +1446,7 @@ function recordAttempt(x,result,choice,meta={}){
 function adaptiveLevel(){
   let level=1;
   for(let i=1;i<5;i++){
-    const attempts=FREE_EXERCISES.filter(x=>x.difficulty===i).map(getRecord).filter(v=>v&&v.lastResult&&v.lastResult!=='skipped');
+    const attempts=freeCatalogue.select(saved).filter(x=>x.difficulty===i).map(getRecord).filter(v=>v&&v.lastResult&&v.lastResult!=='skipped');
     if(attempts.length<8)break;
     const accuracy=attempts.filter(v=>v.lastResult==='correct'&&!v.assisted).length/attempts.length;
     if(accuracy<0.75)break;
@@ -1707,7 +1708,7 @@ function render(){
  const personalised=answered?professeurFeedbackHTML(x,current):'';
  const reviewBadge=answered&&current?.assisted?'<p class="free-retry-note">À retravailler</p>':'';
  const feedback=answered?`<section class="feedback" id="answer-feedback" role="region" tabindex="-1" aria-labelledby="answer-verdict"><strong id="answer-verdict">${verdict}</strong><h3 class="feedback-heading" id="feedback-explanation-heading">Explication</h3><p class="feedback-explanation" aria-labelledby="feedback-explanation-heading">${spadeText(x.explain)}${(()=>{const cue=supplement(x,parcoursState.active?.mode==="consolidation"?"consolidation":sessionType,current?.result);return cue?" "+spadeText(cue):""})()}</p>${personalised}${reviewBadge}</section>`:'';
- $('body').innerHTML=`<h2 class="seat-headline">Vous êtes en Sud</h2>${seq}<div class="hand" role="img" tabindex="0" aria-label="Votre main : ${x.hand.map((s,i)=>['Pique','Coeur','Carreau','Trèfle'][i]+' '+s.join(' ')).join(', ')}">${hands}</div><div class="meta">${x.h} points H · ${x.shape.join('-')} (<span class="bid-suit bid-spade">♠</span>-♥-♦-♣)</div>${conventionNote(x)}<h3 class="question" id="question-heading" tabindex="-1">Quelle enchère convient le mieux ?</h3>${prompt}${freeError}${answers}${feedback}<div class="nextrow session-navigation"><button id="previous" ${position===0?'disabled':''}>← Question précédente</button><button id="pass" ${answered?'disabled':''}>Passer</button><button id="next" class="primary" ${!answered?'disabled':''}>${position===deck.length-1?'Terminer la séance':'Question suivante →'}</button></div>`;
+ $('body').innerHTML=`<h2 class="seat-headline">Vous êtes en Sud</h2>${seq}<div class="hand" role="img" tabindex="0" aria-label="Votre main : ${x.hand.map((s,i)=>['Pique','Coeur','Carreau','Trèfle'][i]+' '+s.join(' ')).join(', ')}">${hands}</div><div class="meta">${x.h} points H · ${x.shape.join('-')} (♠-♥-♦-♣)</div>${conventionNote(x)}<h3 class="question" id="question-heading" tabindex="-1">Quelle enchère convient le mieux ?</h3>${prompt}${freeError}${answers}${feedback}<div class="nextrow session-navigation"><button id="previous" ${position===0?'disabled':''}>← Question précédente</button><button id="pass" ${answered?'disabled':''}>Passer</button><button id="next" class="primary" ${!answered?'disabled':''}>${position===deck.length-1?'Terminer la séance':'Question suivante →'}</button></div>`;
  if(answered){const turnCell=$('body').querySelector('.auc .ask');if(turnCell)turnCell.classList.remove('pulse')}
  if(displayChoices)$('answers').querySelectorAll('button').forEach(btn=>btn.addEventListener('click',()=>choose(x,Number(btn.dataset.choice))));
  if(!answered&&!displayChoices){
