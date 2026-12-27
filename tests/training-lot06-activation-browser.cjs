@@ -20,10 +20,11 @@ const server=http.createServer((req,res)=>{
  await new Promise(resolve=>server.listen(8776,'127.0.0.1',resolve));
  const kind=process.env.PW_BROWSER||'chromium';
  assert.ok(['chromium','webkit'].includes(kind));
- const browser=await ({chromium,webkit})[kind].launch({headless:true,args:kind==='chromium'?['--no-sandbox']:[]});
+ const browser=await ({chromium,webkit})[kind].launch({headless:true,args:kind==='chromium'?['--no-sandbox']:[],...(process.env.PW_EXECUTABLE?{executablePath:process.env.PW_EXECUTABLE}:{})});
  let context;
  try{
   context=await browser.newContext({...devices['iPhone 12'],locale:'fr-FR'});
+  await context.addInitScript(()=>Object.defineProperty(navigator,'connection',{configurable:true,value:{effectiveType:'2g',saveData:true}}));
   const page=await context.newPage();
   const errors=[];
   page.on('pageerror',e=>errors.push(e.message));

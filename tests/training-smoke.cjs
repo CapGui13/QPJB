@@ -114,9 +114,11 @@ check(app.includes("const seat=after?playerSeatFromExercise(x,seats):resolveLead
  'A revealed opening lead uses the actual player, including East');
 check(app.includes('function cardChoicesCompact(')&&integrated.includes('.cq-stage.cq-compact .cq-options'),
  'Short card choices are responsive, while long choices retain the one-column layout');
-check(core.includes('.legacy-defense-source .legacy-defense-heading')&&
-      app.includes('aucune orientation supposée'),
- 'Ambiguous historical diagrams remain unrotated and are visually identified');
+const ambiguousDefense=app.slice(app.indexOf("if(x.type==='defense'&&!['west','east'].some"),app.indexOf('if(!ok)return cardAuction(x)+'));
+check(core.includes('.legacy-defense-source .game-img')&&ambiguousDefense.includes('legacy-defense-source')&&
+      ambiguousDefense.includes('src="${x.image}"')&&ambiguousDefense.includes('alt="Diagramme original de défense')&&
+      !ambiguousDefense.includes('dealViewer('),
+ 'Ambiguous historical diagrams retain the unrotated original source and accessible image text, never invented seats');
 check(app.includes('function resultLabel(')&&app.includes('Validé au premier choix')&&
       app.includes('À retravailler : premier choix non validé')&&
       app.includes('REVIEW_AFTER_DAYS=30'),
@@ -154,10 +156,10 @@ const lot02Play=id=>data.play.find(x=>x.id===id);
 check(lot02Bid('EN-BH-133-01').question.includes('sujet original indique 1♥')&&lot02Bid('EN-BH-133-01').correct==='1SA','Lot02 subject/correction divergence disclosed');
 check(lot02Bid('EN-BH-136-06').question.includes('sans arrêt ♠')&&lot02Bid('EN-BH-136-06').correct==='1SA','Lot02 1NT without stopper scoped');
 check(lot02Bid('EN-BH-140-06').question.includes('vulnérabilité favorable')&&lot02Bid('EN-BH-140-06').explanation.includes('Passe'),'Lot02 competitive bid conditions disclosed');
-check(lot02Play('JC-BH-129-01').prompt.includes('Accord de cette question')&&lot02Play('JC-BH-129-01').answerText.includes('hypothèse'),'Lot02 signal agreement explicit');
+check(/Dans votre paire, quand la longueur à Pique est déjà connue, une haute carte demande préférentiellement la plus chère des deux couleurs restantes hors atout/.test(lot02Play('JC-BH-129-01').prompt)&&lot02Play('JC-BH-129-01').answerText.includes('hypothèse'),'Lot02 signal agreement explicit');
 const lot02Clubs=lot02Play('JC-BH-132-M02');
 check(lot02Clubs.holdings[0].rows[0].ranks==='ARV109'&&lot02Clubs.holdings[1].rows[0].ranks==='42'&&
- lot02Clubs.prompt.includes('quelle ligne privilégier')&&
+ /quelle ligne privilégie(?:r|z-vous)/i.test(lot02Clubs.prompt)&&
  lot02Clubs.answerText.includes('oblige Sud à fournir ♣2 ou ♣4')&&
  lot02Clubs.answerText.includes('43,2 %')&&lot02Clubs.answerText.includes('28,3 %')&&
  lot02Clubs.answerText.includes('♣D quatrième en Ouest')&&
@@ -277,7 +279,7 @@ for(const [id,answer] of playAdaptations){
 check(data.play.find(x=>x.id==='JC-BH-014-Q01').explanation.includes('six levées') &&
  data.play.find(x=>x.id==='JC-BH-014-Q01').options[0].includes('♥3'),
  'BH-014 retains its six-trick source plan');
-check(data.play.find(x=>x.id==='JC-BH-028-Q04').prompt.includes('fournit le 2♥')&&
+check(/3 de Cœur et le mort fournit le 2(?:♥)?[. ]/.test(data.play.find(x=>x.id==='JC-BH-028-Q04').prompt)&&
  data.play.find(x=>x.id==='JC-BH-028-Q04').options[2]==='♥9',
  'third-hand equivalence is explicitly conditioned on dummy playing the deuce');
 check(data.play.find(x=>x.id==='JC-BH-036-Q02').prompt.includes('reprise extérieure')&&
@@ -544,10 +546,10 @@ const slam007=data.play.find(x=>x.id==='JC-007');
 const correctedHearts=data.bidding.find(x=>x.id==='EN-BH-077-04');
 check(!!slam007&&!!correctedHearts&&correctedHearts.correct==='3♥'&&
  slam007.sourceOriginalAnswerText?.includes('Cela lui suffit pour sauter directement au petit chelem')&&
- slam007.answerText.includes('ne doit pas être retenue comme une règle d’enchères du SEF')&&
- slam007.answerText.includes('33 HLD ne suffit pas à imposer le petit chelem')&&
- slam007.answerText.includes('répétition à 3♥')&&
- slam007.answerText.includes('quatre As')&&
+ slam007.pedagogicalAudit_20261103c?.verdict?.includes('33 HLD')&&
+ slam007.pedagogicalAudit_20261103c?.verdict?.includes('ne suffisent pas à imposer 6♥ directement')&&
+ slam007.answerText.includes('3♥ forcing après 1♣–1♥–2SA')&&
+ slam007.answerText.includes('explorer les contrôles et les cartes clés avant de conclure')&&
  slam007.questionText.includes('6♥')&&
  slam007.pedagogicalAudit_20261103c?.internalReference?.includes('EN-BH-077-04')&&
  slam007.reviewStatus!=='a_verifier',
@@ -925,14 +927,15 @@ check(data.bidding.length===638&&data.play.length===188&&
 // P1 jeu de la carte : fidélité au PDF B06 et B09, sans changement de mains ni de réponses.
 const jc002P1=data.play.find(x=>x.id==='JC-002');
 check(jc002P1&&jc002P1.sourceOriginalAnswerText.includes('100%')&&
- jc002P1.answerText.includes('pas une réussite garantie')&&
+ jc002P1.answerText.includes('ce plan n’est pas garanti')&&
  jc002P1.answerText.includes('Piques')&&
  jc002P1.sourceRef==='B02-carte'&&jc002P1.reviewStatus==='a_relire',
  'JC-002: original PDF is archived and absolute guarantee removed');
 const jc015P1=data.play.find(x=>x.id==='JC-015');
 check(jc015P1&&jc015P1.sourceOriginalAnswerText.includes('Roi de Trèfle')&&
- jc015P1.answerText.includes('♣D')&&jc015P1.answerText.includes('♥R')&&
- jc015P1.answerText.includes('♣V')&&
+ jc015P1.answerText.includes('au Roi de Cœur et à la Dame de Trèfle')&&
+ jc015P1.answerText.includes('petit Trèfle du mort vers le Valet de Sud')&&
+ jc015P1.answerText.includes('impasse à la Dame de Trèfle avant les atouts')&&
  jc015P1.sourceRef==='B15-carte'&&jc015P1.reviewStatus==='a_relire',
  'JC-015: missing queen of clubs and king of hearts accurately stated');
 check(data.bidding.length===638&&data.play.length===188,
@@ -945,8 +948,8 @@ check(jc016P1&&jc016P1.sourceOriginalAnswerText.includes('Il ne peut plus rien v
  jc016P1.answerText.includes('rejouer immédiatement le ♦2')&&
  jc016P1.answerText.includes('dix levées')&&
  jc016P1.answerText.includes('quatre plis')&&
- jc016P1.answerText.includes('sans certitude universelle')===false&&
- jc016P1.answerText.includes('garantie universelle')&&
+ jc016P1.answerText.includes('Le résultat dépend de la répartition des cartes adverses')&&
+ jc016P1.strategicAuditStatus.includes('optimalite_non_certifiee')&&
  jc016P1.sourceRef==='B16-carte'&&
  jc016P1.reviewStatus==='a_relire',
  'JC-016: source explanation archived, ten-trick plan and four-defensive-trick trap explained');
@@ -979,13 +982,14 @@ check(jc020P1.questionText.includes('Entame : Dame de Carreau')&&
 const jc023P1=data.play.find(x=>x.id==='JC-023');
 check(jc023P1&&
  jc023P1.sourceOriginalAnswerText.includes('Roi de Pique est protégé')&&
- jc023P1.answerText.includes('♠6 apparaît à la fois en Ouest')&&
- jc023P1.answerText.includes('♠3 manque')&&
- jc023P1.answerText.includes('hypothétique')&&
- jc023P1.answerText.includes('♠A853')&&
- jc023P1.answerText.includes('cinq plis en six levées')&&
+ jc023P1.quarantineReason.includes('deux ♠6 (Ouest et Sud) et absence de ♠3')&&
+ jc023P1.quarantineReason.includes('reconstruction hypothétique')&&
+ jc023P1.strategicAuditStatus.includes('deux_variantes_hypothetiques_verifiees_non_certifie_optimal')&&
+ jc023P1.answerText.includes('♦D est en Est et ♣R en Ouest')&&
+ jc023P1.answerText.includes("exemples conditionnels, pas une certification d'optimalité")&&
+ jc023P1.answerText.includes("le ♠R de Sud n'est pas protégé par une règle absolue")&&
  jc023P1.sourceRef==='B23-carte',
- 'JC-023: material duplicate in original PDF disclosed, corrected deal only hypothetical');
+ 'JC-023: audit retains the exact documentary error; learner receives a conditional strategy, no invented complete deal');
 check(jc023P1.questionText.includes('Quel est votre plan de jeu pour réaliser neuf levées')&&
  jc023P1.image==='./assets/JC-023.webp'&&
  jc023P1.reviewStatus==='transcrit_source'&&
@@ -1095,7 +1099,7 @@ const x082=data.play.find(x=>x.id==='JC-BH-082-P2');
 check(x079&&x079.sourceOriginalAnswerText.startsWith('Petit ♣ de Sud')&&
  x079.answerText.includes('Si Ouest intercale ♣R')&&
  x082&&x082.sourceOriginalAnswerText.startsWith('Prendre de ♥A')&&
- x082.answerText.includes('fournissez **♠2** du mort')&&
+ x082.answerText.includes('fournissez ♠2 du mort')&&
  data.bidding.length===638&&data.play.length===188,
  'BH079/BH082 : anciennes versions conservées et 826 exercices intacts');
 
@@ -1108,7 +1112,7 @@ check(proof037to057['BH037-Q01'].declarer===9&&proof037to057['BH039-Q01'].declar
  'BH037/039/056/057: 13 plis légaux et fourchette RV8 démontrés');
 const bh039m01=data.play.find(x=>x.id==='JC-BH-039-M01');
 check(bh039m01&&bh039m01.sourceOriginalAnswerText.includes('si ♥D ne tombe pas')&&
- bh039m01.answerText.includes('mettez **♥8**')&&
+ bh039m01.answerText.includes('mettez ♥8, et non ♥V')&&
  bh039m01.sourceAudit.original13HeartsValid===true&&
  data.bidding.length===638&&data.play.length===188,
  'BH039-M01: nouvelle branche archivée, 826 exercices préservés');

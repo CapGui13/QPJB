@@ -13,7 +13,7 @@ const server=http.createServer((req,res)=>{
  fs.createReadStream(file).pipe(res)}catch{res.writeHead(404);res.end()}
 });
 const specs=[{name:'phone',config:{...devices['iPhone 12'],locale:'fr-FR'}},{name:'desktop',config:{viewport:{width:1365,height:768},locale:'fr-FR'}}];
-const ids=['JC-BH-079-03','JC-BH-091-03','JC-BH-091-04'],lead={'JC-BH-079-03':'♥7','JC-BH-091-03':'♦R','JC-BH-091-04':'♦8'},seat={'JC-BH-079-03':'south','JC-BH-091-03':'west','JC-BH-091-04':'west'};
+const ids=['JC-BH-079-03','JC-BH-091-03','JC-BH-091-04'],lead={'JC-BH-079-03':'7 de Cœur','JC-BH-091-03':'Roi de Carreau','JC-BH-091-04':'8 de Carreau'},agreement={'JC-BH-079-03':/trois petites cartes.*plus haute/,'JC-BH-091-03':/tête de séquence.*Roi avec RD10.*Dame avec DV82/,'JC-BH-091-04':/quatre petites cartes.*deuxième du haut/},seat={'JC-BH-079-03':'south','JC-BH-091-03':'west','JC-BH-091-04':'west'};
 let checks=0;function check(v,msg){assert.ok(v,msg);checks++}
 async function run(browser,spec){
  const context=await browser.newContext(spec.config);
@@ -73,15 +73,15 @@ async function run(browser,spec){
   check(await inChild('.play-free-panel .analysis-body').count()===0,id+' correction hidden');
   check(await inChild('.play-free-panel .deal-played').count()===0,id+' no answer on diagram');
   const prompt=(await inChild('.play-free-panel p').first().textContent()).replace(/[\uFE0E\uFE0F]/g,'');
-  check(prompt.startsWith('Accord de la paire'),id+' agreement displayed before reveal');
+  check(agreement[id].test(prompt),id+' agreement displayed before reveal');
   if(id!=='JC-BH-091-03')check(!new RegExp(lead[id]+'(?![0-9ARDV])').test(prompt),id+' does not leak answer');
   stage='revelation:'+id;
   await inChild('.play-free-panel button').filter({hasText:/Découvrir l’analyse/}).click();
   await inChild('.play-free-panel .analysis-body').waitFor({state:'visible',timeout:10000});
   const answer=(await inChild('.play-free-panel .analysis-body').textContent()).replace(/[\uFE0E\uFE0F]/g,'');
   check(new RegExp(lead[id]+'(?![0-9ARDV])').test(answer),id+' solution revealed');
-  if(id==='JC-BH-091-03')check(answer.includes('♣D'),id+' alternative acceptable');
-  if(id==='JC-BH-091-04')check(answer.includes('1SA'),id+' atout versus SA');
+  if(id==='JC-BH-091-03')check(answer.includes('Dame de Trèfle'),id+' alternative acceptable');
+  if(id==='JC-BH-091-04')check(answer.includes('Sans-Atout'),id+' atout versus SA');
   check(await inChild('.play-free-panel .gamecheck').count()===1,id+' remains free self-assessment');
   const out=path.join(root,'artifacts','lot07-publication',browserName);fs.mkdirSync(out,{recursive:true});
   await page.screenshot({path:path.join(out,spec.name+'-'+id+'.png'),fullPage:true,animations:'disabled'});
@@ -116,7 +116,7 @@ async function run(browser,spec){
 (async()=>{
  check(['chromium','webkit'].includes(browserName),'Supported browser');
  await new Promise(resolve=>server.listen(8799,'127.0.0.1',resolve));
- const browser=await ({chromium,webkit})[browserName].launch({headless:true,args:browserName==='chromium'?['--no-sandbox']:[]});
+ const browser=await ({chromium,webkit})[browserName].launch({headless:true,...(process.env.PW_EXECUTABLE?{executablePath:process.env.PW_EXECUTABLE}:{}),args:browserName==='chromium'?['--no-sandbox']:[]});
  try{for(const spec of specs)await run(browser,spec);console.log('LOT07 SELECTIVE '+browserName+' PASS '+checks+' checks');}
  finally{await browser.close();server.close()}
 })().catch(e=>{console.error(e.stack||e);process.exitCode=1;server.close()});
