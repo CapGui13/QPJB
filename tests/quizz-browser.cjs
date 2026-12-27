@@ -5,6 +5,19 @@ const path=require('node:path');
 const http=require('node:http');
 const {chromium,webkit,devices}=require('playwright');
 const root=path.resolve(__dirname,'..');
+// FULL runs this test directly from the repository. Its V55 HTML is only a
+// historical source stub; DOMAINS runs the same test from a built Pages archive.
+// Serve the exact production compiler output in either case, never the stub.
+const v55File='quizz-parcours-fixe-preview.html';
+const builder=path.join(root,'scripts','build_public_site.py');
+const v55Bytes=fs.existsSync(builder)
+ ? require('node:child_process').execFileSync('python3',['-c',
+    'import contextlib, pathlib, runpy, sys; root=pathlib.Path(sys.argv[1]); compile=runpy.run_path(str(root/"scripts/build_public_site.py"))["compile_v55"];\nwith contextlib.redirect_stdout(sys.stderr): data=compile(root)\nsys.stdout.buffer.write(data)',root],
+    {maxBuffer:32*1024*1024})
+ : fs.readFileSync(path.join(root,v55File));
+assert.ok(v55Bytes.includes(Buffer.from('id="qpjb-packed-runtime"')),'Real packed V55 runtime, not historical source stub');
+console.log('QUIZZ_V55_RUNTIME_SHA256',require('node:crypto').createHash('sha256').update(v55Bytes).digest('hex'));
+
 const types={'.html':'text/html; charset=utf-8','.js':'application/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml'};
 const server=http.createServer((req,res)=>{
  const pathname=decodeURIComponent(new URL(req.url,'http://localhost').pathname);
@@ -14,6 +27,7 @@ const server=http.createServer((req,res)=>{
  try{
   if(fs.statSync(file).isDirectory())file=path.join(file,'index.html');
   res.writeHead(200,{'content-type':types[path.extname(file)]||'application/octet-stream'});
+  if(file===path.join(root,v55File)){res.end(v55Bytes);return;}
   // Test-only observation of the exact selected card, inside the private runtime scope.
   if(path.basename(file)==='quizz.html' && new URL(req.url,'http://localhost').searchParams.get('test-observe')==='1'){
    const html=fs.readFileSync(file,'utf8');
@@ -620,7 +634,14 @@ const server=http.createServer((req,res)=>{
     assert.equal((await motion.locator('#body .hand .suit .rank').allTextContents()).join('|'),motionExercise.hand.map(v=>v.join('')).join('|'),'Rendered animation hand matches selected exercise');
     await motion.locator('#free-answer').click();
     await motion.locator('#bid-keypad.is-open').waitFor({state:'visible',timeout:1500});
-    await motion.waitForTimeout(520);
+    // A visible transitioning element is not necessarily at its final height.
+    // Wait for the real expanded geometry, not an arbitrary wall-clock sleep.
+    const waitForOpenHeight=()=>motion.waitForFunction(()=>{
+      const k=document.querySelector('#bid-keypad.is-open');
+      return k&&k.getBoundingClientRect().height>170&&
+        Math.abs(k.getBoundingClientRect().height-k.scrollHeight)<=4;
+    },null,{polling:'raf',timeout:3500});
+    await waitForOpenHeight();
     const fullHeight=await motion.locator('#bid-keypad').evaluate(el=>el.getBoundingClientRect().height);
     assert.ok(fullHeight>170,'Bridge keyboard opens to its real content height: '+fullHeight);
     // Recliquer sur le bouton ne doit pas masquer instantanément le clavier.
@@ -640,7 +661,7 @@ const server=http.createServer((req,res)=>{
     // Une validation réussie remplace le formulaire par le corrigé; le repli manuel reste testé séparément.
     await motion.locator('#free-answer').click();
     await motion.locator('#bid-keypad.is-open').waitFor({state:'visible',timeout:1500});
-    await motion.waitForTimeout(450);
+    await waitForOpenHeight();
     const m=String(motionExercise.answer).match(/^([1-7])(SA|[♣♦♥♠])$/);
     const keys=m?[m[1],m[2]]:[motionExercise.answer];
     for(const key of keys)await motion.locator('#bid-keypad [data-bid-key="'+key+'"]').click();

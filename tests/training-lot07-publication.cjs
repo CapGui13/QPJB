@@ -10,7 +10,7 @@ assert.equal(D.bidding.length,638);assert.equal(D.play.length,188);
 assert.equal(new Set([...D.bidding,...D.play].map(x=>x.id)).size,826);
 for(const id of ['EN-BH-042-P2-04','JC-BH-132-Q03','JC-BH-080-04'])
  assert.ok(![...D.bidding,...D.play].some(x=>x.id===id),id+' is excluded');
-const props={'JC-BH-079-03':['S','♥7'],'JC-BH-091-03':['W','♦R'],'JC-BH-091-04':['W','♦8']};
+const props={'JC-BH-079-03':['S','7 de Cœur',/trois petites cartes.*plus haute/],'JC-BH-091-03':['W','Roi de Carreau',/tête de séquence.*Roi avec RD10.*Dame avec DV82/],'JC-BH-091-04':['W','8 de Carreau',/quatre petites cartes.*deuxième du haut/]};
 for(const id of ids){
  const x=D.play.find(v=>v.id===id);
  assert.ok(x,id);assert.equal(x.type,'defense');assert.equal(x.topic,'Entame');
@@ -18,7 +18,7 @@ for(const id of ids){
  assert.equal(x.playEditorialStatus,'lot07_v3_entames_publication_20261108');
  assert.equal(x.sourceFormat,'entame_une_main_connue_lot07_20261107');
  assert.equal(x.holdings.length,1);assert.equal(x.holdings[0].seat,props[id][0]);
- assert.equal(x.lead,'');assert.ok(x.prompt.startsWith('Accord de la paire'));
+ assert.equal(x.lead,'');assert.match(x.prompt,props[id][2]);
  assert.ok(x.answerText.includes(props[id][1]));
  assert.equal(x.holdings[0].rows.reduce((n,r)=>n+r.ranks.replace(/10/g,'T').length,0),13,id);
  assert.match(x.sourceAudit.sha256_sujet,/^[a-f0-9]{64}$/);
@@ -27,8 +27,8 @@ for(const id of ids){
  assert.equal(x.sourceAudit.private_opponent_hands_not_shown,true);
  assert.ok(!JSON.stringify(x).includes('non_publie'));
 }
-assert.match(D.play.find(x=>x.id==='JC-BH-091-03').answerText,/♣D/);
-assert.match(D.play.find(x=>x.id==='JC-BH-091-04').answerText,/1SA/);
-assert.match(D.play.find(x=>x.id==='JC-BH-079-03').answerText,/As latéral/);
+assert.match(D.play.find(x=>x.id==='JC-BH-091-03').answerText,/Dame de Trèfle/);
+assert.match(D.play.find(x=>x.id==='JC-BH-091-04').answerText,/Sans-Atout/);
+assert.match(D.play.find(x=>x.id==='JC-BH-079-03').answerText,/As isolés sans le Roi/);
 assert.ok(read('entrainement/training-app.js').includes("x.sourceFormat==='entame_une_main_connue_lot07_20261107'"));
 console.log('LOT07 V3 SELECTIVE PASS — 3 leads; 638 enchères + 188 cartes = 826');

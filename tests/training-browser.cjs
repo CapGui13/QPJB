@@ -22,10 +22,28 @@ const server=http.createServer((req,res)=>{
  await new Promise(resolve=>server.listen(8765,'127.0.0.1',resolve));
  const browserType=process.env.PW_BROWSER||'chromium';
  assert.ok(['chromium','webkit'].includes(browserType),'Supported browser under test');
- const browser=await ({chromium,webkit})[browserType].launch({headless:true,args:browserType==='chromium'?['--no-sandbox']:[]});
+ const browser=await ({chromium,webkit})[browserType].launch({headless:true,args:browserType==='chromium'?['--no-sandbox']:[],...(process.env.PW_EXECUTABLE?{executablePath:process.env.PW_EXECUTABLE}:{})});
  let errors=[];
  try{
+  // Normal 4G: the approved warmup may load the second module, but cannot
+  // navigate away from bidding or edit the learner's progress.
+  const normal=await browser.newContext({...devices['iPhone 12'],locale:'fr-FR',serviceWorkers:'block'});
+  try{
+   await normal.addInitScript(()=>Object.defineProperty(navigator,'connection',{configurable:true,value:{effectiveType:'4g',saveData:false}}));
+   const warm=await normal.newPage();warm.on('pageerror',e=>errors.push(e.message));
+   const url='http://127.0.0.1:8765/QPJB/';
+   await warm.goto(url,{waitUntil:'domcontentloaded'});
+   const before=await warm.evaluate(()=>localStorage.getItem('QPJB_TRAINING_QCM_V1'));
+   await warm.locator('.training-button[data-training-mode="bidding"]').click({timeout:30000});
+   const f=warm.frameLocator('#training-frame');await f.locator('.topic-group .tile').first().waitFor({state:'visible',timeout:30000});
+   const child=warm.frames().find(f=>f.url().includes('/entrainement/'));
+   await child.waitForFunction(()=>D.bidding.length===730&&D.play.length===235,null,{timeout:30000});
+   assert.equal(await child.evaluate(()=>view),'topics');
+   assert.equal(await warm.evaluate(()=>localStorage.getItem('QPJB_TRAINING_QCM_V1')),before,'Warmup does not alter progress');
+  }finally{await normal.close()}
+  // On a constrained connection, the second module must remain deferred.
   const context=await browser.newContext({...devices['iPhone 12'],locale:'fr-FR'});
+  await context.addInitScript(()=>Object.defineProperty(navigator,'connection',{configurable:true,value:{effectiveType:'2g',saveData:true}}));
   const page=await context.newPage();
   page.on('pageerror',e=>errors.push(e.message));
   await page.goto('http://127.0.0.1:8765/QPJB/',{waitUntil:'domcontentloaded'});
@@ -71,12 +89,14 @@ const server=http.createServer((req,res)=>{
   assert.equal(await choices.count(),4,'Four proposals must be present');
   // L'ordre visuel n'est plus l'ordre éditorial : les données conservent
   // leurs indices d'origine pour les réponses, les corrigés et la progression.
-  const choiceTwo=quiz.locator('.choices>.choice[data-answer-index="2"]');
-  const choiceZero=quiz.locator('.choices>.choice[data-answer-index="0"]');
-  assert.deepEqual((await choices.allTextContents()).map(x=>x.trim()),
-    ['Passe','3SA','4SA','5SA'],'Bidding replies are shown from cheapest to highest');
+  const choiceCorrect=quiz.locator('.choices>.choice[data-answer-index="3"]');
+  const choiceWrong=quiz.locator('.choices>.choice[data-answer-index="0"]');
+  assert.equal(await quiz.evaluate(()=>id),'EN-2sa-001');
+  assert.deepEqual((await choices.allTextContents()).map(x=>x.replace(/[\uFE0E\uFE0F]/g,'').trim()),
+    ['3SA','4♠','4SA','5SA'],'Current bidding replies are shown from cheapest to highest');
   assert.deepEqual(await choices.evaluateAll(nodes=>nodes.map(n=>Number(n.dataset.answerIndex))),
-    [3,2,0,1],'Visual sorting preserves original choice indices');
+    [2,3,0,1],'Visual sorting preserves the original choice indices, including the reviewed 4♠');
+  assert.deepEqual(await quiz.evaluate(()=>current().presentation.acceptedBids),['4♠'],'Known eight-card fit uses the reviewed SEF answer');
 
   const metrics=await quiz.evaluate(el=>{
    const buttons=el.querySelector('.choices').getBoundingClientRect();
@@ -84,36 +104,54 @@ const server=http.createServer((req,res)=>{
    return {buttonsBottom:buttons.bottom,viewport:el.ownerDocument.documentElement.clientHeight,quizWidth:rect.width,bodyWidth:el.ownerDocument.documentElement.clientWidth};
   });
   assert.ok(metrics.quizWidth>metrics.bodyWidth*0.85,'QCM must use available mobile width');
-  await choiceTwo.click();
+  await choiceCorrect.click();
   await frame.locator('.qpjb-answer-area.is-open').waitFor({state:'visible',timeout:5000});
   assert.equal(await quiz.locator('.choice.selected').count(),1,'Answer selected');
   const firstAnswer=await quiz.evaluate(()=>({attempts:saved[id].attempts,history:saved[id].history.length,validated:saved[id].validated}));
-  await choiceTwo.click();
+  await choiceCorrect.click();
   assert.equal(await quiz.locator('.choice.selected').count(),0,'Second tap unselects answer');
   assert.equal(await frame.locator('.qpjb-answer-area[aria-hidden="true"]').count(),1,'Explanation closes');
-  await choiceTwo.click();
+  await choiceCorrect.click();
   const afterRecheck=await quiz.evaluate(()=>({attempts:saved[id].attempts,history:saved[id].history.length,validated:saved[id].validated}));
   assert.equal(afterRecheck.attempts,firstAnswer.attempts,'Unselect and reselect do not count as another visit');
   assert.equal(afterRecheck.history,firstAnswer.history+1,'Each selection remains in history');
   assert.equal(afterRecheck.validated,firstAnswer.validated,'First selection determines visit validation');
-  await choiceZero.click();
+  await choiceWrong.click();
   const changedChoice=await quiz.evaluate(()=>({attempts:saved[id].attempts,history:saved[id].history.length,validated:saved[id].validated}));
   assert.equal(changedChoice.attempts,firstAnswer.attempts,'Changing to another choice does not increase visit count');
   assert.equal(changedChoice.history,afterRecheck.history+1,'Changed choice is recorded');
   assert.equal(changedChoice.validated,firstAnswer.validated,'Changed choice cannot rewrite first try');
-  await choiceTwo.click();
-  const extra=frame.locator('.postsolution-trigger');
-  await extra.waitFor({state:'attached',timeout:5000});
-  const explanationId=await extra.getAttribute('aria-controls');
-  assert.ok(explanationId,'Expandable explanations identify their controlled content');
-  await extra.click();
-  assert.equal(await extra.getAttribute('aria-expanded'),'true','Alternative explanations expand');
-  assert.equal(await frame.locator('#'+explanationId).getAttribute('aria-hidden'),'false',
-    'Explanations become visible to assistive technologies');
-  assert.equal(await frame.locator('#'+explanationId).getAttribute('inert'),null,
-    'Expanded explanations are interactive');
-  const blackSuits=frame.locator('.postsolution-item .symbol-suit.suit-black');
-  assert.ok(await blackSuits.count()>0,'Black suits in dynamically inserted explanations must be colorized');
+  await choiceCorrect.click();
+  await frame.locator('.feedback .feedok').waitFor({state:'visible'});
+  assert.match(await frame.locator('.feedback').innerText(),/fit huitième/);
+  assert.equal(await frame.locator('.postsolution-trigger').count(),0,'Reviewed 4♠ answer cannot show the misleading old 3SA distractor notes');
+  // Use an independently identifiable exercise with current alternative notes.
+  const accordionContext=await browser.newContext({...devices['iPhone 12'],locale:'fr-FR'});
+  try{
+   const accordion=await accordionContext.newPage();accordion.on('pageerror',e=>errors.push(e.message));
+   await accordion.goto('http://127.0.0.1:8765/QPJB/',{waitUntil:'domcontentloaded'});
+   await accordion.locator('.training-button[data-training-mode="bidding"]').click({timeout:30000});
+   const af=accordion.frameLocator('#training-frame');
+   await af.locator('.topic-group .tile').filter({hasText:'Répondre et poursuivre après 2SA'}).first().click();
+   await af.locator('.item').first().waitFor({state:'visible'});
+   const ac=accordion.frames().find(f=>f.url().includes('/entrainement/'));
+   await ac.evaluate(()=>item('EN-2sa-003'));
+   await ac.waitForFunction(()=>view==='quiz'&&id==='EN-2sa-003');
+   const correct=await ac.evaluate(()=>biddingChoices(current()).findIndex(b=>biddingBidCorrect(current(),b)));
+   assert.ok(correct>=0);
+   await af.locator('.choice[data-answer-index="'+correct+'"]').click();
+   const extra=af.locator('.postsolution-trigger');await extra.waitFor({state:'visible'});
+   const explanationId=await extra.getAttribute('aria-controls');assert.ok(explanationId);
+   await extra.click();
+   assert.equal(await extra.getAttribute('aria-expanded'),'true','Alternative explanations expand');
+   assert.equal(await af.locator('#'+explanationId).getAttribute('aria-hidden'),'false','Explanations become visible to assistive technologies');
+   assert.equal(await af.locator('#'+explanationId).getAttribute('inert'),null,'Expanded explanations are interactive');
+   assert.ok(await af.locator('.postsolution-item .symbol-suit.suit-black').count()>0,'Black suits in current alternative notes are colorized');
+   await af.locator('.footnav button.primary').click();
+   await ac.waitForFunction(()=>view==='quiz'&&id!=='EN-2sa-003');
+   await af.locator('.footnav button').first().click();
+   await ac.waitForFunction(()=>view==='quiz'&&id==='EN-2sa-003'&&document.querySelector('.postsolution-trigger')?.getAttribute('aria-expanded')==='true');
+  }finally{await accordionContext.close()}
 
   // Reproduire la phrase de la capture réelle : le ♣ de « 1♣ »
   // devenait creux à cause du contour blanc sur le fond du corrigé.
@@ -185,14 +223,14 @@ const server=http.createServer((req,res)=>{
       return window.__qpjbOriginalSetItem.call(this,key,val);
     };
   });
-  await choiceZero.click();
+  await choiceWrong.click();
   await frame.locator('#root .storage-warning[role="alert"]').waitFor({state:'visible',timeout:5000});
   assert.equal(await quiz.count(),1,'Storage warning does not recreate the exercise');
   await quiz.evaluate(()=>{
     Storage.prototype.setItem=window.__qpjbOriginalSetItem;
     delete window.__qpjbOriginalSetItem;
   });
-  await choiceTwo.click();
+  await choiceCorrect.click();
   await frame.locator('#root .storage-warning').waitFor({state:'detached',timeout:5000});
   assert.equal(await frame.locator('.restart-exercise').count(),0,
     'No redo control is offered after the answer');
@@ -302,7 +340,7 @@ const server=http.createServer((req,res)=>{
   await frame.locator('.item').first().click();
   await quiz.waitFor({state:'visible',timeout:15000});
   const firstBidId=await trainingFrameForNav.evaluate(()=>id);
-  const firstIndex=await trainingFrameForNav.evaluate(()=>current().choices.indexOf(current().correct));
+  const firstIndex=await trainingFrameForNav.evaluate(()=>biddingChoices(current()).findIndex(b=>biddingBidCorrect(current(),b)));
   await quiz.locator('.choice[data-answer-index="'+firstIndex+'"]').click();
   const firstChoice=await trainingFrameForNav.evaluate(()=>({
     selected:chosen,attempts:saved[id]?.attempts??0,history:saved[id]?.history?.length??0,
@@ -324,7 +362,7 @@ const server=http.createServer((req,res)=>{
   await trainingFrameForNav.waitForFunction(previous=>view==='quiz'&&id!==previous,firstBidId);
   assert.equal(await quiz.locator('.choices>.choice').count(),4,'Next exercise has four choices');
   const secondBidId=await trainingFrameForNav.evaluate(()=>id);
-  const secondIndex=await trainingFrameForNav.evaluate(()=>current().choices.indexOf(current().correct));
+  const secondIndex=await trainingFrameForNav.evaluate(()=>biddingChoices(current()).findIndex(b=>biddingBidCorrect(current(),b)));
   await quiz.locator('.choice[data-answer-index="'+secondIndex+'"]').click();
   const secondChoice=await trainingFrameForNav.evaluate(()=>({
     selected:chosen,attempts:saved[id]?.attempts??0,history:saved[id]?.history?.length??0
@@ -377,10 +415,11 @@ const server=http.createServer((req,res)=>{
     'Internal navigation preserves the saved answer');
 
 
-  // Exercice 12 de la rubrique 2SA : les commentaires comportent des Cœurs et Carreaux.
-  await frame.locator('.item').nth(11).click();
+  // EN-BH-029-02: current alternative notes contain Hearts and Diamonds.
+  await accessibilityFrame.evaluate(()=>item('EN-BH-029-02'));
+  await accessibilityFrame.waitForFunction(()=>view==='quiz'&&id==='EN-BH-029-02');
   await quiz.waitFor({state:'visible',timeout:15000});
-  const correctOriginalIndex=await accessibilityFrame.evaluate(()=>current().choices.indexOf(current().correct));
+  const correctOriginalIndex=await accessibilityFrame.evaluate(()=>biddingChoices(current()).findIndex(b=>biddingBidCorrect(current(),b)));
   assert.ok(correctOriginalIndex>=0,'The correct option exists in the original source list');
   await quiz.locator('.choices>.choice[data-answer-index="'+correctOriginalIndex+'"]').click();
   const redExtra=frame.locator('.postsolution-trigger');
@@ -792,12 +831,14 @@ const server=http.createServer((req,res)=>{
   for(const ex of ['JC-010','JC-012']){
     await childFrame.evaluate(exercise=>item(exercise),ex);
     await childFrame.waitForFunction(exercise=>id===exercise&&
-      !!document.querySelector('.legacy-defense-source .legacy-defense-heading'),ex,{timeout:15000});
+      !!document.querySelector('.legacy-defense-source img'),ex,{timeout:15000});
     const original=frame.locator('.legacy-defense-source');
-    assert.ok((await original.locator('figcaption').last().innerText()).includes('aucune orientation supposée'),
-      'Historical defense source never assigns unverified seats');
+    assert.equal(await frame.locator('.deal-viewer').count(),0,'Historical defense source never assigns unverified seats');
+    assert.ok((await original.locator('img').getAttribute('alt')).startsWith('Diagramme original de défense'),
+      'Source image retains accessible description after removing redundant captions');
     assert.ok((await original.locator('img').getAttribute('src')).includes(ex+'.webp'),
       'Original defense image remains unchanged');
+    await childFrame.waitForFunction(()=>document.querySelector('.legacy-defense-source img')?.naturalWidth>0,null,{timeout:15000});
   }
 
   // Une longue proposition garde la pleine largeur (pas de colonne illisible).
@@ -857,8 +898,14 @@ const server=http.createServer((req,res)=>{
       String(entry.answer),'Guided answer selected for '+entry.id);
     assert.equal(await childFrame.evaluate(()=>document.querySelector('.qpjb-card-answer-area')?.getAttribute('aria-hidden')),
       null,'Correction is available without grading for '+entry.id);
-    assert.ok((await childFrame.evaluate(()=>document.querySelector('.qpjb-card-answer-area')?.textContent||''))
-      .includes('Il n’y a pas de notation automatique'),'No automatic grade for '+entry.id);
+    const ungraded=await childFrame.evaluate(()=>({
+      verdict:!!document.querySelector('.qpjb-card-answer-area .feedok,.qpjb-card-answer-area .feedno'),
+      selfAssessment:[...document.querySelectorAll('.qpjb-card-answer-area .gamecheck button')].map(b=>b.getAttribute('onclick')),
+      saved:localStorage.getItem(KEY)
+    }));
+    assert.equal(ungraded.verdict,false,'No automatic verdict for '+entry.id);
+    assert.deepEqual(ungraded.selfAssessment,['assess(true)','assess(false)'],'Assessment remains a deliberate learner choice for '+entry.id);
+    assert.equal(ungraded.saved,guidedPlayBefore,'No automatic grade written for '+entry.id);
     await childFrame.evaluate(idx=>chooseSource(idx),entry.answer);
     assert.equal(await childFrame.evaluate(()=>document.querySelector('.qpjb-card-answer-area')?.getAttribute('aria-hidden')),
       'true','Second click unchecks the guided answer for '+entry.id);
@@ -896,7 +943,7 @@ const server=http.createServer((req,res)=>{
   const lot03FreeAnswer=await childFrame.evaluate(()=>
     document.querySelector('.play-free-panel .analysis-body')?.textContent||'');
   const normalizedPlan=lot03FreeAnswer.replace(/[\uFE0E\uFE0F]/g,'');
-  assert.ok(normalizedPlan.includes('PLAN LÉVÉE PAR LÉVÉE')&&normalizedPlan.includes('♣A'),
+  assert.ok(/ligne levée par levée/i.test(normalizedPlan)&&normalizedPlan.includes('♣A')&&normalizedPlan.includes('L13'),
     'Lot 03 free response reveals its full explanatory plan');
 
   // BH-017 : le déclarant cherche à éviter l'adversaire dangereux, pas une défense.
@@ -948,10 +995,12 @@ const server=http.createServer((req,res)=>{
     await desktopPage.locator('.training-button[data-training-mode="bidding"]').click({timeout:30000});
     const deskFrame=desktopPage.frameLocator('#training-frame');
     await deskFrame.locator('.topic-group .tile').filter({hasText:'Répondre et poursuivre après 2SA'}).first().click();
-    await deskFrame.locator('.item').first().click();
-    await deskFrame.locator('.qpjb-bid-quiz').waitFor({state:'visible',timeout:15000});
+    await deskFrame.locator('.item').first().waitFor({state:'visible'});
     const deskChild=desktopPage.frames().find(f=>f.url().includes('/entrainement/'));
-    const correctIndex=await deskChild.evaluate(()=>current().choices.indexOf(current().correct));
+    await deskChild.evaluate(()=>item('EN-2sa-002'));
+    await deskChild.waitForFunction(()=>view==='quiz'&&id==='EN-2sa-002');
+    await deskFrame.locator('.qpjb-bid-quiz').waitFor({state:'visible',timeout:15000});
+    const correctIndex=await deskChild.evaluate(()=>biddingChoices(current()).findIndex(b=>biddingBidCorrect(current(),b)));
     await deskFrame.locator('.choice[data-answer-index="'+correctIndex+'"]').click();
     const deskAccordion=deskFrame.locator('.postsolution-trigger').first();
     await deskAccordion.waitFor({state:'visible',timeout:10000});
@@ -1109,7 +1158,7 @@ const server=http.createServer((req,res)=>{
       assert.equal(await quiz.locator('.choices>.choice').count(),0,'Bidding options are initially hidden');
       await quiz.locator('.forcing-option[data-forcing-value="'+spec.classification+'"]').click();
       assert.equal(await quiz.locator('.choices>.choice').count(),4,'Original four bidding answers');
-      const ix=await bhChild.evaluate(()=>current().choices.indexOf(current().correct));
+      const ix=await bhChild.evaluate(()=>biddingChoices(current()).findIndex(b=>biddingBidCorrect(current(),b)));
       await quiz.locator('.choices>.choice[data-answer-index="'+ix+'"]').click();
       await quiz.locator('.feedback .feedok').waitFor({state:'visible',timeout:6000});
       const stored=await bhChild.evaluate(()=>saved[id]);
@@ -1121,7 +1170,7 @@ const server=http.createServer((req,res)=>{
     await bhChild.evaluate(()=>item('EN-BH-085-02'));
     const quiz=bhFrame.locator('.qpjb-bid-quiz');
     await quiz.locator('.forcing-option[data-forcing-value="forcing"]').click();
-    const ix=await bhChild.evaluate(()=>current().choices.indexOf(current().correct));
+    const ix=await bhChild.evaluate(()=>biddingChoices(current()).findIndex(b=>biddingBidCorrect(current(),b)));
     await quiz.locator('.choices>.choice[data-answer-index="'+ix+'"]').click();
     await quiz.locator('.feedback .feedno').waitFor({state:'visible',timeout:6000});
     const wrong=await bhChild.evaluate(()=>saved[id]);
@@ -1161,7 +1210,7 @@ const server=http.createServer((req,res)=>{
       assert.equal(await quiz.locator('.choices>.choice').count(),0,'No bid revealed before type');
       await quiz.locator('.distribution-option[data-distribution-value="'+kind+'"]').click();
       assert.equal(await quiz.locator('.choices>.choice').count(),4,'Four unchanged opening choices');
-      const ix=await distChild.evaluate(()=>current().choices.indexOf(current().correct));
+      const ix=await distChild.evaluate(()=>biddingChoices(current()).findIndex(b=>biddingBidCorrect(current(),b)));
       await quiz.locator('.choices>.choice[data-answer-index="'+ix+'"]').click();
       await quiz.locator('.feedback .feedok').waitFor({state:'visible',timeout:6000});
       const stored=await distChild.evaluate(()=>saved[id]);
@@ -1173,7 +1222,7 @@ const server=http.createServer((req,res)=>{
     await distChild.evaluate(()=>item('EN-BH-086-01'));
     const quiz=distFrame.locator('.qpjb-bid-quiz');
     await quiz.locator('.distribution-option[data-distribution-value="bicolore"]').click();
-    const ix=await distChild.evaluate(()=>current().choices.indexOf(current().correct));
+    const ix=await distChild.evaluate(()=>biddingChoices(current()).findIndex(b=>biddingBidCorrect(current(),b)));
     await quiz.locator('.choices>.choice[data-answer-index="'+ix+'"]').click();
     await quiz.locator('.feedback .feedno').waitFor({state:'visible',timeout:6000});
     const first=await distChild.evaluate(()=>saved[id]);
