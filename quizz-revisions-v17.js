@@ -717,8 +717,8 @@ const editorialV35={
  "SEF-V4-105-1": "7 HLD et trois ♠ → 2♠, soutien simple après Passe, sous le seuil du Drury (11 HLD).",
  "SEF-V4-106-1": "7 H, deux ♠ → 1SA non forcing après Passe, sans fit ; quatre ♦ ne justifient pas 2♦.",
  "SEF-V4-106-2": "9 H, deux ♠ → 1SA économique après Passe, sans fit ni longueur suffisante pour 2♦.",
- "SEF-V44-067": "Après Passe et ouverture en troisième, 10 H, quatre ♥ et singleton ♣ → 2SA fitté (au moins quatre atouts, une courte et 11 HLD).",
- "SEF-V44-068": "Après Passe et ouverture en troisième, 10 H, quatre ♠ et singleton ♣ → 2SA fitté (au moins quatre atouts, une courte et 11 HLD), plutôt que Drury.",
+ "SEF-V44-067": "Après Passe et ouverture en troisième, 10 H, quatre ♥ et singleton ♣ → 2SA fitté : au moins quatre atouts, une courte et des valeurs constructives (au moins 11 HLD).",
+ "SEF-V44-068": "Après Passe et ouverture en troisième, 10 H, quatre ♠ et singleton ♣ → 2SA fitté plutôt que Drury : au moins quatre atouts, une courte et des valeurs constructives (au moins 11 HLD).",
  "V2-M6-008": "Après Passe, deux ♠ seulement → 1SA, qui absorbe la longue à ♣ ; le faux Drury est supprimé dans l’accord QPJB.",
  "V2-M6-009": "10 H, quatre ♠ et distribution 4–3–4–2 → 2♣ Drury, soutien constructif ; 2SA exigerait un singleton ou une chicane.",
  "V2-M6-010": "10 H, quatre ♠ et singleton ♣ (plus de 11 HLD) → 2SA fitté après Passe, avec courte à préciser sur relais.",
@@ -1463,7 +1463,7 @@ const editorialV35={
  "V2-M5-021": "10 H, majeures 4–4 → Passe, même à vulnérabilité favorable : Landy exige 5–4 minimum, 2♦ une majeure sixième, 2♥ cinq ♥ et une mineure quatrième.",
  "V2-M5-022": "10 H, cinq ♥ et quatre ♠ : minimum 5–4 du Landy atteint → 2♣, intervention raisonnable à vulnérabilité favorable.",
  "V2-M5-023": "10 H, mineures 5–4 → Passe : 2SA exige 5–5 dans cette variante, aucune autre intervention proposée adaptée.",
- "SEF-C2-001": "12 H, six ♠ seuls → 2♦ Multi-Landy, majeure sixième à préciser ; 2♠ montrerait cinq ♠ et une mineure au moins quatrième.",
+ "SEF-C2-001": "12 H, six ♠ seuls → 2♦ Multi-Landy, majeure sixième à préciser ; 2♠ montrerait au moins cinq ♠ et une mineure au moins quatrième.",
  "SEF-C2-002": "12 H, cinq ♠ et quatre ♦ → 2♠ Multi-Landy, bicolore ♠–mineure ; 2♦ décrirait une majeure sixième seule.",
  "SEF-Q400-D-041": "12 H, cinq ♠ et quatre beaux ♥, non vulnérable → 2♣ Landy (majeures 5–4 minimum dans le Multi-Landy QPJB).",
  "SEF-Q400-D-042": "Majeures 5–5 → 2♣ Landy ; 2♦ décrirait un unicolore majeur, 2♥ un bicolore ♥–mineure.",
@@ -1938,7 +1938,7 @@ const editorialV35={
  "SEF-Q685-C-024": "7 H, six Cœurs → 2♦ Texas Cœur ordinaire après ouverture adverse mineure.",
  "SEF-Q685-C-025": "7 H, six Piques → 2♥ Texas Pique ordinaire pour jouer dans la longue.",
  "SEF-Q685-C-026": "3 H, quatre Cœurs dans la couleur adverse, sans majeure libre quatrième ni longue à transférer → Passe ; ces quatre Cœurs ne justifient pas un Texas.",
- "SEF-Q685-C-027": "13 H réguliers face à 1SA d’intervention (16–18 HL), sans quatre Piques à rechercher par 2♦ Texas impossible → 3SA naturel.",
+ "SEF-Q685-C-027": "13 H réguliers face à 1SA d’intervention (16–18 HL) → 3SA naturel. Vous n’avez que trois Piques ; le 2♦, appelé « Texas impossible », recherche quatre Piques après l’ouverture adverse de 1♥.",
  "V1-M3-002": "10 H, quatre Cœurs → 2♣ Stayman pour rechercher le fit 4–4. Après ouverture adverse mineure et Passe du répondant, Stayman et Texas restent usuels.",
  "V1-M3-003": "3 H, sans longue cinquième ni quatre Piques → Passe, faute de manche ou de meilleure partielle à rechercher. Ici, 2♣ est Texas Carreau et 2♦ recherche quatre Piques.",
  "V1-M3-004": "11 H réguliers face à 16–18 HL avec arrêt Cœur promis, sans majeure cinquième ni quatre Piques à rechercher par le Texas impossible → 3SA.",
@@ -2889,7 +2889,7 @@ const editorialV36={
   "context": "Accord QPJB : cue-bid sauté dans la couleur adverse = Splinter."
  },
  "SEF-L08-023": {
-  "explain": "9 H et cinq Cœurs : 3♥, double saut naturel non forcing (8–10 H, cinq cartes). 2♥ montrerait quatre Cœurs."
+  "explain": "9 H et cinq Cœurs : 3♥, double saut naturel non forcing (8–10 H, cinq cartes). Le saut simple à 2♥ peut se faire avec quatre cartes et ne décrit pas aussi précisément cette longueur."
  },
  "SEF-Q685-C-159": {
   "explain": "10 H et cinq Cœurs : 3♥, double saut naturel non forcing (8–10 H, cinq cartes) en réponse au contre d’appel d’1♦."
@@ -2898,7 +2898,7 @@ const editorialV36={
   "explain": "10 H et quatre Cœurs : 2♥, saut simple naturel non forcing (8–10 H). Le double saut à 3♥ promet cinq Cœurs."
  },
  "V2-M4-026": {
-  "explain": "10 H et cinq Cœurs : 3♥, double saut naturel non forcing (8–10 H). 2♥ décrirait quatre cartes."
+  "explain": "10 H et cinq Cœurs : 3♥, double saut naturel non forcing (8–10 H, cinq cartes). Le saut simple à 2♥ peut se faire avec quatre cartes."
  },
  "SEF-V470-009": {
   "explain": "16 H réguliers et arrêt Cœur (AR9) : 2SA naturel, 16–18 H avec arrêt, en intervention directe sur le deux faible. À distinguer du 2SA conventionnel en réponse à un Contre."
