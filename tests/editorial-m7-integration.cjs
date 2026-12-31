@@ -31,7 +31,8 @@ for(const [id,fields] of reviewedFields){
  assert.deepEqual(changed,fields,id+' only approved fields changed');
  expectedCurrent.exercises[index]=structuredClone(replacement);
 }
-assert.deepEqual(current,expectedCurrent,'Current embedded catalogue differs from M7 beyond the explicit published relabel and two pinned pedagogical corrections');
+require('./durable-m6-approved-20261231.cjs').applyApproved(expectedCurrent);
+assert.deepEqual(current,expectedCurrent,'Current embedded catalogue differs from M7 beyond the explicit, immutable published corrections');
 assert.equal(before.exercises.length,3000);assert.equal(after.exercises.length,3000);
 const sorted=before.exercises.map(q=>q.id).sort(),expected=new Map(before.exercises.map(q=>[q.id,q.explain])),seen=new Set();
 assert.equal(new Set(sorted).size,3000);
