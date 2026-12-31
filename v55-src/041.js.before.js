@@ -1475,7 +1475,7 @@ window.addEventListener('storage',e=>{
  if(e.key===null||e.key==='qpjb-preview-v55:'+fixedKey||e.key===fixedRestoreEpochKey||e.key===fixedRestoreMarkerKey)fixedCurrent();
 });
 function fixedLabel(b){return b?b.kind==='review'?'Révision générale R'+b.number:'Séance '+b.number:'Parcours terminé'}
-function fixedActiveLabel(){return fixedState.active?.remedyPolicy==='concept-v1'?'Révision par notion':fixedState.active?.kind==='remedy'?'Révision personnalisée':fixedLabel(fixedEngine.facts(fixedState).next)}
+function fixedActiveLabel(){return fixedState.active?.kind==='remedy'?'Révision personnalisée':fixedLabel(fixedEngine.facts(fixedState).next)}
 /* Descriptive dashboard for the fixed programme. Never used by the selector. */
 function fixedDashboardModel(s,engine){
  const f=engine.facts(s), tally=()=>({correct:0,help:0,wrong:0,skip:0,total:0});
@@ -1517,8 +1517,6 @@ function fixedHome(){
  $('parcours-catchup').disabled=!f.allowed;
  $('parcours-catchup').textContent='Revoir mes erreurs →';
  $('parcours-catchup-note').textContent='Révision facultative : '+Math.min(f.pending.length,10)+' carte(s). Tu peux aussi continuer le parcours.';
- const targeted=!fixedError&&!a?fixedEngine.conceptPlan(fixedState):{ids:[],pairs:[]};
- const cb=$('fixed-concept-start'),cn=$('fixed-concept-note');if(cb&&cn){cb.hidden=cn.hidden=!targeted.pairs.length;cb.disabled=!targeted.pairs.length;cn.textContent=targeted.pairs.length?'Révision ciblée : '+targeted.pairs.length+' situations analogues sur les notions associées à des erreurs, puis les cartes à retravailler. '+targeted.ids.length+' exercices au total. Une réussite sur une autre main ne valide pas automatiquement la carte initiale.':'';}
  fixedRenderDashboard();
  fixedMigrationNotice();
  quizReportHeight();
@@ -1555,10 +1553,9 @@ function fixedFinish(){return fixedAction(fixedFinishNow)}
 function fixedFinishNow(){
  const a=fixedState.active;if(!a||!fixedEngine.finish(fixedState)){alert('Séance incomplète.');return}
  if(fixedSave()===false)return;const f=fixedEngine.facts(fixedState),outcomes=a.answers.map(r=>fixedEngine.outcome(r)),ind=outcomes.filter(r=>r==='correct').length,help=outcomes.filter(r=>r==='help').length,wrong=outcomes.filter(r=>r==='wrong').length,skipped=outcomes.filter(r=>r==='skip').length;
- $('body').innerHTML=`<section class="session-summary"><h2 id="session-summary-title" tabindex="-1">${a.remedyPolicy==='concept-v1'?'Révision par notion terminée !':a.kind==='remedy'?'Révision personnalisée terminée !':'Séance terminée !'}</h2><dl class="session-summary-stats"><div><dt>Réussies sans aide</dt><dd>${ind}</dd></div><div><dt>Réussies avec propositions</dt><dd>${help}</dd></div><div><dt>Erreurs (première enchère comprise)</dt><dd>${wrong}</dd></div><div><dt>Passées</dt><dd>${skipped}</dd></div></dl><p>${f.pending.length} carte(s) en erreur.</p></section><div class="nextrow"><button id="done-home">← Accueil</button>${f.allowed?'<button id="fixed-remedy-next" class="primary">Revoir mes erreurs →</button>':''}${f.allowed&&fixedEngine.conceptPlan(fixedState).pairs.length?'<button id="fixed-concept-next">Travailler les notions →</button>':''}${f.next?'<button id="fixed-main-next">Continuer : '+fixedLabel(f.next)+' →</button>':''}</div>`;
+ $('body').innerHTML=`<section class="session-summary"><h2 id="session-summary-title" tabindex="-1">${a.kind==='remedy'?'Révision personnalisée terminée !':'Séance terminée !'}</h2><dl class="session-summary-stats"><div><dt>Réussies sans aide</dt><dd>${ind}</dd></div><div><dt>Réussies avec propositions</dt><dd>${help}</dd></div><div><dt>Erreurs (première enchère comprise)</dt><dd>${wrong}</dd></div><div><dt>Passées</dt><dd>${skipped}</dd></div></dl><p>${f.pending.length} carte(s) en erreur.</p></section><div class="nextrow"><button id="done-home">← Accueil</button>${f.allowed?'<button id="fixed-remedy-next" class="primary">Revoir mes erreurs →</button>':''}${f.next?'<button id="fixed-main-next">Continuer : '+fixedLabel(f.next)+' →</button>':''}</div>`;
  $('done-home').onclick=()=>quizFadeNavigate(()=>{exitSession();renderHomePlaceholder();stats()});
  if(f.allowed)$('fixed-remedy-next').onclick=()=>quizFadeNavigate(()=>fixedStart('remedy'));
- if($('fixed-concept-next'))$('fixed-concept-next').onclick=()=>quizFadeNavigate(()=>fixedStart('concept'));
  if(f.next)$('fixed-main-next').onclick=()=>quizFadeNavigate(()=>fixedStart('main'));
  fixedHome();$('session-summary-title').focus({preventScroll:true});quizReportHeight();
 }
@@ -1574,8 +1571,6 @@ function fixedResetNow(){if(!confirm('Remettre uniquement le parcours fixe à z�
 function fixedDownloadObject(value,name){const blob=new Blob([JSON.stringify(value,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)}
 function fixedMigrationNotice(){const el=$('fixed-migration-note'),button=$('fixed-legacy-export');if(!el||!button)return;const m=fixedState.migration?.summary;button.hidden=!m;el.textContent=m?m.kind+' : '+m.oldCourses+' cours historiques, '+m.oldReviews+' révisions générales historiques. '+m.transferredBlocks+' blocs repris dans le parcours fixe. '+(m.policy==='position'?m.oldErrorCards+' cartes en erreur reprises à la migration. ':'')+(m.transferredActive?m.transferredActive+' réponses de séance en cours reprises. ':'')+(m.stop||'')+' Export original conservé. Les autres réponses ne valident pas de blocs fixes.':'';}
 function fixedInstall(){
- const cb=document.createElement('button'),cn=document.createElement('p');cb.id='fixed-concept-start';cb.type='button';cb.textContent='Travailler les notions →';cb.hidden=true;cb.setAttribute('aria-describedby','fixed-concept-note');cn.id='fixed-concept-note';cn.className='parcours-consolidation-note';cn.hidden=true;cn.setAttribute('role','status');
- $('parcours-catchup-wrap').append(cb,cn);cb.onclick=()=>quizFadeNavigate(()=>fixedStart('concept'));
  $('parcours-card').querySelector('h2').textContent='Mon parcours guidé';$('parcours-card').querySelector('p').textContent='V55 candidate (S1–S65) — 65 cours et 13 révisions générales. Une révision personnalisée est proposée à partir de cinq cartes en erreur.';
  for(const id of ['parcours-consolidation-wrap','parcours-consolidation-report','parcours-recommendations','durable-study'])$(id).hidden=true;
  $('progress-reset').textContent='Remise à zéro du parcours';$('progress-export').textContent='Exporter mon parcours (JSON)';

@@ -26,6 +26,67 @@ function fixedConceptPlanV1(planId,allowed,pendingIds,taught,last,maxLot=10){
  return {ids,pairs};
 }
 /* END QPJB CONCEPT POLICY V1 */
+/* BEGIN QPJB CONCEPT POLICY V2 — automatic, unannounced, fixed lot size. */
+function fixedConceptPlanV2(planId,allowed,pendingIds,taught,last,maxLot=10){
+ if(planId!==fixedConceptDataV1.planId||!allowed)return {ids:[],pairs:[]};
+ const rows=fixedConceptDataV1.rows,pending=new Set(pendingIds);
+ const size=Math.min(maxLot,pendingIds.length);
+ // Do not announce adaptation indirectly by changing the advertised number
+ // of questions. Never insert an analogue where it cannot be spaced.
+ if(size<4)return {ids:[],pairs:[]};
+ const alternatives=id=>{
+   const r=rows[id];
+   if(!r)return [];
+   return [...taught].filter(other=>{
+     const m=rows[other];
+     return other!==id&&!pending.has(other)&&m&&m[0]===r[0]&&m[2]===r[2]&&m[1]!==r[1]&&m[4]!==r[4]&&m[3]<=r[3];
+   }).sort((a,b)=>(last.get(a)||0)-(last.get(b)||0)||(a<b?-1:a>b?1:0));
+ };
+ // At most a third of the unchanged lot is devoted to analogues (three
+ // maximum). All remaining slots retest the oldest pending cards; an
+ // omitted error remains pending. Earlier errors cannot be bypassed
+ // merely because a later one has an eligible analogue.
+ for(let k=Math.min(3,Math.max(1,Math.floor(size/3)));k>=1;k--){
+   const sources=pendingIds.slice(0,size-k),distinct=[],rest=[],concepts=new Set(),pairs=[],used=new Set();
+   for(const id of sources){const c=rows[id]?.[0];if(c&&!concepts.has(c)){concepts.add(c);distinct.push(id)}else rest.push(id);}
+   for(const source of [...distinct,...rest]){
+     if(pairs.length===k)break;
+     const analogue=alternatives(source).find(q=>!used.has(q));
+     if(!analogue)continue;
+     used.add(analogue);pairs.push({source,analogue,concept:rows[source][0]});
+   }
+   if(pairs.length!==k)continue;
+   const earlier=new Map(pairs.map(p=>[p.source,p.analogue]));
+   const later=new Set(pairs.map(p=>p.analogue));
+   const observed=[...last.values()].reduce((a,b)=>Math.max(a,b),0);
+   const salt=planId+'|'+observed+'|'+pendingIds.join('|');
+   // Stable state-specific ordering, independent of Math.random or locale.
+   const score=id=>{let h=2166136261;for(const c of salt+'|'+id)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0;};
+   const pool=[...sources,...later],scores=new Map(pool.map(id=>[id,score(id)]));pool.sort((a,b)=>scores.get(a)-scores.get(b)||(a<b?-1:a>b?1:0));
+   // Put two intervening questions between each analogue and its source.
+   // The analogue comes first so the previous corrective text cannot
+   // directly supply its answer. Bounded backtracking is deterministic.
+   const path=[],position=new Map(),remaining=new Set(pool);let visits=0;
+   function place(){
+     if(!remaining.size)return true;
+     if(++visits>6000)return false;
+     const i=path.length;
+     for(const id of pool){
+       if(!remaining.has(id))continue;
+       const a=earlier.get(id);
+       if(a&&(!position.has(a)||i-position.get(a)<3))continue;
+       if(later.has(id)&&i+3>=size)continue;
+       remaining.delete(id);position.set(id,i);path.push(id);
+       if(place())return true;
+       path.pop();position.delete(id);remaining.add(id);
+     }
+     return false;
+   }
+   if(place())return {ids:path,pairs};
+ }
+ return {ids:[],pairs:[]};
+}
+/* END QPJB CONCEPT POLICY V2 */
 function createFixedEngine(program, cards) {
   'use strict';
   const schema='QPJB_FIXE_INTERFACE_1', planId=program.id, blocks=program.blocks, threshold=5, maxLot=10;
@@ -51,23 +112,28 @@ function createFixedEngine(program, cards) {
     const allowed=cursor>0&&ids.length>0&&(ids.length>=threshold||remaining===0);
     return {cursor,fixedCompleted:cursor-(s.migrationStart??0),historicalPosition:s.migrationStart??0,remedies,pending:ids,remaining,allowed,next:blocks[cursor]||null};
   }
-  // The guided syllabus and old exact-error lots are unchanged. Only the
-  // new explicit choice produces an alternative exercise paired with its
-  // source. Never advance the syllabus or award the source's success from
-  // another card. The rows and ordering are permanently pinned to this plan.
-  function conceptPlan(s){
+  // The guided syllabus, legacy exact lots and V1 candidate lots are
+  // replayed unchanged. Newly started remedies silently use V2 where a
+  // certified, spaced analogue is possible.
+  function conceptPlan(s,version=2){
     const f=facts(s),last=new Map();
     const taught=new Set(s.history.filter(l=>l.kind==='main').flatMap(l=>l.ids));
     let serial=0;
     for(const lot of s.history)for(const a of lot.answers)last.set(a.id,++serial);
-    return fixedConceptPlanV1(planId,f.allowed,f.pending,taught,last,maxLot);
+    return (version===1?fixedConceptPlanV1:fixedConceptPlanV2)(planId,f.allowed,f.pending,taught,last,maxLot);
   }
-  function expected(s,kind){const f=facts(s);if(kind==='main')return f.next?f.next.ids.slice():[];if(kind==='remedy')return f.allowed?f.pending.slice(0,maxLot):[];if(kind==='concept')return conceptPlan(s).ids;return [];}
-  function start(s,kind){if(s.active)return false;const ids=expected(s,kind);if(!ids.length)return false;s.active={kind:kind==='concept'?'remedy':kind,ids,answers:[],draft:null,...(kind==='concept'?{remedyPolicy:'concept-v1'}:{})};return true;}
+  function expected(s,kind){const f=facts(s);if(kind==='main')return f.next?f.next.ids.slice():[];if(kind==='legacy-remedy')return f.allowed?f.pending.slice(0,maxLot):[];if(kind==='concept-v1')return conceptPlan(s,1).ids;if(kind==='concept-v2')return conceptPlan(s,2).ids;if(kind==='remedy'){const ids=conceptPlan(s,2).ids;return ids.length?ids:expected(s,'legacy-remedy');}return [];}
+  function start(s,kind){
+    if(s.active||!['main','remedy'].includes(kind))return false;
+    const targeted=kind==='remedy'?conceptPlan(s,2).ids:[];
+    const ids=targeted.length?targeted:expected(s,kind==='remedy'?'legacy-remedy':kind);
+    if(!ids.length)return false;
+    s.active={kind,ids,answers:[],draft:null,...(targeted.length?{remedyPolicy:'concept-v2'}:{})};return true;
+  }
   function setDraft(s,choice){const a=s.active;if(!a||a.answers.length>=a.ids.length||a.draft!==null)return false;const id=a.ids[a.answers.length];if(!bid(choice)||choice===answerFor(id,currentRevision(id)))return false;a.draft=choice;if(currentRevision(id)===1)a.draftRevision=1;return true;}
   function answer(s,mode,choice,firstGuess=null){const a=s.active;if(!a||a.answers.length>=a.ids.length)return false;const id=a.ids[a.answers.length],v={id,mode,choice,firstGuess};if(isTarget(id)&&(a.draftRevision===1||a.draft===null&&currentRevision(id)===1))v.gradingRevision=1;if(a.draft!==null&&a.draft!==firstGuess||!answerValid(v,v.id))return false;a.answers.push(v);a.draft=null;delete a.draftRevision;return true;}
   function finish(s){if(!s.active||s.active.answers.length!==s.active.ids.length)return false;s.history.push(clone(s.active));s.active=null;return true;}
-  function validateLot(s,lot,complete){if(!lot||!Array.isArray(lot.ids)||!Array.isArray(lot.answers))throw Error('Séance illisible');const tagged=Object.hasOwn(lot,'remedyPolicy');if(tagged&&(lot.kind!=='remedy'||lot.remedyPolicy!=='concept-v1'))throw Error('Politique de révision inconnue');const ids=expected(s,tagged?'concept':lot.kind);if(!ids.length||JSON.stringify(lot.ids)!==JSON.stringify(ids))throw Error('Tirage incompatible');if(Object.hasOwn(lot,'draftRevision')&&(lot.draftRevision!==1||lot.draft===null||!isTarget(ids[lot.answers.length])))throw Error('Révision de brouillon incohérente');if(lot.draft!==null&&(!bid(lot.draft)||complete||lot.answers.length>=ids.length||lot.draft===answerFor(ids[lot.answers.length],lot.draftRevision)))throw Error('Brouillon incohérent');if(lot.answers.length>ids.length||(complete&&lot.answers.length!==ids.length)||!lot.answers.every((a,i)=>answerValid(a,ids[i])))throw Error('Réponses incohérentes');}
+  function validateLot(s,lot,complete){if(!lot||!Array.isArray(lot.ids)||!Array.isArray(lot.answers))throw Error('Séance illisible');const tagged=Object.hasOwn(lot,'remedyPolicy');if(tagged&&(lot.kind!=='remedy'||!['concept-v1','concept-v2'].includes(lot.remedyPolicy)))throw Error('Politique de révision inconnue');const ids=expected(s,tagged?lot.remedyPolicy:lot.kind==='remedy'?'legacy-remedy':lot.kind);if(!ids.length||JSON.stringify(lot.ids)!==JSON.stringify(ids))throw Error('Tirage incompatible');if(Object.hasOwn(lot,'draftRevision')&&(lot.draftRevision!==1||lot.draft===null||!isTarget(ids[lot.answers.length])))throw Error('Révision de brouillon incohérente');if(lot.draft!==null&&(!bid(lot.draft)||complete||lot.answers.length>=ids.length||lot.draft===answerFor(ids[lot.answers.length],lot.draftRevision)))throw Error('Brouillon incohérent');if(lot.answers.length>ids.length||(complete&&lot.answers.length!==ids.length)||!lot.answers.every((a,i)=>answerValid(a,ids[i])))throw Error('Réponses incohérentes');}
   function load(raw){const p=typeof raw==='string'?JSON.parse(raw):clone(raw);if(!p||p.schema!==schema||p.planId!==planId||!Array.isArray(p.history)||!Object.hasOwn(p,'active'))throw Error('Progression incompatible avec ce prototype');const s=empty();if(Object.hasOwn(p,'migrationStart')||Object.hasOwn(p,'migrationPending')){if(!Number.isInteger(p.migrationStart)||p.migrationStart<0||p.migrationStart>blocks.length||!Array.isArray(p.migrationPending)||new Set(p.migrationPending).size!==p.migrationPending.length||p.migrationPending.some(id=>!Object.hasOwn(cards,id)))throw Error('Position historique invalide');s.migrationStart=p.migrationStart;s.migrationPending=clone(p.migrationPending);}for(const lot of p.history){validateLot(s,lot,true);s.history.push(clone(lot));}if(p.active!==null){validateLot(s,p.active,false);s.active=clone(p.active);}return s;}
   return {empty,facts,expected,start,answer,finish,load,outcome,answerFor,currentRevision,setDraft,conceptPlan,threshold,maxLot,blocks,cards};
 }
