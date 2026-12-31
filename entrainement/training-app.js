@@ -194,11 +194,12 @@ function restoreChoiceFocus(kind,choiceIndex,ok){
 function quitTraining(){if(embeddedMode){window.parent.postMessage({type:'qpjb-training-exit'},location.origin);return}location.assign('../')}
 // Garder l'état visuel de chaque exercice pendant la navigation Précédent/Suivant.
 const sessionQuizStates=new Map();
+let cardChoiceOrder=null;
 function rememberCurrentQuiz(){
  if(view!=='quiz'||!id)return;
  sessionQuizStates.set(id,{
   redoAttempt:redoAttempt?{...redoAttempt}:null,redoAnswered,
-  activeVisitId,chosen,revealed,playSeen,forcingChoice,distributionChoice,biddingDraft,biddingSequenceDraft:biddingSequenceDraft.slice(),biddingSubmitted,
+  activeVisitId,chosen,revealed,playSeen,forcingChoice,distributionChoice,biddingDraft,biddingSequenceDraft:biddingSequenceDraft.slice(),biddingSubmitted,cardChoiceOrder,
   alternativesOpen:!!document.querySelector('.postsolution-notes.is-open')
  });
 }
@@ -238,11 +239,11 @@ function trainingApplyPage(next,restoreList=false,recordRoute=true){
  cancelBiddingScroll();
  // An old browser route must never reopen a quarantined or unknown exercise.
  if(next==='quiz'&&!availableExercise(id)){next='list';id='';sessionIds=[];}
- view=next;redoAttempt=null;redoAnswered=false;activeVisitId=null;chosen=null;revealed=false;playSeen=false;forcingChoice=null;distributionChoice=null;biddingDraft='';biddingSequenceDraft=[];biddingSubmitted=null;
+ view=next;redoAttempt=null;redoAnswered=false;activeVisitId=null;cardChoiceOrder=null;chosen=null;revealed=false;playSeen=false;forcingChoice=null;distributionChoice=null;biddingDraft='';biddingSequenceDraft=[];biddingSubmitted=null;
  const previous=next==='quiz'?sessionQuizStates.get(id):null;
  if(previous){
   redoAttempt=previous.redoAttempt?{...previous.redoAttempt}:null;
-  redoAnswered=previous.redoAnswered;activeVisitId=previous.activeVisitId;
+  redoAnswered=previous.redoAnswered;activeVisitId=previous.activeVisitId;cardChoiceOrder=previous.cardChoiceOrder||null;
   chosen=previous.chosen;revealed=previous.revealed;playSeen=previous.playSeen;forcingChoice=previous.forcingChoice||null;distributionChoice=previous.distributionChoice||null;biddingDraft=previous.biddingDraft||'';biddingSequenceDraft=previous.biddingSequenceDraft||[];biddingSubmitted=previous.biddingSubmitted||null;
  }
  render();restoreQuizDetails(previous);
@@ -665,7 +666,7 @@ function quizBSource(x){
  return biddingLayout(x,'<div class="choices" role="group" aria-label="Propositions">'+choices+'</div><div id="source-answer-status" role="status" class="sr-only"></div>'+biddingAnswerArea(x,true));
 }
 function cardLeadContext(x){const value=String(x.lead||'').trim();return value&&value!=='À vous de choisir'&&value!=='—'&&!/^(?:[ARDV2-9]|10)\s*[♠♥♦♣]$|^[♠♥♦♣]\s*(?:[ARDV2-9]|10)$/i.test(value)?'<div class="cq-head"><span class="pill">Entame : '+esc(value)+'</span></div>':''}
-function quizCardSource(x){const p=visibleAnswer(id),sel=p?.done&&p.pick!==undefined?p.pick:chosen;return `<div class="qpjb-quiz-nav"><button class="back" onclick="go('${playBackTarget()}')">← ${randomMode?'Thèmes de carte':'Jeu de la carte'}</button><span class="badge">Exercice ${seqNum(x)}</span></div><div class="panel cq-stage"><h2>${x.type==='defense'?'À vous de défendre':'À vous de jouer'}</h2>${cardLeadContext(x)}<p class="q">${esc(x.prompt)}</p><div class="card-task-columns">${renderCardDiagram(x,cardAuction(x))}<div class="card-task-options"><div class="cq-options">${x.options.map((o,i)=>`<button data-answer-index="${i}" class="cq-option ${sel===i?'selected':''}" onclick="chooseSource(${i})" aria-pressed="${sel===i}">${esc(o)}</button>`).join('')}</div></div></div><div id="source-answer-status" role="status" class="sr-only"></div>${cardAnswerArea(x,true)}</div>${nav()}`}
+function quizCardSource(x){const p=visibleAnswer(id),sel=p?.done&&p.pick!==undefined?p.pick:chosen;return `<div class="qpjb-quiz-nav"><button class="back" onclick="go('${playBackTarget()}')">← ${randomMode?'Thèmes de carte':'Jeu de la carte'}</button><span class="badge">Exercice ${seqNum(x)}</span></div><div class="panel cq-stage"><h2>${x.type==='defense'?'À vous de défendre':'À vous de jouer'}</h2>${cardLeadContext(x)}<p class="q">${esc(x.prompt)}</p><div class="card-task-columns">${renderCardDiagram(x,cardAuction(x))}<div class="card-task-options"><div class="cq-options">${cardChoiceEntries(x).map(({value:o,index:i})=>`<button data-answer-index="${i}" class="cq-option ${sel===i?'selected':''}" onclick="chooseSource(${i})" aria-pressed="${sel===i}">${esc(o)}</button>`).join('')}</div></div></div><div id="source-answer-status" role="status" class="sr-only"></div>${cardAnswerArea(x,true)}</div>${nav()}`}
 
 function biddingPlayerHeading(x){
  const seats=['Sud','Ouest','Nord','Est'];
@@ -1737,13 +1738,27 @@ function playHint(x,index){
 }
 function postPlayAlternatives(x){
  if(!x?.options||!x.playPretryHints)return '';
- const entries=x.options.map((opt,i)=>({opt,i,note:playHint(x,i)})).filter(e=>e.i!==x.answerIndex&&e.note);
+ const entries=cardChoiceEntries(x).map(({value:opt,index:i})=>({opt,i,note:playHint(x,i)})).filter(e=>e.i!==x.answerIndex&&e.note);
  if(!entries.length)return '';
  return `<div class="postsolution-notes"><button type="button" class="postsolution-trigger" aria-expanded="false" aria-controls="postsolution-${esc(x.id)}" onclick="togglePostsolution(this)">Pourquoi les autres propositions ne conviennent pas</button><div id="postsolution-${esc(x.id)}" class="postsolution-body" aria-hidden="true" inert><div class="postsolution-body-inner"><div class="postsolution-grid">${entries.map(e=>`<div class="postsolution-item"><strong>${esc(e.opt)}</strong><p>${esc(e.note)}</p></div>`).join('')}</div></div></div></div>`;
 }
 function cardChoicesCompact(x){return x?.options?.length===4&&x.options.every(o=>String(o).length<=50)}
 function cardTokenChoices(x){return x?.options?.length>0&&x.options.every(o=>/^(?:[♠♥♦♣]\s*(?:10|[ARDV2-9])|(?:10|[ARDV2-9])\s*[♠♥♦♣]|Nord|Sud|Est|Ouest)$/i.test(String(o).trim()))}
-function quizCard(x){if(sourceGuided(x))return quizCardSource(x);const p=visibleAnswer(id),picked=p?.done?p.pick:chosen;return `<div class="qpjb-quiz-nav"><button class="back" onclick="go('${playBackTarget()}')">← ${randomMode?'Thèmes de carte':'Jeu de la carte'}</button><span class="badge">Exercice ${seqNum(x)}</span></div><div class="panel cq-stage${cardChoicesCompact(x)?' cq-compact':''}${cardTokenChoices(x)?' cq-token-options':''}"><h2>${x.type==='defense'?'À vous de défendre':'À vous de jouer'}</h2>${cardLeadContext(x)}<p class="q">${esc(x.prompt)}</p><div class="card-task-columns">${renderCardDiagram(x,cardAuction(x))}<div class="card-task-options"><div class="cq-options">${x.options.map((o,i)=>`<button data-answer-index="${i}" class="cq-option ${picked===i?'selected':''} ${p?.done&&i===p.pick?(p.ok?'correct':'wrong'):''}" onclick="pickCard(${i})" aria-pressed="${picked===i}">${esc(o)}</button>`).join('')}</div></div></div>${cardAnswerArea(x)}</div>${nav()}`}
+// Only the visual order changes. Source indices remain the identity for
+// answers, hints, saved progress, and old backups. Keep card/seat tokens
+// and binary/ternary choices in their conventional source order.
+function cardChoiceEntries(x){
+ const entries=x.options.map((value,index)=>({value,index}));
+ if(entries.length!==4||cardTokenChoices(x))return entries;
+ let order=cardChoiceOrder?.id===x.id?cardChoiceOrder.order:null;
+ if(!order){
+  order=entries.map(e=>e.index);
+  for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}
+  cardChoiceOrder={id:x.id,order};
+ }
+ return order.map(i=>entries[i]);
+}
+function quizCard(x){if(sourceGuided(x))return quizCardSource(x);const p=visibleAnswer(id),picked=p?.done?p.pick:chosen;return `<div class="qpjb-quiz-nav"><button class="back" onclick="go('${playBackTarget()}')">← ${randomMode?'Thèmes de carte':'Jeu de la carte'}</button><span class="badge">Exercice ${seqNum(x)}</span></div><div class="panel cq-stage${cardChoicesCompact(x)?' cq-compact':''}${cardTokenChoices(x)?' cq-token-options':''}"><h2>${x.type==='defense'?'À vous de défendre':'À vous de jouer'}</h2>${cardLeadContext(x)}<p class="q">${esc(x.prompt)}</p><div class="card-task-columns">${renderCardDiagram(x,cardAuction(x))}<div class="card-task-options"><div class="cq-options">${cardChoiceEntries(x).map(({value:o,index:i})=>`<button data-answer-index="${i}" class="cq-option ${picked===i?'selected':''} ${p?.done&&i===p.pick?(p.ok?'correct':'wrong'):''}" onclick="pickCard(${i})" aria-pressed="${picked===i}">${esc(o)}</button>`).join('')}</div></div></div>${cardAnswerArea(x)}</div>${nav()}`}
 function nav(){
  const scope=rel(),deck=sessionIds.length?sessionIds.map(k=>scope.find(x=>x.id===k)).filter(Boolean):scope,pos=deck.findIndex(x=>x.id===id);
  return `<div class="footnav"><button class="btn" onclick="${pos>0?`item('${deck[pos-1].id}')`:`go('${randomMode?(cat==='play'?'playtopics':'topics'):'list'}')`}">← ${pos>0?'Précédent':randomMode?'Thématiques':'Liste'}</button><button class="btn primary" onclick="${pos+1<deck.length?`item('${deck[pos+1].id}')`:`go('${randomMode?(cat==='play'?'playtopics':'topics'):'list'}')`}">${pos+1<deck.length?'Suivant →':randomMode?'Thématiques':'Retour à la liste'}</button></div>`;
