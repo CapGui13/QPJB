@@ -152,7 +152,7 @@ if(require.main===module){
   if(fs.existsSync(editorialPath)){
    // The M7 verifier compares the entire embedded catalogue against its
    // immutable approved object, the explicitly listed V23 relabel and the
-   // two exact, separately pinned pedagogical corrections.
+   // independently pinned, explicitly approved pedagogical corrections.
    // Do not whitelist a candidate HTML hash (UI changes are irrelevant).
    cp.execFileSync(process.execPath,[editorialPath],{cwd:root,encoding:'utf8',maxBuffer:24*1024*1024});
    const ed=require('../quizz-editorial-s1.js');
@@ -161,7 +161,9 @@ if(require.main===module){
    const original=new Map(pinnedCatalogue('d8bf41c35a9307ffa2525c4671474bacb116a654').filter(q=>ids.has(q.id)).map(q=>[q.id,q]));
    const reviewed=new Map(pinnedCatalogue('22bb64932d94e3c3097d10b9573a863da3fc4c02').filter(q=>ids.has(q.id)).map(q=>[q.id,q]));
    assert(original.size===ids.size&&reviewed.size===ids.size,'Incomplete pinned editorial review');
+   const published767=require('./durable-m6-approved-20261231.cjs'),rows767=published767.review();
    editorialView=q=>{
+    q=published767.historicalView(rows767,q);
     if(reviewed.has(q.id)){
      assert(GUARDS.sameHistorical(q,reviewed.get(q.id)),'Unapproved reviewed exercise '+q.id);
      return ed.diagnosticView(original.get(q.id));
