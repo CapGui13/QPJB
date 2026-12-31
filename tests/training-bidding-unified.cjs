@@ -342,7 +342,36 @@ const artifact=process.env.PW_ARTIFACT_DIR;
     // Exact reviewed projection: two extra defensible alternatives,
     // a replaced obsolete 2SA-Texas choice, and 29 newly projected explanations.
     // Four additional analysis overrides place the course reminder after the answer.
-    assert.deepEqual(projection,{ambiguous:35,multi:39,choices:16,analyses:214});
+    // The global audit adds two choice projections to remove impossible calls.
+    assert.deepEqual(projection,{ambiguous:35,multi:39,choices:18,analyses:214});
+    assert.deepEqual(await frame.evaluate(()=>D.bidding.filter(x=>x.presentation?.choices).map(x=>x.id).sort()),[
+      'EN-1m-009','EN-1m-011','EN-1m-014','EN-1m-020','EN-1m-027','EN-2sa-001',
+      'EN-BH-025-01','EN-BH-055-06','EN-BH-070-01','EN-BH-103-05','EN-BH-113-01','EN-BH-113-03',
+      'EN-BH-117-02','EN-BH-117-03','EN-BH-134-02','EN-BH-134-04','EN-BH-140-06','EN-redemande-021'
+    ],'Only the reviewed choice projections are active');
+    // 2♥ is below the standing 2♠ contract in the first case, and repeats
+    // the standing 2♥ contract in the second. Neither is a legal next call.
+    // Keep the source, accepted answer, and original position of that answer.
+    for(const repair of [
+      {id:'EN-BH-134-02',last:'2♠',source:['2SA','3SA','3♠','2♥'],shown:['2SA','3SA','3♠','Passe'],answer:'2SA',note:/deux/},
+      {id:'EN-BH-134-04',last:'2♥',source:['3♥','2♥','4♥','3SA'],shown:['3♥','Passe','4♥','3SA'],answer:'3♥',note:/manche/}
+    ]){
+      await open(repair.id);
+      const effective=await frame.evaluate(r=>{
+        const x=current(),last=biddingMeta(x).rows.flat().filter(b=>/^[1-7](?:[♣♦♥♠]|SA)$/.test(b)).at(-1);
+        return {source:x.choices,shown:biddingChoices(x),sourceAnswer:x.correct,accepted:x.presentation.acceptedBids,last};
+      },repair);
+      assert.deepEqual(effective,{source:repair.source,shown:repair.shown,sourceAnswer:repair.answer,accepted:[repair.answer],last:repair.last},repair.id+' source and corrected projection');
+      const labels=(await frame.locator('.choices>.choice').allInnerTexts()).map(v=>v.replace(/[\uFE0E\uFE0F]/g,''));
+      assert.equal(labels.length,4);assert(!labels.includes('2♥'));assert(labels.includes('Passe'));
+      assert.deepEqual([...labels].sort(),[...repair.shown].sort());
+      await frame.locator('.choices>.choice').filter({hasText:/^Passe$/}).click();
+      assert.match(await paintedText('.feedback',/Mauvaise réponse/),/Mauvaise réponse/);
+      assert.match(await frame.locator('.feedback').innerText(),repair.note,repair.id+' corrected distractor explanation');
+      await frame.locator('.choices>.choice').filter({hasText:repair.answer}).click();
+      assert.match(await paintedText('.feedback',/Bonne réponse/),/Bonne réponse/);
+      assert.equal(await frame.evaluate(target=>JSON.parse(localStorage.getItem('QPJB_TRAINING_QCM_V1'))[target].history.at(-1).pick,repair.id),repair.answer);
+    }
     const movedReminders=await frame.evaluate(()=>['EN-BH-117-06','EN-BH-123-01','EN-BH-123-02','EN-BH-123-05'].map(id=>{
      const p=D.bidding.find(x=>x.id===id)?.presentation;
      return [id,p?.context,p?.analysis?.includes(id==='EN-BH-117-06'?'5 à 9–10 H':'8 à 18 HL')];
