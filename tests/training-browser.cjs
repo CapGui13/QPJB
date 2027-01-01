@@ -844,26 +844,38 @@ const server=http.createServer((req,res)=>{
   // Une longue proposition garde la pleine largeur (pas de colonne illisible).
   await childFrame.evaluate(()=>playTopic('plan-qcm'));
   await childFrame.waitForFunction(()=>view==='list'&&ptopic==='plan-qcm',{timeout:15000});
-  await childFrame.evaluate(()=>item('JC-BH-004-1-Q01'));
-  await childFrame.waitForFunction(()=>id==='JC-BH-004-1-Q01'&&document.querySelector('.cq-stage'),{timeout:15000});
-  const longGrid=await frame.locator('.cq-options').evaluate(el=>
-    getComputedStyle(el).gridTemplateColumns.trim().split(/\s+/).length);
-  assert.equal(longGrid,1,'Long card options remain in one readable column');
+  // The editorial review shortened JC-BH-004-1-Q01; select a genuinely
+  // long live fixture and assert its length independently of the layout code.
+  for(const entry of [{id:'JC-BH-026-Q01',columns:1},{id:'JC-BH-004-1-Q01',columns:2}]){
+    await childFrame.evaluate(exercise=>item(exercise),entry.id);
+    await childFrame.waitForFunction(exercise=>id===exercise&&document.querySelector('.cq-stage .cq-option'),entry.id,{timeout:15000});
+    const layout=await frame.locator('.cq-options').evaluate(el=>({
+      columns:getComputedStyle(el).gridTemplateColumns.trim().split(/\s+/).length,
+      maxLength:Math.max(...Array.from(el.querySelectorAll('.cq-option'),b=>b.textContent.trim().length)),
+      overflow:Array.from(el.querySelectorAll('.cq-option')).some(b=>b.scrollWidth>b.clientWidth+1)
+    }));
+    assert.equal(layout.maxLength>50,entry.columns===1,'Fixture still satisfies the text-length criterion '+entry.id);
+    assert.equal(layout.columns,entry.columns,'Long card options remain in one readable column; compact options use two '+entry.id);
+    assert.equal(layout.overflow,false,'All choices remain readable without horizontal overflow '+entry.id);
+  }
 
   // Un choix de carte n'efface plus l'énoncé ou la table : même nœud DOM.
   await childFrame.evaluate(()=>item('JC-BH-041-Q02'));
   await childFrame.waitForFunction(()=>id==='JC-BH-041-Q02'&&document.querySelector('.cq-stage .cq-option'));
-  const cardPanel=frame.locator('.cq-stage'),cardOptions=cardPanel.locator('.cq-option');
+  const cardPanel=frame.locator('.cq-stage');
+  const wrongCardOption=cardPanel.locator('.cq-option[data-answer-index="0"]');
+  const correctCardOption=cardPanel.locator('.cq-option[data-answer-index="1"]');
+  assert.equal(await childFrame.evaluate(()=>current().answerIndex),1,'Reviewed correct card has stable source index');
   await cardPanel.evaluate(el=>{el.dataset.stableCard='yes'});
-  await cardOptions.nth(0).click();
+  await wrongCardOption.click();
   await frame.locator('.qpjb-card-answer-area.is-open').waitFor({state:'visible',timeout:5000});
   const cardFirst=await cardPanel.evaluate(()=>({attempts:saved[id].attempts,validated:saved[id].validated}));
   assert.equal(await cardPanel.getAttribute('data-stable-card'),'yes','Card exercise is not recreated on answer');
   assert.equal(await cardPanel.locator('.cq-option.wrong').count(),1,'Wrong answer marked without render');
-  await cardOptions.nth(0).click();
+  await wrongCardOption.click();
   assert.equal(await cardPanel.locator('.cq-option.selected').count(),0,'Second click unselects a card answer');
   assert.equal(await cardPanel.locator('.qpjb-card-answer-area[aria-hidden="true"]').count(),1,'Card explanation closes in place');
-  await cardOptions.nth(1).click();
+  await correctCardOption.click();
   const cardSecond=await cardPanel.evaluate(()=>({attempts:saved[id].attempts,validated:saved[id].validated}));
   assert.equal(cardSecond.attempts,cardFirst.attempts,'Card reselect counts as the same visit');
   assert.equal(cardSecond.validated,cardFirst.validated,'Card first selection keeps the validation status');

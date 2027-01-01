@@ -159,8 +159,11 @@ async function run(browser,spec){
   if(spec.name==='iphone12'||spec.name==='desktop'||spec.name==='landscape'){
    await frame.evaluate(()=>playTopic('plan-qcm'));
    await waitView(frame,'list','plan-qcm');
-   await frame.evaluate(()=>item('JC-BH-004-1-Q01'));
-   await frame.waitForFunction(()=>id==='JC-BH-004-1-Q01'&&view==='quiz',{timeout:15000});
+   // Use an actually long choice after the editorial shortening of 004.
+   await frame.evaluate(()=>item('JC-BH-026-Q01'));
+   await frame.waitForFunction(()=>id==='JC-BH-026-Q01'&&view==='quiz',{timeout:15000});
+   assert.ok(await locator.locator('.cq-option').evaluateAll(nodes=>nodes.some(n=>n.textContent.trim().length>50)),
+     'Long layout fixture must contain a genuinely long answer');
    const long=await geometry(locator,'card');
    checkNoHorizontalOverflow(long,spec.name+' long options');
    if(spec.size.width<=600)assert.equal(long.grid.trim().split(/\s+/).length,1,
