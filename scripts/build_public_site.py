@@ -27,6 +27,10 @@ LEGACY={
     "icon-192.png": "archives/visuels/icon-192.png",
     "icon-512.png": "archives/visuels/icon-512.png",
 }
+# Old bookmarks and cached catalogues keep the previous direct PBN URI.
+PBN_LEGACY={
+    "Séance 2-02/B3 - 4SA - double coupe.pbn": "Séance 2-02/B3 - 4C - double coupe.pbn",
+}
 CORE={
     "index.html","quizz.html","quizz-fixed-free.js","quizz-parcours.js","quizz-editorial-s1.js","quizz-prerequis.js","quizz-revisions-v17.js","quizz-auction-notes-v17.js","quizz-session-plan.js","quizz-pedagogie-initiation.js","quizz-pedagogie-intermediaire.js","quizz-pedagogie-avancee.js","parcours-recommandations.js","quizz-apprentissage-concepts.js","quizz-diagnostic-erreurs.js","quizz-remediation.js","quizz-professeur.js",
     "quizz-durable-m1-adaptation.js","quizz-durable-m1-guard.js","quizz-durable-m2-data.js","quizz-durable-m2-remediation.js","quizz-durable-m3-maitrise.js","quizz-durable-m4-transfert.js","quizz-durable-m5-lecons.js","quizz-durable-integration.js","quizz-coherence-m3-prerequis.js","quizz-coherence-m2-ordre.js","quizz-coherence-m5-study.js","quizz-coherence-study-ui.js",
@@ -96,7 +100,7 @@ def mapping(root):
         if q.suffix.lower() in IMAGE_EXT and (q.parent==PurePosixPath("launch")
                 or q.parent==PurePosixPath("entrainement/assets")):
             result[p]=p
-    for dst,src in LEGACY.items():
+    for dst,src in (LEGACY|PBN_LEGACY).items():
         if dst in result:
             raise ValueError("Alias conflicts with public source: "+dst)
         result[dst]=src
@@ -328,7 +332,7 @@ def build(root,out):
     (out/".nojekyll").touch()
     count=len(files)+len(generated)+1
     size=sum(p.stat().st_size for p in out.rglob("*") if p.is_file())
-    print(f"PUBLIC_SITE: {count} files, {size} bytes; {len(LEGACY)} historical URL aliases")
+    print(f"PUBLIC_SITE: {count} files, {size} bytes; {len(LEGACY)+len(PBN_LEGACY)} historical URL aliases")
     return files
 if __name__=="__main__":
     parser=argparse.ArgumentParser()

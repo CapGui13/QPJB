@@ -1,42 +1,17 @@
 {
-  "base": "cf40d549150eaa8ae74152cef4d1b2225ce34733",
-  "reviewedCandidate": "a5da3e5907a25b90ad4f37cd1bb894ebcd5bb034",
-  "review": "Révision automatique V3 ciblée, quatre notions et douze sous-critères relus. Candidat exact et deux compilations comparés ; 265 fichiers publics, six changements attendus et aucune expression de stockage modifiée. Recettes et mesures dans docs/AUDIT_REMEDIATION_CRITERES_20270101.md.",
+  "base": "54dc694d6bfe21361516b3da42a5ffe1233092af",
+  "reviewedCandidate": "a04ba4888b34742889007d1137978b63d367fdf0",
+  "review": "PR #775 : renommage physique demandé de Séance 2-02/B3, blob Git identique (079f71be3cbe771e44b90d85f53ec3e75a1b67fd), ancien chemin conservé comme alias public aux mêmes octets. Deux captures indépendantes de la base attestée 54dc694d et de l’arbre candidat 0b2e9661857675f87bd62d3770032794d12e0404 : 265/266 fichiers, seuls le catalogue et le nouveau chemin PBN diffèrent ; anciens chemins, DUP, 121 liens de jeu, runtime, stockage et deux formes V55 strictement inchangés. HTTP local 200 aux deux URL avec SHA-256 identique, recette ciblée et Chromium PC/mobile réussis. Preuves : docs/AUDIT_SEANCES_BRIDGE_TRAINING_20270101.md et PR #775.",
   "publicChanges": {
-    "index.html": {
-      "before": "3b7873f9c941d7fc335a0b748eaeb33bc434c7d482cf46635620766cfe044660",
-      "after": "62f3493f97687a780e2cad0df877e9b8948c62e0fbe4b569fe1cbca33f928b65"
+    "Séance 2-02/B3 - 4C - double coupe.pbn": {
+      "before": null,
+      "after": "1f39c4e9ee645a63a0025c16e8b6e4879b7f14380a6171129b4992ae35ba0c0c"
     },
-    "qpjb-fixed-engine-v55.js": {
-      "before": "e8662516cd3f893ff727d8b34f4edb6029cbf25e06a5cacece3980fb4ae53bfb",
-      "after": "434cf5e3526f6f345249a25913b70bc4b2a539228e843b8ee8c4e53ba45fccac"
-    },
-    "qpjb-progress-backup.js": {
-      "before": "8ebc7027492c81cd641a96ab9fd6ace0134b96ae7df62980d166deea1b7418ab",
-      "after": "affb86446ab70483694a9a1157b0997689e818a9c7c07cd6198ce71eec8d368c"
-    },
-    "quizz-parcours-fixe-preview.html": {
-      "before": "43dcb66df6548ced26368472ec03308481b3025a67d94ed8dfe55eef7076f979",
-      "after": "ba67f6163da5790dd73a926907c7411e48a384adca4da0c73f41a2b6accd558a"
-    },
-    "service-worker.js": {
-      "before": "da1181a201408333b011225075781f110eb5278c801586becb6b1e9d8579ee5d",
-      "after": "b6754d077df4e748b5eedfad52b748505eb20c8fe9bcc597d207101df9dc6cc2"
-    },
-    "site-version.json": {
-      "before": "832ec0c83e26c740223281114167e17954d1de1154566ade8ce3e9b982e60977",
-      "after": "d7d568afc33303d87e0c9360352d2829b9c259d6c923ff476b23c575c704b6c0"
+    "catalogue.json": {
+      "before": "6a96ef1af43932ae28c3d4201582c88cb8f6f96184f50a32f61312253ce757b5",
+      "after": "85eb28fea3ceab4f0364c93fdd2c7af1f9db4ae05267b8a94daad87953e88d15"
     }
   },
-  "v55Changes": {
-    "v55-packed.html": {
-      "before": "43dcb66df6548ced26368472ec03308481b3025a67d94ed8dfe55eef7076f979",
-      "after": "ba67f6163da5790dd73a926907c7411e48a384adca4da0c73f41a2b6accd558a"
-    },
-    "v55-unpacked.html": {
-      "before": "2ff9be27fc13517e329e553b55d3c662b9614470b643bcb4b71a2ca893ffbdd7",
-      "after": "429aa810b55d94a499dbf08fe6766c40e4c0e4cbf33cb0f72d9736da956d808a"
-    }
-  },
+  "v55Changes": {},
   "storageChanges": {}
 }

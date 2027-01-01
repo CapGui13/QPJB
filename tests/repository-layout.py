@@ -115,6 +115,14 @@ def validate_site():
                 assert p.stat().st_size <= 100_000, p
         assert sum((output/p).stat().st_size for p in thumbnails)<=100_000*len(thumbnails)
         assert len(builder.LEGACY)==7
+        assert len(builder.PBN_LEGACY)==1
+        old_pbn="Séance 2-02/B3 - 4SA - double coupe.pbn"
+        canonical_pbn="Séance 2-02/B3 - 4C - double coupe.pbn"
+        assert files[old_pbn]==files[canonical_pbn]==canonical_pbn
+        assert (output/old_pbn).read_bytes()==(output/canonical_pbn).read_bytes()
+        assert old_pbn not in builder.tracked(ROOT)
+        assert [builder.local_url(f["download_url"]) for session in catalogue["seances"] for f in session["fichiers"]].count(canonical_pbn)==1
+        assert not any(builder.local_url(f["download_url"])==old_pbn for session in catalogue["seances"] for f in session["fichiers"])
         assert all(not p.startswith(("audits/","archives/","tests/","scripts/",".github/")) for p in actual)
         assert not any(p.endswith((".md",".lnk",".py",".cjs",".patch",".yml")) for p in actual)
         # Only the two stamped outputs differ from their source bytes. Independently
