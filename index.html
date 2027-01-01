@@ -882,18 +882,37 @@ const CW = ['N','E','S','W'];
 // ── state ──────────────────────────────────────────────────────────────
 let deals = [], idx = 0;
 let pbnFiles = [];
-let playLinks = {}; // { "folder/file.pbn": "https://..." }
-// Force l'affichage en français pour les donnes Bridge Training (mobile inclus).
+let playLinks = {}; // { "Séance 2-01/B1": "https://bridge-training.com/player/index.php?dds=..." }
+// Ne jamais transformer une URL inconnue en lien jouable. Les identifiants
+// Bridge Training sont fournis et contrôlés séparément pour chaque donne.
 function bridgeTrainingFr(link) {
-  if (!link) return link;
+  if (typeof link !== 'string' || !link || link !== link.trim()) return '';
   try {
     const url = new URL(link);
-    if (url.hostname === 'bridge-training.com' || url.hostname === 'www.bridge-training.com') {
-      url.searchParams.set('lang', 'fr');
-      return url.toString();
-    }
-  } catch (_) {}
-  return link;
+    if (url.protocol !== 'https:' ||
+        !['bridge-training.com', 'www.bridge-training.com'].includes(url.hostname) ||
+        url.username || url.password || url.port || url.hash ||
+        url.pathname !== '/player/index.php' ||
+        url.searchParams.getAll('dds').length !== 1 ||
+        !/^[A-Za-z0-9_-]+$/.test(url.searchParams.get('dds') || '') ||
+        [...url.searchParams.keys()].some(key => key !== 'dds' && key !== 'lang') ||
+        url.searchParams.getAll('lang').length > 1) return '';
+    url.searchParams.set('lang', 'fr');
+    return url.toString();
+  } catch (_) { return ''; }
+}
+
+function playLinkFor(folderName, fileName) {
+  if (typeof folderName !== 'string' || typeof fileName !== 'string') return '';
+  const board = /^(B[1-9][0-9]*)\s*(?: - |\.pbn$)/i.exec(fileName);
+  const key = board ? folderName + '/' + board[1].toUpperCase() : '';
+  const exactKey = folderName + '/' + fileName;
+  // Conserver les anciens liens exacts du dossier en cache, sans jamais
+  // utiliser un nom de fichier seul (risque d'associer une autre séance).
+  const candidate = key && Object.prototype.hasOwnProperty.call(playLinks, key)
+    ? playLinks[key] : Object.prototype.hasOwnProperty.call(playLinks, exactKey)
+      ? playLinks[exactKey] : '';
+  return bridgeTrainingFr(candidate);
 }
 
 let descMap   = {}; // { "Séance X ...": "sous-titre" }
@@ -1744,12 +1763,9 @@ function buildFileListHtml(folderName) {
   </div>`;
   return '<div class="file-list">' + toggleHtml +
     pbnFiles.map((f, i) => {
-      const key = `${folderName}/${f.name}`;
-      const baseName = f.name.replace(/\.pbn$/i, '');
-      const shortKey = `${folderName}/${baseName.split(' - ')[0].trim()}`;
-      const link = playLinks[key] || playLinks[shortKey] || playLinks[f.name] || '';
+      const link = playLinkFor(folderName, f.name);
       const playBtn = link
-        ? `<a class="btn-play" href="${esc(bridgeTrainingFr(link))}" target="_blank" rel="noopener" onclick="event.stopPropagation()" style="margin-left:10px">▶ Jouer</a>`
+        ? `<a class="btn-play" href="${esc(link)}" target="_blank" rel="noopener" onclick="event.stopPropagation()" style="margin-left:10px">▶ Jouer</a>`
         : '';
       const displayName = (f.displayName || f.name).replace(/\.pbn$/i, '');
       const sepIdx = displayName.indexOf(' - ');
@@ -1801,13 +1817,10 @@ async function openSeanceAt(fileIdx) {
     texts.forEach((text, fi) => {
       const displayName = (pbnFiles[fi].displayName || pbnFiles[fi].name).replace(/\.pbn$/i, '');
       const f = pbnFiles[fi];
-      const key = `${currentFolder}/${f.name}`;
-      const baseName = f.name.replace(/\.pbn$/i, '');
-      const shortKey = `${currentFolder}/${baseName.split(' - ')[0].trim()}`;
-      const link = playLinks[key] || playLinks[shortKey] || playLinks[f.name] || '';
+      const link = playLinkFor(currentFolder, f.name);
       const parsed = parsePBN(text);
       if (!parsed.length) throw new Error('Aucune donne valide dans ' + f.name);
-      parsed.forEach(d => { d._filename = displayName; d._playLink = link; });
+      parsed.forEach(d => { d._filename = displayName; d._playLink = parsed.length === 1 ? link : ''; });
       if (fi === fileIdx) startIdx = deals.length;
       deals = deals.concat(parsed);
     });
@@ -2084,7 +2097,7 @@ function render(i) {
       </div>
     </div>
     <div class="diag-card">
-      ${d._playLink ? `<a class="btn-play-diag" href="${esc(bridgeTrainingFr(d._playLink))}" target="_blank" rel="noopener">▶ Jouer</a>` : ''}
+      ${bridgeTrainingFr(d._playLink) ? `<a class="btn-play-diag" href="${esc(bridgeTrainingFr(d._playLink))}" target="_blank" rel="noopener">▶ Jouer</a>` : ''}
       ${renderDiag(hands, lead, d.PlayFirst || (declarer ? (['N','E','S','W'][(['N','E','S','W'].indexOf(declarer.toUpperCase())+1)%4]) : null), dealer, vul)}
     </div>`;
 

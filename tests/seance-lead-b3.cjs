@@ -1,0 +1,14 @@
+'use strict';
+const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
+const root=path.resolve(__dirname,'..');
+const h=fs.readFileSync(path.join(root,'index.html'),'utf8');
+const f=fs.readdirSync(path.join(root,'Séance 2-04')).find(f=>f.startsWith('B3'));
+const data=fs.readFileSync(path.join(root,'Séance 2-04',f),'latin1');
+const ctx={text:data};vm.createContext(ctx);
+vm.runInContext(h.slice(h.indexOf('const SUITS '),h.indexOf('// ── state ──'))+h.slice(h.indexOf('function parsePBN('),h.indexOf('// ── déduire contrat'))+h.slice(h.indexOf('function calcHCP('),h.indexOf('// ──',h.indexOf('return `<div class="diag-grid">'))),ctx);
+const parsed=vm.runInContext('parsePBN(text)',ctx);
+assert.equal(parsed.length,1);assert.equal(parsed[0].Lead,'DQ');assert.equal(parsed[0].PlayFirst,'W');
+const r=vm.runInContext("const b=parsePBN(text)[0];renderDiag(parseDeal(b.Deal),b.Lead,b.PlayFirst,b.Dealer,b.Vulnerable)",ctx);
+assert.equal((r.match(/lead-card/g)||[]).length,1);
+assert.match(r,/Ouest[\s\S]*?class="sym cd">♦<\/span><span class="cds"><span class="lead-card">D<\/span> V 10 9 8/);
+console.log('PASS real PBN parser and renderer: Ouest, Dame de carreau highlighted exactly once.');
