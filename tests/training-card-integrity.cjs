@@ -269,3 +269,7 @@ for(const [issue,seat] of Object.entries(leadSeats))for(let n=1;n<=6;n++){
 console.log('PASS 24 source opening leader positions preserved after editorial neutralization');
 // Preserve the checked primary-source auction seats and all answer identities.
 require('./training-lead-source.cjs');
+
+// Open plans are assessed separately: cover the source-derived display,
+// revealed seats and explicitly documented auction contradiction.
+require('./training-open-maniements-audit.cjs');
