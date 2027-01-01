@@ -22,7 +22,7 @@ const base=process.argv[2]||'http://127.0.0.1:18913/QPJB/';
   assert.match(await f.locator('#parcours-catchup-note').textContent(),/5 carte/);assert.doesNotMatch(await f.locator('#parcours-catchup-wrap').innerText(),/analogue|notion|ciblée/i);
   assert.deepEqual(await f.evaluate(()=>QPJBFixedPilot.state()),J(seed));
   await f.locator('#parcours-catchup').click();
-  await f.waitForFunction(()=>QPJBFixedPilot.state().active?.remedyPolicy==='concept-v2');
+  await f.waitForFunction(()=>QPJBFixedPilot.state().active?.remedyPolicy==='concept-v3');
   assert.deepEqual((await f.evaluate(()=>QPJBFixedPilot.state())).active.ids,expected.ids);
   const a=await f.evaluate(()=>QPJBFixedPilot.state());assert.equal(a.active.answers.length,0);
   // Skip earlier items; answer the hidden analogue freely via real controls.
@@ -41,7 +41,7 @@ const base=process.argv[2]||'http://127.0.0.1:18913/QPJB/';
   // Skip the original and the rest, then conclude the lot normally.
   for(let n=analogueIndex+2;n<=expected.ids.length;n++){await f.locator('#pass').click();if(n<expected.ids.length){await f.waitForFunction(n=>QPJBFixedPilot.state().active?.answers.length===n,n);await f.waitForFunction(n=>document.querySelector('#step')?.textContent.includes((n+1)+' / '),n);}}
   await f.locator('#session-summary-title').waitFor({state:'visible'});assert.match(await f.locator('#session-summary-title').textContent(),/Révision personnalisée terminée/);assert.equal(await f.locator('#fixed-concept-next').count(),0);
-  const finished=await f.evaluate(()=>QPJBFixedPilot.state());assert.equal(finished.active,null);assert.equal(finished.history.length,2);assert.equal(finished.history[1].remedyPolicy,'concept-v2');assert.deepEqual(await f.evaluate(()=>QPJBFixedPilot.facts().pending),J(E.facts(seed).pending));assert.equal(await f.evaluate(()=>QPJBFixedPilot.facts().cursor),1);
+  const finished=await f.evaluate(()=>QPJBFixedPilot.state());assert.equal(finished.active,null);assert.equal(finished.history.length,2);assert.equal(finished.history[1].remedyPolicy,'concept-v3');assert.deepEqual(await f.evaluate(()=>QPJBFixedPilot.facts().pending),J(E.facts(seed).pending));assert.equal(await f.evaluate(()=>QPJBFixedPilot.facts().cursor),1);
   f=await open();await f.waitForFunction(()=>window.QPJBFixedPilot&&!document.documentElement.classList.contains('qpjb-fixed-boot'));assert.deepEqual(await f.evaluate(()=>QPJBFixedPilot.state()),finished);
   // Exercise the real global backup adapter in the parent app with synthetic
   // browser data, including its lock and exact restore of the tagged lot.

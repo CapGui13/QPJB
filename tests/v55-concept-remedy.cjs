@@ -7,7 +7,9 @@ const previous=execFileSync('git',['show',base+':qpjb-fixed-engine-v55.js'],{cwd
 const loadModule=code=>{const c=vm.createContext({});vm.runInContext(code,c);return c;};
 const old=loadModule(previous),now=loadModule(source),v1=loadModule(execFileSync('git',['show','64bb1b7101745430ba9193c1a56e017628455ea0:qpjb-fixed-engine-v55.js'],{cwd:root,encoding:'utf8'}));
 const data=require('../v55-src/039.json');
-const E=now.createFixedEngine(data.program,data.cards),O=old.createFixedEngine(data.program,data.cards),V1=v1.createFixedEngine(data.program,data.cards);
+// Preserve V2's original certification; V3 is certified independently, including V2 replay.
+const v2=loadModule(execFileSync('git',['show','cf40d549150eaa8ae74152cef4d1b2225ce34733:qpjb-fixed-engine-v55.js'],{cwd:root,encoding:'utf8'}));
+const E=v2.createFixedEngine(data.program,data.cards),O=old.createFixedEngine(data.program,data.cards),V1=v1.createFixedEngine(data.program,data.cards);
 const J=x=>JSON.parse(JSON.stringify(x));
 const same=(a,b)=>assert.deepEqual(J(a),J(b));
 const mapping=J(vm.runInContext('fixedConceptDataV1',now));
