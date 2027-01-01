@@ -14,14 +14,8 @@ def pbn_sort_key(path: Path):
         return (0, int(prefix[1:]), path.name.casefold())
     return (1, 0, path.name.casefold())
 
-# Preserve stable filenames and download URLs for previously published PBNs.
-PBN_DISPLAY_NAMES = {("Séance 2-02", "B3 - 4SA - double coupe.pbn"): "B3 - 4C - double coupe.pbn"}
 def pbn_entry(folder: Path, f: Path):
-    entry = {"name": f.name, "download_url": "./" + quote(folder.name, safe="") + "/" + quote(f.name, safe="")}
-    alias = PBN_DISPLAY_NAMES.get((folder.name, f.name))
-    if alias:
-        entry["displayName"] = alias
-    return entry
+    return {"name": f.name, "download_url": "./" + quote(folder.name, safe="") + "/" + quote(f.name, safe="")}
 
 seances = []
 for folder in sorted(root.iterdir(), key=lambda p: (not p.name.casefold().startswith("séance "), p.name.casefold())):

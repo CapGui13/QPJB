@@ -19,3 +19,7 @@ Le registre source reste `config.json` (clés canoniques « Séance 2-01/B1 ») 
 Recette locale ciblée : structure de la table des liens, alias de fichier, PBN et empreintes. Navigation réelle en Chromium au desktop et petites largeurs mobiles, retour, diagrammes, marquage D♦ en Ouest. Les lectures externes ne sont pas déclenchées automatiquement, et le lecteur Bridge Training ne peut naturellement pas être garanti en mode avion.
 
 Les tests ne substituent pas le double mort à la stratégie humaine. Le workflow GitHub du SHA final et la publication Pages devront être vérifiés avant de considérer le chantier publié.
+
+## Correction du nom physique après publication
+
+La donne Séance 2-02/B3 est renommée de 4SA en 4C à la demande de GC, sans modifier son contenu. Le catalogue ne contient qu’une entrée, au nouveau nom ; le build public publie l’ancienne URI directe comme alias de compatibilité, avec les mêmes octets. Les 121 liens de jeu et les commentaires ne changent pas. Le code runtime et le service worker restent identiques.
