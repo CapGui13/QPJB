@@ -55,9 +55,23 @@ function scheduleBiddingScroll(kind,delay=0){
  cancelBiddingScroll();
  if(!mobileBiddingScroll())return;
  const exercise=id,quiz=document.querySelector('.bidding-unified');
- biddingScrollTimer=setTimeout(()=>{
+ // The grid opening can begin after the click's next animation frame. A
+ // nominal 280ms CSS transition plus a 290ms timer is not a layout barrier:
+ // the browser can still clamp smooth scrolling to the unfinished height.
+ // Wait for the actual content to be unclipped, with a bounded retry. The
+ // existing user-gesture and navigation cancellation clears every retry.
+ const deadline=performance.now()+Math.max(1800,delay+800);
+ const scroll=()=>{
    biddingScrollTimer=0;
    if(!mobileBiddingScroll()||id!==exercise||!quiz?.isConnected||trainingPendingNav)return;
+   if(kind==='answer'){
+     const area=quiz.querySelector('.qpjb-bidding-answer-area');
+     const content=area?.querySelector('.qpjb-answer-content');
+     if(area?.dataset.openRequested==='yes'&&(!area.classList.contains('is-open')||content&&content.scrollHeight>content.clientHeight+1)){
+       if(performance.now()<deadline)biddingScrollTimer=setTimeout(scroll,32);
+       return;
+     }
+   }
    const nav=document.querySelector('#root>.footnav');
    const usable=Math.min(window.innerHeight,nav?.getBoundingClientRect().top||window.innerHeight);
    let target=null;
@@ -80,7 +94,8 @@ function scheduleBiddingScroll(kind,delay=0){
      target=r.top-8;
    }
    window.scrollTo({top:Math.max(0,window.scrollY+target),left:0,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
- },delay);
+ };
+ biddingScrollTimer=setTimeout(scroll,delay);
 }
 
 function trainingReportHeight(){

@@ -476,6 +476,9 @@ const artifact=process.env.PW_ARTIFACT_DIR;
    }finally{await context.close()}
   }
 
+  // A real CSS transition delayed beyond its nominal timer must not hide the correction.
+  await require('./training-mobile-feedback-scroll.cjs').verifyMobileFeedbackScroll(browser,base);
+
   // The actual BH31 single-suit diagrams have both lateral hands visible.
   // Verify text remains within its physical seat on the narrowest devices.
   {
