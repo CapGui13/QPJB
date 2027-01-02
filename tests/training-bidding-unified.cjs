@@ -145,6 +145,17 @@ const artifact=process.env.PW_ARTIFACT_DIR;
     await paintedText('.feedback',/8 à 18 HL/);
     await checkVerdict(true);
    }
+   // 4♦ after 1♥–1♠ cannot be rejected as higher than 4♠. The
+   // source-reviewed explanation now describes the short suit required
+   // if the pair uses the opener's splinter, without changing the grade.
+   await open('EN-BH-094-03');
+   await frame.locator('.choices>.choice').filter({hasText:'4♦'}).click();
+   await paintedText('.feedback',/splinter.*courte à Carreau.*As-Dame-5/);
+   await checkVerdict(false);
+   await frame.locator('.choices>.choice').filter({hasText:'4♠'}).click();
+   await paintedText('.feedback',/Bonne réponse/);await checkVerdict(true);
+   await frame.locator('.postsolution-trigger').click();
+   await paintedText('.postsolution-body',/splinter.*courte à Carreau.*As-Dame-5/);
    await open(qcm);await layout('Sud',4);
    if(artifact){await page.waitForTimeout(500);await page.screenshot({path:path.join(artifact,'qcm-'+viewport.width+'.png'),fullPage:true});}
    const correct=frame.locator('.choices>.choice').filter({hasText:'1♥'});await correct.click();
