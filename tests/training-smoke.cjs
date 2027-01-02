@@ -1117,5 +1117,7 @@ check(bh039m01&&bh039m01.sourceOriginalAnswerText.includes('si ♥D ne tombe pas
  data.bidding.length===638&&data.play.length===188,
  'BH039-M01: nouvelle branche archivée, 826 exercices préservés');
 
+// Exercise the live presentation overrides rather than only the historical data.
+require('./training-fit-distractors.cjs');checks++;
 console.log('QPJB Training smoke: '+checks+' checks passed.');
 
