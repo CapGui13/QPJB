@@ -83,3 +83,31 @@ La recette intégrale WebKit locale n'est donc pas annoncée verte ; le
 WebKit du CI épinglé (déjà réussi sur la base #777), DOMAINS et FULL,
 reste une condition stricte de fusion/publication. Aucune assertion
 n'a été assouplie pour contourner cette limite locale.
+
+### Précision de la recette PR #778
+
+La première CI (53290306434) a validé Chromium, le contrôle mobile ciblé,
+les deux navigations mobiles existantes en WebKit et le défilement différé
+jusqu'à 329/329 px. Une assertion de la **nouvelle fixture** mesurait
+cependant le pied à `h=481, top=414, bottom=481` avant le traitement par
+la page mère de `qpjb-training-view`, puis à `h=649, top=582, bottom=649`
+une fois la barre de liste masquée. Les +168 px du pied correspondent
+exactement au redimensionnement de l'iframe ; elle était toujours ancrée.
+La fixture attend maintenant l'état quiz confirmé de la page mère et
+la hauteur effective du workspace (viewport moins padding), puis vérifie
+explicitement que la hauteur ET la position du pied demeurent les mêmes.
+Les assertions précédentes (non-rognage, unique scroll, annulation,
+position du corrigé, sauvegarde) sont conservées. Aucun changement de
+code public ou de workflow dans cette précision de recette.
+La préparation attend aussi l'activation réelle de l'iframe préchargée
+avant de demander le thème : le rendu de la liste de thèmes peut précéder
+le message de sélection de la page mère. Cette synchronisation évite un
+reset de navigation pendant l'installation de la fixture ; l'entrée de
+l'élève et les assertions de résultat ne sont pas modifiées.
+Les deux tests ciblés complets avec ces synchronisations passent localement
+(Chromium 131 et WebKit 26.5) : les deux essais finissent à h=649, pied
+582–649 px, réussite et annulation ; l'ouverture rognée reste à 125/329 px
+sans appel et le défilement autorisé se fait à 329/329 px. Une tentative et
+une entrée d'historique, aucune erreur JS. Le runtime de l'archive
+266 fichiers et les deux empreintes publiques restent exactement ceux
+du candidat initial. La CI sur le nouveau SHA reste requise.

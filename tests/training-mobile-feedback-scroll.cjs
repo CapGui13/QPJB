@@ -13,9 +13,20 @@ async function verifyMobileFeedbackScroll(browser,base){
    await page.goto(base);await page.locator('.training-button[data-training-mode="bidding"]').click();
    await page.frameLocator('#training-frame').locator('.training-overview').waitFor();
    const frame=page.frames().find(f=>f.url().includes('qp-training-corrige.html'));
+   // The preloaded iframe can have rendered topics before the parent has
+   // selected/activated it. Wait until it is genuinely open to the pupil.
+   await frame.waitForFunction(()=>trainingOpened&&view==='topics'&&!trainingPendingNav&&window.parent.document.getElementById('training-loading')?.hidden===true);
    await frame.evaluate(()=>topic('all'));await frame.locator('.item').first().waitFor();
    await frame.locator('button.item[onclick="item(\'EN-1m-001\')"]').click();
-   await frame.waitForFunction(()=>id==='EN-1m-001'&&Math.abs((document.querySelector('#root>.footnav')?.getBoundingClientRect().bottom??-1)-innerHeight)<2);
+   // The child can render its exercise before the parent receives the
+   // qpjb-training-view message and removes the list toolbar. A footnav
+   // anchored to that smaller temporary iframe is not the quiz viewport.
+   await frame.waitForFunction(()=>{
+    const outer=window.parent,doc=outer.document,workspace=doc.getElementById('training-workspace'),view=doc.getElementById('vtraining'),nav=document.querySelector('#root>.footnav');
+    if(id!=='EN-1m-001'||trainingPendingNav||!doc.body.classList.contains('qpjb-training-in-quiz')||!workspace||!view||!nav)return false;
+    const topPadding=parseFloat(outer.getComputedStyle(view).paddingTop)||0,expected=outer.innerHeight-topPadding;
+    return Math.abs(workspace.getBoundingClientRect().height-expected)<2&&Math.abs(innerHeight-expected)<2&&Math.abs(nav.getBoundingClientRect().bottom-innerHeight)<2;
+   });
    const start=await frame.evaluate(()=>{
     const area=document.querySelector('.qpjb-bidding-answer-area');
     const original=window.scrollTo;
@@ -50,6 +61,7 @@ async function verifyMobileFeedbackScroll(browser,base){
    const done=await frame.evaluate(()=>{const s=window.__feedbackScrollTest,r=document.querySelector('.qpjb-answer-area.is-open .feedback').getBoundingClientRect(),nav=document.querySelector('#root>.footnav').getBoundingClientRect(),p=JSON.parse(localStorage.getItem('QPJB_TRAINING_QCM_V1')||'{}')['EN-1m-001'];return {trace:s.trace.filter(t=>t.behavior==='smooth'),top:nav.top,bottom:nav.bottom,h:innerHeight,y:scrollY,feedback:{top:r.top,bottom:r.bottom},attempts:p?.attempts,history:p?.history?.length};});
    assert.equal(done.trace.length,cancel?0:1,JSON.stringify(done));
    assert(done.trace.every(x=>x.full<=x.client+1),'Scroll only after full layout '+JSON.stringify(done));
+   assert.equal(done.h,start.h,'Quiz viewport changed '+JSON.stringify({start,done}));
    assert(Math.abs(done.top-start.top)<2,'Navigation shifted '+JSON.stringify({start,done}));
    assert.equal(done.attempts,1);assert.equal(done.history,1);assert.deepEqual(errors,[]);
    outcomes.push({cancel,clipped,done});
